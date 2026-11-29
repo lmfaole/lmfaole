@@ -11,3 +11,7 @@
   state. Nothing a source can give again (registry data, pictures) and nothing that can be computed is stored.
 - The owner's npm has `min-release-age=7`: never require a version younger than seven days.
 - Work on `main`; before a push, `npm run check` (lint, typecheck, tests, skills) and the build of what changed pass.
+- The skills in `.claude/skills/` are how work is done here, in its order: `lmfaole-design` before any code (research, the questions that make the
+  goal unambiguous, the spec), `lmfaole-implement` while building it, `lmfaole-review` before the push. Anything a person reads or looks at follows
+  the design system's `designsystem-*` skills too. Ask rather than assume, and put what lasts in this file, the workspace's README or the commit
+  message - never in a spec file of its own.

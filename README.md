@@ -58,6 +58,22 @@ What every workspace shares lives in one place, and `scripts/conventions.test.ts
 - **Versions:** a dependency used by more than one workspace has the same range in each.
 - **CI:** an app is built and deployed by `astro-app.yml`, a Worker by `worker.yml` (below).
 
+## Skills
+
+The rules above are also written as **Claude Code skills**, so a session that works here follows them without being reminded. The
+repository's own are `.claude/skills/`; they run in the order the work does:
+
+| Skill | For |
+| --- | --- |
+| `lmfaole-design` | Before any code: read what is there, ask until the goal is unambiguous, write the spec. Which workspace, what is shared, where data lives, addresses, sources, schedules, limits, and what is deliberately not built |
+| `lmfaole-implement` | Building it: the shared packages an app and a Worker are made of, reading D1 with a fallback, migrations, the pure-function-and-test style, comments and language, dependencies and secrets, the checks, committing to `main` |
+| `lmfaole-review` | Before the push: what the machine checks, then the checklist it cannot - where the change went, what was stored, addresses, secrets, tests, and whether the documents and the commit message were kept in step |
+
+Anything a person reads or looks at follows the design system's skills as well (`packages/designsystem/.claude/skills/`, installed into
+each app by `npm run skills` there and checked by `npm run skills:check` in CI; the table is in that package's README).
+`scripts/skills.test.ts` (in `npm run check`) fails when a skill's header is wrong or it names a file, an npm script or a sibling skill
+that is gone.
+
 ## CI
 
 One workflow per app in `.github/workflows/`, run only when its path (or the design system, or the lockfile) changes. The apps' are
