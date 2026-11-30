@@ -10,6 +10,7 @@
   "services": [
     { "binding": "ACTIVITY", "service": "activity" },
     { "binding": "LIKES_SYNC", "service": "likes-sync" },
+    { "binding": "FILM_SYNC", "service": "film-sync" },
     { "binding": "STARTSIDE", "service": "startside" },
     { "binding": "CATALOG", "service": "catalog" }
   ],

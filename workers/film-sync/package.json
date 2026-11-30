@@ -1,0 +1,25 @@
+{
+  "name": "film-sync",
+  "private": true,
+  "type": "module",
+  "description": "Letterboxd-dagboka til Trakt: en Cloudflare Worker som hver tredje time legger nye filmer og vurderinger inn i Trakt, og et skript som lager Letterboxd-CSV av Trakt-historikken",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test",
+    "typecheck": "tsc --noEmit",
+    "dev": "wrangler dev --test-scheduled",
+    "deploy": "wrangler deploy",
+    "auth": "node scripts/auth.ts",
+    "letterboxd-csv": "node scripts/letterboxd-csv.ts"
+  },
+  "dependencies": {
+    "@lmfaole/worker": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "typescript": "~7.0.2",
+    "wrangler": "^4.164.0"
+  }
+}

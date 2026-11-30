@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "film-sync",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  // Only the cron: no address at all.
+  "workers_dev": false,
+  "preview_urls": false,
+  // workers/activity's database, read only here: the Letterboxd diary (`letterboxd`) and what Trakt has (`watches`, `ratings`). Its migrations are activity's.
+  "d1_databases": [{ "binding": "WATCHING", "database_name": "watching", "database_id": "de856333-5317-41e0-99be-0b01e43101ec" }],
+  // The cursor and the Trakt token (rotated at every refresh). No id: wrangler deploy makes the namespace the first time.
+  "kv_namespaces": [{ "binding": "STATE" }],
+  // No cron of its own: workers/scheduler calls `scheduled` every three hours at half past (30 */3 * * *).
+  "triggers": { "crons": [] },
+  "observability": { "enabled": true }
+  // Secrets: TRAKT_CLIENT_ID, and TRAKT_CLIENT_SECRET only where Trakt gave the app one.
+}

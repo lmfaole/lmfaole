@@ -3,7 +3,7 @@
 What every Worker on lmfaole.party shares: the conventions of a `wrangler.jsonc` (apps' too), D1's interface and its SQLite stand-in for the
 tests, fetch, the scheduled run's helpers, `.env` files, and the tsconfig with the strictness of the whole repository. **Shipped as source**
 (TypeScript, no build step), like `packages/web`, and used as a workspace (`"@lmfaole/worker": "*"`) by `workers/activity`, `workers/catalog`,
-`workers/likes-sync`, `workers/relay` and `workers/scheduler`, by `packages/web` (which hands the conventions and the D1 stand-in on to the apps)
+`workers/film-sync`, `workers/likes-sync`, `workers/relay` and `workers/scheduler`, by `packages/web` (which hands the conventions and the D1 stand-in on to the apps)
 and by the root's `scripts/`.
 
 ## What is in it

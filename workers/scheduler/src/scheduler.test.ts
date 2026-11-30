@@ -12,7 +12,7 @@ test("every job runs as often as its cron says on the quarter-hour ticks", () =>
   for (let t = week; t < week + 7 * 86_400_000; t += 900_000) {
     for (const job of JOBS) if (matches(job.cron, new Date(t))) runs.set(job.binding, (runs.get(job.binding) ?? 0) + 1)
   }
-  assert.deepEqual(Object.fromEntries(runs), { ACTIVITY: 56, LIKES_SYNC: 1, STARTSIDE: 672, CATALOG: 28 })
+  assert.deepEqual(Object.fromEntries(runs), { ACTIVITY: 56, LIKES_SYNC: 1, FILM_SYNC: 56, STARTSIDE: 672, CATALOG: 28 })
 })
 
 function env(fail: string[] = []) {
@@ -23,7 +23,7 @@ function env(fail: string[] = []) {
       if (fail.includes(name)) throw new Error(`${name} broke`)
     },
   })
-  return { calls, env: { ACTIVITY: binding("ACTIVITY"), LIKES_SYNC: binding("LIKES_SYNC"), STARTSIDE: binding("STARTSIDE"), CATALOG: binding("CATALOG") } satisfies Env }
+  return { calls, env: { ACTIVITY: binding("ACTIVITY"), LIKES_SYNC: binding("LIKES_SYNC"), FILM_SYNC: binding("FILM_SYNC"), STARTSIDE: binding("STARTSIDE"), CATALOG: binding("CATALOG") } satisfies Env }
 }
 
 test("a tick calls the due Workers with their own cron and the tick's time", async () => {

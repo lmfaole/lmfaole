@@ -15,6 +15,7 @@ originals, backups) and KV (small state), never on a machine at home.
 | `apps/startside` | The start page of the working day: open, read-only, public data only (Next.js on Workers, KV) | lmfaole.party/start |
 | `workers/activity` | Listens, plays and viewings from ListenBrainz, Last.fm, Trakt, Letterboxd, Steam and RetroAchievements into D1, weekly backup to R2 | cron |
 | `workers/catalog` | Public GitHub (repos, PRs, issues, contribution calendar) into D1 `site`, Hardcover shelves into D1 `library` | cron |
+| `workers/film-sync` | Letterboxd diary → Trakt history and ratings; Trakt → a Letterboxd import CSV by hand | cron |
 | `workers/likes-sync` | Spotify likes → Last.fm loves | cron |
 | `workers/relay` | The relay medier and startside fetch their sources through (a Worker on the zone gets 525 from origins outside Cloudflare); the Worker `medier-upstream`, guarded by a shared key | service binding, workers.dev (key only) |
 | `workers/scheduler` | The account's one Cron Trigger (every quarter hour): calls `scheduled` on the Workers above whose job is due (`src/jobs.ts`) | cron |
@@ -63,7 +64,7 @@ What every workspace shares lives in one place, and `scripts/conventions.test.ts
 One workflow per app in `.github/workflows/`, run only when its path (or the design system, or the lockfile) changes. The apps' are
 callers of `astro-app.yml` (test, typecheck, skills, build, deploy; startside, the Next.js app, with its own build `build:worker`, and medier with the keys it uploads,
 `WORKER_SECRETS`), and run on a change to `packages/web` too;
-`web.yml` checks the package itself. The workers' (`activity.yml`, `catalog.yml`, `likes-sync.yml`, `relay.yml`, `scheduler.yml`) are callers of
+`web.yml` checks the package itself. The workers' (`activity.yml`, `catalog.yml`, `film-sync.yml`, `likes-sync.yml`, `relay.yml`, `scheduler.yml`) are callers of
 `worker.yml` (test, typecheck, lint, bundle, deploy with the worker's own `npm run deploy`: its D1 migrations, then the Worker), and run on a change
 to `packages/worker` too. A push to `main` deploys what changed when the repository has `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (the
 token also needs D1 edit for the migrations); a Worker's secrets stay on it. `check.yml` runs on every push: `npm run lint`, and the root scripts'
