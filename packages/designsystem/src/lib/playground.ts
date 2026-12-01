@@ -1,0 +1,191 @@
+/**
+ * What a `Playground` is made of, as pure functions: the controls a component's props give, and the JSX a set of values is written as.
+ * The props come from the catalogue (`scripts/manifest.mjs`) exactly as it reads them from the source, so a control can never offer a
+ * value the type does not allow, and the code under the example is what an app would write to draw what the reader sees.
+ *
+ * Only the simple props are controls: one that is on or off, one of a few words, a text or a number. A prop that takes data (`items`,
+ * `episode`), a handler or an element keeps the value the example was given; a form of controls for a list of objects is a worse way to
+ * read it than the story that shows it filled in.
+ */
+
+/** A prop as the catalogue gives it. */
+export interface CataloguedProp {
+  /** Its name, as it is passed. */
+  name: string
+  /** Whether a page must pass it. */
+  required: boolean
+  /** Its type, as the source writes it. */
+  type: string
+  /** What it is when it is not passed, as the source writes it. */
+  default?: string
+  /** What it is for. */
+  description?: string
+}
+
+/** A named type as the catalogue opens it, of which only what it stands for is read here (`Tone` → `"default" | "muted"`). */
+export interface CataloguedType {
+  /** Its name. */
+  name: string
+  /** What it stands for, where it is neither an object nor a long vocabulary. */
+  type?: string
+}
+
+/** One control: what kind it is, the prop it sets, and for a choice the values it offers. */
+export type Control =
+  | {
+      /** A checkbox: the prop is on or off. */
+      kind: "boolean"
+      /** The prop it sets, which is also its label. */
+      prop: string
+      /** What the prop is for, from the catalogue. */
+      description?: string
+    }
+  | {
+      /** A list to pick from: the prop is one of a few words. */
+      kind: "choice"
+      /** The prop it sets, which is also its label. */
+      prop: string
+      /** What the prop is for, from the catalogue. */
+      description?: string
+      /** The words the type allows, in the order it writes them. */
+      options: readonly string[]
+      /** Whether it may be left empty, so the prop is not passed. */
+      optional: boolean
+    }
+  | {
+      /** A text field: the prop is any text. */
+      kind: "text"
+      /** The prop it sets, which is also its label. */
+      prop: string
+      /** What the prop is for, from the catalogue. */
+      description?: string
+    }
+  | {
+      /** A field for a number. */
+      kind: "number"
+      /** The prop it sets, which is also its label. */
+      prop: string
+      /** What the prop is for, from the catalogue. */
+      description?: string
+    }
+
+/** The parts of a union at its top level, so `() => "a" | "b"` stays one part. */
+function parts(type: string): string[] {
+  const found: string[] = []
+  let depth = 0
+  let quoted = false
+  let start = 0
+  for (let at = 0; at < type.length; at++) {
+    const char = type[at]
+    if (char === '"') quoted = !quoted
+    if (quoted) continue
+    if (char === "(" || char === "{" || char === "[" || char === "<") depth++
+    if (char === ")" || char === "}" || char === "]" || char === ">") depth--
+    if (char === "|" && depth === 0) {
+      found.push(type.slice(start, at).trim())
+      start = at + 1
+    }
+  }
+  found.push(type.slice(start).trim())
+  return found.filter((part) => part !== "")
+}
+
+const LITERAL = /^"([^"]*)"$/
+
+/**
+ * The controls for a component's props, in the catalogue's order (required first): `boolean` a checkbox, a union of words a choice, `string`
+ * a text and `number` a number. A named type is looked up in `types`, so `tone?: Tone` is a choice of `Tone`'s words. `undefined` and `null`
+ * in a union are left out of what is offered, and make a choice one that may be left empty.
+ */
+export function controlsOf(props: readonly CataloguedProp[], types: readonly CataloguedType[] = []): Control[] {
+  const named = new Map(types.flatMap((one) => (one.type === undefined ? [] : [[one.name, one.type] as const])))
+  return props.flatMap((prop): Control[] => {
+    const about = prop.description === undefined ? {} : { description: prop.description }
+    const all = parts(prop.type).flatMap((part) => (named.has(part) ? parts(named.get(part) ?? "") : [part]))
+    const empty = all.some((part) => part === "undefined" || part === "null")
+    const kinds = all.filter((part) => part !== "undefined" && part !== "null")
+    if (kinds.length === 1 && kinds[0] === "boolean") return [{ kind: "boolean", prop: prop.name, ...about }]
+    if (kinds.length === 1 && kinds[0] === "string") return [{ kind: "text", prop: prop.name, ...about }]
+    if (kinds.length === 1 && kinds[0] === "number") return [{ kind: "number", prop: prop.name, ...about }]
+    if (kinds.length > 1 && kinds.every((part) => part === "true" || part === "false")) return [{ kind: "boolean", prop: prop.name, ...about }]
+    if (kinds.length > 0 && kinds.every((part) => LITERAL.test(part))) {
+      const options = kinds.map((part) => LITERAL.exec(part)?.[1] ?? "")
+      return [{ kind: "choice", prop: prop.name, ...about, options, optional: empty || !prop.required }]
+    }
+    return []
+  })
+}
+
+/** The values a form of controls holds, as props: a checkbox on is `true`, off is `false`; an empty field is a prop not passed. */
+export function valuesOf(controls: readonly Control[], read: (prop: string) => string | null): Record<string, unknown> {
+  const values: Record<string, unknown> = {}
+  for (const control of controls) {
+    const raw = read(control.prop)
+    if (control.kind === "boolean") values[control.prop] = raw !== null
+    else if (raw === null || raw === "") continue
+    else if (control.kind === "number") {
+      const number = Number(raw)
+      if (Number.isFinite(number)) values[control.prop] = number
+    } else values[control.prop] = raw
+  }
+  return values
+}
+
+/** Is `value` a React element: what a story passes as `children` or an icon, which code can only name, not write out. */
+function isElement(value: unknown): boolean {
+  return typeof value === "object" && value !== null && "$$typeof" in value
+}
+
+/** The longest a value is written out in full; past it a list is its first item and how many more. */
+const LONGEST = 72
+
+/** A value as it is written in JSX, between `{` and `}`. */
+function literal(value: unknown, room = LONGEST): string {
+  if (value === null) return "null"
+  if (value === undefined) return "undefined"
+  if (typeof value === "string") return JSON.stringify(value)
+  if (typeof value === "number" || typeof value === "boolean") return String(value)
+  if (typeof value === "function") return "() => {}"
+  if (isElement(value)) return "<…>"
+  if (Array.isArray(value)) {
+    const whole = `[${value.map((item) => literal(item, room)).join(", ")}]`
+    if (whole.length <= room || value.length < 2) return whole
+    return `[${literal(value[0], room)}, /* … ${value.length - 1} more */]`
+  }
+  if (typeof value === "object") {
+    const fields = Object.entries(value).filter(([, field]) => field !== undefined)
+    const whole = `{ ${fields.map(([key, field]) => `${/^[A-Za-z_$][\w$]*$/.test(key) ? key : JSON.stringify(key)}: ${literal(field, room)}`).join(", ")} }`
+    return fields.length === 0 ? "{}" : whole
+  }
+  return String(value)
+}
+
+/** One prop as an attribute: `look="quiet"`, `disabled`, `count={3}`. A string with a quote or a line break goes between braces. */
+function attribute(name: string, value: unknown): string {
+  if (value === true) return name
+  if (typeof value === "string" && !/["\n{}]/.test(value)) return `${name}="${value}"`
+  return `${name}={${literal(value)}}`
+}
+
+/**
+ * The JSX of `name` with `args`, as an app writes it: the props in the order given, a prop left `undefined` left out, and `children` between
+ * the tags. On one line where it fits, otherwise a prop on each line.
+ */
+export function jsxOf(name: string, args: Readonly<Record<string, unknown>>): string {
+  const { children, ...rest } = args
+  const attributes = Object.entries(rest)
+    .filter(([, value]) => value !== undefined)
+    .map(([key, value]) => attribute(key, value))
+  const inside =
+    children === undefined || children === null || children === false
+      ? ""
+      : typeof children === "string" && !/[<>{}]/.test(children)
+        ? children
+        : isElement(children) || Array.isArray(children)
+          ? "…"
+          : `{${literal(children)}}`
+  const open = attributes.length === 0 ? `<${name}` : `<${name} ${attributes.join(" ")}`
+  if (open.length + inside.length <= LONGEST + 8) return inside === "" ? `${open} />` : `${open}>${inside}</${name}>`
+  const lines = [`<${name}`, ...attributes.map((one) => `  ${one}`)]
+  return inside === "" ? `${lines.join("\n")}\n/>` : `${lines.join("\n")}\n>\n  ${inside}\n</${name}>`
+}

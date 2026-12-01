@@ -533,6 +533,7 @@ npx designsystem-app-icons --hue amber --glyph play    # favicon.svg, favicon.pn
 - **`PageContents`** (`components/page-contents`; `{ items: { id, label }[], children }`): «På denne siden», med lenker til `h2`-ene på en lang side. Fra 56rem plass står den i en rute ved siden av teksten som følger med når du blar. Smalere er den en liste over teksten. Den brukes med `PageLayout width="pane"`. En side med færre enn tre seksjoner får bare teksten.
 - **`Pager`** (`components/pager`; `{ previous?, next? }`): siden før og siden etter, med navn, nederst på en side i en rekke som leses i rekkefølge.
 - **Hver prop er beskrevet**, og hvert felt i en type som en prop tar (`Crumb`, `NavItem`, `LinkTo`), med en JSDoc-linje om hva den er til. Katalogen (`scripts/manifest.mjs`) åpner nå disse typene med TypeScript, gjennom import, `extends` og `Omit`. En union av former som `EmptyState` vises som sine former. En test feiler på en prop eller et felt uten beskrivelse.
+- **`Playground`** (`components/playground`, klientkomponent; `{ name, component, controls, args? }`): en komponent til å prøve i dokumentasjonsportalen. Eksempelet står med de enkle propsene som kontroller ved siden av (av og på, ett av noen få ord, en tekst, et tall), og JSX-en for verdiene står under. Kontrollene lages av katalogens props med `controlsOf` (`lib/playground`), og koden skrives av `jsxOf`. Den er ikke til en app.
 - **For appene:** ingen kodeendring. En app som bytter til `SideNav`, gir den til `PageLayout` som `nav`, slik den gjør med `NavBar` i dag.
 
 ## 10.1.0
