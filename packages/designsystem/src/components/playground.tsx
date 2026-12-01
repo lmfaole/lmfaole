@@ -4,12 +4,10 @@ import { Component, createElement, useId, useState, type ElementType, type FormE
 
 import { valuesOf, jsxOf, type Control } from "../lib/playground"
 import { CheckboxList } from "./checkbox-list"
+import { CodeBlock, SpecimenFrame } from "./internal/specimen"
 import { Text } from "./text"
 import { TextField } from "./text-field"
 import { NativeSelect, NativeSelectOption } from "./ui/native-select"
-
-/** The block of code, as `Prose` draws one: one box, the inline look of `code` turned off inside it. */
-const CODE_BLOCK = "bg-muted overflow-x-auto rounded-lg p-4 font-mono text-sm leading-relaxed"
 
 /** An example that throws on a combination of values says so where it would be, instead of taking the page down with it. */
 class Contained extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -38,7 +36,12 @@ function startOf(controls: readonly Control[], args: Readonly<Record<string, unk
  * what a field already holds. The controls stand beside the example from 56rem of room and under it narrower, and each is labelled by its
  * prop's name, which is what the code says too.
  */
-export function Playground({ name, component, controls, args = {} }: {
+export function Playground({
+  name,
+  component,
+  controls,
+  args = {},
+}: {
   /** The component's name, as the code writes it (`Button`). */
   name: string
   /** The component itself. */
@@ -57,17 +60,25 @@ export function Playground({ name, component, controls, args = {} }: {
   const read = (event: FormEvent<HTMLFormElement>) => {
     const form = new FormData(event.currentTarget)
     const on = new Set(form.getAll(field("flags")).map(String))
-    setValues(valuesOf(controls, (prop) => (flags.some((flag) => flag.prop === prop) ? (on.has(prop) ? "on" : null) : (form.get(field(prop))?.toString() ?? null))))
+    setValues(
+      valuesOf(controls, (prop) => (flags.some((flag) => flag.prop === prop) ? (on.has(prop) ? "on" : null) : (form.get(field(prop))?.toString() ?? null))),
+    )
   }
 
   return (
     <div className="@container" data-playground="">
       <div className="grid gap-4 @4xl:grid-cols-[minmax(0,1fr)_18rem]">
-        <div className="border-border bg-background flex min-h-40 min-w-0 items-center justify-center rounded-xl border p-6">
+        <SpecimenFrame>
           <Contained key={JSON.stringify(values)}>{createElement(component, props)}</Contained>
-        </div>
+        </SpecimenFrame>
         {controls.length === 0 ? null : (
-          <form aria-labelledby={field("title")} className="grid content-start gap-4" onInput={read} onChange={read} onSubmit={(event) => event.preventDefault()}>
+          <form
+            aria-labelledby={field("title")}
+            className="grid content-start gap-4"
+            onInput={read}
+            onChange={read}
+            onSubmit={(event) => event.preventDefault()}
+          >
             <p id={field("title")} className="text-sm font-semibold">
               Egenskaper
             </p>
@@ -98,19 +109,17 @@ export function Playground({ name, component, controls, args = {} }: {
                   </div>
                 )
               if (control.kind === "text" || control.kind === "number")
-                return <TextField key={control.prop} name={field(control.prop)} label={control.prop} value={start === undefined ? "" : String(start)} verbatim />
+                return (
+                  <TextField key={control.prop} name={field(control.prop)} label={control.prop} value={start === undefined ? "" : String(start)} verbatim />
+                )
               return null
             })}
           </form>
         )}
       </div>
-      <figure className="mt-4 grid gap-1">
-        <figcaption className="text-sm font-semibold">Kode</figcaption>
-        {/* A long line scrolls inside the box, so the box is reached with Tab and scrolled with the arrows. */}
-        <pre tabIndex={0} className={CODE_BLOCK}>
-          <code>{jsxOf(name, props)}</code>
-        </pre>
-      </figure>
+      <div className="mt-4">
+        <CodeBlock code={jsxOf(name, props)} />
+      </div>
     </div>
   )
 }

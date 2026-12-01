@@ -19,7 +19,10 @@ const meta = {
   component: Playground,
   tags: ["autodocs"],
   args: { name: "Button", component: Button, controls: BUTTON, args: { children: "Lagre" } },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a page documents a component (the documentation portal): the component drawn, its simple props as controls beside it (on or off, one of a few words, a text, a number), and the JSX of the values under it, so what a reader sees is what they would write.
 
@@ -41,7 +44,10 @@ the page is an app's: a reader of an app uses it, they do not try it. Not for a 
 
 ### Related
 
-\`Prose\`, \`Markdown\`` } } },
+\`Prose\`, \`Markdown\``,
+      },
+    },
+  },
 } satisfies Meta<typeof Playground>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -61,10 +67,13 @@ export const AChoice: Story = {
   args: {
     name: "Badge",
     component: Badge,
-    controls: controlsOf([
-      { name: "children", required: true, type: "string" },
-      { name: "tone", required: false, type: "Tone" },
-    ], [{ name: "Tone", type: '"default" | "muted" | "destructive"' }]),
+    controls: controlsOf(
+      [
+        { name: "children", required: true, type: "string" },
+        { name: "tone", required: false, type: "Tone" },
+      ],
+      [{ name: "Tone", type: '"default" | "muted" | "destructive"' }],
+    ),
     args: { children: "Ny", tone: "muted" },
   },
 }
