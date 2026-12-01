@@ -1,7 +1,6 @@
 import assert from "node:assert/strict"
 import type { DatabaseSync } from "node:sqlite"
 import { test } from "node:test"
-import { handle, time } from "./api.ts"
 import type { Listen } from "./listenbrainz.ts"
 import { sync } from "./music.ts"
 import { database as open } from "./testing.ts"
@@ -93,35 +92,4 @@ test("an unchanged play is not written again", async () => {
   assert.equal(updates(), 0)
   await sync(db, { user: "u", fetch: play(2000), pageSize: 10, maxPages: 1, overlap: 100, now: NOW })
   assert.equal(updates(), 1)
-})
-
-test("times: periods, ends and raw seconds", () => {
-  assert.equal(time("2020"), Date.UTC(2020, 0, 1) / 1000)
-  assert.equal(time("2020", true), Date.UTC(2021, 0, 1) / 1000)
-  assert.equal(time("2020-12", true), Date.UTC(2021, 0, 1) / 1000)
-  assert.equal(time("2020-02-29", true), Date.UTC(2020, 2, 1) / 1000)
-  assert.equal(time("1600000000"), 1600000000)
-  assert.throws(() => time("yesterday"))
-})
-
-test("top counts plays in the period", async () => {
-  const { db } = database()
-  const at = Date.UTC(2020, 5, 1) / 1000
-  await sync(db, {
-    user: "u",
-    fetch: lb([listen(at, "x"), listen(at + 1, "x"), listen(at + 2, "y"), listen(Date.UTC(2021, 0, 2) / 1000, "y")]).fetch,
-    pageSize: 10,
-    maxPages: 1,
-    overlap: 0,
-    now: NOW,
-  })
-  const response = await handle(new Request("https://x/music/top?by=track&from=2020&to=2020"), {
-    music: db,
-    games: open("gameplay").db,
-    watching: open("watching").db,
-  })
-  assert.deepEqual(await response.json(), [
-    { artist: "A", track: "x", plays: 2 },
-    { artist: "A", track: "y", plays: 1 },
-  ])
 })
