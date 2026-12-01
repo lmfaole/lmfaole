@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 
 import { ChartCard } from "../chart-card/chart-card"
 import { CalendarHeatmap } from "./calendar-heatmap"
-import { sampleDays } from "../../../stories/components/charts/_data"
+import { sampleDays } from "../../../stories/components/charts/sample-data"
 
 const meta = {
   title: "Components/Charts/CalendarHeatmap",

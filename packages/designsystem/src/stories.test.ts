@@ -78,12 +78,12 @@ test("every story and guide has a place in the sidebar's order, and its file sta
 
 test("the components overview links every component, and every link between docs pages reaches one", () => {
   const ids = new Set(titles.map(({ title }) => idOf(title)))
-  const overview = readFileSync(join(root, "components", "Overview.mdx"), "utf8")
+  const overview = readFileSync(join(root, "components", "overview.mdx"), "utf8")
   const components = titles.filter(({ title }) => title.startsWith("Components/") && title !== "Components/Overview")
   assert.deepEqual(
     components.filter(({ title }) => !overview.includes(`(?path=/docs/${idOf(title)}--docs)`)).map(({ title }) => title),
     [],
-    "add it to stories/components/Overview.mdx",
+    "add it to stories/components/overview.mdx",
   )
   const broken = everything.flatMap((file) =>
     [...readFileSync(file, "utf8").matchAll(/\(\?path=\/docs\/([a-z0-9-]+)--docs\)/g)].map((m) => m[1] ?? "").filter((id) => !ids.has(id)),
