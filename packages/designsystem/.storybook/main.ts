@@ -14,8 +14,9 @@ const config: StorybookConfig = {
   ],
   framework: "@storybook/react-vite",
   features: {
-    // `/manifests/components.json` and `/manifests/docs.json` in the build: every component with its props, JSDoc and story snippets, and
-    // every guide, as data an agent can read from the published Storybook (the skills point at it).
+    // `/manifests/components.json` and `/manifests/docs.json` in the build and in the running Storybook: every component with its props,
+    // JSDoc and story snippets, and every guide. Nothing published reads them (the portal has its own catalogue, `scripts/manifest.mjs`);
+    // they are what the MCP server and an agent with Storybook running read.
     componentsManifest: true,
   },
   // react-docgen (the default; an explicit devDependency since Storybook 11 made it optional) reads the props and their JSDoc for the props tables, the controls and the manifest. react-docgen-typescript

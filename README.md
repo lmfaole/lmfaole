@@ -5,7 +5,7 @@ originals, backups) and KV (small state), never on a machine at home.
 
 | Path | What | Address |
 | --- | --- | --- |
-| `packages/designsystem` | The design system: theme, building blocks, components (React 19, Tailwind 4, shipped as source) and Storybook | lmfaole.party/design |
+| `packages/designsystem` | The design system: theme, building blocks, components (React 19, Tailwind 4, shipped as source), and Storybook as the workbench the components are built and tested in, run locally | – |
 | `packages/web` | What every Astro app shares (`@lmfaole/web`): Astro config, security headers, edge page cache, D1 reading, document, 404, tsconfig | – |
 | `packages/worker` | What every Worker shares (`@lmfaole/worker`): the conventions of a `wrangler.jsonc`, the D1 types, fetch, the cron's helpers, the strict tsconfig, the D1 stand-in for tests | – |
 | `apps/cv` | The CV, from a checked-in snapshot (Astro on Workers, the Worker `work`) | lmfaole.party/cv |

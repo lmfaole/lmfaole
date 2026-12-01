@@ -29,6 +29,10 @@ jobs:
       - run: npx tsc --noEmit
       - run: npm run lint
       - run: npm test
+      # Storybook is the workbench, run locally and never published, so this is the only place its build is proved to still work.
+      - run: npm run build-storybook
+        env:
+          STORYBOOK_DISABLE_TELEMETRY: "1"
       # Every story rendered in Chromium, in the light and the dark theme, with its play test and an axe check that fails on a violation.
       - run: npx playwright install --with-deps chromium
       - run: npm run test:stories

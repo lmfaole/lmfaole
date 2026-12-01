@@ -14,8 +14,7 @@
     "manifest": "node scripts/manifest.mjs",
     "verify": "npm run -s typecheck && npm run -s lint && npm test",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build -o storybook-static/design",
-    "deploy": "npm run build-storybook && wrangler deploy",
+    "build-storybook": "storybook build -o storybook-static",
     "test:stories": "vitest run --project=\"storybook-*\"",
     "test:visual": "vitest run --project=visual",
     "test:visual:docker": "node scripts/visual-docker.mjs"
@@ -78,8 +77,7 @@
     "tailwindcss": "^4.3.5",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^8.3.0",
-    "vitest": "^5.1.1",
-    "wrangler": "^4.164.0"
+    "vitest": "^5.1.1"
   },
   "engines": {
     "node": ">=24"

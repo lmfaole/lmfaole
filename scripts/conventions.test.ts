@@ -38,14 +38,8 @@ const KNOWN = {
     // The design system type-checks with TypeScript 6 (`@typescript/typescript6`), which Storybook's and Vite's tooling read; startside: TODO, above.
     typescript: ["packages/designsystem", "apps/startside"],
   } as Record<string, string[]>,
-  wrangler: {
-    // Only the files of Storybook (`assets`, no script): nothing to log, no Node APIs.
-    "packages/designsystem": ["observability is not enabled", "compatibility_flags has no nodejs_compat"],
-  } as Record<string, string[]>,
-  workflows: {
-    // Storybook's build is not an app's (astro-app.yml) or a Worker's (worker.yml).
-    "designsystem-storybook.yml": "packages/designsystem",
-  } as Record<string, string>,
+  wrangler: {} as Record<string, string[]>,
+  workflows: {} as Record<string, string>,
 }
 
 /** A Worker named otherwise than its directory. */
@@ -53,9 +47,6 @@ const NAMES: Record<string, string> = {
   // The relay keeps the name (and with it the secrets and the apps' bindings) of medier's old relay (workers/relay/wrangler.jsonc).
   "workers/relay": "medier-upstream",
 }
-
-/** The base of a Worker with pages that is not an app (no astro.config.ts or next.config.*): Storybook, under lmfaole.party/design/. */
-const BASES: Record<string, string> = { "packages/designsystem": "/design" }
 
 const read = (path: string): string => readFileSync(join(ROOT, path), "utf8")
 const manifest = (dir: string): Manifest => JSON.parse(read(`${dir}/package.json`)) as Manifest
@@ -149,7 +140,7 @@ test("every wrangler.jsonc is as the conventions say", () => {
     else {
       // An app's base: Astro's `base`, Next.js's `basePath`; none is the origin's root.
       const site = ["astro.config.ts", "next.config.ts", "next.config.mjs"].find((file) => existsSync(join(ROOT, dir, file)))
-      const base = site === undefined ? (BASES[dir] ?? `/${basename(dir)}`) : (/\bbase(?:Path)?: ['"]([^'"]*)['"]/.exec(read(`${dir}/${site}`))?.[1] ?? "")
+      const base = site === undefined ? `/${basename(dir)}` : (/\bbase(?:Path)?: ['"]([^'"]*)['"]/.exec(read(`${dir}/${site}`))?.[1] ?? "")
       problems = wranglerProblems(config, base)
     }
     assert.deepEqual(problems, KNOWN.wrangler[dir] ?? [], `${dir}/wrangler.jsonc`)
