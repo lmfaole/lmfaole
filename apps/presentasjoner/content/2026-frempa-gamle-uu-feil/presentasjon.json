@@ -54,7 +54,7 @@
       "textboxes": [["Foto: Francisclarke, CC BY-SA 4.0, Wikimedia Commons"]],
       "pictures": [
         {
-          "file": "bilder/Hand-on-high-contrast-accessible-computer-keyboard.jpg",
+          "file": "bilder/hand-on-high-contrast-accessible-computer-keyboard.jpg",
           "placeholder": 14,
           "alt": "Hånd på et gult tastatur med store taster og høy kontrast"
         }
@@ -339,7 +339,7 @@
       ],
       "pictures": [
         {
-          "file": "bilder/chart_time.png",
+          "file": "bilder/chart-time.png",
           "alt": "Linjediagram 2019 til 2026 over seks vanlige feil. Mangler språk faller fra 33,1 til 13,5 prosent og bilder uten alt-tekst fra 68 til 53,1. Lav kontrast, skjemafelt, lenker og knapper uten navn øker fra 2025 til 2026"
         }
       ],
