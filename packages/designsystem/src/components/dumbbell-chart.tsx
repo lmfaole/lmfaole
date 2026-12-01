@@ -11,12 +11,15 @@ interface DumbbellChartProps {
   data: readonly DumbbellRow[]
   /** What the two moments are called: «2024», «2025». */
   fromLabel: string
+  /** What the later moment is called, as `fromLabel` is the first. */
   toLabel: string
+  /** Names the chart and what it shows, for a screen reader. */
   ariaLabel: string
   /** How a value is written next to its row; the number as it is by default. */
   formatValue?: (value: number) => string
   /** Keep the order given; by default the biggest change comes first. */
   keepOrder?: boolean
+  /** A text under the chart; `summariseDumbbell` writes one by default. */
   summary?: string
 }
 

@@ -18,7 +18,7 @@ const HORIZON: Partial<Record<AppGlyph, number>> = { sunrise: 66 }
  * appears (the play mark beats twice, the sun rises over its horizon, any other mark rises into place), on the brand's tokens, within a second.
  * `loading` is a wait: after a second the glyph beats twice and rests, so say in words what is waited for. Under reduced motion both stand still.
  */
-export function AppMark({ glyph, size = "md", reveal = false, loading = false }: { glyph: AppGlyph; size?: MarkSize; /** Play the mark's gesture once as it appears: the first run's first step, an empty page. */ reveal?: boolean; /** A wait of more than a second: the glyph beats twice, then rests. */ loading?: boolean }) {
+export function AppMark({ glyph, size = "md", reveal = false, loading = false }: { /** The app's glyph, drawn on the tile. */ glyph: AppGlyph; /** The tile's size: 1.5rem, 2rem or 3rem across. */ size?: MarkSize; /** Play the mark's gesture once as it appears: the first run's first step, an empty page. */ reveal?: boolean; /** A wait of more than a second: the glyph beats twice, then rests. */ loading?: boolean }) {
   const motion = reveal ? "reveal" : loading ? "loading" : undefined
   const horizon = reveal ? HORIZON[glyph] : undefined
   const paths = APP_GLYPHS[glyph].map((path, index) => {
@@ -45,7 +45,7 @@ export function AppMark({ glyph, size = "md", reveal = false, loading = false }:
  * family it belongs to, said after the name and quieter («Medier · lmfaole»): the app leads, the family vouches for it (an endorsed brand).
  * The name is text in the reading font, in the ink; the colour is in the mark only.
  */
-export function Wordmark({ name, glyph, family, size = "md" }: { name: string; glyph: AppGlyph; family?: string; size?: MarkSize }) {
+export function Wordmark({ name, glyph, family, size = "md" }: { /** The app's name, beside the mark. */ name: string; /** The app's glyph, drawn on the mark's tile. */ glyph: AppGlyph; /** The family the app belongs to, said after the name and quieter («Medier · lmfaole»). */ family?: string; /** The size of the mark and the name together. */ size?: MarkSize }) {
   return (
     <span className={`inline-flex min-w-0 items-center ${GAP[size]}`}>
       <AppMark glyph={glyph} size={size} />

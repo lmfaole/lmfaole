@@ -175,8 +175,9 @@ If the thing is not here, **add a component**; do not style in the project.
      names the right way; tagged `!manifest`, so no agent copies it) and `Do…` right after it («**Gjør:**»);
    - the **Accessibility** section says what the component handles and then what the page must still check («You check»), each point with
      its WCAG 2.2 criterion where there is one;
-   - the component's JSDoc is its description in the docs and the manifest: say what it is for in the first sentence; give each prop a
-     JSDoc line. A component on its way in or out is tagged `experimental` or `deprecated` (hidden in the sidebar by default) and `!manifest`;
+   - the component's JSDoc is its description in the docs and the manifest: say what it is for in the first sentence; give **each prop,
+     and each field of a type of its own that a prop takes** (`Crumb`, `NavItem`), a JSDoc line that says what it is for, not its type.
+     The portal shows them as the props table and a table per type, and `scripts/manifest.test.mjs` fails on one without. A component on its way in or out is tagged `experimental` or `deprecated` (hidden in the sidebar by default) and `!manifest`;
    - every story is a test: `npm run test:stories` renders each in Chromium in the light and the dark theme, runs its `play` and fails
      on an axe violation (`a11y: { test: "error" }`). Fix the component, never turn the check off for a story.
 3. Add a test if it carries a rule (`src/*.test.ts` reads the source and pins it).

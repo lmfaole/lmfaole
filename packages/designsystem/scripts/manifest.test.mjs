@@ -1,7 +1,23 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { capture, componentsOf, manifest, propsOf, publicComponents, resolveExport, typeOf, writtenTypes } from "../scripts/manifest.mjs"
+import ts from "typescript"
+
+import { capture, componentsOf, manifest, namedTypes, propsOf, publicComponents, resolveExport, typeNames, typeOf, writtenTypes } from "../scripts/manifest.mjs"
+
+/** A program of the files given, in memory, so the checker resolves an import between them as it does in the package. */
+function checked(files) {
+  const host = ts.createCompilerHost({})
+  const read = host.getSourceFile.bind(host)
+  const parse = { languageVersion: ts.ScriptTarget.Latest, jsDocParsingMode: ts.JSDocParsingMode.ParseAll }
+  host.getSourceFile = (name, version) => (name in files ? ts.createSourceFile(name, files[name], parse, true, ts.ScriptKind.TSX) : read(name, version))
+  host.fileExists = (name) => name in files || ts.sys.fileExists(name)
+  host.readFile = (name) => files[name] ?? ts.sys.readFile(name)
+  host.directoryExists = (name) => name === "/src" || ts.sys.directoryExists(name)
+  const options = { jsx: ts.JsxEmit.ReactJSX, strict: true, noEmit: true, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler }
+  const program = ts.createProgram(Object.keys(files), options, host)
+  return { checker: program.getTypeChecker(), at: (name) => program.getSourceFile(name) }
+}
 
 const EXPORTS = {
   "./theme.css": "./src/theme.css",
@@ -71,6 +87,42 @@ test("a type react-docgen cannot read is taken from the source as it is written,
   assert.equal(propsOf({ props: { items: { required: true, tsType: { name: "unknown" } } } }, new Map([["items", null]]))[0]?.type, "unknown")
 })
 
+test("a named type of the system's own is opened where a component's file can see it: fields, shapes or what it stands for", () => {
+  assert.deepEqual(typeNames('readonly NavItem[] | "Plain" | Record<string, Tone>'), ["NavItem", "Record", "Tone"])
+  const { checker, at } = checked({
+    "/src/words.ts": `
+      /** The colour of meaning. */
+      export type Tone = "default" | "muted"
+      /** Where a link goes. */
+      export interface LinkTo { href: string; /** What it says. */ label: string; tone?: Tone }
+    `,
+    "/src/crumbs.tsx": `
+      import type { LinkTo } from "./words"
+      export type Crumb = Omit<LinkTo, "tone">
+      type Shape = { reason: "empty"; what: string } | { reason: "done"; query?: never }
+      export function Crumbs({ items }: { items: readonly Crumb[] }) { return null }
+    `,
+  })
+  const types = namedTypes(checker, at("/src/crumbs.tsx"), ["readonly Crumb[]", "Shape", "ReactNode"], (file) => file.startsWith("/src/"))
+  assert.deepEqual(
+    types.map(({ name }) => name),
+    ["Crumb", "Shape"],
+    "what the platform declares is not opened",
+  )
+  assert.deepEqual(types[0]?.fields, [
+    { name: "href", required: true, type: "string" },
+    { name: "label", required: true, type: "string", description: "What it says." },
+  ])
+  assert.deepEqual(
+    types[1]?.shapes?.map((shape) => shape.map(({ name }) => name)),
+    [["reason", "what"], ["reason"]],
+    "a field written `?: never` is not a field",
+  )
+  const deeper = namedTypes(checker, at("/src/crumbs.tsx"), ["LinkTo"], (file) => file.startsWith("/src/"))
+  assert.deepEqual(deeper.map(({ name }) => name), ["LinkTo", "Tone"], "a field's own named type is opened too")
+  assert.deepEqual(deeper[1], { name: "Tone", description: "The colour of meaning.", type: '"default" | "muted"' })
+})
+
 test("every exported component of a module is read, with its comment; a module of helpers alone has none", () => {
   const source = `
     /** What a reader is told when there is nothing yet. */
@@ -118,4 +170,17 @@ test("the real catalogue is the package's own exports map, read from the source"
   assert.equal(components.find(({ name }) => name === "Breadcrumbs")?.props[0]?.type, "readonly Crumb[]", "a type of the system's own is written out")
   const typeless = components.flatMap(({ name, props }) => props.filter((prop) => prop.type === "unknown").map((prop) => `${name}.${prop.name}`))
   assert.ok(typeless.length < 10, `${typeless.length} props without a type: ${typeless.join(", ")}`)
+})
+
+test("every prop of every component, and every field of a named type a prop takes, says what it is for", () => {
+  const { components } = manifest()
+  const bare = components.flatMap(({ name, props }) => props.filter((prop) => prop.description === undefined).map((prop) => `${name}.${prop.name}`))
+  assert.deepEqual(bare, [], `${bare.length} props with no comment in the source: ${bare.join(", ")}`)
+  const types = new Map(components.flatMap((component) => component.types.map((type) => [type.name, type])))
+  const blank = [...types.values()].flatMap(({ name, fields = [], shapes = [] }) =>
+    [...new Set([...fields, ...shapes.flat()].filter((field) => field.description === undefined).map((field) => `${name}.${field.name}`))],
+  )
+  assert.deepEqual(blank, [], `${blank.length} fields with no comment in the source: ${blank.join(", ")}`)
+  assert.ok(types.get("Crumb")?.fields?.some(({ name }) => name === "href"), "Crumb is opened")
+  assert.ok(components.find(({ name }) => name === "EmptyState")?.types.some(({ shapes }) => shapes !== undefined), "EmptyState's shapes are opened")
 })

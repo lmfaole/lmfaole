@@ -10,7 +10,7 @@ import { usePlayer } from "../lib/use-player"
  * `aria-current`). Without `episode` the chapters are the playing episode's (as in `PodcastPlayer`). A chapter's own link (`href`) stands
  * beside it and opens in a new tab, so the episode plays on.
  */
-export function ChapterList({ chapters, episode }: { chapters: Chapter[]; /** The episode the chapters belong to; without it, the one in the player. */ episode?: Episode }) {
+export function ChapterList({ chapters, episode }: { /** The episode's chapters, in the order they start. */ chapters: Chapter[]; /** The episode the chapters belong to; without it, the one in the player. */ episode?: Episode }) {
   const state = usePlayer()
   const mine = episode === undefined || state.episode?.id === episode.id
   const current = mine && state.episode !== undefined ? currentChapter(chapters, state.position) : -1

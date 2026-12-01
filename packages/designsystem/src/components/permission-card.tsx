@@ -34,7 +34,7 @@ const STATE_ICONS: Readonly<Record<PermissionCardState, IconName | null>> = {
  * (`denied`, `unsupported`, `error`). The state is the app's, from `usePermissionState` and its own asking (`pending`, `error`); the
  * card itself has no script and renders on the server. The state line is a polite live region, so a change is announced.
  */
-export function PermissionCard({ title, description, state, icon = "place", action, deniedHelp, fallback }: { title: string; description: string; state: PermissionCardState; icon?: IconName; action?: ReactNode; /** What to say when the permission is denied, where the app knows more than `PERMISSION_TEXT.denied`. */ deniedHelp?: string; fallback?: ReactNode }) {
+export function PermissionCard({ title, description, state, icon = "place", action, deniedHelp, fallback }: { /** What is asked for, in a few words («Bruk posisjonen din»). */ title: string; /** What the app does with it, in a sentence. */ description: string; /** Where the asking is, which sets the line the card adds and which of `action` and `fallback` show. */ state: PermissionCardState; /** The symbol of what is asked for; the place pin by default. */ icon?: IconName; /** The app's button that asks, shown while the browser can be asked and to try again. */ action?: ReactNode; /** What to say when the permission is denied, where the app knows more than `PERMISSION_TEXT.denied`. */ deniedHelp?: string; /** Another way without the permission (choose a place, search), shown when it cannot be had. */ fallback?: ReactNode }) {
   const stateIcon = STATE_ICONS[state]
   const text = state === "denied" ? (deniedHelp ?? PERMISSION_TEXT.denied) : PERMISSION_TEXT[state]
   const showAction = action !== undefined && (state === "prompt" || state === "error")

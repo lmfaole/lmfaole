@@ -3,6 +3,7 @@ import type { IconName } from "../lib/icons"
 import type { Tone } from "../lib/vocabulary"
 
 export interface Status {
+  /** The status in a few words («Tester feilet», «Venter 3 dager»): what is read, with or without the icon. */
   text: string
   /** `destructive` is for what stops something: a failure, a conflict, a change asked for. */
   tone?: Tone
@@ -17,7 +18,7 @@ const TONES: Readonly<Record<Tone, string>> = { default: "", muted: "text-muted-
  * means the same as the words and the colour never stands alone, so a status reads the same without colour. Nothing is
  * drawn for an empty list.
  */
-export function StatusLine({ items }: { items: readonly Status[] }) {
+export function StatusLine({ items }: { /** The statuses, in the order they are read; none draws nothing. */ items: readonly Status[] }) {
   if (items.length === 0) return null
   return (
     <ul className="flex min-w-0 flex-wrap gap-x-3 gap-y-1 text-xs">

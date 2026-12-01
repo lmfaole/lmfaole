@@ -1,5 +1,6 @@
 /** The same picture in several widths (the source's own sizes: TMDB's w92, w185, w342; Last.fm's 64s, 174s, 300x300). */
 export interface PictureSource {
+  /** The address of the picture in this width. */
   src: string
   /** Its width in pixels. */
   width: number

@@ -58,10 +58,13 @@ export const SENTIMENT_ICONS: Readonly<Record<ReviewSentiment, IconName>> = { po
  * above `final` is a sale; `free` a game that costs nothing.
  */
 export interface GamePrice {
+  /** What it costs now, in the currency's smallest unit. */
   final: number
+  /** What it cost before the sale; above `final`, the row shows a sale. */
   initial?: number
   /** ISO 4217, `NOK` by default. */
   currency?: string
+  /** It costs nothing: «Gratis» in place of a price. */
   free?: boolean
 }
 
@@ -162,8 +165,8 @@ export function gameFeatures(categories: readonly number[]): GameFeatures {
 
 /** Where a player is: in a game, or on Steam in some state. */
 export type Presence =
-  | { state: "in-game"; game: string; /** The game's page in the app. */ href?: string }
-  | { state: "online" | "busy" | "away" | "snooze" | "offline"; /** When one who is offline was last online, and the time it is read by (both ISO): «sist på nett for 2 timer siden». */ lastOnline?: { at: string; now: string } }
+  | { /** In a game now. */ state: "in-game"; /** The name of the game they are in. */ game: string; /** The game's page in the app. */ href?: string }
+  | { /** Their state on Steam, when not in a game. */ state: "online" | "busy" | "away" | "snooze" | "offline"; /** When one who is offline was last online, and the time it is read by (both ISO): «sist på nett for 2 timer siden». */ lastOnline?: { at: string; now: string } }
 
 /** Steam's `personastate` (0 offline, 1 online, 2 busy, 3 away, 4 snooze, 5 and 6 online), `gameextrainfo` and `lastlogoff` (seconds) as a `Presence`; `now` (ISO) for the time since. */
 export function presenceOf(personaState: number, game?: string | null, lastLogoff?: number | null, now?: string): Presence {

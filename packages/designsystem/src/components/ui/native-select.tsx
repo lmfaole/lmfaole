@@ -3,6 +3,7 @@ import { cn } from "cn"
 import { ChevronDownIcon } from "lucide-react"
 
 type NativeSelectProps = Omit<React.ComponentProps<"select">, "size"> & {
+  /** Its height: `sm` is a smaller box for a dense row. */
   size?: "sm" | "default"
 }
 

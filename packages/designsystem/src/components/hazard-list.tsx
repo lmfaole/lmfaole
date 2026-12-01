@@ -10,7 +10,9 @@ import { STRETCHED_LINK, STRETCHED_ROW } from "../lib/link-style"
 export type HazardLevel = "yellow" | "orange" | "red"
 
 export interface Hazard {
+  /** Tells the warnings apart: the source's id of it. */
   key: string
+  /** How serious it is, in the official colour and in words. */
   level: HazardLevel
   /** What is coming, as the authority names it: «Kraftig snøfokk», «Jord- og flomskredfare». */
   title: string
@@ -38,7 +40,7 @@ const LEVELS = {
 const RANK: Record<HazardLevel, number> = { red: 0, orange: 1, yellow: 2 }
 
 /** The level as its colour and its words, on the warning's own token (the official colours, never the brand). */
-export function HazardLevelBadge({ level }: { level: HazardLevel }) {
+export function HazardLevelBadge({ level }: { /** The awareness level the badge shows. */ level: HazardLevel }) {
   const look = LEVELS[level]
   return <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ${look.box}`}>{look.label}</span>
 }
@@ -49,7 +51,7 @@ export function HazardLevelBadge({ level }: { level: HazardLevel }) {
  * The link is the one link of its card, but the whole card is its target: a tap anywhere on the warning opens it in full.
  * `compact` leaves out the description, for a digest. Nothing is drawn for an empty list: no warning is no news.
  */
-export function HazardList({ hazards, compact = false, footer }: { hazards: readonly Hazard[]; compact?: boolean; /** A line under the list, as the sources ask for their credit. */ footer?: string }) {
+export function HazardList({ hazards, compact = false, footer }: { /** The warnings, in any order: the most serious come first; none, and nothing is drawn. */ hazards: readonly Hazard[]; /** Leave out each warning's description, for a digest. */ compact?: boolean; /** A line under the list, as the sources ask for their credit. */ footer?: string }) {
   if (hazards.length === 0) return null
   const sorted = hazards.toSorted((a, b) => RANK[a.level] - RANK[b.level])
   return (

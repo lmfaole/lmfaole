@@ -9,6 +9,7 @@ import type { LinkTo } from "../lib/vocabulary"
 
 /** A place in the bar. Its `label` is one word: it must fit under its icon on a phone. */
 export interface NavItem extends LinkTo {
+  /** What tells the place from the others in the bar, never shown. */
   key: string
   icon: IconName
   /** The place you are in (for a detail page, the list it belongs to). */
@@ -16,7 +17,7 @@ export interface NavItem extends LinkTo {
   /** A mark beside the place, such as a `NewBadge` for a place that is new: over the icon on a phone, after the label on the rail. */
   badge?: ReactNode
   /** How many new things wait there (games on the wishlist that came on sale since the last visit): a number in a pill, in place of `badge`. `label` says it in words to a screen reader («2 nye tilbud»); 0 draws nothing. */
-  count?: { value: number; label: string }
+  count?: { /** How many, in the pill. */ value: number; /** The same in words, for a screen reader («2 nye tilbud»). */ label: string }
 }
 
 /** A count in a pill: the number to the eye (99+ above 99), the words to a screen reader, after the place's name. */
@@ -59,6 +60,7 @@ export function NavBar({
   glyph?: AppGlyph
   /** The family the app belongs to, after the name and quieter («Medier · lmfaole»); only with `glyph`. `lmfaole` by default. */
   family?: string
+  /** The app's top-level places, in the same order on every page. */
   items: readonly NavItem[]
 }) {
   return (

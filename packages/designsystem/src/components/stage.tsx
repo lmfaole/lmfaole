@@ -12,7 +12,7 @@ import { AmbientBackdrop } from "./ambient-backdrop"
  * A page's head (`as="header"`) has a hairline frame, so it is seen as one thing even when its picture is white; and a light picture's stage has the `--muted` ground in the light theme (`LIGHT_ART`).
  * On a page whose ground is the weather (`WeatherStage page`), the surface is solid, the same tint mixed into the page's background: the page's weather does not show through it,.
  */
-export function Stage({ as: Tag = "div", picture, sources, palette, children }: { as?: "div" | "header" | "section"; picture?: string | null; sources?: readonly PictureSource[]; /** Four colours to draw instead of a picture's (`WeatherStage`): upper left, upper right, lower left, lower right. */ palette?: readonly [Rgb, Rgb, Rgb, Rgb]; children: ReactNode }) {
+export function Stage({ as: Tag = "div", picture, sources, palette, children }: { /** The element it is: `header` for a page's head, which gets the hairline frame. */ as?: "div" | "header" | "section"; /** The picture whose colours the backdrop takes; none, and the ground is plainly tinted. */ picture?: string | null; /** The same picture in the widths its source offers, so a small one is read for the colours. */ sources?: readonly PictureSource[]; /** Four colours to draw instead of a picture's (`WeatherStage`): upper left, upper right, lower left, lower right. */ palette?: readonly [Rgb, Rgb, Rgb, Rgb]; /** What stands on it. */ children: ReactNode }) {
   return (
     <Tag
       className={cn(

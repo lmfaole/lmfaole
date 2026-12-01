@@ -11,7 +11,7 @@ import { usePlayer } from "../lib/use-player"
  * player (`lib/podcast-player`): every `PlayButton` of the episode changes when it starts or stops, wherever it is pressed. The episode's
  * title is in its name for a screen reader, so a list of them can be told apart.
  */
-export function PlayButton({ episode, position }: { episode: Episode; /** Where the reader left off, in seconds (saved by the app from `PodcastPlayer`'s `onProgress`). */ position?: number }) {
+export function PlayButton({ episode, position }: { /** The episode it plays: its audio, and its title for the button's name. */ episode: Episode; /** Where the reader left off, in seconds (saved by the app from `PodcastPlayer`'s `onProgress`). */ position?: number }) {
   const state = usePlayer()
   const current = state.episode?.id === episode.id
   const playing = current && (state.playing || state.buffering)

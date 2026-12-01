@@ -8,7 +8,7 @@ import { Heading, Text } from "./text"
  * (`/innstillinger#tema`). The fields are the native ones (`TextField`, `ChoiceCards`, `CheckboxList`, `ListField`), so the page works
  * without JavaScript.
  */
-export function SettingsSection({ id, title, description, children }: { id: string; title: string; /** What it changes, in one sentence. */ description?: string; children: ReactNode }) {
+export function SettingsSection({ id, title, description, children }: { /** A place to link to (`#tema`), and the heading's id. */ id: string; /** The part's heading («Tema»). */ title: string; /** What it changes, in one sentence. */ description?: string; /** Its fields. */ children: ReactNode }) {
   const titleId = `${id}-title`
   return (
     <section id={id} aria-labelledby={titleId} className="border-border grid scroll-mt-4 gap-4 border-t pt-6 first:border-t-0 first:pt-0">

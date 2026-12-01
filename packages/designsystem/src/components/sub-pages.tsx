@@ -28,7 +28,7 @@ const rank = (page: SubPage): number => (SHARED.includes(page.label) ? SHARED.in
  * The settings overview has one order in every app: «Utseende» (`appearancePage` in `lib/settings-pages`), «App» (`appPage`), then the app's own pages in the
  * order given; under the list, `IntroSettings` and `SourcesSettings`. The shared rows come first whatever order they are passed in.
  */
-export function SubPages({ label, pages }: { label: string; pages: readonly SubPage[] }) {
+export function SubPages({ label, pages }: { /** What the links are, for a screen reader: the name of the `<nav>` («Innstillinger»). */ label: string; /** The pages under this page, in the order they matter; none draws nothing. */ pages: readonly SubPage[] }) {
   if (pages.length === 0) return null
   return (
     <nav aria-label={label}>

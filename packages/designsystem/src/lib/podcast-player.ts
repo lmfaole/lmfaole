@@ -10,12 +10,13 @@
  */
 
 /** A chapter of an episode (Podcasting 2.0 JSON chapters, Podlove Simple Chapters): where it starts, in seconds, and its name. */
-export type Chapter = { start: number; title: string; href?: string; picture?: string }
+export type Chapter = { /** Where it starts, in seconds from the start of the episode. */ start: number; /** Its name. */ title: string; /** A page about what the chapter is on. */ href?: string; /** The chapter's own picture, shown in place of the artwork while it plays. */ picture?: string }
 
 /** One episode, as the player needs it. */
 export type Episode = {
   /** The app's stable id of the episode. */
   id: string
+  /** The episode's title. */
   title: string
   /** The podcast's title. */
   show: string
@@ -27,6 +28,7 @@ export type Episode = {
   href?: string
   /** Its length in seconds, as the feed says, until the audio says better. */
   duration?: number
+  /** Its chapters, in order, for skipping between them and showing where it is. */
   chapters?: Chapter[]
 }
 

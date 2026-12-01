@@ -7,7 +7,7 @@ import { Button } from "./ui/button"
  * reduced), shown while the button is `aria-busy="true"`. Both share one width, so nothing beside the button moves. For a `Button` set busy
  * by its own script (`FirstRun`'s «Neste» while a step is checked); a form's submit button is a `PendingButton`.
  */
-export function PendingLabel({ children, pendingLabel }: { children: ReactNode; pendingLabel: string }) {
+export function PendingLabel({ children, pendingLabel }: { /** The button's label while it does not wait. */ children: ReactNode; /** Shown in its place while the button is busy: the verb going on, «Sjekker …». */ pendingLabel: string }) {
   return (
     <span className="inline-grid">
       <span className="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 group-aria-busy/button:invisible">{children}</span>
@@ -25,7 +25,7 @@ export function PendingLabel({ children, pendingLabel }: { children: ReactNode; 
  * `pendingLabel` («Lagrer …», «Sjekker brukernavnet …») with a spinner, a quiet live region after it says the same, and a second press
  * sends nothing. Without the script it is a plain submit button, in the filled look of the main action: the only filled button an app places, in one size. With `reach` its target reaches 0.25rem above and below it.
  */
-export function PendingButton({ children, pendingLabel, reach = false }: { children: string; /** Said while it waits: the verb going on, «Lagrer …». */ pendingLabel: string; reach?: boolean }) {
+export function PendingButton({ children, pendingLabel, reach = false }: { /** What the form does, in a verb («Lagre»). */ children: string; /** Said while it waits: the verb going on, «Lagrer …». */ pendingLabel: string; /** Its target reaches 0.25rem above and below it, for a button in a row of others. */ reach?: boolean }) {
   return (
     <>
       <Button type="submit" data-pending-label={pendingLabel} className={reach ? "relative after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] aria-busy:cursor-progress" : "aria-busy:cursor-progress"}>

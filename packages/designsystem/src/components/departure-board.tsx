@@ -18,6 +18,7 @@ export interface DepartureBoardProps {
   stop: string
   /** The time now (ISO), from the server: the board never reads the clock, so it renders the same on the server and in the browser. */
   now: string
+  /** The stop's coming departures, in any order: the board groups them by line and destination. */
   departures: readonly BoardDeparture[]
   /** Minutes on foot to the stop: the board then says when to leave, and dims what cannot be reached. */
   walkMinutes?: number
@@ -39,8 +40,11 @@ export interface DepartureBoardProps {
 
 /** A line to one destination, as a row of the board or the list has it: what `lineHref` is given. */
 export interface LineRef {
+  /** The line's public code, as on its badge: «31», «L2». */
   line: string
+  /** How it runs (bus, tram, metro, train, boat), which gives its badge's colour and name. */
   mode: TransitMode
+  /** Where it goes, as the sign says: «Fornebu». */
   destination: string
 }
 
@@ -48,7 +52,7 @@ export interface LineRef {
  * A line's destination, linked to the line's page when there is one: the link is named with the line, so it reads right on its own, and the badge beside it is left to the eye.
  * The link covers the whole row it is in (`STRETCHED_LINK`), so the row, given `STRETCHED_ROW`, is the target and not only the destination's text.
  */
-export function LineDestination({ line, href, children }: { line: LineRef; href: string | undefined; children?: ReactNode }) {
+export function LineDestination({ line, href, children }: { /** The line and destination, which name the link: «Buss 31 mot Fornebu». */ line: LineRef; /** The line's page; none, and the destination is plain text. */ href: string | undefined; /** What is shown, in place of the destination's name alone. */ children?: ReactNode }) {
   if (href === undefined) return children ?? line.destination
   return (
     <a href={href} data-stretched="" className={`${ENTITY_LINK} ${STRETCHED_LINK}`}>
@@ -219,7 +223,7 @@ function LaterTime({ departure }: { departure: TimedDeparture }) {
 }
 
 /** The timetable's time struck and the delay («+3 min»), as a screen reader hears it: «Rutetid 14:32, forsinket +3 min». */
-export function DepartureDelay({ departure }: { departure: TimedDeparture }) {
+export function DepartureDelay({ departure }: { /** The departure whose timetable time and delay are said. */ departure: TimedDeparture }) {
   return (
     <span className="inline-flex items-baseline gap-1 tabular-nums">
       <span className="sr-only">Rutetid </span>

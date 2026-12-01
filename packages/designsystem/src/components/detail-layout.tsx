@@ -16,10 +16,13 @@ export type DetailFact = readonly [string, FactValue<ReactNode>]
 
 /** The place a page is of, as a map at the top of the rail: what it is centred on, the reader, and its name for a screen reader. */
 export interface DetailMap {
+  /** The place itself: the map is centred on it, with a pin. */
   at: LatLon
+  /** Where the reader is: a dot on the map when it falls inside it. */
   from?: LatLon
   /** «Kart over Carl Berners plass». */
   label: string
+  /** Where the map's tiles come from; OpenStreetMap's own by default (`MapThumb`). */
   tiles?: TileSource
 }
 

@@ -5,7 +5,9 @@ import { NativeSelect, NativeSelectOption } from "./ui/native-select"
 
 /** One chip: a link to the page filtered on it, `current` for the one that is on. */
 export interface FilterChip extends Omit<LinkTo, "icon"> {
+  /** Tells the chips apart: the option's value when they are a select. */
   key: string
+  /** It is the one that is on now: marked, and the select's choice. */
   current: boolean
 }
 
@@ -22,7 +24,13 @@ const CHIP =
  * the page, goes there on a choice. A screen reader is told in advance that a choice changes the page, and the arrow keys of a closed
  * select step without leaving until Enter or Tab (WCAG 3.2.2). `label` names what is chosen («Dag», «Linje», «Periode»).
  */
-export function FilterChips({ label, chips }: { label: string; chips: readonly FilterChip[] }) {
+export function FilterChips({
+  label,
+  chips,
+}: {
+  /** What is chosen, for a screen reader and the select's label: «Dag», «Linje», «Periode». */ label: string
+  /** The choices, in the order shown, one of them `current`. */ chips: readonly FilterChip[]
+}) {
   const hint = useId()
   if (chips.length > MAX_CHIPS) {
     return (

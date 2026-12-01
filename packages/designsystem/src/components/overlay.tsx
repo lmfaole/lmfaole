@@ -10,9 +10,11 @@ interface OverlayProps {
   id: string
   /** `dialog` is a box in the middle; `wide` is the same for a list or a grid that needs the room; `sheet` comes up from the bottom of the screen; `media` is a wide box in the middle for a picture or a video (`MediaGallery`). */
   variant: "dialog" | "wide" | "sheet" | "media"
+  /** What the box is, its heading and the dialog's name for a screen reader. */
   title: string
   /** The title is read by a screen reader and not drawn, where the content says what it is already. */
   hideTitle?: boolean
+  /** The box's body, which scrolls when it is taller than the screen. */
   children: ReactNode
   /** Actions at the foot of the box, kept in view while the body scrolls (`data-overlay-footer`). */
   footer?: ReactNode

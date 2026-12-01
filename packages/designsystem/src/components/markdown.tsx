@@ -68,7 +68,7 @@ function components(from: keyof typeof HEADINGS): Components {
  * inserted, and unsafe addresses (`javascript:`) are dropped. Links to other sites are marked as external. The text's headings
  * are demoted (`from`) so they never break the page's outline. For text the app writes itself, use `Text`, not Markdown.
  */
-export function Markdown({ source, size = "base", from = "h3" }: { source: string; size?: keyof typeof SIZES; /** The element of the text's first-level heading: `h3` inside a section (the default), `h4` inside a subsection. */ from?: keyof typeof HEADINGS }) {
+export function Markdown({ source, size = "base", from = "h3" }: { /** The Markdown text as it was written. */ source: string; /** `sm` for text beside other things (a comment), `base` for text read on its own. */ size?: keyof typeof SIZES; /** The element of the text's first-level heading: `h3` inside a section (the default), `h4` inside a subsection. */ from?: keyof typeof HEADINGS }) {
   if (source.trim() === "") return null
   return (
     <div className={`grid min-w-0 gap-3 leading-relaxed ${SIZES[size]}`}>

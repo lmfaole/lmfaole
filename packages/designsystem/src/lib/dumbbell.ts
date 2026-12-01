@@ -1,6 +1,9 @@
 export interface DumbbellRow {
+  /** What the row is (a day, a place), at its start. */
   label: string
+  /** The value before, the first dot. */
   from: number
+  /** The value after, the second dot: the line between the two is the change. */
   to: number
   /** A page about the row (a day's own forecast): the label becomes a link to it. */
   href?: string

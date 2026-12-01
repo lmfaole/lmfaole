@@ -10,7 +10,9 @@ import { cn } from "cn"
 
 /** One value per category, the shape every chart here draws. */
 export interface ChartDatum {
+  /** The category, as the axis and the tooltip's title show it: «1990s». */
   label: string
+  /** Its value, drawn and named in the tooltip. */
   value: number
 }
 
@@ -29,7 +31,9 @@ export function datumTooltip(valueLabel: string, formatLabel: (label: string) =>
 }
 
 interface ChartFrameProps<TDatum> {
+  /** The TanStack chart to draw: its data, marks and axes; the theme's colour and tooltip are added here. */
   definition: ChartDefinition<TDatum>
+  /** Names the chart and what it shows, for a screen reader. */
   ariaLabel: string
 }
 

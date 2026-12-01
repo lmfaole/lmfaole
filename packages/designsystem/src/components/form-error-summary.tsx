@@ -10,7 +10,14 @@ import { Icon } from "./icon"
  * reader has sent the form, and keep what they wrote in the fields. Each link is the whole line of the list, 1.75rem tall (2.75rem on a touch screen), with no gap to the next, so
  * a tap anywhere on the line goes to its field.
  */
-export function FormErrorSummary({ errors }: { errors: readonly { field: string; message: string }[] }) {
+export function FormErrorSummary({
+  errors,
+}: {
+  /** Each error with the `name` of its field, which the link goes to, and the same words as the message beside the field. */ errors: readonly {
+    field: string
+    message: string
+  }[]
+}) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => ref.current?.focus(), [])
   if (errors.length === 0) return null

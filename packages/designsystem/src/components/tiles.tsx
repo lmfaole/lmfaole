@@ -4,7 +4,9 @@ import type { ListPicture } from "./list"
 
 /** One tile of a gallery: its picture, its name and the lines under it. The same words as a `ListRow`. */
 export interface Tile {
+  /** What tells the tile from the others in the gallery. */
   key: string
+  /** The thing's name, under the picture, on at most two lines. */
   title: string
   /** Where the tile goes; none for a tile that is not a link. */
   href?: string | null | undefined
@@ -21,7 +23,7 @@ const TILE = "group grid content-start gap-2 no-underline"
  * a phone, then as many as fit at least 9rem each, each tile one link (the picture is as much the link as the name). The shape comes from `kind`.
  * A list of things to open is a `List`.
  */
-export function Tiles({ tiles, kind }: { tiles: readonly Tile[]; /** What kind of thing the gallery is of: the shape of every picture. */ kind: PictureKind }) {
+export function Tiles({ tiles, kind }: { /** The tiles, in the order they are shown. */ tiles: readonly Tile[]; /** What kind of thing the gallery is of: the shape of every picture. */ kind: PictureKind }) {
   const { ratio, corners } = shapeOf(kind, "tile")
   return (
     <ul className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]">

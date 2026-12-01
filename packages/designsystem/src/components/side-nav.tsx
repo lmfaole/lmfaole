@@ -12,7 +12,9 @@ export interface SideNavItem extends LinkTo {
 
 /** A group of pages under a quiet label («Foundations»). Every group is open: there is nothing to fold. */
 export interface SideNavGroup {
+  /** The group's quiet label, which names its list too. */
   label: string
+  /** Its pages, one a line, in order. */
   items: readonly SideNavItem[]
 }
 
@@ -67,6 +69,7 @@ export function SideNav({
   title: string
   /** The app's front page. */
   home: string
+  /** The app's pages in their groups, in the order they stand. */
   groups: readonly SideNavGroup[]
 }) {
   const sheet = useId()

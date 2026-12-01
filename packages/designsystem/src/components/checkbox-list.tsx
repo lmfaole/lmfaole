@@ -1,7 +1,7 @@
 import { FieldError } from "./field-error"
 import { Text } from "./text"
 
-export type CheckboxListOption = { value: string; label: string; description?: string }
+export type CheckboxListOption = { /** What is sent for it when it is ticked. */ value: string; /** Its name, the row's label. */ label: string; /** A line under the label on what it is. */ description?: string }
 
 /**
  * Some of a list, as native checkboxes in one bordered list under each other: what to show on a front page, which kinds to follow.
@@ -9,7 +9,7 @@ export type CheckboxListOption = { value: string; label: string; description?: s
  * once per ticked box (`formData.getAll(name)`); none ticked sends nothing, so the server reads an empty list as «none» only from a form
  * that had the list. Works without JavaScript.
  */
-export function CheckboxList({ name, legend, values = [], options, hint, error }: { name: string; legend: string; values?: readonly string[]; options: readonly CheckboxListOption[]; hint?: string; error?: string }) {
+export function CheckboxList({ name, legend, values = [], options, hint, error }: { /** The field sent once per ticked box, and the list's `id`. */ name: string; /** What the list is of, over it: «Vis på forsiden». */ legend: string; /** The ones ticked when the page is drawn. */ values?: readonly string[]; /** The boxes, in the order shown. */ options: readonly CheckboxListOption[]; /** A line under the legend that helps choose. */ hint?: string; /** The server's word on what is wrong, under the legend (`FieldError`). */ error?: string }) {
   const hintId = `${name}-hint`
   const errorId = `${name}-error`
   const described = [hint === undefined ? null : hintId, error === undefined ? null : errorId].filter((id) => id !== null).join(" ")

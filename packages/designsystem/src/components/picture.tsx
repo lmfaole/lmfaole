@@ -13,6 +13,7 @@ export type { PictureContext, PictureKind } from "../lib/picture-kinds"
  * Most pictures are drawn by the component that holds them (`List`, `Tiles`, `DetailHeader`), which take the same `kind`.
  */
 export function Picture({ src, sources, kind, context = "row", priority = false }: {
+  /** The picture's address as the browser asks for it; none, and the frame stands empty. */
   src: string | null | undefined
   /** What the picture is of: its shape. */
   kind: PictureKind

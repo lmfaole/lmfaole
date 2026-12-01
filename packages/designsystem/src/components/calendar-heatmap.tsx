@@ -10,6 +10,7 @@ import { HeatLegend } from "./internal/heat-legend"
 interface CalendarHeatmapProps {
   /** One row per day with something to say, `YYYY-MM-DD`; a day with no row is drawn as nothing, a row with 0 as zero. */
   data: readonly CalendarDay[]
+  /** Names the calendar and what it shows, for a screen reader: «Avspillinger per dag i 2025». */
   ariaLabel: string
   /** What a value counts: the plural alone («avspillinger»), or `{ one: "avspilling", many: "avspillinger" }` so a count of one reads right. */
   unit: Unit

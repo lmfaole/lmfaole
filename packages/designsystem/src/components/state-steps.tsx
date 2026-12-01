@@ -7,6 +7,7 @@ export type { StateStep } from "../lib/timeline"
 export interface StateStepsProps {
   /** What the steps are of, for a screen reader: «Status for pull request 42». */
   label: string
+  /** The steps in the order they come, each with its state; at most one is `current`. */
   steps: readonly StateStep[]
   /** The time now (ISO): the current step's time runs to it. */
   now: string

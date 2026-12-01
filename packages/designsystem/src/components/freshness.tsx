@@ -16,7 +16,15 @@ const LOOK_SECONDS = 30
  * a live region: the reader finds it, it does not interrupt (a change that matters is a `Banner`). Set `staleAfterSeconds` for the source,
  * a few times how often it renews.
  */
-export function Freshness({ at, now, staleAfterSeconds }: { at: string; now: string; staleAfterSeconds: number }) {
+export function Freshness({
+  at,
+  now,
+  staleAfterSeconds,
+}: {
+  /** When the data was made (ISO): «Oppdatert 19:27». */ at: string
+  /** The time now (ISO), from the server, so the first render is the same in the browser. */ now: string
+  /** How old the data may be before the line warns that it may be out of date: a few times how often it renews. */ staleAfterSeconds: number
+}) {
   const [current, setCurrent] = useState(() => new Date(now))
   useEffect(() => {
     const look = () => setCurrent(new Date())

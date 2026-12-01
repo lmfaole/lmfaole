@@ -10,10 +10,10 @@ export type EmptyAction = LinkTo | ActionTo
 export type EmptyReason = "first-run" | "nothing-yet" | "no-results" | "all-done"
 
 type EmptyStateProps =
-  | { reason: "first-run"; what: string; /** What this app gathers and how it starts, in the app's words: a first run always explains itself. */ description: string; /** The way to fill it («Finn podkaster», «Legg til kilde»): a first run always has one. */ action: EmptyAction; query?: never }
-  | { reason: "nothing-yet"; what: string; description?: string; action?: EmptyAction; query?: never }
-  | { reason: "no-results"; what: string; /** What the reader searched for: the title quotes it, and «Tøm søket» is added when there is no `action`. */ query?: string; description?: string; action?: EmptyAction }
-  | { reason: "all-done"; what: string; description?: string; /** Nothing to do is the message: an all-done state has no action. */ action?: never; query?: never }
+  | { /** Why there is nothing: decides the picture, the title, the line under it and the action. */ reason: "first-run"; /** What would be here, a plural noun in the title: «podkaster», «pull requests». */ what: string; /** What this app gathers and how it starts, in the app's words: a first run always explains itself. */ description: string; /** The way to fill it («Finn podkaster», «Legg til kilde»): a first run always has one. */ action: EmptyAction; query?: never }
+  | { /** Why there is nothing: decides the picture, the title, the line under it and the action. */ reason: "nothing-yet"; /** What would be here, a plural noun in the title: «podkaster», «pull requests». */ what: string; /** A line of the app's own in place of «De dukker opp her når det kommer noe.». */ description?: string; /** A way to fill it, where there is one. */ action?: EmptyAction; query?: never }
+  | { /** Why there is nothing: decides the picture, the title, the line under it and the action. */ reason: "no-results"; /** What would be here, a plural noun in the title: «podkaster», «pull requests». */ what: string; /** What the reader searched for: the title quotes it, and «Tøm søket» is added when there is no `action`. */ query?: string; /** A line of the app's own in place of «Sjekk stavemåten eller prøv et annet søk.». */ description?: string; /** A way on of the app's own, in place of «Tøm søket». */ action?: EmptyAction }
+  | { /** Why there is nothing: decides the picture, the title, the line under it and the action. */ reason: "all-done"; /** What would be here, a plural noun in the title: «podkaster», «pull requests». */ what: string; /** A line of the app's own in place of «Alt er behandlet.». */ description?: string; /** Nothing to do is the message: an all-done state has no action. */ action?: never; query?: never }
 
 /**
  * Where a page or a section has nothing to show, after Apple's `ContentUnavailableView`: a picture, a title, a line under it and at most one

@@ -35,7 +35,7 @@ const HEADINGS = {
 } as const
 
 /** A long word breaks where it must, so the text never widens the page. */
-export function Text({ role = "body", id, children }: { role?: TextRole; children?: ReactNode; id?: string }) {
+export function Text({ role = "body", id, children }: { /** What the words are, which gives their size, weight and colour: a paragraph by default. */ role?: TextRole; /** The words. */ children?: ReactNode; /** Its id, for a field's `aria-describedby` to point at. */ id?: string }) {
   const Tag = role === "figure" ? "span" : "p"
   return (
     <Tag id={id} className={`min-w-0 ${ROLES[role]} [overflow-wrap:anywhere]`}>
@@ -50,7 +50,7 @@ export function Text({ role = "body", id, children }: { role?: TextRole; childre
  */
 const PAGE_SIZES = ["text-3xl", "text-2xl", "text-xl"] as const
 
-export function Heading({ level, look = level === 1 ? "page" : level === 2 ? "section" : "label", id, children }: { level: 1 | 2 | 3; look?: keyof typeof HEADINGS; id?: string; children: ReactNode }) {
+export function Heading({ level, look = level === 1 ? "page" : level === 2 ? "section" : "label", id, children }: { /** Its place in the page's outline, the element (`<h1>`-`<h3>`). */ level: 1 | 2 | 3; /** How it looks, chosen apart from `level`: the page's title for 1, a section's for 2 and a small label for 3 by default. */ look?: keyof typeof HEADINGS; /** Its id, for an `aria-labelledby` or a link to it. */ id?: string; /** The heading's words. */ children: ReactNode }) {
   const Tag = `h${level}` as const
   return (
     <Tag id={id} className={look === "page" ? `${HEADINGS.page} ${PAGE_SIZES[typeof children === "string" ? titleStep(children) : 0]}` : HEADINGS[look]}>
@@ -63,7 +63,7 @@ export function Heading({ level, look = level === 1 ? "page" : level === 2 ? "se
  * The heading inside a card's title (`CardTitle` is a plain `<div>` from shadcn): the outline gets the card, and the look stays the
  * title's own, so nothing is drawn twice.
  */
-export function CardHeading({ level, children }: { level: 2 | 3 | 4; children: ReactNode }) {
+export function CardHeading({ level, children }: { /** Its place in the page's outline, the element (`<h2>`-`<h4>`); the look stays the card title's. */ level: 2 | 3 | 4; /** The card's title. */ children: ReactNode }) {
   const Tag = `h${level}` as const
   return <Tag className="min-w-0 [overflow-wrap:anywhere] [font:inherit]">{children}</Tag>
 }
@@ -74,7 +74,7 @@ export function CardHeading({ level, children }: { level: 2 | 3 | 4; children: R
  * handing the new page a `window.opener`. It replaces `ExternalLink`. A link that covers a whole row is the list's own (`List`, `Tiles`),
  * never a `TextLink`; an action that goes somewhere is a `LinkButton`.
  */
-export function TextLink({ href, external = false, children }: { href: string; /** A link out to another site. */ external?: boolean; children: ReactNode }) {
+export function TextLink({ href, external = false, children }: { /** Where the link goes. */ href: string; /** A link out to another site. */ external?: boolean; /** The link's words. */ children: ReactNode }) {
   return (
     <a href={href} className={ENTITY_LINK} {...(external ? { rel: EXTERNAL_REL } : {})}>
       {children}

@@ -23,6 +23,7 @@ export function heatLevels(values: readonly number[], steps: number = HEAT_STEPS
 export interface CalendarDay {
   /** `YYYY-MM-DD`. */
   date: string
+  /** How much there was that day (plays, commits): the cell's step of colour. */
   value: number
 }
 

@@ -5,6 +5,7 @@ import { CardHeading } from "./text"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card"
 
 interface ChartCardProps {
+  /** What the chart shows, in a few words: the card's heading. */
   title: string
   /** A line under the title: what the chart counts, how to read it. */
   description?: string
@@ -13,6 +14,7 @@ interface ChartCardProps {
    * in place of the chart, at the chart's height.
    */
   empty?: string | undefined
+  /** The chart itself, with its summary and table. */
   children: ReactNode
 }
 

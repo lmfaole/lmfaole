@@ -24,7 +24,15 @@ function Link({ to, direction }: { to: LinkTo; direction: "previous" | "next" })
  * so the reader knows where a link goes before following it (GOV.UK's and Primer's previous and next). Start and end on a wide screen,
  * under each other on a phone. The first page has no `previous`, the last no `next`; with neither, nothing is drawn.
  */
-export function Pager({ previous, next }: { previous?: LinkTo | undefined; next?: LinkTo | undefined }) {
+export function Pager({
+  previous,
+  next,
+}: {
+  /** The page before, at the start; none on the first page. */
+  previous?: LinkTo | undefined
+  /** The page after, at the end; none on the last page. */
+  next?: LinkTo | undefined
+}) {
   if (previous === undefined && next === undefined) return null
   return (
     <nav aria-label="Forrige og neste side" data-page-part="">

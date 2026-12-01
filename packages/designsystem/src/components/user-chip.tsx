@@ -7,7 +7,7 @@ import { ENTITY_LINK, STRETCHED_LINK, STRETCHED_ROW } from "../lib/link-style"
  * but it covers the whole chip: a tap on the name changes it too, while a screen reader still hears only «Bytt brukernavn». The chip is 1.5rem high;
  * on a touch screen it reaches 0.625rem above and below its line (2.75rem) without moving what is round it.
  */
-export function UserChip({ user, href }: { user: string; href: string }) {
+export function UserChip({ user, href }: { /** The username whose data is shown. */ user: string; /** The page with the `UsernameForm`, where «Bytt» leads. */ href: string }) {
   return (
     <p className={`${STRETCHED_ROW} text-muted-foreground flex w-fit min-w-0 flex-wrap items-center gap-x-1.5 text-sm pointer-coarse:-my-2.5 pointer-coarse:py-2.5`}>
       <Icon name="person" size="sm" tone="muted" />

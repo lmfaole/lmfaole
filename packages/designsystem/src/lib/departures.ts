@@ -3,10 +3,13 @@ export type TransitMode = "bus" | "tram" | "metro" | "rail" | "ferry" | "other"
 
 /** One departure from a stop, as Entur's journey planner gives it. */
 export interface BoardDeparture {
+  /** What tells the departure from the others on the board. */
   key: string
   /** The line's public code (`31`, `L2`); may be empty. */
   line: string
+  /** The kind of line, which gives its badge its colour and its spoken name («Buss 31»). */
   mode: TransitMode
+  /** Where it goes, as on the front of the vehicle. */
   destination: string
   /** When it is expected to leave (ISO): the real-time estimate, or the timetable's when there is none. */
   expected: string
@@ -14,6 +17,7 @@ export interface BoardDeparture {
   aimed?: string
   /** The time is a real-time estimate, not the timetable's. */
   realtime: boolean
+  /** It does not leave: the time is struck and «Innstilt» stands beside it. */
   cancelled?: boolean
   /** A short deviation (the summary of a situation): «Innstilt pga. arbeid i sporet». */
   notice?: string

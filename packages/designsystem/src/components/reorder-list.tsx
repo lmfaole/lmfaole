@@ -12,7 +12,7 @@ import { Text } from "./text"
 import { toRem } from "../lib/units"
 import { Button } from "./ui/button"
 
-export type ReorderItem = { id: string; label: string; description?: string; icon?: IconName }
+export type ReorderItem = { /** What the order is sent as, in the hidden field (`vaer`). */ id: string; /** What it is, the row's words and the name in its buttons («Været»). */ label: string; /** A quiet line under the label, on what it holds. */ description?: string; /** Its symbol, before the label. */ icon?: IconName }
 
 const subscribe = () => () => undefined
 
@@ -35,7 +35,7 @@ const motionMs = (element: Element, token: string): number => {
  * before it runs) there is no handle, and the buttons are submit buttons `name="move" value="<id>:up|down"`: the app's endpoint applies `applyMove(order, move)` (`lib/reorder`)
  * to the submitted order, saves it and redirects back to the page. With JavaScript they are plain buttons that move the row in place.
  */
-export function ReorderList({ name, legend, items, hint }: { name: string; legend: string; items: readonly ReorderItem[]; hint?: string }) {
+export function ReorderList({ name, legend, items, hint }: { /** The hidden field the order is sent in (`order`); also the fieldset's id. */ name: string; /** What is ordered, the fieldset's legend («Rekkefølge på forsiden»). */ legend: string; /** The rows in the order they start in. */ items: readonly ReorderItem[]; /** A line under the legend on how to move them. */ hint?: string }) {
   const [order, setOrder] = useState<readonly ReorderItem[]>(items)
   // False on the server and while hydrating, so the first render is the server's; true after.
   const enhanced = useSyncExternalStore(

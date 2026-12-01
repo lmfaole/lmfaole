@@ -14,7 +14,7 @@ export interface KeyFigure {
 }
 
 /** The figures, each its number above what it counts. A `<dl>`, so a screen reader hears what is counted before the number. */
-export function FigureList({ figures, across }: { figures: readonly KeyFigure[]; across: boolean }) {
+export function FigureList({ figures, across }: { /** The numbers, in the order they are read. */ figures: readonly KeyFigure[]; /** Always side by side; otherwise under each other until the container is wide. */ across: boolean }) {
   return (
     <dl className={across ? "flex flex-wrap gap-x-8 gap-y-3" : "grid content-center gap-3 @xl:flex @xl:flex-wrap @xl:gap-x-8"}>
       {figures.map((figure) => (
@@ -36,7 +36,7 @@ export function FigureList({ figures, across }: { figures: readonly KeyFigure[];
  * place of a sentence that would say the same («Sola står opp kl. 08:32 …»): a figure is read at a glance, a sentence is read along. Each number is
  * said here and not again in the section; the chart's summary and table say the rest.
  */
-export function KeyFigures({ figures }: { figures: readonly KeyFigure[] }) {
+export function KeyFigures({ figures }: { /** The two to four numbers, in the order they are read; nothing is drawn without one. */ figures: readonly KeyFigure[] }) {
   if (figures.length === 0) return null;
   return (
     <div className="@container">

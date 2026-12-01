@@ -6,7 +6,7 @@ import { Text } from "./text"
  * never stands alone and colour is not used. A bar, never a round gauge. It is read as a meter (`role="meter"` with its value and range). Not for a task that is
  * waiting (`Skeleton`, or text) and not for several parts of a whole (`SummaryBar`).
  */
-export function Progress({ label, value, max = 100, valueText }: { label: string; value: number; max?: number; /** The value in words, as it is shown («93 % full», «12 av 40»). Without it the percentage is shown. */ valueText?: string }) {
+export function Progress({ label, value, max = 100, valueText }: { /** What is measured, above the bar and the meter's name («Lyttemål»). */ label: string; /** How far it has come, from 0 to `max`. */ value: number; /** The goal or the limit; 100 by default, so `value` is a percentage. */ max?: number; /** The value in words, as it is shown («93 % full», «12 av 40»). Without it the percentage is shown. */ valueText?: string }) {
   const clamped = Math.min(Math.max(value, 0), max)
   const percent = percentOf(value, max)
   const words = meterText(valueText, value, max, undefined)

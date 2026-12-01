@@ -49,13 +49,17 @@ export type ListMeta = string | number | ReactElement | ListLink | null | undefi
 
 /** A row's picture: the address, or the same picture in the widths its source offers (the browser takes the smallest that is sharp). */
 export interface ListPicture {
+  /** The picture's address; none, and the frame stands empty. */
   src?: string | null | undefined
+  /** The same picture in the widths its source offers, in place of `src` where there are several. */
   sources?: readonly PictureSource[] | undefined
 }
 
 /** One short word about the row beside its title («Utkast», «Feilet»): the words carry the meaning, the icon repeats it. */
 export interface ListBadge {
+  /** The word itself, which carries the meaning. */
   label: string
+  /** A symbol before the word that repeats it. */
   icon?: IconName
   /** `destructive` only for what stops something. */
   tone?: Tone
@@ -63,6 +67,7 @@ export interface ListBadge {
 
 /** One row of a `List`. The row says what it is; the list decides how it looks. */
 export interface ListRow {
+  /** What tells the row from the others in the list, never shown: the thing's id. */
   key: string
   /** What it is: always words. With `href` it is the row's link, and the whole row is its target. */
   title: string
@@ -116,8 +121,11 @@ export interface ListRow {
 
 /** What the columns are called for a screen reader, which hears them with every cell: «Navn», «Antall» and «Handling» by default. */
 export interface ListColumns {
+  /** The title's column, «Navn» by default. */
   name?: string
+  /** The value's column, «Antall» by default («Pris», «Temperatur»). */
   value?: string
+  /** The action's column, «Handling» by default. */
   action?: string
 }
 
@@ -192,6 +200,7 @@ type Lead = "picture" | "map" | "icon" | null
  * A table for a screen reader (the title is the row header, so what a row has is heard with its name); the layout is a grid.
  */
 export function List({ rows, kind, ranked = false, label, columns }: {
+  /** The rows, in the order they are read; nothing is drawn without one. */
   rows: readonly ListRow[]
   /** What kind of thing the list is of: every row has a picture in front, in that kind's shape. */
   kind?: PictureKind
@@ -199,6 +208,7 @@ export function List({ rows, kind, ranked = false, label, columns }: {
   ranked?: boolean
   /** What the list is, for a screen reader (a caption): «Toppartister». */
   label?: string
+  /** The columns' names for a screen reader, where the defaults do not say what they hold. */
   columns?: ListColumns
 }) {
   if (rows.length === 0) return null

@@ -4,7 +4,9 @@ import type { LinkTo, Tone } from "../lib/vocabulary"
 
 /** One count: `href` is the page that lists them (a count is a link to what it counts), `label` what is counted, in the plural (`blokkert`, `venter på din review`). */
 export interface SummaryItem extends LinkTo {
+  /** What tells the count from the others in the bar. */
   key: string
+  /** How many there are, shown before `label`. */
   count: number
   icon: IconName
   /** `destructive` for what stops something and is for you to fix. */
@@ -19,7 +21,7 @@ const TONES: Record<Exclude<Tone, "muted">, string> = { default: "", destructive
  * requests»), never all of a page's counts gathered at the top: the reader meets the counts where they read the detail. Leave out
  * the counts that are zero. Each count is a pill 2.25rem high whose target reaches 0.25rem above and below it (2.75rem), half the gap between lines.
  */
-export function SummaryBar({ label, items }: { label: string; items: readonly SummaryItem[] }) {
+export function SummaryBar({ label, items }: { /** What the counts are of, for a screen reader: the name of the `<nav>`. */ label: string; /** The counts, in the order they matter, without the ones that are zero; none draws nothing. */ items: readonly SummaryItem[] }) {
   if (items.length === 0) return null
   return (
     <nav aria-label={label}>

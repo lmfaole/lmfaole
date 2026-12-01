@@ -7,7 +7,7 @@ import { Button } from "./ui/button"
  * how many results there were («5 treff») and use an `EmptyState` for none. The button is as tall as the input (2.25rem), and the label above
  * puts the cursor in the input. `value` is the search that was sent, so it stays in the input on the page of results.
  */
-export function SearchField({ label, action, value = "", name = "q" }: { label: string; action: string; value?: string; name?: string }) {
+export function SearchField({ label, action, value = "", name = "q" }: { /** What is searched, above the input («Søk i episodene»). */ label: string; /** The page the search is sent to, the list's own. */ action: string; /** The search that was sent, kept in the input on the page of results. */ value?: string; /** The query's name in the address, `q` by default. */ name?: string }) {
   return (
     <form role="search" method="get" action={action} className="grid gap-1">
       <label htmlFor={name} className="text-sm font-medium">

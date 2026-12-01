@@ -4,6 +4,7 @@ import { ActionLink } from "./internal/action"
 interface ErrorPageProps {
   /** The HTTP-style status the page stands for, shown large: 404, 500, 403. */
   status: number
+  /** What went wrong, in a few words: the page's heading («Fant ikke siden»). */
   title: string
   /** A sentence or two on what happened and what helps. */
   description: string

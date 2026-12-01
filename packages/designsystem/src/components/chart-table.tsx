@@ -7,7 +7,15 @@ import { Disclosure } from "./disclosure"
  * is for a pointer, so the numbers are there for a screen reader and for a reader who has no pointer (a phone). Always there under every
  * chart; the W3C asks that the long description is for everyone.
  */
-export function ChartTable({ caption, columns, rows }: { caption: string; columns: readonly string[]; rows: readonly ChartRow[] }) {
+export function ChartTable({
+  caption,
+  columns,
+  rows,
+}: {
+  /** What the table holds, for a screen reader: usually the chart's name. */ caption: string
+  /** The column headings, the category's first. */ columns: readonly string[]
+  /** One row per category: its name, then its values in the order of `columns`. */ rows: readonly ChartRow[]
+}) {
   return (
     <Disclosure summary="Vis tallene">
       <table className="w-full border-collapse text-left text-sm tabular-nums">

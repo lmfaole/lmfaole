@@ -22,7 +22,18 @@ const SIZES = { sm: "gap-0.5 rounded-sm px-1 text-xs", md: "gap-1 rounded-md px-
  * blue, T-bane orange, train green, boat teal). The symbol tells the kind apart without the colour, and a screen reader hears «Buss 31».
  * The text on each colour keeps 4.5:1 in both themes (tokens `--transit-*`, a test). Used by `DepartureBoard`; on its own beside a trip.
  */
-export function LineBadge({ line, mode, size = "md" }: { line: string; mode: TransitMode; size?: keyof typeof SIZES }) {
+export function LineBadge({
+  line,
+  mode,
+  size = "md",
+}: {
+  /** The line's code as the operator writes it (`31`, `L2`); empty for a line without one. */
+  line: string
+  /** The kind of transport, which sets the symbol, the colour and the word a screen reader hears. */
+  mode: TransitMode
+  /** `sm` inside a line of text, `md` on its own. */
+  size?: keyof typeof SIZES
+}) {
   return (
     <span className={`inline-flex shrink-0 items-center font-semibold leading-tight tabular-nums whitespace-nowrap ${SIZES[size]} ${COLOURS[mode]}`}>
       <Icon name={ICON[mode]} size="sm" />

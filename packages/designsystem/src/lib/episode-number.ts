@@ -5,7 +5,9 @@
 
 /** What the feed says of an episode's place: its season, its number and its type. Any of them may be missing. */
 export interface EpisodeNumber {
+  /** The season it is in («S2»); left out where the feed has none. */
   season?: number | null | undefined
+  /** Its number in the season, or in the podcast where there are no seasons («E14»). */
   number?: number | null | undefined
   /** `full` (the feed's default) is an ordinary episode and has no word. */
   type?: "full" | "trailer" | "bonus" | null | undefined

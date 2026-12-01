@@ -16,7 +16,7 @@ export type Crumb = Omit<LinkTo, "icon">
  * whole trail. It is plain links, so it works without a script. The way back is 2.75rem tall and reaches past its words (a thumb's target
  * without a larger look), and each crumb of the trail is the 2.5rem height of the trail.
  */
-export function Breadcrumbs({ items }: { items: readonly Crumb[] }) {
+export function Breadcrumbs({ items }: { /** The trail from the top, the group first and the page the reader is on last; fewer than two, and nothing is drawn. */ items: readonly Crumb[] }) {
   if (items.length < 2) return null
   const parent = items[items.length - 2]
   return (

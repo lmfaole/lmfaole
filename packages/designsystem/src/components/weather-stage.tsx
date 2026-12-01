@@ -10,7 +10,7 @@ import { WeatherParticles } from "./weather-particles"
  * By default it is a `Stage`, a rounded surface the weather's own content stands on. With `page` it is the ground of the whole page, fixed behind everything and weaker, so the page's text, muted text too, keeps 4.5:1
  * (a test measures it on every weather). Where WebGL is not there it is the plain ground. Decoration, hidden from assistive technology.
  */
-export function WeatherStage({ symbol, page = false, children }: { /** Yr's `symbol_code` for the weather shown: `clearsky_day`, `rain`, `heavysnow`. */ symbol: string; /** The ground of the whole page, behind everything, instead of a surface of its own. */ page?: boolean; children: ReactNode }) {
+export function WeatherStage({ symbol, page = false, children }: { /** Yr's `symbol_code` for the weather shown: `clearsky_day`, `rain`, `heavysnow`. */ symbol: string; /** The ground of the whole page, behind everything, instead of a surface of its own. */ page?: boolean; /** What stands on the weather: the stage's content, or with `page` the whole page. */ children: ReactNode }) {
   const palette = weatherPalette(symbol)
   // What is drawn on the weather in its colours: `--weather-accent` is this weather's, `--weather-rain` is always the rain's, for what falls.
   const colours: CSSProperties & Record<`--${string}`, string> = { "--weather-accent": weatherAccent(symbol), "--chart-accent": weatherAccent(symbol), "--weather-rain": weatherAccent("rain") }

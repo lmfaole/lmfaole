@@ -6,8 +6,11 @@ import type { IconName } from "./icons"
 export type TimelineTone = "neutral" | "accent" | "success" | "warning" | "danger"
 
 export interface TimelineActor {
+  /** Who did it, as their name is shown. */
   name: string
+  /** Their picture, on the rail beside a comment. */
   avatar?: string
+  /** Their page: the name links to it. */
   href?: string
 }
 
@@ -18,9 +21,11 @@ export interface TimelineEvent {
   at: string
   /** `comment`: the full item, with its body in a bordered box. `event`: one condensed line on the rail. */
   kind: "comment" | "event"
+  /** What kind of thing happened, on the node. */
   icon: IconName
   /** Colours the node; never the only cue. */
   tone?: TimelineTone
+  /** Who did it, named before the `summary`. */
   actor?: TimelineActor
   /** The short action after the actor: «godkjente», «la til etiketten bug», «spilte». */
   summary: string
@@ -45,17 +50,22 @@ export interface StateStep {
   label: string
   /** When it was reached (ISO); none, and it has not been. */
   at?: string
+  /** Where the thing is with it, in the marker's shape and in words: behind, here, ahead, failed or skipped. */
   state: "done" | "current" | "upcoming" | "failed" | "skipped"
+  /** What the step is, beside its label, where the steps beside it have one. */
   icon?: IconName
 }
 
 export interface DurationSpan {
+  /** What tells the span from the others. */
   key: string
   /** «Venter på review», «Endringer etterspurt». */
   label: string
+  /** When it began (ISO). */
   start: string
   /** None: it goes on until now. */
   end?: string
+  /** Colours the bar; never the only cue. */
   tone?: TimelineTone
   /** A lane: spans with the same row share it. None, and the span has a lane of its own, named by its label. */
   row?: string

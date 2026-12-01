@@ -3,15 +3,21 @@ import { readSymbol } from "./weather-mood.ts"
 
 /** One hour of a forecast: when it starts (ISO), the temperature then (°C), the precipitation in the hour (mm) and Yr's `symbol_code` for it. */
 export interface MeteogramHour {
+  /** When the hour starts (ISO). */
   time: string
+  /** The temperature then, in °C: the line. */
   temperature: number
+  /** The precipitation in the hour, in mm: the bar. */
   precipitation: number
+  /** Yr's `symbol_code` for the hour («partlycloudy_night»): the weather symbol over it. */
   symbol?: string
 }
 
 /** A span without the sun, from a sunset to the sunrise after it (ISO); it may start before the hours or end after them. */
 export interface MeteogramDark {
+  /** The sunset it starts with (ISO). */
   from: string
+  /** The sunrise it ends with (ISO). */
   to: string
 }
 

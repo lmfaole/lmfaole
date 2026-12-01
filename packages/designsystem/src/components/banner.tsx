@@ -12,7 +12,15 @@ import { Notice } from "./internal/notice"
  * server saved it and sent the reader back (`?lagret=1`), under the page's title. A banner is never a failure: what could not be fetched is
  * an `ErrorMessage`, and being offline is the `ConnectionBanner`.
  */
-export function Banner({ tone = "info", title, children }: { tone?: "success" | "info"; title: string; children?: ReactNode }) {
+export function Banner({
+  tone = "info",
+  title,
+  children,
+}: {
+  /** `success` for what the reader did that has worked, `info` (the default) for a notice that holds for the page. */ tone?: "success" | "info"
+  /** What the message is, first: for `success` the deed in the past tense, «Lagret». */ title: string
+  /** A sentence or two under the title, where the title alone does not say it. */ children?: ReactNode
+}) {
   return (
     <div role="status">
       <Notice icon={tone} title={title}>

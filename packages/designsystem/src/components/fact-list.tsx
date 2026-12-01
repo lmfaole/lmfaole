@@ -9,7 +9,11 @@ import { valuesOf, type FactValue } from "../lib/fact-values"
  * Terms without a value are left out, and so is the list when none is left. On the page of one thing it is the facts of its rail
  * (`DetailLayout facts`), never under a title of its own; in a section it holds a summary of numbers.
  */
-export function FactList({ facts }: { facts: readonly (readonly [string, FactValue<ReactNode>])[] }) {
+export function FactList({
+  facts,
+}: {
+  /** The terms in order, each with one value or several; one with no value is left out. */ facts: readonly (readonly [string, FactValue<ReactNode>])[]
+}) {
   const shown = facts.map(([label, value]) => [label, valuesOf(value)] as const).filter(([, values]) => values.length > 0)
   if (shown.length === 0) return null
   return (

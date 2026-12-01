@@ -2,8 +2,11 @@ import { formatClock, formatDay } from "./meteogram.ts"
 
 /** Three hours of the Kp index (0–9): when they start (ISO), the index, and whether it was measured (`true`) or is forecast. */
 export interface AuroraChartSlot {
+  /** When the three hours start (ISO). */
   time: string
+  /** The Kp index in them, 0 to 9: the height of the bar. */
   kp: number
+  /** Measured, not forecast: the table says «Målt» where it would say «Varslet». */
   observed?: boolean
   /** The cloud cover in the three hours (0–100 %), where the app has it; said in the table. */
   clouds?: number | null

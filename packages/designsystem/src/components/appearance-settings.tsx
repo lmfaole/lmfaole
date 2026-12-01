@@ -30,17 +30,17 @@ const TILT_OPTIONS: readonly ChoiceOption[] = [
 ]
 
 /** The theme as a choice of three pictures, «Tema» (`name="theme"`): for a first-run step. On a settings page it is part of `AppearanceSettings`. */
-export function ThemeChoice({ value }: { value: Theme }) {
+export function ThemeChoice({ value }: { /** The theme chosen now, the picture that is ticked. */ value: Theme }) {
   return <ChoiceFieldset name="theme" legend="Tema" value={value} options={THEME_OPTIONS} />
 }
 
 /** The effects, live and flat, «Effekter» (`name="effects"`): for a first-run step. On a settings page it is part of `AppearanceSettings`. */
-export function EffectsChoice({ value }: { value: OnOff }) {
+export function EffectsChoice({ value }: { /** Whether the effects are on now, the picture that is ticked. */ value: OnOff }) {
   return <ChoiceFieldset name="effects" legend="Effekter" value={value} options={EFFECTS_OPTIONS} />
 }
 
 /** The light, following the phone or still, «Lyset» (`name="tilt"`): for a first-run step. On a settings page it is part of `AppearanceSettings`. */
-export function TiltChoice({ value }: { value: OnOff }) {
+export function TiltChoice({ value }: { /** Whether the light follows the phone now, the picture that is ticked. */ value: OnOff }) {
   return <ChoiceFieldset name="tilt" legend="Lyset" value={value} options={TILT_OPTIONS} />
 }
 
@@ -51,7 +51,7 @@ export function TiltChoice({ value }: { value: OnOff }) {
  * vibration is kept in the browser and sends nothing. Works without JavaScript; the live pictures and the tilt's question to the
  * phone need it (in Astro: `client:visible`).
  */
-export function AppearanceSettings({ prefs, action, back }: { prefs: Pick<Prefs, "theme" | "effects" | "tilt">; action: string; back: string }) {
+export function AppearanceSettings({ prefs, action, back }: { /** What is chosen now (the `prefs` cookie, `parsePrefs`): the choices ticked when the page is drawn. */ prefs: Pick<Prefs, "theme" | "effects" | "tilt">; /** The app's settings endpoint the form posts to. */ action: string; /** The page to come back to after «Lagre», sent as the `back` field. */ back: string }) {
   return (
     <form method="post" action={action} className="grid gap-8">
       <input type="hidden" name="back" value={back} />

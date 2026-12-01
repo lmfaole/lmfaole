@@ -9,6 +9,7 @@ export interface TranscriptCue {
   start: number
   /** When it ends, in seconds. */
   end: number
+  /** What is said, as a line of the transcript. */
   text: string
   /** Who says it («Anne Lindmo»), where the transcript names the speaker. */
   speaker?: string

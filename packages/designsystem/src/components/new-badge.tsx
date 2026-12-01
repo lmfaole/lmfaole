@@ -6,7 +6,15 @@ import { isNew } from "../lib/onboarding"
  * for `Time`, so the server and the browser agree. Nothing is drawn when it is no longer new. Once the reader has seen it (the `seen`
  * cookie, read with `isSeen`; a `MarkSeen` on the new page records it), leave the badge out.
  */
-export function NewBadge({ until, now }: { until: string; now: string }) {
+export function NewBadge({
+  until,
+  now,
+}: {
+  /** The moment it stops being new (an ISO time). */
+  until: string
+  /** The time it is now, given by the page so the server and the browser agree. */
+  now: string
+}) {
   if (!isNew(until, now)) return null
   return (
     <Badge icon="new" tone="default">

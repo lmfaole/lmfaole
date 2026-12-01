@@ -2,7 +2,9 @@ import { useId, type ReactNode } from "react"
 
 /** A section of the page: the `id` of its `h2` and its title. */
 export interface ContentsItem {
+  /** The `id` of the section's `h2`, which the link goes to. */
   id: string
+  /** The section's title, as its heading says it. */
   label: string
 }
 

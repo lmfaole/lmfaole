@@ -12,8 +12,8 @@ export type { PictureSource } from "../lib/picture-sources"
 
 /** One thing in a `MediaGallery`: a picture (a screenshot), or a video (a trailer) with its still. `label` is what it shows, in words. */
 export type MediaItem =
-  | { kind: "picture"; key: string; /** The full picture. */ src: string; /** The same picture in the widths its source offers (a small one for the thumbnail). */ sources?: readonly PictureSource[]; label: string }
-  | { kind: "video"; key: string; /** The video (MP4 or WebM). */ src: string; /** Its still, shown before it plays and as the thumbnail. */ poster: string; label: string }
+  | { /** A picture. */ kind: "picture"; /** What tells it from the others, never shown. */ key: string; /** The full picture. */ src: string; /** The same picture in the widths its source offers (a small one for the thumbnail). */ sources?: readonly PictureSource[]; /** What it shows, its alt text. */ label: string }
+  | { /** A video, played only when asked. */ kind: "video"; /** What tells it from the others, never shown. */ key: string; /** The video (MP4 or WebM). */ src: string; /** Its still, shown before it plays and as the thumbnail. */ poster: string; /** What it shows, the name of its thumbnail and its player. */ label: string }
 
 /** How many are shown before «Se alle». */
 const FIRST = 6
@@ -29,6 +29,7 @@ const thumbOf = (item: MediaItem): { src: string; set: { srcSet: string; sizes: 
  * load lazily; nothing moves under reduced motion. Nothing is drawn for no items.
  */
 export function MediaGallery({ items, label = "Bilder og videoer" }: {
+  /** The pictures and videos, in the order they are stepped through; nothing is drawn without one. */
   items: readonly MediaItem[]
   /** What the set is, the dialog's title for a screen reader: «Bilder og videoer» by default. */
   label?: string

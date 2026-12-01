@@ -4,7 +4,18 @@ import { CommandButton } from "./internal/command-button"
 import { Overlay } from "./overlay"
 
 /** A picture that opens larger in a dialog on a tap; `children` is the picture as it sits on the page. */
-export function ImageLightbox({ src, name, children }: { src: string; name: string; children: ReactNode }) {
+export function ImageLightbox({
+  src,
+  name,
+  children,
+}: {
+  /** The larger picture the dialog shows. */
+  src: string
+  /** What the picture is of: its alt text, the dialog's name and the button's «Vis … større». */
+  name: string
+  /** The picture as it sits on the page, the button that opens the dialog. */
+  children: ReactNode
+}) {
   const id = `image-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`
   return (
     <>

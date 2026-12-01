@@ -13,6 +13,7 @@ export type { TimelineActor, TimelineEvent, TimelineTone } from "../lib/timeline
 export interface TimelineProps {
   /** What the history is, for a screen reader: the name of the list («Historikk for pull request 42»). */
   label: string
+  /** What happened, in any order: they are sorted newest first, grouped by day and folded in runs. */
   events: readonly TimelineEvent[]
   /** The time now (ISO), from the server: times are told relative to it, and the component never reads the clock. */
   now: string

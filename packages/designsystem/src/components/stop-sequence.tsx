@@ -4,18 +4,22 @@ import { Icon } from "./icon"
 
 /** One stop on a trip: its name, when the trip is there (ISO, in real time where known), and its page. */
 export interface RouteStop {
+  /** What tells the stop from the others on the trip (a stop can be called twice on a loop). */
   key: string
+  /** The stop's name, as on the sign. */
   name: string
   /** When the trip leaves the stop (at the last stop: arrives), in real time where known. */
   expected: string
   /** The timetable's time, for a delay. */
   aimed?: string
+  /** The trip does not call here: the name and time are struck and «Innstilt» stands in place of the delay. */
   cancelled?: boolean
   /** The stop's own page: the whole row is its target. */
   href?: string
 }
 
 export interface StopSequenceProps {
+  /** Every stop on the trip, in the order it calls; none draws nothing. */
   stops: readonly RouteStop[]
   /** The index of the stop the trip is seen from («herfra»); the stops before it are folded away. */
   current: number

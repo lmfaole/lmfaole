@@ -39,7 +39,7 @@ const TURN_MS = 12_000
  * than five seconds can be paused (WCAG 2.2.2). Under `prefers-reduced-motion` it does not turn and there is nothing to press. Decorative: say «playing now» in words beside it.
  * At the size of a row (2.5rem) its target reaches 0.125rem past its edge all round (2.75rem, a thumb's), into the room the row keeps around its picture; the disc looks the same.
  */
-export function Disc({ src, sources, size = "row" }: { src: string | null | undefined; sources?: readonly PictureSource[]; size?: Size }) {
+export function Disc({ src, sources, size = "row" }: { /** The cover of what plays; none, and the disc is the muted ground alone. */ src: string | null | undefined; /** The same cover in the widths its source offers, so the browser takes the smallest that is sharp. */ sources?: readonly PictureSource[]; /** `row` (the default) in a row, at 2.5rem; `hero` and `feature` as the page's main picture, lit on its frame; `fill` as wide as its cell. */ size?: Size }) {
   const drawn = DRAWN.square[size]
   const set = srcSetOf(sources, drawn)
   const shown = src ?? (sources === undefined ? undefined : fallbackOf(sources, drawn)?.src)

@@ -7,6 +7,7 @@ import { StatusLine } from "./status-line"
 import { Text } from "./text"
 
 export interface DepartureListProps {
+  /** Every coming departure from the stop, in any order: the list puts them in the order they leave. */
   departures: readonly BoardDeparture[]
   /** The time now (ISO), from the server, as for `DepartureBoard`. */
   now: string

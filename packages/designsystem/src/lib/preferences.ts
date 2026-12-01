@@ -10,8 +10,11 @@ export type Theme = "system" | "light" | "dark"
 export type OnOff = "on" | "off"
 
 export type Prefs = {
+  /** Light, dark or the device's own; `system` by default. */
   theme: Theme
+  /** The moving grounds and effects; `on` by default. */
   effects: OnOff
+  /** Whether a ground follows the device's tilt; `off` by default. */
   tilt: OnOff
   /** The front page's sections, in order; absent is all of them. */
   sections?: string[]

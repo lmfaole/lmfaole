@@ -68,6 +68,6 @@ export const PROSE = {
 }
 
 /** The text of a guide: the elements of `PROSE` with the room between them. Give it the rendered MDX, nothing else. */
-export function Prose({ children }: { children?: ReactNode }) {
+export function Prose({ children }: { /** The guide's rendered MDX. */ children?: ReactNode }) {
   return <div className="grid min-w-0 gap-4 leading-relaxed">{children}</div>
 }

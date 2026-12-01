@@ -7,7 +7,13 @@ import type { ReactNode } from "react"
  * Where the browser can animate to `height: auto`, it opens and closes on the motion tokens (`motion.css`). The whole line of the summary is the
  * target, the width of the column and 2.5rem tall (its padding reaches into the space around it, so the layout is as before).
  */
-export function Disclosure({ summary, children }: { summary: string; children: ReactNode }) {
+export function Disclosure({
+  summary,
+  children,
+}: {
+  /** The one line shown at rest, that opens it: «Vis tallene». */ summary: string
+  /** What is kept behind it. */ children: ReactNode
+}) {
   return (
     <details data-motion="disclosure" className="text-sm">
       <summary className="focus-visible:ring-ring -my-1.5 cursor-pointer rounded-md py-2.5 focus-visible:ring-2 focus-visible:outline-none">{summary}</summary>

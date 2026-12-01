@@ -1,6 +1,8 @@
 /** A place on the earth, in degrees (WGS 84). */
 export interface LatLon {
+  /** Its latitude, degrees north (south is negative). */
   lat: number
+  /** Its longitude, degrees east (west is negative). */
   lon: number
 }
 

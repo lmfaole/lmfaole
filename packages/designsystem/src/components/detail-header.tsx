@@ -23,7 +23,9 @@ export type { Presence } from "../lib/games";
 
 /** A wide picture of the thing's world across the top of the head (a game's hero art): the address, or the widths its source offers. */
 export interface DetailBackdrop {
+  /** The picture's address. */
   src?: string | null;
+  /** The same picture in the widths its source offers, where there is no `src`. */
   sources?: readonly PictureSource[];
 }
 
@@ -100,15 +102,15 @@ export function DetailHeader({
   /** What kind of thing it is: its picture takes that kind's shape (`PictureKind`). */ kind: PictureKind;
   /** What it is, in words above the name: «Artist», «Album», «Film · 1995», «Din nest mest spilte artist». */ label: string;
   /** Its name: the page's `<h1>`. */ title: string;
-  picture?: string | null;
-  sources?: readonly PictureSource[];
+  /** The thing's main picture (a cover, a poster, a portrait), whose colours are also the stage's ground. */ picture?: string | null;
+  /** The same picture in the widths its source offers, so the browser takes the smallest that is sharp. */ sources?: readonly PictureSource[];
   /** An album (a square kind): its cover as a sleeve in 3D with a record pulled half out (`AlbumSleeve`), under the light. A film or a game (a poster kind): its poster in a DVD case with the disc half out. For a picture the app may alter (Last.fm's, TMDB's), never Spotify's. */ sleeve?: boolean;
   /** What the `sleeve` holds. A square's: `record` (a sleeve with a record), or `cd` (a jewel case with a CD, for an album whose edition is a CD). A poster's is a DVD, or a game's case with what it holds: `cartridge` (a handheld's game card), or an old console's (`nes`, `snes`, `n64`, `gameboy`, `gba`, `genesis`, `psx`). */ disc?: "record" | "cd" | GameCase;
   /** Two or three numbers that say most about the thing, large under the name (`DetailFigure`). */ figures?: readonly DetailFigure[];
   /** An episode's place in its podcast: «S2 E14» after `label`, and «Trailer» or «Bonus» beside it. */ episode?: EpisodeNumber;
   /** A wide picture of the thing's world across the top of the head, edge to edge (a game's hero art, Steam's `library_hero`): decoration, faded into the stage, with nothing on it. */ backdrop?: DetailBackdrop;
   /** Where a person is now, under the name (a Steam profile): «Spiller Hades II» with a live dot, «På nett», «Borte», «Frakoblet» (`presenceOf`). */ presence?: Presence;
-  children?: ReactNode;
+  /** What belongs to the head, under the name: by whom, an attribution. */ children?: ReactNode;
 }) {
   const typeWord = episode === undefined ? null : episodeTypeWord(episode.type);
   const name = (

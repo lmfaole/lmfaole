@@ -11,9 +11,11 @@ import { Button } from "./ui/button"
 export type FirstRunStep = {
   /** Names the step: its anchor (`#<id>-<step>`), what `initialStep` and the server's `validate` say. */
   id: string
+  /** The step's heading, large at the top. */
   title: string
   /** A sentence or two on what the step is for. */
   description?: string
+  /** A symbol large over the title; on the first step the app's mark takes its place when there is a `glyph`. */
   icon?: IconName
   /** The step's fields: the native ones (`TextField`, `ChoiceCards`, `CheckboxList`, `ListField`) and the choices of looks (`ThemeChoice`, `EffectsChoice`, `TiltChoice`). */
   content?: ReactNode
@@ -29,7 +31,7 @@ export type FirstRunStep = {
  * plays its gesture once (`reveal`): the first meeting with the app is where its mark is learned (guide «Brand»). When «Ferdig» sends the form, the
  * enhancer shows `FirstRunFinish` while the next page loads: the check drawn, then the mark's gesture, under a second, never in the way of the page.
  */
-export function FirstRun({ id = "first-run", open, title, glyph, action, back, steps, initialStep, finishLabel = "Alt er klart", validateUrl }: { id?: string; open: boolean; title: string; /** The app's glyph, its mark before the title. */ glyph?: AppGlyph; action: string; back: string; steps: readonly FirstRunStep[]; initialStep?: string; /** Said as the form is sent from «Ferdig», over the check. */ finishLabel?: string; validateUrl?: string }) {
+export function FirstRun({ id = "first-run", open, title, glyph, action, back, steps, initialStep, finishLabel = "Alt er klart", validateUrl }: { /** Names the dialog for `FirstRunEnhancer`, and starts each step's anchor (`#<id>-<step>`). */ id?: string; /** Drawn open, on the first visit (the `seen` cookie lacks it). */ open: boolean; /** What the introduction is, over every step: «Velkommen til Musikk». */ title: string; /** The app's glyph, its mark before the title. */ glyph?: AppGlyph; /** The endpoint the one form posts to at the end. */ action: string; /** The page to go to when it is done, sent as the `back` field. */ back: string; /** The steps, in order. */ steps: readonly FirstRunStep[]; /** The `id` of the step it opens on, after the server found an error there; the first by default. */ initialStep?: string; /** Said as the form is sent from «Ferdig», over the check. */ finishLabel?: string; /** The endpoint each step is checked by before the next, with JavaScript. */ validateUrl?: string }) {
   const titleId = `${id}-title`
   return (
     <dialog id={id} open={open} closedby="none" aria-labelledby={titleId} data-first-run="" data-initial-step={initialStep} data-validate-url={validateUrl}>
@@ -132,7 +134,7 @@ export function FirstRun({ id = "first-run", open, title, glyph, action, back, s
  * in the brand's colour (`motion-draw`), then the app's mark plays its gesture (`AppMark reveal`), the whole under a second. It never holds the
  * page back: the form is already on its way. Once, at the end of the first run, never for a routine save. Under reduced motion it stands still.
  */
-export function FirstRunFinish({ glyph, label }: { glyph?: AppGlyph; /** What is said over the check: «Alt er klart». */ label: string }) {
+export function FirstRunFinish({ glyph, label }: { /** The app's glyph, whose mark plays its gesture after the check. */ glyph?: AppGlyph; /** What is said over the check: «Alt er klart». */ label: string }) {
   return (
     <div className="grid justify-items-center gap-5 text-center [--motion-mark-delay:calc(var(--motion-duration-celebrate)/3)]">
       <span className="relative">

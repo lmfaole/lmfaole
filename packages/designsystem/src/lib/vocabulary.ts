@@ -14,7 +14,9 @@ export type Tone = "default" | "muted" | "destructive"
 
 /** Where a link or a button that goes somewhere goes: its target and what it says, in full («Se alle pull requests»). */
 export interface LinkTo {
+  /** Where it goes. */
   href: string
+  /** What it says, in full: the words a screen reader hears, never «Les mer» on its own. */
   label: string
   /** Its icon, where the links beside it have one. */
   icon?: IconName
@@ -25,13 +27,18 @@ export interface LinkTo {
  * Only a client component (an island) has one, since a handler cannot cross from the server; on the server an action is a `LinkTo`.
  */
 export interface ActionTo {
+  /** What it does, in full, as its words. */
   label: string
+  /** Its icon, where the actions beside it have one. */
   icon?: IconName
+  /** What it does when it is chosen. */
   onSelect: () => void
 }
 
 /** Where words or data come from, named and linked where it has an address: `{ label: "Wikipedia", href }`. Drawn as «Tekst fra …». */
 export interface Source {
+  /** Its name («Wikipedia»), after «Tekst fra». */
   label: string
+  /** Its address: the name links to it. */
   href?: string
 }
