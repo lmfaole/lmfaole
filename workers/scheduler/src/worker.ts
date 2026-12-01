@@ -6,15 +6,30 @@ import { JOBS, type Binding } from "./jobs.ts"
 
 /** A service binding: calling `scheduled` runs that Worker's own `scheduled(controller, env, ctx)` as a new invocation. */
 export interface Scheduled {
-  scheduled(controller: { cron: string; scheduledTime: number }): Promise<unknown>
+  scheduled(controller: { readonly cron: string; readonly scheduledTime: number }): Promise<unknown>
 }
 
-export type Env = Record<Binding, Scheduled>
+export type Env = Readonly<Record<Binding, Scheduled>>
 
-export async function tick(env: Env, scheduledTime: number, log: (message: string) => void = console.log): Promise<void> {
+/** A job that failed, and why. */
+interface Failure {
+  readonly job: Binding
+  readonly error: unknown
+}
+
+/** One job's run: nothing when it ran, its failure when it threw. */
+async function run(env: Env, job: (typeof JOBS)[number], scheduledTime: number): Promise<Failure | undefined> {
+  try {
+    await env[job.binding].scheduled({ cron: job.cron, scheduledTime })
+    return undefined
+  } catch (error) {
+    return { job: job.binding, error }
+  }
+}
+
+export async function tick(env: Env, scheduledTime: number, log: (message: string) => void = console.info): Promise<void> {
   const due = JOBS.filter((job) => matches(job.cron, new Date(scheduledTime)))
-  const results = await Promise.allSettled(due.map((job) => env[job.binding].scheduled({ cron: job.cron, scheduledTime })))
-  const failed = results.flatMap((result, i) => (result.status === "rejected" ? [{ job: due[i]!.binding, error: result.reason as unknown }] : []))
+  const failed = (await Promise.all(due.map((job) => run(env, job, scheduledTime)))).filter((failure) => failure !== undefined)
   log(JSON.stringify({ ran: due.map((job) => job.binding), failed: failed.map((f) => f.job) }))
   for (const { job, error } of failed) console.error(job, error)
   if (failed.length > 0)
@@ -25,7 +40,7 @@ export async function tick(env: Env, scheduledTime: number, log: (message: strin
 }
 
 export default {
-  async scheduled(controller: { scheduledTime: number }, env: Env): Promise<void> {
+  async scheduled(controller: { readonly scheduledTime: number }, env: Env): Promise<void> {
     await tick(env, controller.scheduledTime)
   },
 }

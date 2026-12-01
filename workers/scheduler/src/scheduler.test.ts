@@ -5,12 +5,12 @@ import { tick, type Env } from "./worker.ts"
 // What a tick does with the jobs that are due; what the jobs are is src/jobs.test.ts.
 const at = (iso: string) => new Date(`${iso}Z`)
 
-function env(fail: string[] = []) {
+function env(fail: readonly string[] = []) {
   const calls: { binding: string; cron: string; scheduledTime: number }[] = []
   const binding = (name: string) => ({
-    scheduled: async (controller: { cron: string; scheduledTime: number }) => {
+    scheduled: (controller: { readonly cron: string; readonly scheduledTime: number }) => {
       calls.push({ binding: name, ...controller })
-      if (fail.includes(name)) throw new Error(`${name} broke`)
+      return fail.includes(name) ? Promise.reject(new Error(`${name} broke`)) : Promise.resolve()
     },
   })
   return {
@@ -45,7 +45,7 @@ test("one failing job does not stop the others, but fails the run", async () => 
   const { calls, env: bindings } = env(["ACTIVITY"])
   await assert.rejects(
     tick(bindings, at("2026-11-25T09:00").getTime(), () => {}),
-    /failed: ACTIVITY/,
+    /failed: ACTIVITY/u,
   )
   assert.deepEqual(
     calls.map((c) => c.binding),

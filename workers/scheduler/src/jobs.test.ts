@@ -6,13 +6,14 @@ import { test } from "node:test"
 
 import { parseJsonc } from "@lmfaole/worker/conventions"
 import { matches } from "@lmfaole/worker/cron"
+import { at, list, text } from "@lmfaole/worker/json"
 
 import { JOBS } from "./jobs.ts"
 
-const wrangler = parseJsonc(readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8")) as {
-  services: { binding: string }[]
-  triggers: { crons: string[] }
-}
+const wrangler = parseJsonc(readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8"))
+const services = list(at(wrangler, "services")).map((service) => text(at(service, "binding")))
+const crons = list(at(wrangler, "triggers", "crons")).map((cron) => text(cron))
+const byText = (a: string | undefined, b: string | undefined): number => (a ?? "").localeCompare(b ?? "")
 const WEEK = Date.UTC(2026, 10, 23)
 
 test("every job runs as often as its cron says on the quarter-hour ticks", () => {
@@ -26,16 +27,17 @@ test("every job runs as often as its cron says on the quarter-hour ticks", () =>
 test("every job is a binding of its own, and the scheduler's wrangler.jsonc binds exactly these", () => {
   const bindings = JOBS.map((job) => job.binding)
   assert.equal(new Set(bindings).size, bindings.length)
-  assert.deepEqual(wrangler.services.map((service) => service.binding).toSorted(), bindings.toSorted())
+  assert.deepEqual(services.toSorted(byText), bindings.toSorted(byText))
 })
 
 test("every cron is valid and falls only on the trigger's ticks, so no due minute is missed", () => {
-  assert.deepEqual(wrangler.triggers.crons, ["*/15 * * * *"])
-  const [trigger] = wrangler.triggers.crons
+  assert.deepEqual(crons, ["*/15 * * * *"])
+  const [trigger] = crons
+  assert.ok(trigger !== undefined)
   for (const job of JOBS) {
     // A minute-by-minute week: `matches` throws on an expression that is not valid.
     for (let t = WEEK; t < WEEK + 7 * 86_400_000; t += 60_000) {
-      if (matches(job.cron, new Date(t))) assert.ok(matches(trigger!, new Date(t)), `${job.binding} at ${new Date(t).toISOString()}`)
+      if (matches(job.cron, new Date(t))) assert.ok(matches(trigger, new Date(t)), `${job.binding} at ${new Date(t).toISOString()}`)
     }
   }
 })
