@@ -1,6 +1,6 @@
 {
   "name": "@lmfaole/designsystem",
-  "version": "9.3.1",
+  "version": "10.1.0",
   "private": true,
   "type": "module",
   "description": "The design system: the theme (tokens, fonts, motion), the building blocks a page is put together from, and the components built on them. React and Tailwind, shipped as source.",
@@ -11,6 +11,7 @@
     "test": "node --test \"src/**/*.test.ts\" \"scripts/**/*.test.mjs\"",
     "icons": "node scripts/generate-icons.mjs",
     "use-cases": "node scripts/use-cases.mjs",
+    "manifest": "node scripts/manifest.mjs",
     "verify": "npm run -s typecheck && npm run -s lint && npm test",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static/design",

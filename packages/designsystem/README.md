@@ -163,9 +163,16 @@ repository does (`scripts/design-tokens.ts` there).
 npm install
 npm run hooks       # once per clone, at the repository's root: the visual test before every push that changes what is drawn
 npm run verify      # typecheck, lint and the tests
+npm run manifest    # the catalogue as data: every component an app may import, its comment and its props (--count for the sizes)
 npm run test:visual:docker               # every story's picture against its reference, in CI's Linux and Chromium
 npm run test:visual:docker -- --update   # new references for a change that is meant: commit them with it
 ```
+
+**The catalogue as data** (`scripts/manifest.mjs`) is read from the source with react-docgen, and is what the documentation portal builds
+its component pages from; nothing is written to a file here, so it cannot rot. It names what the `exports` map lets an app import and
+nothing else. A prop's type is as the source writes it (a shape react-docgen cannot read is taken from the annotation itself), and two
+kinds of component come out with no props: one whose props are a union of shapes, one shape per value (`EmptyState`), and one that passes
+another component's props on (`Table`). Both are described in their story's prose instead, which is where the portal shows them.
 
 **Visual tests before a push.** The references in `__screenshots__` are drawn in Linux, and a Mac draws a few pixels of every font
 differently, so `npm run test:visual` on a Mac always differs. `npm run test:visual:docker` runs it in Playwright's own image at the
