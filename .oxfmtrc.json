@@ -12,7 +12,7 @@
   "sortPackageJson": false,
   "overrides": [
     {
-      "files": ["packages/web/**", "apps/cv/**", "apps/design/**", "apps/forside/**", "apps/presentasjoner/**"],
+      "files": ["packages/web/**", "apps/cv/**", "apps/design/**", "apps/forside/**", "apps/medier/**", "apps/presentasjoner/**"],
       "options": { "singleQuote": true }
     }
   ],
