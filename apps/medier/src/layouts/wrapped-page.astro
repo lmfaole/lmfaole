@@ -2,12 +2,12 @@
 // The wrapped of a week or a month, of one medium: the music (Last.fm: the numbers, a trend, the top artists, albums and songs, who is new), the films (Trakt: the numbers, the films, the genres
 // and the directors) or the TV (Trakt: the numbers, the shows, the binges). The page parses the period and loads it (without the medium's username, or a period that could not be had, it is no page).
 import { ErrorMessage } from '@lmfaole/designsystem/components/error-message'
-import Period from './period.astro'
-import { Head } from './head'
-import { FilmPeriod, OtherPeriods, PeriodChips, TvPeriod } from './wrapped'
-import { PlaysChart } from './trend'
-import TrendSection from './trend-section.astro'
-import Page from '../layouts/page.astro'
+import Period from '../components/period.astro'
+import { Head } from '../components/head'
+import { FilmPeriod, OtherPeriods, PeriodChips, TvPeriod } from '../components/wrapped'
+import { PlaysChart } from '../components/trend'
+import TrendSection from '../components/trend-section.astro'
+import Page from './page.astro'
 import { sourcesOf } from '../lib/image-sources'
 import { MEDIA, mediumHref } from '../lib/media'
 import { monthAt, monthRange, monthShort, monthText, monthTitle, recentMonths, type Month } from '../lib/months'
