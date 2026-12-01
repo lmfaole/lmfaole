@@ -37,12 +37,15 @@ let silence: string | undefined
 /**
  * A podcast episode's audio for the stories: an hour and two minutes of silence (3725 s, as long as `episode`), made in the browser as a WAV
  * (8-bit mono at 3000 Hz, the lowest Chromium takes), so nothing is fetched and the length the audio gives is the length the story shows.
+ *
+ * Off a browser (the portal draws the stories on its server, in the Worker's runtime, which has no `URL.createObjectURL`) nothing plays, so
+ * the audio is an empty WAV as a data URL: a few bytes in the page instead of an hour's 11 MB, and the same in Node as in the Worker.
  */
 export function podcastAudio(): string {
   if (silence !== undefined) return silence
-  const seconds = 3725
   const rate = 3000
-  const samples = seconds * rate
+  const inBrowser = typeof document !== "undefined"
+  const samples = inBrowser ? 3725 * rate : 0
   const header = new DataView(new ArrayBuffer(44))
   const text = (at: number, value: string) => {
     for (const [index, letter] of [...value].entries()) header.setUint8(at + index, letter.codePointAt(0) ?? 0)
@@ -60,12 +63,25 @@ export function podcastAudio(): string {
   header.setUint16(34, 8, true)
   text(36, "data")
   header.setUint32(40, samples, true)
-  silence = URL.createObjectURL(new Blob([header.buffer, new Uint8Array(samples).fill(128)], { type: "audio/wav" }))
+  silence = inBrowser
+    ? URL.createObjectURL(new Blob([header.buffer, new Uint8Array(samples).fill(128)], { type: "audio/wav" }))
+    : `data:audio/wav;base64,${btoa(String.fromCodePoint(...new Uint8Array(header.buffer)))}`
   return silence
 }
 
 /** A made-up episode with five chapters, for the podcast stories. Its audio is `podcastAudio()`, silent. */
-export function episode(overrides: Partial<{ id: string; title: string; show: string; src: string; picture: string; href: string; duration: number; chapters: { start: number; title: string; href?: string }[] }> = {}) {
+export function episode(
+  overrides: Partial<{
+    id: string
+    title: string
+    show: string
+    src: string
+    picture: string
+    href: string
+    duration: number
+    chapters: { start: number; title: string; href?: string }[]
+  }> = {},
+) {
   return {
     id: "ep-42",
     title: "Episode 42: Lyden av byen",

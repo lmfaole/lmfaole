@@ -6,8 +6,8 @@
  *
  * It deliberately does not read the stories. The portal imports those modules itself, so a component's prose (the story's
  * `docs.description`) and its examples (the story's `args`) come from the one place they are written, and an example can never drift from
- * the story the visual test checks. Nothing here is written to a file in the repository: a stored catalogue is a copy of the source, and a
- * copy rots.
+ * the story the visual test checks. What a module no longer has (a story's JSDoc, the code of its `render`) is read from the stories' text
+ * by `scripts/stories.mjs`. Nothing here is written to a file in the repository: a stored catalogue is a copy of the source, and a copy rots.
  *
  * What an app may import is the package's own `exports` map and nothing else, so `components/ui/*`, `components/internal/*`, `card` and
  * `separator` are left out here exactly as they are left out there: the catalogue cannot name something a page is not allowed to use.

@@ -189,3 +189,29 @@ export function jsxOf(name: string, args: Readonly<Record<string, unknown>>): st
   const lines = [`<${name}`, ...attributes.map((one) => `  ${one}`)]
   return inside === "" ? `${lines.join("\n")}\n/>` : `${lines.join("\n")}\n>\n  ${inside}\n</${name}>`
 }
+
+/**
+ * The code of a story's `render` with its `args` written in, so it reads as an app writes it: `<Button {...args} />` becomes the JSX of
+ * those args, a `{...args}` beside other props becomes their attributes, and `justify={args.justify ?? "start"}` the value it has (or its
+ * fallback). `param` is the name the render gives its args.
+ */
+export function withArgs(code: string, param: string, args: Readonly<Record<string, unknown>>): string {
+  if (!/^[A-Za-z_$][\w$]*$/.test(param)) return code
+  const given = Object.entries(args).filter(([key, value]) => key !== "children" && value !== undefined)
+  return (
+    code
+      // The element is nothing but the args: the whole element, children between its tags.
+      .replace(
+        new RegExp(`^([ \\t]*)(.*?)<([A-Z][\\w.]*) \\{\\.\\.\\.${param}\\} />`, "gm"),
+        (_, indent: string, before: string, tag: string) => `${indent}${before}${jsxOf(tag, args).replaceAll("\n", `\n${indent}`)}`,
+      )
+      .replace(new RegExp(` ?\\{\\.\\.\\.${param}\\}`, "g"), () =>
+        given.length === 0 ? "" : ` ${given.map(([key, value]) => attribute(key, value)).join(" ")}`,
+      )
+      .replace(new RegExp(` ([\\w-]+)=\\{${param}\\.(\\w+)(?: \\?\\? ([^{}]+?))?\\}`, "g"), (_, name: string, key: string, fallback: string | undefined) => {
+        if (args[key] !== undefined) return ` ${attribute(name, args[key])}`
+        if (fallback === undefined) return ""
+        return /^"[^"\n{}]*"$/.test(fallback) ? ` ${name}=${fallback}` : ` ${name}={${fallback}}`
+      })
+  )
+}
