@@ -19,6 +19,7 @@
     "./scheduled": "./src/scheduled.ts",
     "./cron": "./src/cron.ts",
     "./env": "./src/env.ts",
+    "./json": "./src/json.ts",
     "./testing": "./src/testing.ts",
     "./tsconfig.worker.json": "./tsconfig.worker.json",
     "./tsconfig.base.json": "./tsconfig.base.json"

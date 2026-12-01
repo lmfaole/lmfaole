@@ -18,6 +18,7 @@
     "./middleware": "./src/middleware.ts",
     "./page-cache": "./src/page-cache.ts",
     "./d1": "./src/d1.ts",
+    "./json": "./src/json.ts",
     "./conventions": "./src/conventions.ts",
     "./testing": "./src/testing.ts",
     "./document.astro": "./src/document.astro",
