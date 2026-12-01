@@ -209,7 +209,7 @@ whose source failed gets `what` and `error` and says «Kunne ikke hente …» it
 
 ## Reading and hierarchy
 
-The full guide, with examples, is in Storybook (**Patterns / Reading and hierarchy**). The rules:
+The full guide, with examples, is **Reading and hierarchy** at <https://lmfaole.party/design/patterns/reading-and-hierarchy/>. The rules:
 
 1. **One direction: down.** Everything that is read stands under each other in one column (`width="reading"`, 48rem, centred).
    Extra width is margin. Columns only for what is *looked at*: pictures, charts, cards of equal weight, a few figures, a
@@ -272,7 +272,7 @@ commit the result) and keep them current with `npx designsystem-skills --check` 
 
 ## Pages and navigation
 
-The full guide, with live examples, is in Storybook (**Patterns / Pages and navigation**). The rules:
+The full guide, with live examples, is **Pages and navigation** at <https://lmfaole.party/design/patterns/pages-and-navigation/>. The rules:
 
 **Three levels, no more.** Front page → list → detail. A fourth level means the structure is wrong.
 
@@ -449,7 +449,7 @@ written in MDX. `PROSE` is the elements, handed to the renderer, and `Prose` the
 **Use an icon wherever it makes something quicker to find or to understand.** The design system makes it the easy way: an
 icon is a *meaning* you ask for, and the components that show titles, rows, statuses, actions and errors take one.
 The set is **complete on purpose** (171 meanings in eleven groups), so a page never waits for an icon; a meaning that is missing is added at once in `scripts/icon-set.mjs` and `npm run icons` regenerates the shapes (`src/lib/icon-nodes.ts`), the types and the Catalogue. An icon is an inline `<svg>` rendered as plain HTML with its look in CSS (`src/icon.css`: a size property, `currentColor`, mirroring under `:dir(rtl)`); no icon component runs in the browser.
-The full guide, with the catalogue of every meaning, is in Storybook (**Icons / Guide** and **Icons / Catalogue**).
+The full guide is **Icons** at <https://lmfaole.party/design/foundations/icons/>; the catalogue of every meaning is in Storybook (**Foundations / Icons / Catalogue**).
 
 ```tsx
 import { Icon } from "@lmfaole/designsystem/components/icon"
@@ -536,6 +536,7 @@ npx designsystem-app-icons --hue amber --glyph play    # favicon.svg, favicon.pn
 - **`Playground`** (`components/playground`, klientkomponent; `{ name, component, controls, args? }`): en komponent til å prøve i dokumentasjonsportalen. Eksempelet står med de enkle propsene som kontroller ved siden av (av og på, ett av noen få ord, en tekst, et tall), og JSX-en for verdiene står under. Kontrollene lages av katalogens props med `controlsOf` (`lib/playground`), og koden skrives av `jsxOf`. Den er ikke til en app.
 - **`PropsTable`** (`{ caption, rows }`) og **`CodeExample`** (`{ code, children }`): en komponents props (eller feltene i en type) som tabell, og ett fast eksempel med koden som tegner det. Til dokumentasjonsportalen, ikke til en app; `Playground` og `CodeExample` deler ramme og kodeblokk.
 - **Katalogen leser historiene**: `@lmfaole/designsystem/catalogue` (`scripts/manifest.mjs`) og `@lmfaole/designsystem/catalogue/stories` (`scripts/stories.mjs`: kommentaren over hver historie, koden i `render`, rekkefølgen i `storySort`) er det dokumentasjonsportalen bygger komponentsidene av, og `@lmfaole/designsystem/stories/*` er historiene selv. `withArgs` (`lib/playground`) skriver en historie sin kode med `args` satt inn.
+- **Hver komponent har en side** på **https://lmfaole.party/design/components/**: bruken, en `Playground`, egenskapene og typene som tabeller, og hver historie med koden, regnet ut av katalogen og historiene. De som ikke kan stå alene, er mønstre under **https://lmfaole.party/design/patterns/**. Guidene her og i ferdighetene peker dit, ikke til Storybook.
 - **For appene:** ingen kodeendring. En app som bytter til `SideNav`, gir den til `PageLayout` som `nav`, slik den gjør med `NavBar` i dag.
 
 ## 10.1.0

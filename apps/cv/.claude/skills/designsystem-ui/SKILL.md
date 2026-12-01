@@ -115,7 +115,7 @@ link (the rows keep theirs). Cards are not nested (rule 8).
 Use an icon wherever it makes something **quicker to find or to understand**: a section title (`icon`), the kind of a row
 (`List`), a status (`StatusLine`), an action (`<Icon slot="start" />` in a `Button`), a page to go to (`NavBar`,
 `SubPages`). Ask for a **meaning** (`<Icon name="failure" />`), never a glyph, never `lucide-react` in a page. Not for
-decoration, and not the same icon on every row (use it to tell kinds and states apart). See Storybook **Icons / Guide**.
+decoration, and not the same icon on every row (use it to tell kinds and states apart). See the guide **Icons** (<https://lmfaole.party/design/foundations/icons/>).
 
 - An icon takes the `Icon` size steps (`sm`, default, `lg`, in rem, so it grows with the text size and zoom); a `Button` sizes its own.
   Never a size of your own beside text.
