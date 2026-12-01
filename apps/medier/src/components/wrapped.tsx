@@ -100,7 +100,7 @@ function ArtistRows({
   )
 }
 
-/** The top artists, a section of its own: its pictures come from Spotify, which a page may ask for only as far as its limit goes, so the page puts this in a server island (`TopArtists.astro`) that has a budget of its own. */
+/** The top artists, a section of its own: its pictures come from Spotify, which a page may ask for only as far as its limit goes, so the page puts this in a server island (`top-artists.astro`) that has a budget of its own. */
 export function ArtistsSection({
   artists,
   pictures,
