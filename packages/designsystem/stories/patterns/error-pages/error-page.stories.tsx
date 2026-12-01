@@ -7,7 +7,10 @@ const meta = {
   component: ErrorPage,
   tags: ["autodocs"],
   args: { status: 403, title: "Ingen tilgang", description: "Du har ikke lov til å se denne siden." },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a whole page stands for an HTTP status (403, 404, 500).
 
@@ -35,7 +38,10 @@ Say what happened and give a way back; never blame the reader.
 
 ### Related
 
-\`NotFoundPage\`, \`ServerErrorPage\`, \`ErrorMessage\`` } }, },
+\`NotFoundPage\`, \`ServerErrorPage\`, \`ErrorMessage\``,
+      },
+    },
+  },
 } satisfies Meta<typeof ErrorPage>
 export default meta
 type Story = StoryObj<typeof meta>

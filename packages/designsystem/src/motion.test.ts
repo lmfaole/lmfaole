@@ -33,19 +33,20 @@ const block = (selector: string): string => motion.match(new RegExp(`${selector.
 const token = (css: string, name: string): string => css.match(new RegExp(`${name}: ([^;]+);`))?.[1]?.trim() ?? ""
 
 test("brand motion: each app's hue gives its accent, Medier's two beats on the light spring and Start's one rise with no overshoot", () => {
-  const amber = block("[data-brand='amber']")
+  const amber = block('[data-brand="amber"]')
   assert.equal(token(amber, "--motion-brand-beats"), "2")
   assert.equal(token(amber, "--motion-brand-ease"), "var(--motion-ease-spring)")
-  const teal = block("[data-brand='teal']")
+  const teal = block('[data-brand="teal"]')
   assert.equal(token(teal, "--motion-brand-beats"), "1")
   assert.equal(token(teal, "--motion-brand-ease"), "var(--motion-ease-enter)")
   assert.doesNotMatch(teal, /spring|linear\(/)
-  for (const name of ["--motion-brand-duration", "--motion-brand-ease", "--motion-brand-distance", "--motion-brand-beats", "--motion-brand-beat"]) assert.match(motion.slice(0, motion.indexOf("[data-brand=")), new RegExp(`${name}:`))
+  for (const name of ["--motion-brand-duration", "--motion-brand-ease", "--motion-brand-distance", "--motion-brand-beats", "--motion-brand-beat"])
+    assert.match(motion.slice(0, motion.indexOf("[data-brand=")), new RegExp(`${name}:`))
 })
 
 test("a signature gesture, every beat and rest of it, is over within a second, and the celebration too", () => {
   const scale: Record<string, number> = { "var(--motion-duration-slow)": 400 }
-  for (const css of [block(":root"), block("[data-brand='amber']"), block("[data-brand='teal']")]) {
+  for (const css of [block(":root"), block('[data-brand="amber"]'), block('[data-brand="teal"]')]) {
     const durationOf = token(css, "--motion-brand-duration")
     if (durationOf === "") continue
     const duration = scale[durationOf] ?? ms(durationOf)
@@ -60,12 +61,12 @@ test("under reduced motion no brand moves: the hues' accents land at once, and t
   const reduced = motion.slice(motion.lastIndexOf("@media (prefers-reduced-motion: reduce)"))
   const tokens = motion.slice(motion.indexOf("@media (prefers-reduced-motion: reduce)"))
   assert.match(tokens, /\[data-brand\] \{\s*--motion-brand-duration: 0\.01ms;\s*--motion-brand-distance: 0rem;\s*--motion-brand-beat: 0ms;/)
-  assert.ok(motion.indexOf("[data-brand] {") > motion.indexOf("[data-brand='teal']"), "the reduced block comes after the hues, so it wins")
+  assert.ok(motion.indexOf("[data-brand] {") > motion.indexOf('[data-brand="teal"]'), "the reduced block comes after the hues, so it wins")
   assert.match(reduced, /\.motion-draw,\s*\[data-mark-motion\],\s*\[data-mark-motion\] \* \{\s*animation: none/)
 })
 
 test("a mark's gesture plays once: no brand animation repeats beyond its beats", () => {
-  const marks = motion.slice(motion.indexOf("[data-mark-motion='reveal']"), motion.indexOf(".motion-draw {"))
+  const marks = motion.slice(motion.indexOf('[data-mark-motion="reveal"]'), motion.indexOf(".motion-draw {"))
   assert.doesNotMatch(marks, /infinite/)
   assert.match(marks, /calc\(var\(--motion-brand-beats\) - 1\)/)
 })

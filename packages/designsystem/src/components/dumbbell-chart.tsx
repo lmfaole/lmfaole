@@ -68,7 +68,11 @@ export function DumbbellChart({ data: rows, fromLabel, toLabel, ariaLabel, forma
         </div>
       )}
       {text === null ? null : <ChartSummary text={text} />}
-      <ChartTable caption={ariaLabel} columns={["Hva", fromLabel, toLabel, "Endring"]} rows={shown.map((row) => [row.label, row.from, row.to, row.to - row.from])} />
+      <ChartTable
+        caption={ariaLabel}
+        columns={["Hva", fromLabel, toLabel, "Endring"]}
+        rows={shown.map((row) => [row.label, row.from, row.to, row.to - row.from])}
+      />
     </div>
   )
 }
@@ -88,14 +92,24 @@ function Row({ row, min, max, formatValue, linked }: { row: DumbbellRow; min: nu
           <span className="min-w-0 break-words font-medium">{row.label}</span>
         )}
         <span className="shrink-0 tabular-nums">
-          {formatValue(row.from)} → {formatValue(row.to)} <span className="text-muted-foreground">({sign(delta)}{formatValue(delta)})</span>
+          {formatValue(row.from)} → {formatValue(row.to)}{" "}
+          <span className="text-muted-foreground">
+            ({sign(delta)}
+            {formatValue(delta)})
+          </span>
         </span>
       </div>
       {/* No pointer events: the dots are positioned, and would otherwise sit above a linked row's cover. */}
       <div className="pointer-events-none relative h-4 text-(--chart-accent,var(--primary))" aria-hidden>
         <span className="bg-border absolute inset-x-0 top-1/2 h-px" />
-        <span className="absolute top-1/2 h-0.75 -translate-y-1/2 rounded-full bg-current" style={{ left: `${Math.min(start, end)}%`, width: `${Math.abs(end - start)}%`, opacity: 0.55 }} />
-        <span className="bg-background absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-current" style={{ left: `${start}%` }} />
+        <span
+          className="absolute top-1/2 h-0.75 -translate-y-1/2 rounded-full bg-current"
+          style={{ left: `${Math.min(start, end)}%`, width: `${Math.abs(end - start)}%`, opacity: 0.55 }}
+        />
+        <span
+          className="bg-background absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-current"
+          style={{ left: `${start}%` }}
+        />
         <span className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current" style={{ left: `${end}%` }} />
       </div>
     </div>

@@ -46,7 +46,10 @@ const meta = {
   component: Markdown,
   tags: ["autodocs"],
   args: { source: SAMPLE },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 text people wrote in Markdown is shown: a pull request description, a comment.
 
@@ -78,7 +81,10 @@ Show enough to decide, cut at a paragraph, and say where the rest is.
 
 ### Related
 
-\`Text\`, \`FactList\`` } }, },
+\`Text\`, \`FactList\``,
+      },
+    },
+  },
 } satisfies Meta<typeof Markdown>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -86,6 +92,8 @@ type Story = StoryObj<typeof meta>
 /** Text written in Markdown, in the design system's own forms. Raw HTML in the text is ignored, never inserted. */
 export const Default: Story = {}
 /** The smaller size, for a comment beside other content. */
-export const Small: Story = { args: { size: "sm", source: "**Ola** kommenterte:\n\nDette ser bra ut, men `rows` bør ha en standardverdi.\n\n- [x] sjekket\n- [ ] gjenstår" } }
+export const Small: Story = {
+  args: { size: "sm", source: "**Ola** kommenterte:\n\nDette ser bra ut, men `rows` bør ha en standardverdi.\n\n- [x] sjekket\n- [ ] gjenstår" },
+}
 /** Text that is only whitespace renders nothing, not an empty box. */
 export const Empty: Story = { args: { source: "   " } }

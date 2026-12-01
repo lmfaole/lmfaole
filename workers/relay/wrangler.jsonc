@@ -13,7 +13,7 @@
   "preview_urls": false,
   // No cron: a deploy takes away one set by hand in the dashboard.
   "triggers": { "crons": [] },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
   // Secrets: UPSTREAM_KEY (the apps' key), UPSTREAM_KEY_NEXT (only while a new key is handed out: `npm run rotate-key`), GITHUB_TOKEN (fine-grained,
   // public repositories read-only: startside's GitHub parts).
 }

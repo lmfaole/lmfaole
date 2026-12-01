@@ -11,7 +11,9 @@ import { steps } from "./first-run-steps"
 
 /** A frame the wizard fills (it is fixed to the screen, and a transform makes the frame its screen), so a story shows it as a page would; `parameters.frame` narrows it. */
 const frame: Decorator = (Story, { parameters }) => (
-  <div className={`relative h-[36rem] overflow-hidden rounded-lg border [transform:translateZ(0)] [&_dialog]:h-full! ${parameters["frame"] === "phone" ? "w-[24rem]" : ""}`}>
+  <div
+    className={`relative h-[36rem] overflow-hidden rounded-lg border [transform:translateZ(0)] [&_dialog]:h-full! ${parameters["frame"] === "phone" ? "w-[24rem]" : ""}`}
+  >
     <Story />
   </div>
 )
@@ -111,7 +113,9 @@ export const Validation: Story = {
   beforeEach: () => {
     const original = globalThis.fetch
     globalThis.fetch = async (input, init) =>
-      String(input) === VALIDATE ? Response.json({ errors: { github: "Fant ingen GitHub-bruker som heter «lmfaole». Sjekk stavingen." } }) : original(input, init)
+      String(input) === VALIDATE
+        ? Response.json({ errors: { github: "Fant ingen GitHub-bruker som heter «lmfaole». Sjekk stavingen." } })
+        : original(input, init)
     return () => {
       globalThis.fetch = original
     }
@@ -157,13 +161,23 @@ export const DarkEffects: Story = { args: { initialStep: "effekter" }, globals: 
 export const Phone: Story = { args: { initialStep: "effekter" }, parameters: { frame: "phone" }, globals: { viewport: { value: "compact", isRotated: false } } }
 
 /** On a phone: the theme. */
-export const PhoneTheme: Story = { args: { initialStep: "tema" }, parameters: { frame: "phone" }, globals: { viewport: { value: "compact", isRotated: false } } }
+export const PhoneTheme: Story = {
+  args: { initialStep: "tema" },
+  parameters: { frame: "phone" },
+  globals: { viewport: { value: "compact", isRotated: false } },
+}
 
 /** On a phone: the tilt. */
-export const PhoneTilt: Story = { args: { initialStep: "bevegelse" }, parameters: { frame: "phone" }, globals: { viewport: { value: "compact", isRotated: false } } }
+export const PhoneTilt: Story = {
+  args: { initialStep: "bevegelse" },
+  parameters: { frame: "phone" },
+  globals: { viewport: { value: "compact", isRotated: false } },
+}
 
 /** As the server drew it, after an error it found without JavaScript: open at that step with the error under the field. */
-export const ServerError: Story = { args: { initialStep: "github", steps: steps({ github: "Fant ingen GitHub-bruker som heter «lmfaole». Sjekk stavingen." }) } }
+export const ServerError: Story = {
+  args: { initialStep: "github", steps: steps({ github: "Fant ingen GitHub-bruker som heter «lmfaole». Sjekk stavingen." }) },
+}
 
 /** Without JavaScript: every step under the other in one scrolling page, and one «Ferdig». */
 export const WithoutJavaScript: Story = { render: (args) => <FirstRun {...args} /> }

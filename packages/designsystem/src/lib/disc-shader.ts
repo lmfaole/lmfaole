@@ -116,7 +116,12 @@ export function createDiscRenderer(canvas: HTMLCanvasElement, cover: TexImageSou
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer)
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW)
   const stride = 9 * 4
-  for (const [name, size, offset] of [["p", 3, 0], ["n", 3, 3], ["t", 2, 6], ["k", 1, 8]] as const) {
+  for (const [name, size, offset] of [
+    ["p", 3, 0],
+    ["n", 3, 3],
+    ["t", 2, 6],
+    ["k", 1, 8],
+  ] as const) {
     const location = gl.getAttribLocation(program, name)
     gl.enableVertexAttribArray(location)
     gl.vertexAttribPointer(location, size, gl.FLOAT, false, stride, offset * 4)

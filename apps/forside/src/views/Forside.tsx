@@ -18,7 +18,10 @@ function figures(github: GithubActivity): KeyFigure[] {
   return [
     github.contributions > 0 ? { value: count.format(github.contributions), label: 'bidrag det siste året' } : null,
     github.merged > 0
-      ? { value: count.format(github.merged), label: plural.select(github.merged) === 'one' ? 'pull request flettet det siste året' : 'pull requests flettet det siste året' }
+      ? {
+          value: count.format(github.merged),
+          label: plural.select(github.merged) === 'one' ? 'pull request flettet det siste året' : 'pull requests flettet det siste året',
+        }
       : null,
   ].filter((figure) => figure !== null)
 }
@@ -56,8 +59,12 @@ export function Forside({ page, now }: { page: FrontPage; now: Date }) {
         items={[
           <TextLink href={PROFILE.cv}>CV</TextLink>,
           <TextLink href={PROFILE.presentations}>Presentasjoner</TextLink>,
-          <TextLink href={PROFILE.github} external>GitHub</TextLink>,
-          <TextLink href={PROFILE.linkedin} external>LinkedIn</TextLink>,
+          <TextLink href={PROFILE.github} external>
+            GitHub
+          </TextLink>,
+          <TextLink href={PROFILE.linkedin} external>
+            LinkedIn
+          </TextLink>,
           <TextLink href={`mailto:${PROFILE.email}`}>E-post</TextLink>,
           ...(page.glossary ? [<TextLink href={PROFILE.glossary}>Ordliste</TextLink>] : []),
         ]}

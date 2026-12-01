@@ -32,8 +32,7 @@ test("no component has an open className, style or ComponentProps prop beyond AL
   const found: Record<string, string[]> = {}
   for (const file of components) {
     const text = readFileSync(file, "utf8")
-    const hits = [...new Set(text.match(/\b(?:className|style)\?:|ComponentProps(?:WithoutRef)?<|HTMLAttributes<|\.\.\.props\b/g) ?? [])]
-      .toSorted()
+    const hits = [...new Set(text.match(/\b(?:className|style)\?:|ComponentProps(?:WithoutRef)?<|HTMLAttributes<|\.\.\.props\b/g) ?? [])].toSorted()
     if (hits.length > 0) found[name(file)] = hits
   }
   const expected = Object.fromEntries(Object.entries(ALLOWED).filter(([, hits]) => hits.length > 0))
@@ -73,12 +72,22 @@ test("no public component takes a prop that chooses its appearance beyond APPEAR
   const found: Record<string, string[]> = {}
   for (const file of components.filter((path) => !name(path).startsWith("components/internal/"))) {
     for (const match of readFileSync(file, "utf8").matchAll(/export function ([A-Z]\w*)\(\s*\{([^}]*)\}/g)) {
-      const props = (match[2] ?? "").split(",").map((part) => part.trim().replace(/^\.\.\./, "").split(/[=:\s]/)[0] ?? "")
+      const props = (match[2] ?? "").split(",").map(
+        (part) =>
+          part
+            .trim()
+            .replace(/^\.\.\./, "")
+            .split(/[=:\s]/)[0] ?? "",
+      )
       const hits = props.filter((prop) => APPEARANCE.has(prop)).toSorted()
       if (hits.length > 0) found[`${name(file)}#${match[1] ?? ""}`] = hits
     }
   }
-  assert.deepEqual(found, APPEARANCE_ALLOWED, "a public component takes a prop that chooses its look (take data instead: kind, role, what), or APPEARANCE_ALLOWED lists more than is left (lower it)")
+  assert.deepEqual(
+    found,
+    APPEARANCE_ALLOWED,
+    "a public component takes a prop that chooses its look (take data instead: kind, role, what), or APPEARANCE_ALLOWED lists more than is left (lower it)",
+  )
 })
 
 test("only the listed components draw a Card", () => {
@@ -86,12 +95,17 @@ test("only the listed components draw a Card", () => {
     .filter((file) => /import\s*\{[^}]*\bCard\b[^}]*\}\s*from\s*["']\.\/ui\/card["']/.test(readFileSync(file, "utf8")))
     .map(name)
     .toSorted()
-  assert.deepEqual(users, [...CARD_USERS].toSorted(), "a component uses Card without being a card (use PageSection and a list, README rule 8), or CARD_USERS lists more than is left")
+  assert.deepEqual(
+    users,
+    [...CARD_USERS].toSorted(),
+    "a component uses Card without being a card (use PageSection and a list, README rule 8), or CARD_USERS lists more than is left",
+  )
 })
 
 test("no raw colour outside theme.css", () => {
   const sources = [...files(src, /\.(?:tsx?|css)$/)].filter((file) => !file.endsWith("theme.css") && !file.endsWith(".test.ts"))
-  const raw = /#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3}(?:[0-9a-fA-F]{2})?)?\b|\brgba?\(|\bhsla?\(|\b(?:bg|text|border|fill|stroke)-(?:white|black)\b|\bbackdrop:bg-black\b/
+  const raw =
+    /#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3}(?:[0-9a-fA-F]{2})?)?\b|\brgba?\(|\bhsla?\(|\b(?:bg|text|border|fill|stroke)-(?:white|black)\b|\bbackdrop:bg-black\b/
   const found = sources.flatMap((file) =>
     readFileSync(file, "utf8")
       .split("\n")

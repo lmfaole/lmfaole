@@ -45,7 +45,8 @@ const meta = {
     // In the docs, each story in a frame of its own: the player docks at the foot of its window, and one page has one player.
     docs: {
       story: { inline: false, iframeHeight: 320 },
-      description: { component: `### Use it when
+      description: {
+        component: `### Use it when
 
 an app plays podcasts: put \`PodcastPlayer\` once in the root layout, so it plays on while the reader moves between pages. It draws nothing until an episode is played, from a \`PlayButton\`, a \`ChapterList\` or the app's own code (\`player.play(episode, at)\` from \`lib/podcast-player\`). Then it docks at the foot of the screen: above the \`NavBar\`'s bar on a phone, beside its rail from tablet width, and the page leaves room under it (\`--player-room\`, which \`PageLayout\` reads).
 
@@ -83,7 +84,8 @@ The episode's title, the show, and the chapter's title as the feed gives them. T
 
 ### Related
 
-\`PlayButton\`, \`ChapterList\`, \`NowPlayingCard\` (what plays now, in a page), \`Overlay\` (the same \`<dialog>\` and motion), \`AmbientBackdrop\`, \`PageLayout\` (\`player\`), \`NavBar\`, \`Progress\`` },
+\`PlayButton\`, \`ChapterList\`, \`NowPlayingCard\` (what plays now, in a page), \`Overlay\` (the same \`<dialog>\` and motion), \`AmbientBackdrop\`, \`PageLayout\` (\`player\`), \`NavBar\`, \`Progress\``,
+      },
     },
   },
 } satisfies Meta<typeof PodcastPlayer>
@@ -136,7 +138,14 @@ export const WithoutChapters: Story = {
 export const LongTitles: Story = {
   loaders: [
     () => {
-      player.load(episode({ id: "ep-long", title: "Episode 118: Hvorfor bygger vi byer slik vi gjør, og hva skjer med gatene når bilene forsvinner fra sentrum?", show: "Byvandring med Kari Nordmann og gjester fra Byantikvaren i Oslo" }), 1500)
+      player.load(
+        episode({
+          id: "ep-long",
+          title: "Episode 118: Hvorfor bygger vi byer slik vi gjør, og hva skjer med gatene når bilene forsvinner fra sentrum?",
+          show: "Byvandring med Kari Nordmann og gjester fra Byantikvaren i Oslo",
+        }),
+        1500,
+      )
       return {}
     },
   ],
@@ -307,7 +316,10 @@ export const SavesProgress: Story = {
           <PlayButton episode={episode({ id: "ep-41", title: "Episode 41: Broene", duration: 2580, chapters: [] })} />
           <output className="text-sm">{saved}</output>
         </Stack>
-        <PodcastPlayer {...args} onProgress={(one, position, duration) => setSaved(`Lagret: ${one.title}, ${Math.round(position)} av ${Math.round(duration)} s`)} />
+        <PodcastPlayer
+          {...args}
+          onProgress={(one, position, duration) => setSaved(`Lagret: ${one.title}, ${Math.round(position)} av ${Math.round(duration)} s`)}
+        />
       </div>
     )
   },

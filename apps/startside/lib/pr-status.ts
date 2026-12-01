@@ -29,7 +29,12 @@ export interface Label {
 export function statusLabels(status: PullStatus, whose: "mine" | "theirs"): Label[] {
   const labels: Label[] = []
   if (whose === "theirs" && status.author !== null) labels.push({ text: `av ${status.author}`, tone: "muted", icon: "person" })
-  if (whose === "theirs" && status.size !== null) labels.push({ text: `+${status.size.additions} −${status.size.deletions} · ${status.size.files} ${status.size.files === 1 ? "fil" : "filer"}`, tone: "muted", icon: "changes" })
+  if (whose === "theirs" && status.size !== null)
+    labels.push({
+      text: `+${status.size.additions} −${status.size.deletions} · ${status.size.files} ${status.size.files === 1 ? "fil" : "filer"}`,
+      tone: "muted",
+      icon: "changes",
+    })
   if (status.draft) labels.push({ text: "Utkast", tone: "muted", icon: "pull-request-draft" })
   if (status.checks === "FAILURE" || status.checks === "ERROR") labels.push({ text: "Tester feilet", tone: "destructive", icon: "failure" })
   else if (status.checks === "PENDING" || status.checks === "EXPECTED") labels.push({ text: "Tester kjører", tone: "muted", icon: "pending" })
@@ -39,7 +44,8 @@ export function statusLabels(status: PullStatus, whose: "mine" | "theirs"): Labe
     if (status.review === "CHANGES_REQUESTED") labels.push({ text: "Endringer ønskes", tone: "destructive", icon: "changes" })
     else if (status.review === "APPROVED") labels.push({ text: "Godkjent", tone: "default", icon: "success" })
     else if (status.review === "REVIEW_REQUIRED" && !status.draft) labels.push({ text: "Venter på review", tone: "muted", icon: "waiting" })
-    if (status.openThreads > 0) labels.push({ text: status.openThreads === 1 ? "1 åpen kommentar" : `${status.openThreads} åpne kommentarer`, tone: "destructive", icon: "discussion" })
+    if (status.openThreads > 0)
+      labels.push({ text: status.openThreads === 1 ? "1 åpen kommentar" : `${status.openThreads} åpne kommentarer`, tone: "destructive", icon: "discussion" })
   }
   return labels
 }

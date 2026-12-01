@@ -7,7 +7,10 @@ const meta = {
   component: Stagger,
   tags: ["autodocs"],
   args: { children: null },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 items enter one after another when a page arrives.
 
@@ -30,7 +33,10 @@ content that changes after load.
 
 ### Related
 
-\`Reveal\`, guide «Motion»` } }, },
+\`Reveal\`, guide «Motion»`,
+      },
+    },
+  },
 } satisfies Meta<typeof Stagger>
 export default meta
 type Story = StoryObj<typeof meta>

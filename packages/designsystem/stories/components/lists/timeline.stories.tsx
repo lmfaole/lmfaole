@@ -14,12 +14,39 @@ const KARI = { name: "Kari Nordmann", avatar: square(200, "K"), href: "https://g
 const OLA = { name: "Ola Hansen", avatar: square(30, "O"), href: "https://github.com/ola" }
 const BOT = { name: "github-actions" }
 
-const commit = (id: string, minutes: number, message: string): TimelineEvent => ({ id, at: ago(minutes), kind: "event", icon: "commit", actor: OLA, summary: "la til commit", target: { label: message }, group: "commit" })
+const commit = (id: string, minutes: number, message: string): TimelineEvent => ({
+  id,
+  at: ago(minutes),
+  kind: "event",
+  icon: "commit",
+  actor: OLA,
+  summary: "la til commit",
+  target: { label: message },
+  group: "commit",
+})
 
 const PULL_REQUEST: TimelineEvent[] = [
   { id: "merged", at: ago(25), kind: "event", icon: "merge", tone: "accent", actor: KARI, summary: "merget inn i main" },
-  { id: "checks-2", at: ago(48), kind: "event", icon: "success", tone: "success", actor: BOT, summary: "Sjekkene gikk gjennom", target: { label: "CI · 4 av 4" } },
-  { id: "approved", at: ago(55), kind: "comment", icon: "review", tone: "success", actor: KARI, summary: "godkjente endringene", body: <Markdown size="sm" source="Ser bra ut nå. Takk for at du tok testen for tidssonen!" /> },
+  {
+    id: "checks-2",
+    at: ago(48),
+    kind: "event",
+    icon: "success",
+    tone: "success",
+    actor: BOT,
+    summary: "Sjekkene gikk gjennom",
+    target: { label: "CI · 4 av 4" },
+  },
+  {
+    id: "approved",
+    at: ago(55),
+    kind: "comment",
+    icon: "review",
+    tone: "success",
+    actor: KARI,
+    summary: "godkjente endringene",
+    body: <Markdown size="sm" source="Ser bra ut nå. Takk for at du tok testen for tidssonen!" />,
+  },
   commit("c8", 70, "Test dagen i Oslo-tid"),
   commit("c7", 74, "Rett avrunding av varighet"),
   commit("c6", 80, "Del opp lanes i egen funksjon"),
@@ -28,31 +55,121 @@ const PULL_REQUEST: TimelineEvent[] = [
   commit("c3", 90, "Legg til test for collapseRuns"),
   commit("c2", 95, "Første utkast av tidslinjen"),
   commit("c1", 99, "Sett opp filer"),
-  { id: "checks-1", at: ago(2 * H + 10), kind: "event", icon: "failure", tone: "danger", actor: BOT, summary: "Sjekkene feilet", target: { label: "Typecheck" }, href: "https://github.com/lmfaole/designsystem/actions/runs/1" },
-  { id: "changes", at: ago(3 * H), kind: "comment", icon: "review", tone: "warning", actor: KARI, summary: "ba om endringer", body: <Markdown size="sm" source={"To ting:\n\n- `dayLabel` bruker UTC-dagen, ikke Oslo sin.\n- Kan løpene av commits brettes sammen?"} /> },
+  {
+    id: "checks-1",
+    at: ago(2 * H + 10),
+    kind: "event",
+    icon: "failure",
+    tone: "danger",
+    actor: BOT,
+    summary: "Sjekkene feilet",
+    target: { label: "Typecheck" },
+    href: "https://github.com/lmfaole/designsystem/actions/runs/1",
+  },
+  {
+    id: "changes",
+    at: ago(3 * H),
+    kind: "comment",
+    icon: "review",
+    tone: "warning",
+    actor: KARI,
+    summary: "ba om endringer",
+    body: <Markdown size="sm" source={"To ting:\n\n- `dayLabel` bruker UTC-dagen, ikke Oslo sin.\n- Kan løpene av commits brettes sammen?"} />,
+  },
   { id: "review-requested", at: ago(D + 2 * H), kind: "event", icon: "view", actor: OLA, summary: "ba om review fra", target: { label: "Kari Nordmann" } },
   { id: "label", at: ago(D + 2 * H + 5), kind: "event", icon: "label", actor: OLA, summary: "la til etiketten", target: { label: "komponent" } },
-  { id: "opened", at: ago(D + 2 * H + 6), kind: "comment", icon: "pull-request", actor: OLA, summary: "åpnet pull requesten", body: <Markdown size="sm" source={"Legger til `Timeline`, `StateSteps` og `DurationBars`.\n\nSe historien til en pull request, og hvor lenge den ventet."} /> },
+  {
+    id: "opened",
+    at: ago(D + 2 * H + 6),
+    kind: "comment",
+    icon: "pull-request",
+    actor: OLA,
+    summary: "åpnet pull requesten",
+    body: (
+      <Markdown size="sm" source={"Legger til `Timeline`, `StateSteps` og `DurationBars`.\n\nSe historien til en pull request, og hvor lenge den ventet."} />
+    ),
+  },
 ]
 
 const ISSUE: TimelineEvent[] = [
   { id: "i-closed", at: ago(40), kind: "event", icon: "closed", tone: "accent", actor: OLA, summary: "lukket saken som fullført" },
-  { id: "i-linked", at: ago(50), kind: "event", icon: "pull-request", actor: OLA, summary: "lenket en pull request", target: { label: "Rett sommertid i aksen", href: "#pr" } },
+  {
+    id: "i-linked",
+    at: ago(50),
+    kind: "event",
+    icon: "pull-request",
+    actor: OLA,
+    summary: "lenket en pull request",
+    target: { label: "Rett sommertid i aksen", href: "#pr" },
+  },
   { id: "i-assign", at: ago(3 * D), kind: "event", icon: "assign", actor: KARI, summary: "tildelte saken til", target: { label: "Ola Hansen" } },
   { id: "i-reopen", at: ago(4 * D), kind: "event", icon: "reopen", tone: "success", actor: KARI, summary: "åpnet saken igjen" },
   { id: "i-closed-1", at: ago(5 * D), kind: "event", icon: "pull-request-closed", actor: OLA, summary: "lukket saken som ikke planlagt" },
-  { id: "i-comment", at: ago(5 * D + 30), kind: "comment", icon: "comment", actor: KARI, summary: "kommenterte", body: <Markdown size="sm" source="Jeg ser det samme i Firefox når klokken stilles om." /> },
+  {
+    id: "i-comment",
+    at: ago(5 * D + 30),
+    kind: "comment",
+    icon: "comment",
+    actor: KARI,
+    summary: "kommenterte",
+    body: <Markdown size="sm" source="Jeg ser det samme i Firefox når klokken stilles om." />,
+  },
   { id: "i-bug", at: ago(6 * D), kind: "event", icon: "label", tone: "danger", actor: OLA, summary: "la til etiketten", target: { label: "bug" } },
-  { id: "i-open", at: ago(6 * D + 5), kind: "comment", icon: "issue", tone: "success", actor: OLA, summary: "åpnet saken", body: <Markdown size="sm" source="Aksen hopper en time ved overgang til vintertid." /> },
+  {
+    id: "i-open",
+    at: ago(6 * D + 5),
+    kind: "comment",
+    icon: "issue",
+    tone: "success",
+    actor: OLA,
+    summary: "åpnet saken",
+    body: <Markdown size="sm" source="Aksen hopper en time ved overgang til vintertid." />,
+  },
 ]
 
 const DISCUSSION: TimelineEvent[] = [
-  { id: "d-answer", at: ago(2 * H), kind: "comment", icon: "success", tone: "success", actor: KARI, summary: "svarte", badge: "Svar", body: <Markdown size="sm" source="Det nyeste står øverst, så svaret er det første du ser." /> },
-  { id: "d-reply", at: ago(5 * H), kind: "comment", icon: "reply", actor: { name: "Per Berg" }, summary: "svarte", body: <Markdown size="sm" source="Jeg lurer på det samme." /> },
-  { id: "d-start", at: ago(D + 3 * H), kind: "comment", icon: "discussion", actor: OLA, summary: "startet diskusjonen", body: <Markdown size="sm" source="Skal en tidslinje for en diskusjon vise det nyeste først?" /> },
+  {
+    id: "d-answer",
+    at: ago(2 * H),
+    kind: "comment",
+    icon: "success",
+    tone: "success",
+    actor: KARI,
+    summary: "svarte",
+    badge: "Svar",
+    body: <Markdown size="sm" source="Det nyeste står øverst, så svaret er det første du ser." />,
+  },
+  {
+    id: "d-reply",
+    at: ago(5 * H),
+    kind: "comment",
+    icon: "reply",
+    actor: { name: "Per Berg" },
+    summary: "svarte",
+    body: <Markdown size="sm" source="Jeg lurer på det samme." />,
+  },
+  {
+    id: "d-start",
+    at: ago(D + 3 * H),
+    kind: "comment",
+    icon: "discussion",
+    actor: OLA,
+    summary: "startet diskusjonen",
+    body: <Markdown size="sm" source="Skal en tidslinje for en diskusjon vise det nyeste først?" />,
+  },
 ]
 
-const play = (id: string, minutes: number, track: string, album: string, extra: Partial<TimelineEvent> = {}): TimelineEvent => ({ id, at: ago(minutes), kind: "event", icon: "music", summary: "spilte", target: { label: track }, group: `album:${album}`, groupNoun: "spor", ...extra })
+const play = (id: string, minutes: number, track: string, album: string, extra: Partial<TimelineEvent> = {}): TimelineEvent => ({
+  id,
+  at: ago(minutes),
+  kind: "event",
+  icon: "music",
+  summary: "spilte",
+  target: { label: track },
+  group: `album:${album}`,
+  groupNoun: "spor",
+  ...extra,
+})
 
 const LISTENING: TimelineEvent[] = [
   play("p1", 0, "Hyperballad", "post", { ongoing: true, icon: "listen", tone: "accent", summary: "spiller nå" }),
@@ -78,7 +195,10 @@ const meta = {
   tags: ["autodocs"],
   args: { label: "Historikk for pull request 42", events: PULL_REQUEST, now: NOW, groupNouns: { commit: "commits" } },
   decorators: [(Story) => <div className="max-w-3xl">{Story()}</div>],
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 the history of one thing is shown on its page: what happened to a pull request, an issue or a discussion, or what was played and watched. Newest first, with a heading per day; comments in full, everything else as one line on the rail (Primer's timeline, GitLab's system notes).
 
@@ -111,7 +231,10 @@ The actor first, then a short verb in the past tense and the object: «Kari godk
 
 ### Related
 
-\`StateSteps\`, \`DurationBars\`, \`Time\`, \`Person\`, \`Disclosure\`, \`Markdown\`, \`StatusLine\`` } } },
+\`StateSteps\`, \`DurationBars\`, \`Time\`, \`Person\`, \`Disclosure\`, \`Markdown\`, \`StatusLine\``,
+      },
+    },
+  },
 } satisfies Meta<typeof Timeline>
 export default meta
 type Story = StoryObj<typeof meta>

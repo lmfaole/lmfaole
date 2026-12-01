@@ -199,7 +199,13 @@ type Lead = "picture" | "map" | "icon" | null
  *
  * A table for a screen reader (the title is the row header, so what a row has is heard with its name); the layout is a grid.
  */
-export function List({ rows, kind, ranked = false, label, columns }: {
+export function List({
+  rows,
+  kind,
+  ranked = false,
+  label,
+  columns,
+}: {
   /** The rows, in the order they are read; nothing is drawn without one. */
   rows: readonly ListRow[]
   /** What kind of thing the list is of: every row has a picture in front, in that kind's shape. */
@@ -212,24 +218,46 @@ export function List({ rows, kind, ranked = false, label, columns }: {
   columns?: ListColumns
 }) {
   if (rows.length === 0) return null
-  const lead: Lead = kind !== undefined ? "picture" : rows.some((row) => row.map !== undefined) ? "map" : rows.some((row) => row.icon !== undefined) ? "icon" : null
+  const lead: Lead =
+    kind !== undefined ? "picture" : rows.some((row) => row.map !== undefined) ? "map" : rows.some((row) => row.icon !== undefined) ? "icon" : null
   const withValue = rows.some((row) => row.live === true || row.price !== undefined || (row.value !== undefined && row.value !== null && row.value !== ""))
   const withAction = rows.some((row) => row.action !== undefined && row.action !== null)
   const bars = ranked ? barPercents(rows.map((row) => row.amount)) : rows.map(() => null)
-  const areas = [ranked ? "rank" : null, lead === null ? null : "lead", "main", withValue ? "value" : null, withAction ? "action" : null].filter((area) => area !== null)
+  const areas = [ranked ? "rank" : null, lead === null ? null : "lead", "main", withValue ? "value" : null, withAction ? "action" : null].filter(
+    (area) => area !== null,
+  )
   const sizes: Record<string, string> = { rank: "1.75rem", lead: lead === "icon" ? "1rem" : "auto", main: "minmax(0,1fr)", value: "auto", action: "auto" }
   const grid: CSSProperties = {
     gridTemplateColumns: areas.map((area) => sizes[area]).join(" "),
     gridTemplateAreas: `"${areas.map((area) => (area === "main" ? "title" : area)).join(" ")}" "${areas.map((area) => (area === "main" ? "detail" : area)).join(" ")}"`,
   }
-  const heads = [ranked ? "Plass" : null, lead === "picture" ? "Bilde" : lead === "map" ? "Kart" : lead === "icon" ? "Type" : null, columns?.name ?? "Navn", "Detaljer", withValue ? (columns?.value ?? "Antall") : null, withAction ? (columns?.action ?? "Handling") : null].filter((head) => head !== null)
+  const heads = [
+    ranked ? "Plass" : null,
+    lead === "picture" ? "Bilde" : lead === "map" ? "Kart" : lead === "icon" ? "Type" : null,
+    columns?.name ?? "Navn",
+    "Detaljer",
+    withValue ? (columns?.value ?? "Antall") : null,
+    withAction ? (columns?.action ?? "Handling") : null,
+  ].filter((head) => head !== null)
   const drawRow = (row: ListRow, index: number) => {
     const bar = bars[index] ?? null
     const progress = row.progress === undefined ? null : Math.round(Math.min(Math.max(row.progress, 0), 1) * 100)
     const numbered = row.episode !== undefined && episodeNumberWords(row.episode) !== null ? [<EpisodeMark key="episode" episode={row.episode} />] : []
-    const meta = [...(ranked && row.change !== undefined && row.change !== null ? [<ChangeNote key="change" change={row.change} />] : []), ...numbered, ...(row.meta ?? [])]
+    const meta = [
+      ...(ranked && row.change !== undefined && row.change !== null ? [<ChangeNote key="change" change={row.change} />] : []),
+      ...numbered,
+      ...(row.meta ?? []),
+    ]
     const typeWord = row.episode === undefined ? null : episodeTypeWord(row.episode.type)
-    const badge: ListBadge | undefined = row.badge ?? (typeWord !== null ? { label: typeWord } : row.news !== undefined ? NEWS_WORDS[row.news] : row.price?.newSale === true ? { label: "Nytt tilbud", icon: "new" as const } : undefined)
+    const badge: ListBadge | undefined =
+      row.badge ??
+      (typeWord !== null
+        ? { label: typeWord }
+        : row.news !== undefined
+          ? NEWS_WORDS[row.news]
+          : row.price?.newSale === true
+            ? { label: "Nytt tilbud", icon: "new" as const }
+            : undefined)
     const reason = row.reason === undefined ? null : reasonWords(row.reason)
     return (
       <tr role="row" key={row.key} style={grid} className={`grid items-center gap-x-3 ${LINKED_ROW}`}>
@@ -249,7 +277,12 @@ export function List({ rows, kind, ranked = false, label, columns }: {
             {row.href === undefined ? (
               row.title
             ) : (
-              <a href={row.href} className={cn(ENTITY_LINK, "inline", STRETCHED_LINK)} data-stretched="" {...(row.external === true ? { rel: "noopener noreferrer" } : {})}>
+              <a
+                href={row.href}
+                className={cn(ENTITY_LINK, "inline", STRETCHED_LINK)}
+                data-stretched=""
+                {...(row.external === true ? { rel: "noopener noreferrer" } : {})}
+              >
                 {row.title}
                 {row.external === true ? <OutMark /> : null}
               </a>
@@ -279,7 +312,10 @@ export function List({ rows, kind, ranked = false, label, columns }: {
           {bar !== null ? <Bar percent={bar} tone="score" /> : progress !== null ? <Bar percent={progress} tone="progress" /> : null}
         </td>
         {withValue ? (
-          <td role="cell" className={`shrink-0 text-right text-sm whitespace-nowrap tabular-nums [grid-area:value] ${row.live === true || ranked ? "font-medium text-foreground" : "text-muted-foreground"}`}>
+          <td
+            role="cell"
+            className={`shrink-0 text-right text-sm whitespace-nowrap tabular-nums [grid-area:value] ${row.live === true || ranked ? "font-medium text-foreground" : "text-muted-foreground"}`}
+          >
             {row.live === true ? (
               <span className="inline-flex items-center gap-1.5">
                 <LiveDot />
@@ -361,11 +397,24 @@ function Lead({ row, lead, kind }: { row: ListRow; lead: Exclude<Lead, null>; ki
     const src = row.picture?.src ?? null
     const sources = row.picture?.sources
     const common = { src, corners, ...(sources === undefined ? {} : { sources }) }
-    return ratio === "wide" ? <PictureFrame {...common} ratio="wide" size="row" /> : <PictureFrame {...common} ratio={ratio} size="row" disc={row.live === true} />
+    return ratio === "wide" ? (
+      <PictureFrame {...common} ratio="wide" size="row" />
+    ) : (
+      <PictureFrame {...common} ratio={ratio} size="row" disc={row.live === true} />
+    )
   }
   if (lead === "map") {
     if (row.map === undefined) return null
-    return <MapThumb shape="square" at={row.map.at} {...(row.map.from === undefined ? {} : { from: row.map.from })} label={row.map.label} {...(row.map.tiles === undefined ? {} : { tiles: row.map.tiles })} stretched={row.href === undefined} />
+    return (
+      <MapThumb
+        shape="square"
+        at={row.map.at}
+        {...(row.map.from === undefined ? {} : { from: row.map.from })}
+        label={row.map.label}
+        {...(row.map.tiles === undefined ? {} : { tiles: row.map.tiles })}
+        stretched={row.href === undefined}
+      />
+    )
   }
   if (row.icon === undefined) return null
   return <Icon name={row.icon} tone={row.iconTone ?? "muted"} {...(row.iconLabel === undefined ? {} : { label: row.iconLabel })} />

@@ -8,7 +8,10 @@ const meta = {
   component: Disclosure,
   tags: ["autodocs"],
   args: { summary: "Hele loggen", children: "Linje 1 og linje 2." },
-  parameters: { docs: { description: { component: `\`### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `\`### Use it when
 
 longer content that the reader does not need to decide can stay behind one line: a whole log, the notes of a chart.
 
@@ -38,7 +41,10 @@ The summary says what is inside («Hele loggen»), not «Vis mer».
 
 ### Related
 
-\`List\`, \`PageSection\`` } } },
+\`List\`, \`PageSection\``,
+      },
+    },
+  },
 } satisfies Meta<typeof Disclosure>
 export default meta
 type Story = StoryObj<typeof meta>

@@ -48,24 +48,48 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const hours = dayHours(timeseries, dato, dato === today ? instant : undefined)
   const sum = summariseHours(hours)
   const sixHourly = hours.some((hour, index) => index > 0 && Date.parse(hour.time) - Date.parse(hours[index - 1]?.time ?? hour.time) > 3_600_000)
-  const dark = hours.length > 1 ? darkSpans(new Date(hours[0]?.time ?? instant), new Date(Date.parse(hours.at(-1)?.time ?? "") + (sixHourly ? 6 : 1) * 3_600_000), lat, lon) : []
+  const dark =
+    hours.length > 1
+      ? darkSpans(new Date(hours[0]?.time ?? instant), new Date(Date.parse(hours.at(-1)?.time ?? "") + (sixHourly ? 6 : 1) * 3_600_000), lat, lon)
+      : []
   const peak = uvPeak(timeseries, dato)
   const figures = [
     { value: `${degrees(outlook.min)} til ${degrees(outlook.max)}`, label: "laveste og høyeste" },
     { value: `${number.format(outlook.precipitation)} mm`, label: outlook.precipitation === 0 ? "nedbør, oppholdsvær" : "nedbør" },
     ...(sum === null ? [] : [{ value: `${number.format(sum.wind)} m/s`, label: "sterkeste vind" }]),
-    ...(peak === null || Math.round(peak.uv) < 3 ? [] : [{ value: `UV ${Math.round(peak.uv)}`, label: `${uvLevel(peak.uv).name.toLowerCase()}, rundt ${formatClock(peak.time)}` }]),
+    ...(peak === null || Math.round(peak.uv) < 3
+      ? []
+      : [{ value: `UV ${Math.round(peak.uv)}`, label: `${uvLevel(peak.uv).name.toLowerCase()}, rundt ${formatClock(peak.time)}` }]),
     ...sunFigures(dato, lat, lon),
   ]
 
   return (
     <WeatherStage symbol={outlook.symbol} page>
-      <Shell current="weather" position={position} trail={TRAIL} title={title(dato)} lead={`${forecast.value.place}: ${describeSymbol(outlook.symbol).toLowerCase()}.`}>
+      <Shell
+        current="weather"
+        position={position}
+        trail={TRAIL}
+        title={title(dato)}
+        lead={`${forecast.value.place}: ${describeSymbol(outlook.symbol).toLowerCase()}.`}
+      >
         <>
-          <FilterChips label="Dag" chips={dates.map((date) => ({ key: date, label: dayLabel(date, today), href: withBase(`/vaer/${date}`) + positionQuery(position), current: date === dato }))} />
+          <FilterChips
+            label="Dag"
+            chips={dates.map((date) => ({
+              key: date,
+              label: dayLabel(date, today),
+              href: withBase(`/vaer/${date}`) + positionQuery(position),
+              current: date === dato,
+            }))}
+          />
           <KeyFigures figures={figures} />
           <PageSection id="hours" title={sixHourly ? "Gjennom dagen" : "Time for time"} icon="time">
-            <Meteogram data={hours} dark={dark} symbolEvery={sixHourly ? 1 : 3} ariaLabel={`Været i ${forecast.value.place} ${dayLabel(dato, today).toLowerCase()}, ${sixHourly ? "gjennom dagen" : "time for time"}`} />
+            <Meteogram
+              data={hours}
+              dark={dark}
+              symbolEvery={sixHourly ? 1 : 3}
+              ariaLabel={`Været i ${forecast.value.place} ${dayLabel(dato, today).toLowerCase()}, ${sixHourly ? "gjennom dagen" : "time for time"}`}
+            />
           </PageSection>
         </>
       </Shell>

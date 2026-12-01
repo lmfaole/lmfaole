@@ -67,7 +67,10 @@ export function sharedJobs(vars: { WEATHER_LAT?: string; WEATHER_LON?: string; G
     .filter((repo) => /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo))
     .slice(0, MAX_REPOS)
   for (const repo of repos) {
-    jobs.push({ url: repoUrl(repo), headers: GITHUB_HEADERS, revalidate: 3600, mustBePublic: true }, { url: repoIssuesUrl(repo), headers: GITHUB_HEADERS, revalidate: 60, requires: repoUrl(repo) })
+    jobs.push(
+      { url: repoUrl(repo), headers: GITHUB_HEADERS, revalidate: 3600, mustBePublic: true },
+      { url: repoIssuesUrl(repo), headers: GITHUB_HEADERS, revalidate: 60, requires: repoUrl(repo) },
+    )
   }
   return jobs
 }
@@ -124,15 +127,22 @@ export interface RunReport {
  * it is about to expire), at most `MAX_WRITES` of them; the rest wait for the next run. The index (when each was checked) is written once, and only when the run checked anything.
  * A source that fails keeps what the snapshot had.
  */
-export async function refreshSnapshot(store: Store, jobs: readonly Job[], ask: (job: Job, signal: AbortSignal) => Promise<Response>, now: number = Date.now()): Promise<RunReport> {
+export async function refreshSnapshot(
+  store: Store,
+  jobs: readonly Job[],
+  ask: (job: Job, signal: AbortSignal) => Promise<Response>,
+  now: number = Date.now(),
+): Promise<RunReport> {
   const index = await readIndex(store)
   const report: RunReport = { fetched: 0, written: 0, unchanged: 0, failed: 0, deferred: 0 }
   const keys = await Promise.all(jobs.map((job) => requestKey(job.url)))
-  const due = jobs.map((job, i) => ({ job, key: keys[i] })).filter(({ job, key }) => {
-    const entry = index.entries[key]
-    // A minute's slack, so a source due every 30 minutes is asked every second run, not every third.
-    return entry === undefined || now - entry.checkedAt >= Math.max(job.revalidate, CRON_SECONDS) * 1000 - 60_000
-  })
+  const due = jobs
+    .map((job, i) => ({ job, key: keys[i] }))
+    .filter(({ job, key }) => {
+      const entry = index.entries[key]
+      // A minute's slack, so a source due every 30 minutes is asked every second run, not every third.
+      return entry === undefined || now - entry.checkedAt >= Math.max(job.revalidate, CRON_SECONDS) * 1000 - 60_000
+    })
   const answers = await Promise.all(
     due.map(async ({ job, key }) => {
       try {
@@ -145,7 +155,9 @@ export async function refreshSnapshot(store: Store, jobs: readonly Job[], ask: (
     }),
   )
   let changed = false
-  const requiredKeys = new Map(await Promise.all(jobs.filter((job) => job.requires !== undefined).map(async (job) => [job.url, await requestKey(job.requires as string)] as const)))
+  const requiredKeys = new Map(
+    await Promise.all(jobs.filter((job) => job.requires !== undefined).map(async (job) => [job.url, await requestKey(job.requires as string)] as const)),
+  )
   for (const answer of answers) {
     const notPublic = answer.body !== undefined && answer.job.mustBePublic === true && !isPublicRepo(answer.body)
     const required = requiredKeys.get(answer.job.url)
@@ -164,7 +176,13 @@ export async function refreshSnapshot(store: Store, jobs: readonly Job[], ask: (
     report.fetched++
     const hash = await hashOf(answer.body)
     const entry = index.entries[answer.key]
-    const fields = { url: answer.job.url, revalidate: answer.job.revalidate, status: answer.response.status, type: answer.response.headers.get("Content-Type") ?? "application/json", lastModified: answer.response.headers.get("Last-Modified") ?? undefined }
+    const fields = {
+      url: answer.job.url,
+      revalidate: answer.job.revalidate,
+      status: answer.response.status,
+      type: answer.response.headers.get("Content-Type") ?? "application/json",
+      lastModified: answer.response.headers.get("Last-Modified") ?? undefined,
+    }
     if (entry !== undefined && entry.hash === hash && now - entry.writtenAt < REWRITE_SECONDS * 1000) {
       index.entries[answer.key] = { ...entry, ...fields, checkedAt: now }
       report.unchanged++
@@ -209,8 +227,16 @@ export async function readSnapshot(store: Store, key: string, now: number = Date
   if (entry === undefined || !(now - entry.checkedAt < FALLBACK_SECONDS * 1000)) return null
   const body = await store.get(bodyKey(key), { type: "text", cacheTtl: 300 })
   if (body === null) return null
-  return { body, status: entry.status, type: entry.type, lastModified: entry.lastModified, checkedAt: entry.checkedAt, freshFor: Math.max(entry.revalidate, CRON_SECONDS) + 60 }
+  return {
+    body,
+    status: entry.status,
+    type: entry.type,
+    lastModified: entry.lastModified,
+    checkedAt: entry.checkedAt,
+    freshFor: Math.max(entry.revalidate, CRON_SECONDS) + 60,
+  }
 }
 
 /** Whether a snapshot may be shown in place of asking the source: checked recently enough. Older ones only stand in when the source fails. */
-export const isFresh = (snapshot: Snapshot, now: number = Date.now()): boolean => now - snapshot.checkedAt >= 0 && now - snapshot.checkedAt < snapshot.freshFor * 1000
+export const isFresh = (snapshot: Snapshot, now: number = Date.now()): boolean =>
+  now - snapshot.checkedAt >= 0 && now - snapshot.checkedAt < snapshot.freshFor * 1000

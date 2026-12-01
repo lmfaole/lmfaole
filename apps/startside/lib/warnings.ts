@@ -105,7 +105,11 @@ interface NveWarning {
 }
 
 const NVE_TITLES = { flood: "Flomfare", landslide: "Jordskredfare" } as const
-export const VARSOM_PAGES = { flood: "https://www.varsom.no/flom-og-jordskred/varsling/", landslide: "https://www.varsom.no/flom-og-jordskred/varsling/", avalanche: "https://www.varsom.no/snoskred/varsling/" } as const
+export const VARSOM_PAGES = {
+  flood: "https://www.varsom.no/flom-og-jordskred/varsling/",
+  landslide: "https://www.varsom.no/flom-og-jordskred/varsling/",
+  avalanche: "https://www.varsom.no/snoskred/varsling/",
+} as const
 
 /** NVE's times have no zone and are Norwegian time: read in Oslo's offset at the time. */
 export function nveTime(value: string): string {
@@ -129,7 +133,10 @@ export function parseNveWarnings(body: unknown, kind: "flood" | "landslide", now
         kind,
         level,
         title: warning.DangerTypeName ?? NVE_TITLES[kind],
-        area: (warning.MunicipalityList ?? []).map((one) => one.Name).filter(Boolean).join(", "),
+        area: (warning.MunicipalityList ?? [])
+          .map((one) => one.Name)
+          .filter(Boolean)
+          .join(", "),
         from: nveTime(warning.ValidFrom),
         to,
         ...(warning.MainText ? { description: warning.MainText } : {}),

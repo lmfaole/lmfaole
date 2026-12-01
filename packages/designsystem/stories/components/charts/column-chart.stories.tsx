@@ -10,7 +10,10 @@ const meta = {
   tags: ["autodocs"],
   decorators: [(Story) => <ChartCard title="Avspillinger per måned">{Story()}</ChartCard>],
   args: { data: MONTHS, ariaLabel: "Avspillinger per måned", valueLabel: "Avspillinger" },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a few categories are compared, left to right in a fixed order (hours, weekdays, months).
 
@@ -44,7 +47,10 @@ Labels are short. The title says what is counted and in what unit.
 
 ### Related
 
-\`AreaChart\`, \`ChartCard\`, \`List\`` } }, },
+\`AreaChart\`, \`ChartCard\`, \`List\``,
+      },
+    },
+  },
 } satisfies Meta<typeof ColumnChart>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -52,7 +58,13 @@ type Story = StoryObj<typeof meta>
 /** Twelve months, every column labelled. */
 export const Default: Story = {}
 /** 24 hours: a crowded axis labels every third column by itself; every hour is in the table. */
-export const Hours: Story = { args: { data: Array.from({ length: 24 }, (_, hour) => ({ label: String(hour).padStart(2, "0"), value: Math.round(40 + 30 * Math.sin((hour - 6) / 3.8)) })), ariaLabel: "Avspillinger per time", highlight: "14" } }
+export const Hours: Story = {
+  args: {
+    data: Array.from({ length: 24 }, (_, hour) => ({ label: String(hour).padStart(2, "0"), value: Math.round(40 + 30 * Math.sin((hour - 6) / 3.8)) })),
+    ariaLabel: "Avspillinger per time",
+    highlight: "14",
+  },
+}
 /** The visible summary under the chart, the text that states the message. */
 export const WithSummary: Story = { args: { summary: "Søylediagram. Avspillinger, 12 verdier. Høyest mar (402), lavest des (210). Økte fra 210 til 380." } }
 /** `highlight`: one column against the rest, an album among the artist's in the order they came out. The others are a grey step; the picked-out one has its value over it and its label in bold, kept when the axis thins its labels. */

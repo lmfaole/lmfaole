@@ -23,7 +23,9 @@ const meta = {
   args: { reason: "nothing-yet", what: "episoder" },
   parameters: {
     layout: "fullscreen",
-    docs: { description: { component: `### Use it when
+    docs: {
+      description: {
+        component: `### Use it when
 
 a page or a section has nothing to show. Say why (\`reason\`) and what would be here (\`what\`, a plural noun); the picture, the words, the
 height and the action's look follow, after Apple's \`ContentUnavailableView\`:
@@ -65,7 +67,9 @@ starts, in one sentence. Never «Noe gikk galt», never «Kunne ikke»: that is 
 
 ### Related
 
-\`ErrorMessage\`, \`Banner\`, \`PageSection\`, \`Skeleton\`` } },
+\`ErrorMessage\`, \`Banner\`, \`PageSection\`, \`Skeleton\``,
+      },
+    },
   },
 } satisfies Meta<typeof EmptyState>
 export default meta
@@ -73,7 +77,12 @@ type Story = StoryObj<typeof meta>
 
 /** An app's first, empty start: the «+» in the app's hue (here Podkast's `violet`), and the way to fill it is the one action. */
 export const FirstRun: Story = {
-  args: { reason: "first-run", what: "podkaster", description: "Finn podkaster du liker, så samles de nye episodene her.", action: { href: "#", label: "Finn podkaster", icon: "search" } },
+  args: {
+    reason: "first-run",
+    what: "podkaster",
+    description: "Finn podkaster du liker, så samles de nye episodene her.",
+    action: { href: "#", label: "Finn podkaster", icon: "search" },
+  },
   render: (args) => (
     <div data-brand="violet">
       <Page title="Podkaster">

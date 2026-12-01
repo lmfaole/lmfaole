@@ -15,7 +15,10 @@ const meta = {
       { key: "issues", label: "issues", count: 9, href: "#", icon: "issue" },
     ],
   },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 the state of one kind of thing in counts that each link to what they count: under the title of the section it counts (the pull requests' counts in «Pull requests»).
 
@@ -45,7 +48,10 @@ Plural labels («blokkert»). Leave out the zeros.
 
 ### Related
 
-\`SubPages\`, \`PageSection\`, \`StatusLine\`` } }, },
+\`SubPages\`, \`PageSection\`, \`StatusLine\``,
+      },
+    },
+  },
 } satisfies Meta<typeof SummaryBar>
 export default meta
 type Story = StoryObj<typeof meta>

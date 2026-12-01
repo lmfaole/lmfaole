@@ -8,7 +8,11 @@ import type { Fetch } from "./fetch.ts"
 export async function settle(jobs: Promise<unknown>[], message = "sync failed"): Promise<void> {
   const failed = (await Promise.allSettled(jobs)).filter((result) => result.status === "rejected")
   for (const result of failed) console.error(result.reason)
-  if (failed.length > 0) throw new AggregateError(failed.map((result) => result.reason), message)
+  if (failed.length > 0)
+    throw new AggregateError(
+      failed.map((result) => result.reason),
+      message,
+    )
 }
 
 /** Counts the subrequests of a run (the free plan allows 50; a fetch, a D1 query or a batch is one), so the log shows how close a run came. */

@@ -32,7 +32,10 @@ const meta = {
   component: StateSteps,
   tags: ["autodocs"],
   args: { label: "Status for pull request 42", steps: WAITING, now: NOW },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a thing goes through known steps and the reader wants to see where it is and how long each took, at the top of its page: a pull request (Åpnet, Review, Godkjent, Merget), an order, an application. Like Carbon's progress indicator, but for what has happened, not a form to fill in.
 
@@ -60,7 +63,10 @@ Labels are one or two words, a state reached: «Åpnet», «Review», «Godkjent
 
 ### Related
 
-\`Timeline\`, \`DurationBars\`, \`StatusLine\`, \`Progress\`` } } },
+\`Timeline\`, \`DurationBars\`, \`StatusLine\`, \`Progress\``,
+      },
+    },
+  },
 } satisfies Meta<typeof StateSteps>
 export default meta
 type Story = StoryObj<typeof meta>

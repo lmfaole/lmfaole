@@ -15,7 +15,10 @@ const meta = {
     icon: "bus",
     cookiePath: "/",
   },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a reader comes to a page for the first time and needs a word about what it is for or how to start.
 
@@ -43,7 +46,10 @@ A title that says what the page gives, one or two sentences, «Skjønner» to cl
 
 ### Related
 
-\`Banner\`, \`EmptyState\`, \`PermissionCard\`` } } },
+\`Banner\`, \`EmptyState\`, \`PermissionCard\``,
+      },
+    },
+  },
 } satisfies Meta<typeof IntroCallout>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -51,7 +57,15 @@ type Story = StoryObj<typeof meta>
 /** The intro with only the button that closes it. */
 export const Default: Story = {}
 /** With one action that goes somewhere. */
-export const WithAction: Story = { args: { id: "intro-github", icon: "pull-request", title: "Det som venter på deg", description: "Her ser du pull requests og saker på GitHub som venter på svar fra deg.", action: { href: "#", label: "Se hva som venter" } } }
+export const WithAction: Story = {
+  args: {
+    id: "intro-github",
+    icon: "pull-request",
+    title: "Det som venter på deg",
+    description: "Her ser du pull requests og saker på GitHub som venter på svar fra deg.",
+    action: { href: "#", label: "Se hva som venter" },
+  },
+}
 /** Closed: the play test presses «Skjønner» and checks that it is gone. */
 export const Dismissed: Story = {
   play: async ({ canvasElement }) => {

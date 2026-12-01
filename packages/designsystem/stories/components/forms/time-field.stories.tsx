@@ -7,7 +7,10 @@ const meta = {
   component: TimeField,
   tags: ["autodocs"],
   args: { name: "starts.morgen", label: "Morgenen starter", value: "06:00", hint: "Hele kvarter, for eksempel 06:30." },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a time of day is chosen: when the parts of the day start.
 
@@ -32,7 +35,10 @@ The label is what starts or ends («Morgenen starter»).
 
 ### Related
 
-\`TextField\`, \`NativeSelect\`, \`ToggleMatrix\`` } } },
+\`TextField\`, \`NativeSelect\`, \`ToggleMatrix\``,
+      },
+    },
+  },
 } satisfies Meta<typeof TimeField>
 export default meta
 type Story = StoryObj<typeof meta>

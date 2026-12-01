@@ -19,13 +19,13 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
+  :root:not([data-theme="light"]) {
     --shadow-color: oklch(0 0 0 / 0.6);
     --rim-color: oklch(1 0 0 / 0.3);
   }
 }
 
-:root[data-theme='dark'] {
+:root[data-theme="dark"] {
   --shadow-color: oklch(0 0 0 / 0.6);
   --rim-color: oklch(1 0 0 / 0.3);
 }
@@ -78,7 +78,14 @@
     /* Soft light, not screen: a band brightens the cover in its own colour instead of laying white and a rainbow over it, with only a trace of the spectrum left. */
     mix-blend-mode: soft-light;
     background:
-      conic-gradient(from calc(atan2(var(--light-y), var(--light-x)) + 47deg), transparent 0 8%, oklch(1 0 0 / 0.7) 12%, transparent 18% 50%, oklch(1 0 0 / 0.5) 62%, transparent 68%),
+      conic-gradient(
+        from calc(atan2(var(--light-y), var(--light-x)) + 47deg),
+        transparent 0 8%,
+        oklch(1 0 0 / 0.7) 12%,
+        transparent 18% 50%,
+        oklch(1 0 0 / 0.5) 62%,
+        transparent 68%
+      ),
       conic-gradient(
         from calc(atan2(var(--light-y), var(--light-x)) + 47deg),
         transparent 0 6%,

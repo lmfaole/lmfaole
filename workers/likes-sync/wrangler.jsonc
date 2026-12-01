@@ -12,6 +12,6 @@
   "kv_namespaces": [{ "binding": "STATE" }],
   // No cron of its own: workers/scheduler calls `scheduled` Mondays at 05:00 UTC.
   "triggers": { "crons": [] },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
   // Secrets (npm run secrets): SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN, LASTFM_API_KEY, LASTFM_API_SECRET, LASTFM_SESSION_KEY.
 }

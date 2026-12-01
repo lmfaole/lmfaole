@@ -14,7 +14,10 @@ const meta = {
       { value: "7 t 5 min", label: "dagslys, 4 min kortere" },
     ],
   },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a section has two to four numbers that say most about it, and the reader should have them at a glance: the sun's times, the price of power now and the cheapest hours, the air's index. They go first in the section, above the chart that shows the shape behind them.
 
@@ -41,7 +44,10 @@ The number formatted as it is read («47 øre», «7 t 5 min»), the label lower
 ### Related
 
 \`DetailHeader\` (the same figures in a page's head), \`FactList\`, \`SummaryBar\`, \`ColumnChart\`.
-` } } },
+`,
+      },
+    },
+  },
 } satisfies Meta<typeof KeyFigures>
 
 export default meta

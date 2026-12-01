@@ -38,12 +38,28 @@ export default async function Page({ params }: { params: Promise<{ owner: string
   const at = now().toISOString()
 
   const status: Status[] = [
-    ...(pull.state === "MERGED" ? [{ text: "Merget", icon: "merge" as const }] : pull.state === "CLOSED" ? [{ text: "Lukket", icon: "close" as const, tone: "muted" as const }] : []),
-    ...(pull.state === "OPEN" ? statusLabels({ draft: pull.draft, checks: pull.checks, review: pull.review, mergeable: pull.mergeable, openThreads: pull.openThreads, author: null, size: null }, "mine") : []),
+    ...(pull.state === "MERGED"
+      ? [{ text: "Merget", icon: "merge" as const }]
+      : pull.state === "CLOSED"
+        ? [{ text: "Lukket", icon: "close" as const, tone: "muted" as const }]
+        : []),
+    ...(pull.state === "OPEN"
+      ? statusLabels(
+          { draft: pull.draft, checks: pull.checks, review: pull.review, mergeable: pull.mergeable, openThreads: pull.openThreads, author: null, size: null },
+          "mine",
+        )
+      : []),
   ]
 
   return (
-    <Shell current="github" width="pane" trail={trail} crumb={`#${ref.number}`} title={pull.title} lead={<Byline at={ref} author={pull.author} created={pull.created} />}>
+    <Shell
+      current="github"
+      width="pane"
+      trail={trail}
+      crumb={`#${ref.number}`}
+      title={pull.title}
+      lead={<Byline at={ref} author={pull.author} created={pull.created} />}
+    >
       <DetailLayout
         status={status}
         steps={{ label: `Status for pull request #${ref.number}`, steps: prSteps(pull, at), now: at }}
@@ -52,7 +68,14 @@ export default async function Page({ params }: { params: Promise<{ owner: string
           ["Størrelse", `+${pull.size.additions} −${pull.size.deletions} · ${pull.size.files} ${pull.size.files === 1 ? "fil" : "filer"}`],
           ["Etiketter", pull.labels],
           ["Venter på review fra", pull.requested.map((login) => <GitHubPerson key={login} login={login} />)],
-          ["Reviews", pull.reviews.map((review) => <span key={review.author}><GitHubPerson login={review.author} /> · {reviewStateText(review.state)}</span>)],
+          [
+            "Reviews",
+            pull.reviews.map((review) => (
+              <span key={review.author}>
+                <GitHubPerson login={review.author} /> · {reviewStateText(review.state)}
+              </span>
+            )),
+          ],
         ]}
         links={[{ href: pull.url, label: "Åpne på GitHub" }]}
         updated={{ at: pull.updated, now: at }}
@@ -64,7 +87,14 @@ export default async function Page({ params }: { params: Promise<{ owner: string
             <List
               rows={pull.checkLines.map((check) => {
                 const look = checkLook(check.state)
-                return { key: check.name, icon: look.icon, iconLabel: look.text, ...(look.tone === "destructive" ? { iconTone: look.tone } : {}), title: check.name, value: look.text }
+                return {
+                  key: check.name,
+                  icon: look.icon,
+                  iconLabel: look.text,
+                  ...(look.tone === "destructive" ? { iconTone: look.tone } : {}),
+                  title: check.name,
+                  value: look.text,
+                }
               })}
               columns={{ name: "Test", value: "Status" }}
             />

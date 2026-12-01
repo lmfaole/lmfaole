@@ -20,7 +20,15 @@ const COLUMNS = {
 export type Gap = keyof typeof GAPS
 
 /** Things under each other. The sections of a page are not put in one: `PageLayout` spaces them. */
-export function Stack({ gap = "default", id, children }: { /** The space between the things: `tight` for lines that belong together, `default` for blocks. */ gap?: Gap; /** A place to link to (`#tider`). */ id?: string; /** The things, top to bottom. */ children?: ReactNode }) {
+export function Stack({
+  gap = "default",
+  id,
+  children,
+}: {
+  /** The space between the things: `tight` for lines that belong together, `default` for blocks. */ gap?: Gap
+  /** A place to link to (`#tider`). */ id?: string
+  /** The things, top to bottom. */ children?: ReactNode
+}) {
   return (
     <div id={id} className={`grid min-w-0 content-start ${GAPS[gap]}`}>
       {children}
@@ -34,15 +42,26 @@ const INLINE = "flex min-w-0 flex-wrap items-center gap-2"
  * Things next to each other, wrapping to a new line when the row is full, centred on each other's middle. Given `items`, it is a list
  * (`ul`, each item an `li`), named by `label`; given `children`, it is a plain row (a title and its actions).
  */
-export function Inline({ justify = "start", children, items, label }: { /** Where the row's things sit: packed at the start, or `between` to push the last to the far end. */ justify?: keyof typeof JUSTIFY } & (
+export function Inline({
+  justify = "start",
+  children,
+  items,
+  label,
+}: { /** Where the row's things sit: packed at the start, or `between` to push the last to the far end. */ justify?: keyof typeof JUSTIFY } & (
   | { children?: ReactNode; items?: undefined; label?: undefined }
-  | { /** Things of one kind (tags, links), read as a list. */ items: readonly ReactNode[]; /** What the list is, for a screen reader («Sjangre»). */ label: string; children?: undefined }
+  | {
+      /** Things of one kind (tags, links), read as a list. */ items: readonly ReactNode[]
+      /** What the list is, for a screen reader («Sjangre»). */ label: string
+      children?: undefined
+    }
 )) {
   if (items !== undefined) {
     return (
       <ul role="list" aria-label={label} className={`${INLINE} ${JUSTIFY[justify]}`}>
         {items.map((item, index) => (
-          <li key={index} className="min-w-0">{item}</li>
+          <li key={index} className="min-w-0">
+            {item}
+          </li>
         ))}
       </ul>
     )
@@ -54,7 +73,13 @@ export function Inline({ justify = "start", children, items, label }: { /** Wher
  * Things in columns, for what is LOOKED AT and not read: pictures (`tiles`) and charts (`charts`), as many across as there is
  * room for. Never for text, lists or the sections of a page: those stand under each other in the reading column (README, rule 7).
  */
-export function Grid({ columns, children }: { /** What is in it, which sets how wide a column is: `charts` or `tiles`. */ columns: keyof typeof COLUMNS; /** The pictures or charts, in reading order. */ children?: ReactNode }) {
+export function Grid({
+  columns,
+  children,
+}: {
+  /** What is in it, which sets how wide a column is: `charts` or `tiles`. */ columns: keyof typeof COLUMNS
+  /** The pictures or charts, in reading order. */ children?: ReactNode
+}) {
   return <div className={`grid min-w-0 gap-4 ${COLUMNS[columns]}`}>{children}</div>
 }
 

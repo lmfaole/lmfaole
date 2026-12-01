@@ -13,7 +13,9 @@ import { PLANNED } from "./lib/use-cases.ts"
 
 const root = join(import.meta.dirname, "..")
 const skillsDir = join(root, ".claude/skills")
-const skills = readdirSync(skillsDir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name)
+const skills = readdirSync(skillsDir, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
 
 const files = (directory: string): string[] =>
   readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -28,7 +30,15 @@ const exported = new Set(
     .flatMap((file) => {
       const source = readFileSync(file, "utf8")
       const direct = [...source.matchAll(/export (?:async )?(?:function|const|class|interface|type) ([A-Za-z0-9_]+)/g)].map((match) => match[1] ?? "")
-      const listed = [...source.matchAll(/export \{([^}]*)\}/g)].flatMap((match) => (match[1] ?? "").split(",").map((name) => name.trim().split(/\s+as\s+/).pop() ?? ""))
+      const listed = [...source.matchAll(/export \{([^}]*)\}/g)].flatMap((match) =>
+        (match[1] ?? "").split(",").map(
+          (name) =>
+            name
+              .trim()
+              .split(/\s+as\s+/)
+              .pop() ?? "",
+        ),
+      )
       return [...direct, ...listed]
     }),
 )
@@ -37,7 +47,18 @@ const exported = new Set(
 const NOT_OURS = new Set(["Skeleton", "ComponentProps", "Intl", "Hjem", "Medier"])
 
 test("there are skills for ux, ui, hierarchy, accessibility, content, components, brand, haptics, pwa and review", () => {
-  assert.deepEqual(skills.toSorted(), ["designsystem-accessibility", "designsystem-brand", "designsystem-components", "designsystem-content", "designsystem-haptics", "designsystem-hierarchy", "designsystem-pwa", "designsystem-review", "designsystem-ui", "designsystem-ux"])
+  assert.deepEqual(skills.toSorted(), [
+    "designsystem-accessibility",
+    "designsystem-brand",
+    "designsystem-components",
+    "designsystem-content",
+    "designsystem-haptics",
+    "designsystem-hierarchy",
+    "designsystem-pwa",
+    "designsystem-review",
+    "designsystem-ui",
+    "designsystem-ux",
+  ])
 })
 
 test("each skill has a header with its name and a description that says when to use it", () => {
@@ -67,6 +88,7 @@ test("every component a skill names exists in the design system", () => {
 test("each skill points to the others it relies on, and those exist", () => {
   for (const name of skills) {
     const text = readFileSync(join(skillsDir, name, "SKILL.md"), "utf8")
-    for (const match of text.matchAll(/\*\*(designsystem-[a-z]+)\*\*/g)) assert.ok(skills.includes(match[1] ?? ""), `${name} points to ${match[1]}, which does not exist`)
+    for (const match of text.matchAll(/\*\*(designsystem-[a-z]+)\*\*/g))
+      assert.ok(skills.includes(match[1] ?? ""), `${name} points to ${match[1]}, which does not exist`)
   }
 })

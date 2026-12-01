@@ -8,7 +8,10 @@ const meta = {
   component: LiveRegion,
   tags: ["autodocs"],
   args: { children: <Text>Spilles nå: Hard, Rihanna</Text> },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a part of the page changes by itself while it is open (what plays now, a figure fetched again): a screen reader is told what changed, politely, without losing its place.
 
@@ -33,7 +36,10 @@ One short sentence of what is now so, not «updated».
 
 ### Related
 
-\`NowPlayingCard\`, \`Freshness\`, \`StatusLine\`` } }, },
+\`NowPlayingCard\`, \`Freshness\`, \`StatusLine\``,
+      },
+    },
+  },
 } satisfies Meta<typeof LiveRegion>
 export default meta
 type Story = StoryObj<typeof meta>

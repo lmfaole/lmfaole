@@ -9,7 +9,10 @@ const meta = {
   component: ImageLightbox,
   tags: ["autodocs"],
   args: { src: poster(200, "Z"), name: "Poster", children: null },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a picture the reader may want to see larger: a screenshot, a cover.
 
@@ -39,7 +42,10 @@ The picture's text says what it shows.
 
 ### Related
 
-\`Picture\`, \`Overlay\`` } }, },
+\`Picture\`, \`Overlay\``,
+      },
+    },
+  },
 } satisfies Meta<typeof ImageLightbox>
 export default meta
 type Story = StoryObj<typeof meta>

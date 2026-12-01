@@ -8,7 +8,10 @@ const meta = {
   component: Button,
   tags: ["autodocs"],
   args: { children: "Nullstill" },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a secondary action that does something on this page: reset, re-run the intro, cancel a download, use my position. It has one look
 (outline) and one size; an app says what it does (\`children\`, \`icon\`, \`type\`), never how it looks.
@@ -40,7 +43,10 @@ A verb: «Lagre», «Opprett», with the thing when it is not clear.
 
 ### Related
 
-\`LinkButton\`, \`PendingButton\`, \`ButtonGroup\`` } }, },
+\`LinkButton\`, \`PendingButton\`, \`ButtonGroup\``,
+      },
+    },
+  },
 } satisfies Meta<typeof Button>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -54,7 +60,9 @@ export const InAForm: Story = {
   render: () => (
     <form action="#">
       <Inline>
-        <Button type="submit" name="handling" value="kjor" icon="refresh">Kjør på nytt</Button>
+        <Button type="submit" name="handling" value="kjor" icon="refresh">
+          Kjør på nytt
+        </Button>
         <Button type="button">Avbryt</Button>
       </Inline>
     </form>

@@ -7,7 +7,10 @@ const meta = {
   component: Badge,
   tags: ["autodocs"],
   args: { children: "Utkast" },
-  parameters: { docs: { description: { component: `\`### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `\`### Use it when
 
 one short word about a thing sits next to its name in a row: a status or a kind.
 
@@ -36,7 +39,10 @@ Sentence case, one word or two: «Utkast», «Feilet», «Ny». Use the same wor
 
 ### Related
 
-\`StatusLine\`, \`SummaryBar\`` } } },
+\`StatusLine\`, \`SummaryBar\``,
+      },
+    },
+  },
 } satisfies Meta<typeof Badge>
 export default meta
 type Story = StoryObj<typeof meta>

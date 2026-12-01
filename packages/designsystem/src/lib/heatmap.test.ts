@@ -14,9 +14,16 @@ test("levels come from quantiles, so one busy day does not flatten the rest", ()
 
 test("the calendar runs Monday to Sunday and tells a missing day from a zero", () => {
   // 2026-11-04 is a Wednesday.
-  const weeks = calendarWeeks([{ date: "2026-11-04", value: 3 }, { date: "2026-11-06", value: 0 }, { date: "2026-11-09", value: 5 }])
+  const weeks = calendarWeeks([
+    { date: "2026-11-04", value: 3 },
+    { date: "2026-11-06", value: 0 },
+    { date: "2026-11-09", value: 5 },
+  ])
   assert.equal(weeks.length, 2)
-  assert.deepEqual(weeks[0]?.days.map((day) => day?.date ?? null), [null, null, "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08"])
+  assert.deepEqual(
+    weeks[0]?.days.map((day) => day?.date ?? null),
+    [null, null, "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08"],
+  )
   assert.equal(weeks[0]?.days[3]?.value, null)
   assert.equal(weeks[0]?.days[4]?.value, 0)
   assert.equal(weeks[0]?.days[4]?.level, 0)

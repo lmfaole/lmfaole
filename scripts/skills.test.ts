@@ -15,7 +15,10 @@ const DESIGNSYSTEM_SKILLS = join(ROOT, "packages/designsystem/.claude/skills")
 /** Where a path a skill names may start, so a word with a slash in it (`lmfaole.party/cv`, `max-age=0`) is not taken for a file. */
 const DIRECTORIES = ["apps/", "packages/", "workers/", "scripts/", ".github/", ".claude/"]
 
-const skills = readdirSync(SKILLS, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).toSorted()
+const skills = readdirSync(SKILLS, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .toSorted()
 const read = (name: string): string => readFileSync(join(SKILLS, name, "SKILL.md"), "utf8")
 
 interface Manifest {
@@ -76,7 +79,9 @@ test("every npm script a skill names is in a package.json", () => {
 })
 
 test("each skill points to the others it relies on, and those exist", () => {
-  const designsystem = readdirSync(DESIGNSYSTEM_SKILLS, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name)
+  const designsystem = readdirSync(DESIGNSYSTEM_SKILLS, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
   const all = [...skills, ...designsystem]
   for (const name of skills) {
     const pointers = [...read(name).matchAll(/\*\*((?:lmfaole|designsystem)-[a-z]+)\*\*/g)].map((match) => match[1] ?? "")

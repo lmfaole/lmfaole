@@ -2,7 +2,8 @@
 // these are the words the page has while it has not.
 export const NAME = 'Ole Jørgen Bakken'
 /** What the front page says about the work, in one sentence; the description under the link previews too. */
-export const BIO = 'Jeg er senior frontend-utvikler hos Fremtind og bygger komponenter og webløsninger i designsystemet Jøkul, med universell utforming og webstandarder som utgangspunkt.'
+export const BIO =
+  'Jeg er senior frontend-utvikler hos Fremtind og bygger komponenter og webløsninger i designsystemet Jøkul, med universell utforming og webstandarder som utgangspunkt.'
 /** The line under the name on the front page. */
 export const ROLE = 'Senior frontend-utvikler hos Fremtind'
 

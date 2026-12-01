@@ -17,7 +17,10 @@ export interface Database {
 }
 
 export const asDatabase = (value: unknown): Database | null =>
-  typeof value === 'object' && value !== null && typeof (value as { prepare?: unknown }).prepare === 'function' && typeof (value as { batch?: unknown }).batch === 'function'
+  typeof value === 'object' &&
+  value !== null &&
+  typeof (value as { prepare?: unknown }).prepare === 'function' &&
+  typeof (value as { batch?: unknown }).batch === 'function'
     ? (value as Database)
     : null
 
@@ -58,5 +61,6 @@ export async function optional(rows: Promise<Row[]>): Promise<Row[]> {
   }
 }
 
-export const num = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : typeof value === 'bigint' ? Number(value) : null)
+export const num = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isFinite(value) ? value : typeof value === 'bigint' ? Number(value) : null
 export const str = (value: unknown): string | null => (typeof value === 'string' && value !== '' ? value : null)

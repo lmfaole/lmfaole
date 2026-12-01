@@ -5,9 +5,11 @@ name: relay
 # them (workers/relay/README.md), so it may go out before or after the apps of the same push. Its secrets (UPSTREAM_KEY, GITHUB_TOKEN) stay on the Worker.
 on:
   push:
-    paths: [workers/relay/**, packages/worker/**, tsconfig.base.json, oxlintrc.json, package-lock.json, .github/workflows/relay.yml, .github/workflows/worker.yml]
+    paths:
+      [workers/relay/**, packages/worker/**, tsconfig.base.json, oxlintrc.json, package-lock.json, .github/workflows/relay.yml, .github/workflows/worker.yml]
   pull_request:
-    paths: [workers/relay/**, packages/worker/**, tsconfig.base.json, oxlintrc.json, package-lock.json, .github/workflows/relay.yml, .github/workflows/worker.yml]
+    paths:
+      [workers/relay/**, packages/worker/**, tsconfig.base.json, oxlintrc.json, package-lock.json, .github/workflows/relay.yml, .github/workflows/worker.yml]
   workflow_dispatch:
 
 # A deploy is never cancelled halfway; a pull request's check is, by the next push.

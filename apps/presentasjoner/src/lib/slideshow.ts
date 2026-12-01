@@ -7,7 +7,20 @@
 import { escapeHtml } from './html.ts'
 
 /** The fixed arrangements a slide has, as in the template: each has its own places for the parts (`.show-stage[data-layout]`). */
-export type ShowLayout = 'cover' | 'closing' | 'section-dark' | 'section-light' | 'picture-left' | 'picture-right' | 'picture-edge' | 'chart' | 'charts-two' | 'steps' | 'quote' | 'list' | 'content'
+export type ShowLayout =
+  | 'cover'
+  | 'closing'
+  | 'section-dark'
+  | 'section-light'
+  | 'picture-left'
+  | 'picture-right'
+  | 'picture-edge'
+  | 'chart'
+  | 'charts-two'
+  | 'steps'
+  | 'quote'
+  | 'list'
+  | 'content'
 
 export interface ShowSlide {
   n: number
@@ -284,7 +297,9 @@ export function slideshowDocument({
     (slide) =>
       `<section class="show-slide" id="slide-${slide.n}" data-n="${slide.n}" data-reserve="${slide.reserve}" aria-label="${escapeHtml(`Slide ${slide.n}: ${slide.title}`)}">` +
       `<div class="show-stage" data-layout="${slide.layout}"${['cover', 'closing', 'section-dark'].includes(slide.layout) ? ' data-theme="dark"' : ''}>` +
-      (slide.kicker === '' && !slide.reserve ? '' : `<p class="show-kicker">${escapeHtml(slide.reserve ? `Reserve${slide.kicker === '' ? '' : ` · ${slide.kicker}`}` : slide.kicker)}</p>`) +
+      (slide.kicker === '' && !slide.reserve
+        ? ''
+        : `<p class="show-kicker">${escapeHtml(slide.reserve ? `Reserve${slide.kicker === '' ? '' : ` · ${slide.kicker}`}` : slide.kicker)}</p>`) +
       `<h2>${escapeHtml(slide.title)}</h2>` +
       (slide.body === '' ? '' : `<div class="show-content">${slide.body}</div>`) +
       (slide.side === '' ? '' : `<div class="show-side">${slide.side}</div>`) +

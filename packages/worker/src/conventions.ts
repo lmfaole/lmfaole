@@ -29,7 +29,7 @@ export function parseJsonc(text: string): unknown {
 /** `text` with `step` applied outside its strings: `step` gives what to write for position `i` and where to go on from. */
 function outsideStrings(text: string, step: (i: number) => [string, number]): string {
   let out = ""
-  for (let i = 0; i < text.length; ) {
+  for (let i = 0; i < text.length;) {
     if (text[i] === '"') {
       let j = i + 1
       while (j < text.length && text[j] !== '"') j += text[j] === "\\" ? 2 : 1
@@ -61,7 +61,8 @@ function commonProblems(config: Record<string, unknown>): string[] {
 /** What in an app's `wrangler.jsonc` is not as the conventions say; none, it is. */
 export function wranglerProblems(config: Record<string, unknown>, base: string): string[] {
   const problems = commonProblems(config)
-  if (!Array.isArray(config["compatibility_flags"]) || !config["compatibility_flags"].includes("nodejs_compat")) problems.push("compatibility_flags has no nodejs_compat")
+  if (!Array.isArray(config["compatibility_flags"]) || !config["compatibility_flags"].includes("nodejs_compat"))
+    problems.push("compatibility_flags has no nodejs_compat")
   if (config["workers_dev"] !== false) problems.push("workers_dev is not false (a workers.dev address)")
   const routes = Array.isArray(config["routes"]) ? (config["routes"] as unknown[]) : []
   const allowed = allowedRoutes(base)
@@ -73,7 +74,15 @@ export function wranglerProblems(config: Record<string, unknown>, base: string):
   }
   // Every page of the app must reach it, not only its front page.
   const everything = base === "" ? `${ZONE}/*` : `${ZONE}${base}`
-  if (!routes.some((route) => typeof route === "object" && route !== null && String((route as { pattern?: unknown }).pattern).startsWith(everything) && String((route as { pattern?: unknown }).pattern).endsWith("*"))) {
+  if (
+    !routes.some(
+      (route) =>
+        typeof route === "object" &&
+        route !== null &&
+        String((route as { pattern?: unknown }).pattern).startsWith(everything) &&
+        String((route as { pattern?: unknown }).pattern).endsWith("*"),
+    )
+  ) {
     problems.push(`no route takes everything under ${everything}`)
   }
   return problems

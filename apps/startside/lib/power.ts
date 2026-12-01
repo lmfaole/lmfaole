@@ -16,7 +16,8 @@ export const AREA_PARAM = "omrade"
 /** A page's query (`positionQuery`, `""` or `?pos=…`) with the chosen area added, as the links between the power pages carry both on. */
 export const withArea = (query: string, area: PriceArea | null): string => (area === null ? query : `${query === "" ? "?" : `${query}&`}${AREA_PARAM}=${area}`)
 
-export const parsePriceArea = (value: string | undefined | null): PriceArea | null => ((PRICE_AREAS as readonly string[]).includes(String(value).toUpperCase()) ? (String(value).toUpperCase() as PriceArea) : null)
+export const parsePriceArea = (value: string | undefined | null): PriceArea | null =>
+  (PRICE_AREAS as readonly string[]).includes(String(value).toUpperCase()) ? (String(value).toUpperCase() as PriceArea) : null
 
 /**
  * The price area a position is most likely in, from where the borders roughly go (they follow the grid, not the counties): the north from Nordland, the middle
@@ -64,7 +65,8 @@ export function parsePrices(body: unknown): PriceHour[] {
 }
 
 /** The hour `now` is in. */
-export const priceNow = (hours: readonly PriceHour[], now: Date): PriceHour | undefined => hours.find((hour) => Date.parse(hour.start) <= now.getTime() && now.getTime() < Date.parse(hour.end))
+export const priceNow = (hours: readonly PriceHour[], now: Date): PriceHour | undefined =>
+  hours.find((hour) => Date.parse(hour.start) <= now.getTime() && now.getTime() < Date.parse(hour.end))
 
 /**
  * The cheapest `length` hours in a row that are not over yet (the hour now counts), for what can wait: the dishwasher, the car. `undefined` when fewer are left.
@@ -81,12 +83,16 @@ export function cheapestSpan(hours: readonly PriceHour[], now: Date, length = 3)
 }
 
 /** The mean price of the hours. */
-export const averagePrice = (hours: readonly PriceHour[]): number | undefined => (hours.length === 0 ? undefined : hours.reduce((sum, hour) => sum + hour.price, 0) / hours.length)
+export const averagePrice = (hours: readonly PriceHour[]): number | undefined =>
+  hours.length === 0 ? undefined : hours.reduce((sum, hour) => sum + hour.price, 0) / hours.length
 
 /** The cheapest and the dearest hour of a day; `undefined` without hours. */
 export function priceExtremes(hours: readonly PriceHour[]): { lowest: PriceHour; highest: PriceHour } | undefined {
   if (hours.length === 0) return undefined
-  return hours.reduce((found, hour) => ({ lowest: hour.price < found.lowest.price ? hour : found.lowest, highest: hour.price > found.highest.price ? hour : found.highest }), { lowest: hours[0]!, highest: hours[0]! })
+  return hours.reduce(
+    (found, hour) => ({ lowest: hour.price < found.lowest.price ? hour : found.lowest, highest: hour.price > found.highest.price ? hour : found.highest }),
+    { lowest: hours[0]!, highest: hours[0]! },
+  )
 }
 
 /** The first day hvakosterstrommen.no has prices for. */
@@ -107,6 +113,7 @@ export function formatPrice(price: number): string {
 }
 
 /** The address of a day's prices for an area (`date` is `YYYY-MM-DD`). */
-export const pricesUrl = (date: string, area: PriceArea): string => `https://www.hvakosterstrommen.no/api/v1/prices/${date.slice(0, 4)}/${date.slice(5, 7)}-${date.slice(8, 10)}_${area}.json`
+export const pricesUrl = (date: string, area: PriceArea): string =>
+  `https://www.hvakosterstrommen.no/api/v1/prices/${date.slice(0, 4)}/${date.slice(5, 7)}-${date.slice(8, 10)}_${area}.json`
 
 export const PRICE_CREDIT = { text: "Strømpriser levert av Hva koster strømmen.no", href: "https://www.hvakosterstrommen.no" } as const

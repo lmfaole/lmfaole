@@ -25,8 +25,30 @@ type Source = { __typename: string; number?: number; title?: string; url?: strin
 /** The items of `timelineItems` that lib/detail.ts asks for, as GitHub's GraphQL API has them (bodies in Markdown, already cut). */
 export type TimelineItem =
   | { __typename: "IssueComment"; id: string; url: string; createdAt: string; body: string; author: GitHubActor }
-  | { __typename: "PullRequestReview"; id: string; url: string; createdAt: string; submittedAt: string | null; state: string; body: string; author: GitHubActor }
-  | { __typename: "PullRequestCommit"; id: string; url: string; commit: { oid: string; abbreviatedOid: string; messageHeadline: string; committedDate: string; url: string; author: { name: string | null; user: GitHubActor } | null; statusCheckRollup: { state: string } | null } }
+  | {
+      __typename: "PullRequestReview"
+      id: string
+      url: string
+      createdAt: string
+      submittedAt: string | null
+      state: string
+      body: string
+      author: GitHubActor
+    }
+  | {
+      __typename: "PullRequestCommit"
+      id: string
+      url: string
+      commit: {
+        oid: string
+        abbreviatedOid: string
+        messageHeadline: string
+        committedDate: string
+        url: string
+        author: { name: string | null; user: GitHubActor } | null
+        statusCheckRollup: { state: string } | null
+      }
+    }
   | (At & { __typename: "ReviewRequestedEvent"; requestedReviewer: { login?: string; name?: string } | null })
   | (At & { __typename: "ReadyForReviewEvent" | "ConvertToDraftEvent"; url: string })
   | (At & { __typename: "MergedEvent"; url: string; mergeRefName: string | null })
@@ -85,12 +107,20 @@ export function itemTime(item: TimelineItem): string {
 
 /** The items oldest first, also where GitHub has them out of order (a commit's time is when it was made, not pushed); ties keep GitHub's order. */
 export function sortItems(items: readonly TimelineItem[]): TimelineItem[] {
-  return items.map((item, index) => ({ item, index })).sort((a, b) => time(itemTime(a.item)) - time(itemTime(b.item)) || a.index - b.index).map(({ item }) => item)
+  return items
+    .map((item, index) => ({ item, index }))
+    .sort((a, b) => time(itemTime(a.item)) - time(itemTime(b.item)) || a.index - b.index)
+    .map(({ item }) => item)
 }
 
-const sortEvents = (events: GitHubEvent[]): GitHubEvent[] => events.map((event, index) => ({ event, index })).sort((a, b) => time(a.event.at) - time(b.event.at) || a.index - b.index).map(({ event }) => event)
+const sortEvents = (events: GitHubEvent[]): GitHubEvent[] =>
+  events
+    .map((event, index) => ({ event, index }))
+    .sort((a, b) => time(a.event.at) - time(b.event.at) || a.index - b.index)
+    .map(({ event }) => event)
 
-const sourceLabel = (source: NonNullable<Source>): string => [source.number === undefined ? "" : `#${source.number}`, source.title ?? ""].join(" ").trim() || "en annen sak"
+const sourceLabel = (source: NonNullable<Source>): string =>
+  [source.number === undefined ? "" : `#${source.number}`, source.title ?? ""].join(" ").trim() || "en annen sak"
 
 /** A note for a timeline that does not reach back to the start, or `null`. */
 export function truncatedNote(timeline: { items: readonly unknown[]; total: number; truncated: boolean }): string | null {
@@ -102,13 +132,25 @@ export function truncatedNote(timeline: { items: readonly unknown[]; total: numb
 
 function reviewEvent(item: Extract<TimelineItem, { __typename: "PullRequestReview" }>): GitHubEvent | null {
   const text = item.body.trim() !== ""
-  const base = { id: item.id, at: itemTime(item), actor: person(item.author?.login), href: item.url, kind: text ? ("comment" as const) : ("event" as const), ...(text ? { markdown: item.body } : {}) }
+  const base = {
+    id: item.id,
+    at: itemTime(item),
+    actor: person(item.author?.login),
+    href: item.url,
+    kind: text ? ("comment" as const) : ("event" as const),
+    ...(text ? { markdown: item.body } : {}),
+  }
   switch (item.state) {
-    case "APPROVED": return { ...base, icon: "success", tone: "success", summary: "godkjente" }
-    case "CHANGES_REQUESTED": return { ...base, icon: "changes", tone: "warning", summary: "ba om endringer" }
-    case "COMMENTED": return { ...base, icon: "comment", summary: text ? "kommenterte" : "kommenterte i koden" }
-    case "DISMISSED": return { ...base, icon: "cancelled", summary: "la igjen en review", badge: "Avvist" }
-    default: return null
+    case "APPROVED":
+      return { ...base, icon: "success", tone: "success", summary: "godkjente" }
+    case "CHANGES_REQUESTED":
+      return { ...base, icon: "changes", tone: "warning", summary: "ba om endringer" }
+    case "COMMENTED":
+      return { ...base, icon: "comment", summary: text ? "kommenterte" : "kommenterte i koden" }
+    case "DISMISSED":
+      return { ...base, icon: "cancelled", summary: "la igjen en review", badge: "Avvist" }
+    default:
+      return null
   }
 }
 
@@ -116,15 +158,31 @@ function itemEvent(item: TimelineItem, kind: "pull" | "issue"): GitHubEvent | nu
   const at = itemTime(item)
   switch (item.__typename) {
     case "IssueComment":
-      return { id: item.id, at, kind: "comment", icon: "comment", actor: person(item.author?.login), summary: "kommenterte", href: item.url, markdown: item.body }
+      return {
+        id: item.id,
+        at,
+        kind: "comment",
+        icon: "comment",
+        actor: person(item.author?.login),
+        summary: "kommenterte",
+        href: item.url,
+        markdown: item.body,
+      }
     case "PullRequestReview":
       return reviewEvent(item)
     case "PullRequestCommit": {
       const { commit } = item
       const failed = commit.statusCheckRollup?.state === "FAILURE" || commit.statusCheckRollup?.state === "ERROR"
       return {
-        id: item.id, at, kind: "event", icon: "commit", group: "commit", actor: person(commit.author?.user?.login ?? commit.author?.name), summary: "dyttet commit",
-        target: { label: `${commit.messageHeadline} (${commit.abbreviatedOid})`, href: commit.url }, href: commit.url,
+        id: item.id,
+        at,
+        kind: "event",
+        icon: "commit",
+        group: "commit",
+        actor: person(commit.author?.user?.login ?? commit.author?.name),
+        summary: "dyttet commit",
+        target: { label: `${commit.messageHeadline} (${commit.abbreviatedOid})`, href: commit.url },
+        href: commit.url,
         ...(failed ? { tone: "danger" as const, badge: "Sjekker feilet" } : {}),
       }
     }
@@ -137,14 +195,25 @@ function itemEvent(item: TimelineItem, kind: "pull" | "issue"): GitHubEvent | nu
     case "ConvertToDraftEvent":
       return { id: item.id, at, kind: "event", icon: "draft", actor: person(item.actor?.login), summary: "gjorde om til utkast", href: item.url }
     case "MergedEvent":
-      return { id: item.id, at, kind: "event", icon: "merge", tone: "accent", actor: person(item.actor?.login), summary: item.mergeRefName ? `merget inn i ${item.mergeRefName}` : "merget", href: item.url }
+      return {
+        id: item.id,
+        at,
+        kind: "event",
+        icon: "merge",
+        tone: "accent",
+        actor: person(item.actor?.login),
+        summary: item.mergeRefName ? `merget inn i ${item.mergeRefName}` : "merget",
+        href: item.url,
+      }
     case "ClosedEvent": {
       const actor = person(item.actor?.login)
       const closer = item.closer
       const target = closer === null || closer === undefined || closer.url === undefined ? {} : { target: { label: sourceLabel(closer), href: closer.url } }
       if (kind === "pull") return { id: item.id, at, kind: "event", icon: "pull-request-closed", tone: "danger", actor, summary: "lukket", href: item.url }
-      if (item.stateReason === "NOT_PLANNED") return { id: item.id, at, kind: "event", icon: "closed", actor, summary: "lukket som ikke planlagt", href: item.url, ...target }
-      if (item.stateReason === "DUPLICATE") return { id: item.id, at, kind: "event", icon: "closed", actor, summary: "lukket som duplikat", href: item.url, ...target }
+      if (item.stateReason === "NOT_PLANNED")
+        return { id: item.id, at, kind: "event", icon: "closed", actor, summary: "lukket som ikke planlagt", href: item.url, ...target }
+      if (item.stateReason === "DUPLICATE")
+        return { id: item.id, at, kind: "event", icon: "closed", actor, summary: "lukket som duplikat", href: item.url, ...target }
       return { id: item.id, at, kind: "event", icon: "done", tone: "success", actor, summary: "lukket som fullført", href: item.url, ...target }
     }
     case "ReopenedEvent":
@@ -152,23 +221,63 @@ function itemEvent(item: TimelineItem, kind: "pull" | "issue"): GitHubEvent | nu
     case "LabeledEvent":
       return { id: item.id, at, kind: "event", icon: "label", group: "label", actor: person(item.actor?.login), summary: `la til etiketten ${item.label.name}` }
     case "UnlabeledEvent":
-      return { id: item.id, at, kind: "event", icon: "label", group: "label", actor: person(item.actor?.login), summary: `fjernet etiketten ${item.label.name}` }
+      return {
+        id: item.id,
+        at,
+        kind: "event",
+        icon: "label",
+        group: "label",
+        actor: person(item.actor?.login),
+        summary: `fjernet etiketten ${item.label.name}`,
+      }
     case "HeadRefForcePushedEvent": {
       const before = item.beforeCommit?.abbreviatedOid
       const after = item.afterCommit?.abbreviatedOid
-      return { id: item.id, at, kind: "event", icon: "force-push", actor: person(item.actor?.login), summary: "force-pushet", ...(before && after ? { target: { label: `${before} → ${after}` } } : {}) }
+      return {
+        id: item.id,
+        at,
+        kind: "event",
+        icon: "force-push",
+        actor: person(item.actor?.login),
+        summary: "force-pushet",
+        ...(before && after ? { target: { label: `${before} → ${after}` } } : {}),
+      }
     }
     case "AssignedEvent": {
       const who = item.assignee?.login ?? UNKNOWN
-      return { id: item.id, at, kind: "event", icon: "assign", actor: person(item.actor?.login), summary: item.actor !== null && who === item.actor.login ? "tildelte seg selv" : `tildelte ${who}` }
+      return {
+        id: item.id,
+        at,
+        kind: "event",
+        icon: "assign",
+        actor: person(item.actor?.login),
+        summary: item.actor !== null && who === item.actor.login ? "tildelte seg selv" : `tildelte ${who}`,
+      }
     }
     case "ReviewDismissedEvent":
-      return { id: item.id, at, kind: "event", icon: "cancelled", actor: person(item.actor?.login), summary: `avviste reviewen til ${loginOf(item.review?.author)}`, href: item.url }
+      return {
+        id: item.id,
+        at,
+        kind: "event",
+        icon: "cancelled",
+        actor: person(item.actor?.login),
+        summary: `avviste reviewen til ${loginOf(item.review?.author)}`,
+        href: item.url,
+      }
     case "CrossReferencedEvent":
     case "ConnectedEvent": {
       if (item.source === null) return null
-      const summary = item.__typename === "ConnectedEvent" ? "koblet til" : item.willCloseTarget ? "lenket en pull request som lukker saken:" : "viste til denne fra"
-      return { id: item.id, at, kind: "event", icon: "link", actor: person(item.actor?.login), summary, target: { label: sourceLabel(item.source), ...(item.source.url ? { href: item.source.url } : {}) } }
+      const summary =
+        item.__typename === "ConnectedEvent" ? "koblet til" : item.willCloseTarget ? "lenket en pull request som lukker saken:" : "viste til denne fra"
+      return {
+        id: item.id,
+        at,
+        kind: "event",
+        icon: "link",
+        actor: person(item.actor?.login),
+        summary,
+        target: { label: sourceLabel(item.source), ...(item.source.url ? { href: item.source.url } : {}) },
+      }
     }
     default:
       return null
@@ -184,29 +293,69 @@ function isMergeClose(item: TimelineItem, merged: string | null): boolean {
 
 /** Everything that happened to a pull request, oldest first: its opening, commits, reviews, comments, labels and its merge or close. */
 export function prTimeline(detail: PullInput): GitHubEvent[] {
-  const opened: GitHubEvent = { id: "opened", at: detail.created, kind: "event", icon: "pull-request", actor: person(detail.author), summary: "åpnet", href: detail.url }
-  return sortEvents([opened, ...events(detail.timeline.items.filter((item) => !isMergeClose(item, detail.merged)), "pull")])
+  const opened: GitHubEvent = {
+    id: "opened",
+    at: detail.created,
+    kind: "event",
+    icon: "pull-request",
+    actor: person(detail.author),
+    summary: "åpnet",
+    href: detail.url,
+  }
+  return sortEvents([
+    opened,
+    ...events(
+      detail.timeline.items.filter((item) => !isMergeClose(item, detail.merged)),
+      "pull",
+    ),
+  ])
 }
 
 /** Everything that happened to an issue, oldest first. */
 export function issueTimeline(detail: IssueInput): GitHubEvent[] {
-  const opened: GitHubEvent = { id: "opened", at: detail.created, kind: "event", icon: "issue", actor: person(detail.author), summary: "åpnet", href: detail.url }
+  const opened: GitHubEvent = {
+    id: "opened",
+    at: detail.created,
+    kind: "event",
+    icon: "issue",
+    actor: person(detail.author),
+    summary: "åpnet",
+    href: detail.url,
+  }
   return sortEvents([opened, ...events(detail.timeline.items, "issue")])
 }
 
 /** A discussion from its opening: its comments (the chosen one marked «Svar»), the choice of the answer and its closing. */
 export function discussionTimeline(detail: DiscussionInput): GitHubEvent[] {
-  const list: GitHubEvent[] = [{ id: "opened", at: detail.created, kind: "event", icon: "discussion", actor: person(detail.author), summary: "åpnet", href: detail.url }]
+  const list: GitHubEvent[] = [
+    { id: "opened", at: detail.created, kind: "event", icon: "discussion", actor: person(detail.author), summary: "åpnet", href: detail.url },
+  ]
   for (const comment of detail.thread.items) {
     list.push({
-      id: comment.id, at: comment.createdAt, kind: "comment", icon: comment.replyTo === undefined ? "comment" : "reply", actor: person(comment.author?.login), summary: comment.replyTo === undefined ? "kommenterte" : "svarte i en tråd", href: comment.url, markdown: comment.body,
+      id: comment.id,
+      at: comment.createdAt,
+      kind: "comment",
+      icon: comment.replyTo === undefined ? "comment" : "reply",
+      actor: person(comment.author?.login),
+      summary: comment.replyTo === undefined ? "kommenterte" : "svarte i en tråd",
+      href: comment.url,
+      markdown: comment.body,
       ...(comment.isAnswer ? { badge: "Svar", tone: "success" as const } : {}),
       ...(comment.replies > 0 ? { target: { label: `${comment.replies} svar i tråden`, href: comment.url } } : {}),
     })
   }
   if (detail.answerChosen !== null) {
     const answer = detail.thread.items.find((comment) => comment.isAnswer)
-    list.push({ id: "answer-chosen", at: detail.answerChosen, kind: "event", icon: "success", tone: "success", actor: person(detail.answerChosenBy), summary: answer === undefined ? "valgte et svar" : `valgte svaret til ${loginOf(answer.author)}`, ...(answer === undefined ? {} : { href: answer.url }) })
+    list.push({
+      id: "answer-chosen",
+      at: detail.answerChosen,
+      kind: "event",
+      icon: "success",
+      tone: "success",
+      actor: person(detail.answerChosenBy),
+      summary: answer === undefined ? "valgte et svar" : `valgte svaret til ${loginOf(answer.author)}`,
+      ...(answer === undefined ? {} : { href: answer.url }),
+    })
   }
   if (detail.closed !== null) list.push({ id: "closed", at: detail.closed, kind: "event", icon: "closed", summary: "ble lukket" })
   return sortEvents(list)
@@ -292,17 +441,35 @@ export function issueSteps(detail: IssueInput, now: string): StateStep[] {
   const assigned = items.find((item) => item.__typename === "AssignedEvent")
   const closed = detail.state === "CLOSED"
   const reason = closed ? detail.stateReason : null
-  const closeLabel = !closed ? "Lukket" : reason === "NOT_PLANNED" ? "Lukket som ikke planlagt" : reason === "DUPLICATE" ? "Lukket som duplikat" : "Lukket som fullført"
+  const closeLabel = !closed
+    ? "Lukket"
+    : reason === "NOT_PLANNED"
+      ? "Lukket som ikke planlagt"
+      : reason === "DUPLICATE"
+        ? "Lukket som duplikat"
+        : "Lukket som fullført"
   const steps: Reached[] = [
     { label: "Åpnet", at: detail.created, reached: true, icon: "issue" },
-    { label: "Tildelt", ...(assigned === undefined ? {} : { at: itemTime(assigned) }), reached: assigned !== undefined || detail.assignees.length > 0, icon: "person" },
-    { label: closeLabel, ...(closed && detail.closed !== null ? { at: detail.closed } : {}), reached: closed, icon: reason === "NOT_PLANNED" || reason === "DUPLICATE" ? "closed" : "done" },
+    {
+      label: "Tildelt",
+      ...(assigned === undefined ? {} : { at: itemTime(assigned) }),
+      reached: assigned !== undefined || detail.assignees.length > 0,
+      icon: "person",
+    },
+    {
+      label: closeLabel,
+      ...(closed && detail.closed !== null ? { at: detail.closed } : {}),
+      reached: closed,
+      icon: reason === "NOT_PLANNED" || reason === "DUPLICATE" ? "closed" : "done",
+    },
   ]
   return settleSteps(steps, !closed)
 }
 
 const firstReply = (detail: DiscussionInput): DiscussionComment | undefined =>
-  [...detail.thread.items].sort((a, b) => time(a.createdAt) - time(b.createdAt)).find((comment) => detail.author === null || comment.author?.login !== detail.author)
+  [...detail.thread.items]
+    .sort((a, b) => time(a.createdAt) - time(b.createdAt))
+    .find((comment) => detail.author === null || comment.author?.login !== detail.author)
 
 /** Åpnet → Første svar → Besvart (in a category with answers) or Lukket (where it is closed). */
 export function discussionSteps(detail: DiscussionInput, now: string): StateStep[] {
@@ -312,7 +479,13 @@ export function discussionSteps(detail: DiscussionInput, now: string): StateStep
     { label: "Åpnet", at: detail.created, reached: true, icon: "discussion" },
     { label: "Første svar", ...(replied ? { at: reply.createdAt } : {}), reached: replied, icon: "comment" },
   ]
-  if (detail.answered !== null) steps.push({ label: "Besvart", ...(detail.answerChosen === null ? {} : { at: detail.answerChosen }), reached: detail.answerChosen !== null || detail.answered, icon: "success" })
+  if (detail.answered !== null)
+    steps.push({
+      label: "Besvart",
+      ...(detail.answerChosen === null ? {} : { at: detail.answerChosen }),
+      reached: detail.answerChosen !== null || detail.answered,
+      icon: "success",
+    })
   else if (detail.closed !== null) steps.push({ label: "Lukket", at: detail.closed, reached: true, icon: "closed" })
   return settleSteps(steps, detail.closed === null)
 }
@@ -338,7 +511,15 @@ class Spans {
     if (span === undefined) return
     this.running.delete(key)
     if (end !== undefined && time(end) < time(span.start)) return
-    this.done.push({ key: `${key}-${span.seq}`, seq: span.seq, label: span.label, start: span.start, ...(end === undefined ? {} : { end }), row: span.label, ...(span.tone === undefined ? {} : { tone: span.tone }) })
+    this.done.push({
+      key: `${key}-${span.seq}`,
+      seq: span.seq,
+      label: span.label,
+      start: span.start,
+      ...(end === undefined ? {} : { end }),
+      row: span.label,
+      ...(span.tone === undefined ? {} : { tone: span.tone }),
+    })
   }
 
   closeAll(end: string): void {

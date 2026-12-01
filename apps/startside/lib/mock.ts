@@ -41,31 +41,104 @@ function newest(value: unknown): number {
 
 type Checks = "SUCCESS" | "FAILURE" | "PENDING" | null
 type Decision = "APPROVED" | "CHANGES_REQUESTED" | "REVIEW_REQUIRED" | null
-interface Run { name: string; status: string; conclusion: string | null }
+interface Run {
+  name: string
+  status: string
+  conclusion: string | null
+}
 interface Pull {
-  id: number; number: number; url: string; title: string; author: string | null; created: string; updated: string; draft: boolean; mergeableState: string | null
-  additions: number; deletions: number; files: number; head: string; base: string; labels: string[]; body: string; requested: string[]; comments: number
+  id: number
+  number: number
+  url: string
+  title: string
+  author: string | null
+  created: string
+  updated: string
+  draft: boolean
+  mergeableState: string | null
+  additions: number
+  deletions: number
+  files: number
+  head: string
+  base: string
+  labels: string[]
+  body: string
+  requested: string[]
+  comments: number
   reviews: { author: string; state: string; submitted: string; body: string }[]
   checks: { state: Checks; runs: Run[] }
   timeline?: Item[]
   /** Only on the closed ones: `MERGED` or `CLOSED`, and when. */
-  state?: string; merged?: string | null; closed?: string | null
+  state?: string
+  merged?: string | null
+  closed?: string | null
 }
 interface Issue {
-  id: number; number: number; url: string; title: string; author: string | null; created: string; updated: string; assignees: string[]; labels: string[]; comments: number; body: string
+  id: number
+  number: number
+  url: string
+  title: string
+  author: string | null
+  created: string
+  updated: string
+  assignees: string[]
+  labels: string[]
+  comments: number
+  body: string
   timeline?: Item[]
-  state?: string; stateReason?: string | null; closed?: string | null
+  state?: string
+  stateReason?: string | null
+  closed?: string | null
 }
-interface Comment { author: string; created: string; body: string }
-interface ThreadComment { id: string; url: string; created: string; author: string | null; body: string; isAnswer: boolean; replies: number; upvotes: number; replyTo?: string }
+interface Comment {
+  author: string
+  created: string
+  body: string
+}
+interface ThreadComment {
+  id: string
+  url: string
+  created: string
+  author: string | null
+  body: string
+  isAnswer: boolean
+  replies: number
+  upvotes: number
+  replyTo?: string
+}
 interface Discussion {
-  number: number; title: string; url: string; author: string; created: string; updated: string; category: string; comments: number; answered: boolean | null; body: string
-  thread?: ThreadComment[]; answerChosen?: string | null; answerChosenBy?: string | null; closed?: string | null
+  number: number
+  title: string
+  url: string
+  author: string
+  created: string
+  updated: string
+  category: string
+  comments: number
+  answered: boolean | null
+  body: string
+  thread?: ThreadComment[]
+  answerChosen?: string | null
+  answerChosenBy?: string | null
+  closed?: string | null
 }
 /** A timeline item as scripts/fetch-mock-data.mjs keeps it: GraphQL's name for it, and the few fields there are of it. */
 interface Item {
-  type: string; id: string; at: string; actor: string | null; url?: string; body?: string; state?: string; name?: string | null; sha?: string; headline?: string
-  label?: string; color?: string; subject?: string | null; reason?: string | null; merge?: string | null
+  type: string
+  id: string
+  at: string
+  actor: string | null
+  url?: string
+  body?: string
+  state?: string
+  name?: string | null
+  sha?: string
+  headline?: string
+  label?: string
+  color?: string
+  subject?: string | null
+  reason?: string | null
+  merge?: string | null
   source?: { kind: string; number: number; title: string; url: string; state: string }
 }
 interface Repo {
@@ -79,7 +152,10 @@ interface Repo {
   issueComments: Record<string, Comment[]>
   discussions: Discussion[]
 }
-interface Github { me: string; repos: Record<string, Repo> }
+interface Github {
+  me: string
+  repos: Record<string, Repo>
+}
 
 /** The captured GitHub data, moved so that the newest thing in it happened two hours ago; the one that holds the repositories and what you do in them. */
 function github(): { me: string; repos: [string, Repo][] } {
@@ -100,7 +176,8 @@ function decisionOf(pull: Pull): Decision {
   if (states.includes("APPROVED")) return "APPROVED"
   return pull.requested.length > 0 ? "REVIEW_REQUIRED" : null
 }
-const mergeableOf = (pull: Pull): "MERGEABLE" | "CONFLICTING" | "UNKNOWN" => (pull.mergeableState === "dirty" ? "CONFLICTING" : pull.mergeableState === null || pull.mergeableState === "unknown" ? "UNKNOWN" : "MERGEABLE")
+const mergeableOf = (pull: Pull): "MERGEABLE" | "CONFLICTING" | "UNKNOWN" =>
+  pull.mergeableState === "dirty" ? "CONFLICTING" : pull.mergeableState === null || pull.mergeableState === "unknown" ? "UNKNOWN" : "MERGEABLE"
 
 function pullsFor(query: string): { repo: string; pull: Pull }[] {
   const { me, repos } = github()
@@ -121,7 +198,13 @@ function issuesFor(kind: "assigned" | "involved"): { repo: string; issue: Issue 
 /** A repository as GraphQL has it, public: the page drops anything that does not say so (lib/github-query.ts `isPublicRepository`). */
 const PUBLIC = (repo: string) => ({ nameWithOwner: repo, isPrivate: false, visibility: "PUBLIC" })
 const searchItem = (repo: string, item: { id: number; url: string; title: string; created: string; updated: string }, assignees: string[]) => ({
-  id: item.id, html_url: item.url, title: item.title, repository_url: `https://api.github.com/repos/${repo}`, created_at: item.created, updated_at: item.updated, assignees: assignees.map((login) => ({ login })),
+  id: item.id,
+  html_url: item.url,
+  title: item.title,
+  repository_url: `https://api.github.com/repos/${repo}`,
+  created_at: item.created,
+  updated_at: item.updated,
+  assignees: assignees.map((login) => ({ login })),
 })
 
 function search(q: string): unknown {
@@ -129,28 +212,74 @@ function search(q: string): unknown {
   return { items: issuesFor(/(^|\s)assignee:/.test(q) ? "assigned" : "involved").map(({ repo, issue }) => searchItem(repo, issue, issue.assignees)) }
 }
 
-const repoIssues = (repo: string): unknown => (nameOf(repo, github().repos)?.issues ?? []).map((issue) => ({ id: issue.id, html_url: issue.url, title: issue.title, created_at: issue.created, updated_at: issue.updated, assignees: issue.assignees.map((login) => ({ login })) }))
+const repoIssues = (repo: string): unknown =>
+  (nameOf(repo, github().repos)?.issues ?? []).map((issue) => ({
+    id: issue.id,
+    html_url: issue.url,
+    title: issue.title,
+    created_at: issue.created,
+    updated_at: issue.updated,
+    assignees: issue.assignees.map((login) => ({ login })),
+  }))
 
 const prNode = ({ repo, pull }: { repo: string; pull: Pull }) => ({
-  databaseId: pull.id, url: pull.url, title: pull.title, updatedAt: pull.updated, isDraft: pull.draft, reviewDecision: decisionOf(pull), mergeable: mergeableOf(pull),
-  additions: pull.additions, deletions: pull.deletions, changedFiles: pull.files, repository: PUBLIC(repo), author: pull.author === null ? null : { login: pull.author },
-  commits: { nodes: [{ commit: { statusCheckRollup: asChecks(pull.checks.state) } }] }, reviewThreads: { nodes: [] },
+  databaseId: pull.id,
+  url: pull.url,
+  title: pull.title,
+  updatedAt: pull.updated,
+  isDraft: pull.draft,
+  reviewDecision: decisionOf(pull),
+  mergeable: mergeableOf(pull),
+  additions: pull.additions,
+  deletions: pull.deletions,
+  changedFiles: pull.files,
+  repository: PUBLIC(repo),
+  author: pull.author === null ? null : { login: pull.author },
+  commits: { nodes: [{ commit: { statusCheckRollup: asChecks(pull.checks.state) } }] },
+  reviewThreads: { nodes: [] },
 })
 
-const discussionNode = (repo: string, d: Discussion) => ({ id: `D_${repo}_${d.number}`, url: d.url, title: d.title, createdAt: d.created, updatedAt: d.updated, isAnswered: d.answered, category: { name: d.category }, comments: { totalCount: d.comments }, repository: PUBLIC(repo) })
+const discussionNode = (repo: string, d: Discussion) => ({
+  id: `D_${repo}_${d.number}`,
+  url: d.url,
+  title: d.title,
+  createdAt: d.created,
+  updatedAt: d.updated,
+  isAnswered: d.answered,
+  category: { name: d.category },
+  comments: { totalCount: d.comments },
+  repository: PUBLIC(repo),
+})
 
 const ALIAS = /(\w+): repository\(owner: "([^"]+)", name: "([^"]+)"\)/g
 
 function discussions(query: string): unknown {
   const { me, repos } = github()
-  const data: Record<string, unknown> = { involved: { nodes: repos.flatMap(([repo, entry]) => entry.discussions.filter((d) => d.author === me).map((d) => discussionNode(repo, d))) } }
-  for (const [, alias, owner, name] of query.matchAll(ALIAS)) data[alias as string] = { isPrivate: false, visibility: "PUBLIC", discussions: { nodes: (nameOf(`${owner}/${name}`, repos)?.discussions ?? []).map((d) => discussionNode(`${owner}/${name}`, d)) } }
+  const data: Record<string, unknown> = {
+    involved: { nodes: repos.flatMap(([repo, entry]) => entry.discussions.filter((d) => d.author === me).map((d) => discussionNode(repo, d))) },
+  }
+  for (const [, alias, owner, name] of query.matchAll(ALIAS))
+    data[alias as string] = {
+      isPrivate: false,
+      visibility: "PUBLIC",
+      discussions: { nodes: (nameOf(`${owner}/${name}`, repos)?.discussions ?? []).map((d) => discussionNode(`${owner}/${name}`, d)) },
+    }
   return { data }
 }
 
 const repoNode = (repo: string, data: Repo) => ({
-  ...PUBLIC(repo), isArchived: false,
-  defaultBranchRef: { name: data.branch, target: { oid: data.commit.sha, url: data.commit.url, messageHeadline: data.commit.headline, committedDate: data.commit.date, statusCheckRollup: asChecks(data.commit.checks.state) } },
+  ...PUBLIC(repo),
+  isArchived: false,
+  defaultBranchRef: {
+    name: data.branch,
+    target: {
+      oid: data.commit.sha,
+      url: data.commit.url,
+      messageHeadline: data.commit.headline,
+      committedDate: data.commit.date,
+      statusCheckRollup: asChecks(data.commit.checks.state),
+    },
+  },
 })
 
 function ci(query: string): unknown {
@@ -166,15 +295,40 @@ function ci(query: string): unknown {
 /** The last comment of an issue and the last review of a pull request, as «involved» finds them: the replies are for the page to filter on who wrote them and when. */
 function replies(): unknown {
   const { me, repos } = github()
-  const issues = repos.flatMap(([repo, entry]) => Object.entries(entry.issueComments).flatMap(([number, comments]) => {
-    const issue = entry.issues.find((candidate) => candidate.number === Number(number))
-    const last = comments.at(-1)
-    return issue === undefined || last === undefined ? [] : [{ id: `I_${repo}_${number}`, url: issue.url, title: issue.title, repository: PUBLIC(repo), comments: { nodes: [{ author: { login: last.author }, createdAt: last.created }] } }]
-  }))
-  const pulls = repos.flatMap(([repo, entry]) => entry.pulls.flatMap((pull) => {
-    const review = pull.reviews.at(-1)
-    return review === undefined ? [] : [{ id: `PR_${repo}_${pull.number}`, url: pull.url, title: pull.title, repository: PUBLIC(repo), comments: { nodes: [] }, reviews: { nodes: [{ author: { login: review.author }, submittedAt: review.submitted, state: review.state }] } }]
-  }))
+  const issues = repos.flatMap(([repo, entry]) =>
+    Object.entries(entry.issueComments).flatMap(([number, comments]) => {
+      const issue = entry.issues.find((candidate) => candidate.number === Number(number))
+      const last = comments.at(-1)
+      return issue === undefined || last === undefined
+        ? []
+        : [
+            {
+              id: `I_${repo}_${number}`,
+              url: issue.url,
+              title: issue.title,
+              repository: PUBLIC(repo),
+              comments: { nodes: [{ author: { login: last.author }, createdAt: last.created }] },
+            },
+          ]
+    }),
+  )
+  const pulls = repos.flatMap(([repo, entry]) =>
+    entry.pulls.flatMap((pull) => {
+      const review = pull.reviews.at(-1)
+      return review === undefined
+        ? []
+        : [
+            {
+              id: `PR_${repo}_${pull.number}`,
+              url: pull.url,
+              title: pull.title,
+              repository: PUBLIC(repo),
+              comments: { nodes: [] },
+              reviews: { nodes: [{ author: { login: review.author }, submittedAt: review.submitted, state: review.state }] },
+            },
+          ]
+    }),
+  )
   return { data: { search: { nodes: [...issues, ...pulls] } } }
 }
 
@@ -186,22 +340,63 @@ function timelineNode(item: Item): unknown {
   const actor = login(item.actor)
   const event = { __typename: item.type, id: item.id, createdAt: item.at, actor }
   switch (item.type) {
-    case "IssueComment": return { __typename: item.type, id: item.id, url: item.url, createdAt: item.at, body: item.body ?? "", author: actor }
-    case "PullRequestReview": return { __typename: item.type, id: item.id, url: item.url, createdAt: item.at, submittedAt: item.at, state: item.state, body: item.body ?? "", author: actor }
+    case "IssueComment":
+      return { __typename: item.type, id: item.id, url: item.url, createdAt: item.at, body: item.body ?? "", author: actor }
+    case "PullRequestReview":
+      return {
+        __typename: item.type,
+        id: item.id,
+        url: item.url,
+        createdAt: item.at,
+        submittedAt: item.at,
+        state: item.state,
+        body: item.body ?? "",
+        author: actor,
+      }
     case "PullRequestCommit": {
       const sha = item.sha ?? ""
-      return { __typename: item.type, id: item.id, url: item.url, commit: { oid: sha, abbreviatedOid: sha.slice(0, 7), messageHeadline: item.headline ?? "", committedDate: item.at, url: item.url, author: { name: item.name ?? null, user: actor }, statusCheckRollup: null } }
+      return {
+        __typename: item.type,
+        id: item.id,
+        url: item.url,
+        commit: {
+          oid: sha,
+          abbreviatedOid: sha.slice(0, 7),
+          messageHeadline: item.headline ?? "",
+          committedDate: item.at,
+          url: item.url,
+          author: { name: item.name ?? null, user: actor },
+          statusCheckRollup: null,
+        },
+      }
     }
-    case "ReviewRequestedEvent": return { ...event, requestedReviewer: item.subject ? { login: item.subject } : null }
-    case "AssignedEvent": return { ...event, assignee: login(item.subject) }
-    case "MergedEvent": return { ...event, url: item.url, mergeRefName: item.merge ?? null }
-    case "ClosedEvent": return { ...event, url: item.url, stateReason: item.reason ?? null, closer: null }
+    case "ReviewRequestedEvent":
+      return { ...event, requestedReviewer: item.subject ? { login: item.subject } : null }
+    case "AssignedEvent":
+      return { ...event, assignee: login(item.subject) }
+    case "MergedEvent":
+      return { ...event, url: item.url, mergeRefName: item.merge ?? null }
+    case "ClosedEvent":
+      return { ...event, url: item.url, stateReason: item.reason ?? null, closer: null }
     case "LabeledEvent":
-    case "UnlabeledEvent": return { ...event, label: { name: item.label, color: item.color } }
-    case "HeadRefForcePushedEvent": return { ...event, beforeCommit: null, afterCommit: null }
-    case "ReviewDismissedEvent": return { ...event, url: item.url, review: null }
-    case "CrossReferencedEvent": return { ...event, url: item.url, willCloseTarget: false, source: item.source === undefined ? null : { __typename: item.source.kind, number: item.source.number, title: item.source.title, url: item.source.url, state: item.source.state } }
-    default: return { ...event, url: item.url }
+    case "UnlabeledEvent":
+      return { ...event, label: { name: item.label, color: item.color } }
+    case "HeadRefForcePushedEvent":
+      return { ...event, beforeCommit: null, afterCommit: null }
+    case "ReviewDismissedEvent":
+      return { ...event, url: item.url, review: null }
+    case "CrossReferencedEvent":
+      return {
+        ...event,
+        url: item.url,
+        willCloseTarget: false,
+        source:
+          item.source === undefined
+            ? null
+            : { __typename: item.source.kind, number: item.source.number, title: item.source.title, url: item.source.url, state: item.source.state },
+      }
+    default:
+      return { ...event, url: item.url }
   }
 }
 
@@ -222,13 +417,60 @@ function pullDetail(repo: string, number: number): unknown {
         isPrivate: false,
         visibility: "PUBLIC",
         pullRequest: {
-          title: pull.title, url: pull.url, state: pull.state ?? "OPEN", isDraft: pull.draft, body: pull.body, createdAt: pull.created, updatedAt: pull.updated, mergedAt: pull.merged ?? null, closedAt: pull.closed ?? null, author: pull.author === null ? null : { login: pull.author },
-          headRefName: pull.head, baseRefName: pull.base, additions: pull.additions, deletions: pull.deletions, changedFiles: pull.files, reviewDecision: decisionOf(pull), mergeable: mergeableOf(pull),
-          labels: { nodes: pull.labels.map((name) => ({ name })) }, reviewRequests: { nodes: pull.requested.map((login) => ({ requestedReviewer: { login } })) },
-          latestReviews: { nodes: [...new Map(reviews.map((review) => [review.author, review])).values()].map((review) => ({ state: review.state, author: { login: review.author } })) },
+          title: pull.title,
+          url: pull.url,
+          state: pull.state ?? "OPEN",
+          isDraft: pull.draft,
+          body: pull.body,
+          createdAt: pull.created,
+          updatedAt: pull.updated,
+          mergedAt: pull.merged ?? null,
+          closedAt: pull.closed ?? null,
+          author: pull.author === null ? null : { login: pull.author },
+          headRefName: pull.head,
+          baseRefName: pull.base,
+          additions: pull.additions,
+          deletions: pull.deletions,
+          changedFiles: pull.files,
+          reviewDecision: decisionOf(pull),
+          mergeable: mergeableOf(pull),
+          labels: { nodes: pull.labels.map((name) => ({ name })) },
+          reviewRequests: { nodes: pull.requested.map((login) => ({ requestedReviewer: { login } })) },
+          latestReviews: {
+            nodes: [...new Map(reviews.map((review) => [review.author, review])).values()].map((review) => ({
+              state: review.state,
+              author: { login: review.author },
+            })),
+          },
           reviewThreads: { nodes: [] },
-          commits: { nodes: [{ commit: { statusCheckRollup: state === null ? null : { state, contexts: { nodes: pull.checks.runs.map((run) => ({ __typename: "CheckRun", name: run.name, conclusion: run.conclusion?.toUpperCase() ?? null, status: run.status.toUpperCase() })) } } } }] },
-          comments: { totalCount: pull.comments, nodes: reviews.filter((review) => review.body !== "").map((review) => toComment({ author: review.author, created: review.submitted, body: review.body })) },
+          commits: {
+            nodes: [
+              {
+                commit: {
+                  statusCheckRollup:
+                    state === null
+                      ? null
+                      : {
+                          state,
+                          contexts: {
+                            nodes: pull.checks.runs.map((run) => ({
+                              __typename: "CheckRun",
+                              name: run.name,
+                              conclusion: run.conclusion?.toUpperCase() ?? null,
+                              status: run.status.toUpperCase(),
+                            })),
+                          },
+                        },
+                },
+              },
+            ],
+          },
+          comments: {
+            totalCount: pull.comments,
+            nodes: reviews
+              .filter((review) => review.body !== "")
+              .map((review) => toComment({ author: review.author, created: review.submitted, body: review.body })),
+          },
           timelineItems: timelineItems(pull.timeline),
         },
       },
@@ -241,7 +483,27 @@ function issueDetail(repo: string, number: number): unknown {
   const issue = [...(entry?.issues ?? []), ...(entry?.closedIssues ?? [])].find((candidate) => candidate.number === number)
   if (entry === undefined || issue === undefined) return { data: { repository: { issue: null } } }
   const closing = { stateReason: issue.stateReason ?? null, closedAt: issue.closed ?? null, timelineItems: timelineItems(issue.timeline) }
-  return { data: { repository: { isPrivate: false, visibility: "PUBLIC", issue: { ...closing, title: issue.title, url: issue.url, state: issue.state ?? "OPEN", body: issue.body, createdAt: issue.created, updatedAt: issue.updated, author: issue.author === null ? null : { login: issue.author }, labels: { nodes: issue.labels.map((name) => ({ name })) }, assignees: { nodes: issue.assignees.map((login) => ({ login })) }, comments: { totalCount: issue.comments, nodes: (entry.issueComments[String(number)] ?? []).map(toComment) } } } } }
+  return {
+    data: {
+      repository: {
+        isPrivate: false,
+        visibility: "PUBLIC",
+        issue: {
+          ...closing,
+          title: issue.title,
+          url: issue.url,
+          state: issue.state ?? "OPEN",
+          body: issue.body,
+          createdAt: issue.created,
+          updatedAt: issue.updated,
+          author: issue.author === null ? null : { login: issue.author },
+          labels: { nodes: issue.labels.map((name) => ({ name })) },
+          assignees: { nodes: issue.assignees.map((login) => ({ login })) },
+          comments: { totalCount: issue.comments, nodes: (entry.issueComments[String(number)] ?? []).map(toComment) },
+        },
+      },
+    },
+  }
 }
 
 function discussionDetail(repo: string, number: number): unknown {
@@ -250,18 +512,37 @@ function discussionDetail(repo: string, number: number): unknown {
   const all = d.thread ?? []
   const thread = all.filter((comment) => comment.replyTo === undefined)
   const answer = all.find((comment) => comment.isAnswer)
-  const node = (comment: ThreadComment) => ({ id: comment.id, url: comment.url, createdAt: comment.created, body: comment.body, isAnswer: comment.isAnswer, upvoteCount: comment.upvotes, replies: { totalCount: comment.replies }, author: login(comment.author) })
+  const node = (comment: ThreadComment) => ({
+    id: comment.id,
+    url: comment.url,
+    createdAt: comment.created,
+    body: comment.body,
+    isAnswer: comment.isAnswer,
+    upvoteCount: comment.upvotes,
+    replies: { totalCount: comment.replies },
+    author: login(comment.author),
+  })
   return {
     data: {
       repository: {
         isPrivate: false,
         visibility: "PUBLIC",
         discussion: {
-          title: d.title, url: d.url, body: d.body, createdAt: d.created, updatedAt: d.updated, isAnswered: d.answered, author: { login: d.author }, category: { name: d.category },
+          title: d.title,
+          url: d.url,
+          body: d.body,
+          createdAt: d.created,
+          updatedAt: d.updated,
+          isAnswered: d.answered,
+          author: { login: d.author },
+          category: { name: d.category },
           answer: answer === undefined ? null : { ...node(answer), replyTo: answer.replyTo === undefined ? null : { id: answer.replyTo } },
-          answerChosenAt: d.answerChosen ?? null, answerChosenBy: login(d.answerChosenBy), closedAt: d.closed ?? null,
+          answerChosenAt: d.answerChosen ?? null,
+          answerChosenBy: login(d.answerChosenBy),
+          closedAt: d.closed ?? null,
           comments: {
-            totalCount: Math.max(d.comments, thread.length), pageInfo: { hasPreviousPage: d.comments > thread.length },
+            totalCount: Math.max(d.comments, thread.length),
+            pageInfo: { hasPreviousPage: d.comments > thread.length },
             nodes: thread.map(node),
           },
         },
@@ -306,14 +587,32 @@ interface Call {
   destinationDisplay: { frontText: string } | null
   serviceJourney: { id?: string; line: { publicCode: string | null; transportMode: string | null } }
 }
-interface Nearest { nearest: { edges: { node: { distance: number; place: { id?: string; name?: string; latitude?: number; longitude?: number; estimatedCalls?: Call[] } } }[] } }
+interface Nearest {
+  nearest: { edges: { node: { distance: number; place: { id?: string; name?: string; latitude?: number; longitude?: number; estimatedCalls?: Call[] } } }[] }
+}
 
 const MINUTE = 60_000
 const at = (now: number, minutes: number): string => new Date(now + minutes * MINUTE).toISOString()
-const notice = (value: string) => [{ summary: [{ value: `${value} `, language: "en" }, { value, language: "no" }] }]
+const notice = (value: string) => [
+  {
+    summary: [
+      { value: `${value} `, language: "en" },
+      { value, language: "no" },
+    ],
+  },
+]
 
 function call(now: number, minutes: number, line: string, mode: string, destination: string, quay: string, late = 0): Call {
-  return { expectedDepartureTime: at(now, minutes + late), aimedDepartureTime: at(now, minutes), cancellation: false, realtime: true, quay: { publicCode: quay }, situations: [], destinationDisplay: { frontText: destination }, serviceJourney: { line: { publicCode: line, transportMode: mode } } }
+  return {
+    expectedDepartureTime: at(now, minutes + late),
+    aimedDepartureTime: at(now, minutes),
+    cancellation: false,
+    realtime: true,
+    quay: { publicCode: quay },
+    situations: [],
+    destinationDisplay: { frontText: destination },
+    serviceJourney: { line: { publicCode: line, transportMode: mode } },
+  }
 }
 
 /**
@@ -327,7 +626,13 @@ export function enturDressed(captured: Nearest, now: number): Nearest {
     if (index !== 0 || calls === undefined) return edge
     const estimatedCalls = calls.map((original, position): Call => {
       const dressed = { ...original, quay: { publicCode: original.quay?.publicCode || (position % 2 === 0 ? "A" : "B") } }
-      if (position === 1) return { ...dressed, realtime: true, cancellation: false, expectedDepartureTime: new Date(Date.parse(original.aimedDepartureTime) + 4 * MINUTE).toISOString() }
+      if (position === 1)
+        return {
+          ...dressed,
+          realtime: true,
+          cancellation: false,
+          expectedDepartureTime: new Date(Date.parse(original.aimedDepartureTime) + 4 * MINUTE).toISOString(),
+        }
       if (position === 2) return { ...dressed, cancellation: true, situations: notice("Innstilt på grunn av mangel på førere.") }
       if (position === 3) return { ...dressed, realtime: false, expectedDepartureTime: original.aimedDepartureTime }
       return dressed
@@ -340,9 +645,18 @@ export function enturDressed(captured: Nearest, now: number): Nearest {
     ...[4, 19, 34, 49].map((minutes) => call(now, minutes, "L1", "rail", "Spikkestad", "4")),
     call(now, 12, "R14", "rail", "Kongsberg", "8", 4),
     { ...call(now, 42, "R14", "rail", "Kongsberg", "8"), realtime: false },
-    { ...call(now, 27, "RE11", "rail", "Skien", "9"), cancellation: true, situations: notice("Toget er innstilt på grunn av sporarbeid. Buss for tog fra Oslo S.") },
+    {
+      ...call(now, 27, "RE11", "rail", "Skien", "9"),
+      cancellation: true,
+      situations: notice("Toget er innstilt på grunn av sporarbeid. Buss for tog fra Oslo S."),
+    },
   ].sort((a, b) => a.expectedDepartureTime.localeCompare(b.expectedDepartureTime))
-  edges.push({ node: { distance: 590, place: { id: "MOCK:StopPlace:grunerlokka-stasjon", name: "Grünerløkka stasjon", latitude: 59.9279, longitude: 10.7601, estimatedCalls: station } } })
+  edges.push({
+    node: {
+      distance: 590,
+      place: { id: "MOCK:StopPlace:grunerlokka-stasjon", name: "Grünerløkka stasjon", latitude: 59.9279, longitude: 10.7601, estimatedCalls: station },
+    },
+  })
   return { nearest: { edges } }
 }
 
@@ -361,7 +675,14 @@ function tripCalls(journey: string, places: { id?: string; name?: string }[]) {
   return named.map((place, index) => {
     const planned = new Date(Date.parse(aimed) + (index - 5) * 2 * MINUTE).toISOString()
     const real = new Date(Date.parse(planned) + late).toISOString()
-    return { expectedDepartureTime: real, aimedDepartureTime: planned, expectedArrivalTime: real, aimedArrivalTime: planned, cancellation: false, quay: { stopPlace: place } }
+    return {
+      expectedDepartureTime: real,
+      aimedDepartureTime: planned,
+      expectedArrivalTime: real,
+      aimedArrivalTime: planned,
+      cancellation: false,
+      quay: { stopPlace: place },
+    }
   })
 }
 
@@ -370,7 +691,9 @@ function entur(query: string): Response {
   const { grunerlokka, sentrum } = moved.spots
   const stop = /stopPlace\(id:"([^"]+)"\)/.exec(query)?.[1]
   if (stop !== undefined) {
-    const places = [...moved.nearest.sentrum.nearest.edges, ...enturDressed(moved.nearest.grunerlokka as Nearest, Date.now()).nearest.edges].map((edge) => edge.node.place)
+    const places = [...moved.nearest.sentrum.nearest.edges, ...enturDressed(moved.nearest.grunerlokka as Nearest, Date.now()).nearest.edges].map(
+      (edge) => edge.node.place,
+    )
     const place = places.find((one) => one.id === stop)
     const journeys = (place?.estimatedCalls ?? []).map((one): Call => ({ ...one, serviceJourney: { ...one.serviceJourney, id: journeyId(stop, one) } }))
     return reply({ data: { stopPlace: place === undefined ? null : { ...place, estimatedCalls: journeys } } })
@@ -383,7 +706,12 @@ function entur(query: string): Response {
   if (!query.includes("nearest(")) return notFound(`Entur: ${query.slice(0, 40)}`)
   // Any position gets the stations of the captured place it is closest to.
   const [, lat, lon] = /latitude:([\d.-]+),longitude:([\d.-]+)/.exec(query) ?? []
-  return reply({ data: near(Number(lat), Number(lon), sentrum) < near(Number(lat), Number(lon), grunerlokka) ? moved.nearest.sentrum : enturDressed(moved.nearest.grunerlokka as Nearest, Date.now()) })
+  return reply({
+    data:
+      near(Number(lat), Number(lon), sentrum) < near(Number(lat), Number(lon), grunerlokka)
+        ? moved.nearest.sentrum
+        : enturDressed(moved.nearest.grunerlokka as Nearest, Date.now()),
+  })
 }
 
 // Yr and Nominatim -----------------------------------------------------------------------------------------------------------------------------------------
@@ -407,7 +735,12 @@ function kp(): Response {
   return reply(
     Array.from({ length: 32 }, (_, index) => {
       const time = new Date(start + index * 3 * 3_600_000)
-      return { time_tag: time.toISOString().slice(0, 19), kp: evening[time.getUTCHours() / 3] ?? 2, observed: time.getTime() < Date.now() ? "observed" : "predicted", noaa_scale: null }
+      return {
+        time_tag: time.toISOString().slice(0, 19),
+        kp: evening[time.getUTCHours() / 3] ?? 2,
+        observed: time.getTime() < Date.now() ? "observed" : "predicted",
+        noaa_scale: null,
+      }
     }),
   )
 }
@@ -438,10 +771,33 @@ function metAlerts(): Response {
     features: [
       {
         type: "Feature",
-        properties: { id: "2.49.0.1.578.0.mock.1", awareness_level: "2; yellow; Moderate", awareness_type: "1; Wind", eventAwarenessName: "Kraftige vindkast", event: "gale", area: "Oslo og Akershus", description: "Sørvestlig vind med vindkast på 20-25 m/s.", consequences: "Løse gjenstander kan blåse rundt.", instruction: "Sikre løse gjenstander.", geographicDomain: "land", web: " https://www.yr.no/nb/farevarsler " },
+        properties: {
+          id: "2.49.0.1.578.0.mock.1",
+          awareness_level: "2; yellow; Moderate",
+          awareness_type: "1; Wind",
+          eventAwarenessName: "Kraftige vindkast",
+          event: "gale",
+          area: "Oslo og Akershus",
+          description: "Sørvestlig vind med vindkast på 20-25 m/s.",
+          consequences: "Løse gjenstander kan blåse rundt.",
+          instruction: "Sikre løse gjenstander.",
+          geographicDomain: "land",
+          web: " https://www.yr.no/nb/farevarsler ",
+        },
         when: { interval: [from, to] },
       },
-      { type: "Feature", properties: { id: "2.49.0.1.578.0.mock.2", awareness_level: "2; yellow; Moderate", eventAwarenessName: "Kuling", event: "gale", area: "Oslofjorden", geographicDomain: "marine" }, when: { interval: [from, to] } },
+      {
+        type: "Feature",
+        properties: {
+          id: "2.49.0.1.578.0.mock.2",
+          awareness_level: "2; yellow; Moderate",
+          eventAwarenessName: "Kuling",
+          event: "gale",
+          area: "Oslofjorden",
+          geographicDomain: "marine",
+        },
+        when: { interval: [from, to] },
+      },
     ],
   })
 }
@@ -450,7 +806,16 @@ function metAlerts(): Response {
 function nowcast(): Response {
   const start = Math.floor(clock() / 300_000) * 300_000
   const rates = [0, 0, 0, 0, 0, 0.2, 0.6, 1.1, 1.8, 2.4, 2.9, 3.2, 2.6, 2.1, 1.5, 1.2, 0.8, 0.6, 0.4, 0.3]
-  return reply({ type: "Feature", properties: { meta: { radar_coverage: "ok" }, timeseries: rates.map((rate, index) => ({ time: new Date(start + index * 300_000).toISOString().replace(".000", ""), data: { instant: { details: { precipitation_rate: rate, air_temperature: 6 } } } })) } })
+  return reply({
+    type: "Feature",
+    properties: {
+      meta: { radar_coverage: "ok" },
+      timeseries: rates.map((rate, index) => ({
+        time: new Date(start + index * 300_000).toISOString().replace(".000", ""),
+        data: { instant: { details: { precipitation_rate: rate, air_temperature: 6 } } },
+      })),
+    },
+  })
 }
 
 /** The air: low at night, moderate in the afternoon rush (NO₂). */
@@ -463,7 +828,11 @@ function air(): Response {
         const at = new Date(start + index * HOUR)
         const hour = (at.getUTCHours() + 1) % 24
         const no2 = hour >= 7 && hour <= 9 ? 2.2 : hour >= 15 && hour <= 18 ? 2.4 : 1.3
-        return { from: at.toISOString().replace(".000", ""), to: new Date(at.getTime() + HOUR).toISOString().replace(".000", ""), variables: { AQI: { value: no2, units: "1" }, AQI_no2: { value: no2 }, AQI_pm10: { value: 1.1 }, AQI_pm25: { value: 1.2 }, AQI_o3: { value: 1 } } }
+        return {
+          from: at.toISOString().replace(".000", ""),
+          to: new Date(at.getTime() + HOUR).toISOString().replace(".000", ""),
+          variables: { AQI: { value: no2, units: "1" }, AQI_no2: { value: no2 }, AQI_pm10: { value: 1.1 }, AQI_pm25: { value: 1.2 }, AQI_o3: { value: 1 } },
+        }
       }),
     },
   })
@@ -473,7 +842,7 @@ function air(): Response {
 function moon(target: URL): Response {
   const date = target.searchParams.get("date") ?? new Date().toISOString().slice(0, 10)
   const noon = Date.parse(`${date}T12:00:00Z`)
-  const phase = ((((noon - Date.parse("2000-01-06T18:14:00Z")) / (29.530588 * DAY)) % 1) + 1) % 1 * 360
+  const phase = (((((noon - Date.parse("2000-01-06T18:14:00Z")) / (29.530588 * DAY)) % 1) + 1) % 1) * 360
   const rise = new Date(Date.parse(`${date}T06:00:00Z`) + (phase / 360) * DAY)
   const set = new Date(rise.getTime() + 12 * HOUR)
   const at = (instant: Date) => ({ time: instant.toISOString().slice(0, 16) + "+00:00" })
@@ -488,7 +857,15 @@ function prices(target: URL): Response {
   const shape = [0.55, 0.5, 0.48, 0.47, 0.5, 0.6, 0.85, 1.25, 1.4, 1.2, 1.0, 0.95, 0.9, 0.88, 0.9, 1.0, 1.2, 1.45, 1.5, 1.3, 1.05, 0.9, 0.75, 0.62]
   const midnight = Date.parse(`${year}-${month}-${day}T00:00:00+01:00`)
   const local = (ms: number) => new Date(ms + HOUR).toISOString().slice(0, 19) + "+01:00"
-  return reply(shape.map((factor, hour) => ({ NOK_per_kWh: Math.round(base * factor * 10_000) / 10_000, EUR_per_kWh: Math.round((base * factor * 10_000) / 11.7) / 10_000, EXR: 11.7, time_start: local(midnight + hour * HOUR), time_end: local(midnight + (hour + 1) * HOUR) })))
+  return reply(
+    shape.map((factor, hour) => ({
+      NOK_per_kWh: Math.round(base * factor * 10_000) / 10_000,
+      EUR_per_kWh: Math.round((base * factor * 10_000) / 11.7) / 10_000,
+      EXR: 11.7,
+      time_start: local(midnight + hour * HOUR),
+      time_end: local(midnight + (hour + 1) * HOUR),
+    })),
+  )
 }
 
 /** NVE: a yellow landslide warning for Oslo today, no flood, and avalanche danger 0 (Oslo is a region with no forecast in the city). */
@@ -497,10 +874,34 @@ function nve(target: URL): Response {
   const today = new Date(clock() + HOUR).toISOString().slice(0, 10)
   const tomorrow = new Date(clock() + HOUR + DAY).toISOString().slice(0, 10)
   if (path.includes("/landslide/")) {
-    return reply([{ Id: 900001, ActivityLevel: "2", DangerTypeName: "Jordskredfare", MainText: "Moderat jordskredfare i Oslo og deler av Akershus.", WarningText: "Mye regn og snøsmelting gir fare for jord- og flomskred.", ValidFrom: `${today}T07:00:00`, ValidTo: `${tomorrow}T06:59:59`, MunicipalityList: [{ Id: "0301", Name: "Oslo" }] }])
+    return reply([
+      {
+        Id: 900001,
+        ActivityLevel: "2",
+        DangerTypeName: "Jordskredfare",
+        MainText: "Moderat jordskredfare i Oslo og deler av Akershus.",
+        WarningText: "Mye regn og snøsmelting gir fare for jord- og flomskred.",
+        ValidFrom: `${today}T07:00:00`,
+        ValidTo: `${tomorrow}T06:59:59`,
+        MunicipalityList: [{ Id: "0301", Name: "Oslo" }],
+      },
+    ])
   }
-  if (path.includes("/avalanche/")) return reply([{ RegionId: 3017, RegionName: "Oslo", DangerLevel: "0", MainText: "Ikke vurdert", ValidFrom: `${today}T00:00:00`, ValidTo: `${today}T23:59:59` }])
-  if (path.includes("/flood/")) return reply([{ Id: 900002, ActivityLevel: "1", MainText: "Ingen varsel", ValidFrom: `${today}T07:00:00`, ValidTo: `${tomorrow}T06:59:59`, MunicipalityList: [{ Id: "0301", Name: "Oslo" }] }])
+  if (path.includes("/avalanche/"))
+    return reply([
+      { RegionId: 3017, RegionName: "Oslo", DangerLevel: "0", MainText: "Ikke vurdert", ValidFrom: `${today}T00:00:00`, ValidTo: `${today}T23:59:59` },
+    ])
+  if (path.includes("/flood/"))
+    return reply([
+      {
+        Id: 900002,
+        ActivityLevel: "1",
+        MainText: "Ingen varsel",
+        ValidFrom: `${today}T07:00:00`,
+        ValidTo: `${tomorrow}T06:59:59`,
+        MunicipalityList: [{ Id: "0301", Name: "Oslo" }],
+      },
+    ])
   return notFound(target.href)
 }
 
@@ -518,8 +919,30 @@ const BIKE_STATIONS: [id: string, name: string, lat: number, lon: number, bikes:
 
 function bikes(target: URL): Response {
   const updated = Math.floor(Date.now() / 1000)
-  if (target.pathname.endsWith("station_information.json")) return reply({ last_updated: updated, ttl: 15, data: { stations: BIKE_STATIONS.map(([id, name, lat, lon, bikes, docks]) => ({ station_id: id, name, address: name, lat, lon, capacity: bikes + docks })) } })
-  if (target.pathname.endsWith("station_status.json")) return reply({ last_updated: updated, ttl: 15, data: { stations: BIKE_STATIONS.map(([id, , , , bikes, docks]) => ({ station_id: id, is_installed: true, is_renting: true, is_returning: true, last_reported: updated, num_bikes_available: bikes, num_docks_available: docks })) } })
+  if (target.pathname.endsWith("station_information.json"))
+    return reply({
+      last_updated: updated,
+      ttl: 15,
+      data: {
+        stations: BIKE_STATIONS.map(([id, name, lat, lon, bikes, docks]) => ({ station_id: id, name, address: name, lat, lon, capacity: bikes + docks })),
+      },
+    })
+  if (target.pathname.endsWith("station_status.json"))
+    return reply({
+      last_updated: updated,
+      ttl: 15,
+      data: {
+        stations: BIKE_STATIONS.map(([id, , , , bikes, docks]) => ({
+          station_id: id,
+          is_installed: true,
+          is_renting: true,
+          is_returning: true,
+          last_reported: updated,
+          num_bikes_available: bikes,
+          num_docks_available: docks,
+        })),
+      },
+    })
   return notFound(target.href)
 }
 

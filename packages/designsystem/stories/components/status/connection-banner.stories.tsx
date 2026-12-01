@@ -7,7 +7,10 @@ const meta = {
   component: ConnectionBanner,
   tags: ["autodocs"],
   args: {},
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 an installed or open page should say that the device is offline. One at the top of the page.
 
@@ -35,7 +38,10 @@ a source fails (that part shows its own \`ErrorMessage\`), or to disable anythin
 
 ### Related
 
-\`Banner\`, \`Freshness\`, guide «Fresh data and offline»` } } },
+\`Banner\`, \`Freshness\`, guide «Fresh data and offline»`,
+      },
+    },
+  },
 } satisfies Meta<typeof ConnectionBanner>
 export default meta
 type Story = StoryObj<typeof meta>

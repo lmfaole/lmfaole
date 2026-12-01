@@ -13,7 +13,8 @@ type Permission = { requestPermission?: () => Promise<"granted" | "denied"> }
 type Ask = () => Promise<"granted" | "denied">
 
 /** Whether the browser's `DeviceOrientationEvent` has iOS's `requestPermission` (the standard typings leave it out). */
-const asksPermission = (event: unknown): event is Permission => (typeof event === "function" || (typeof event === "object" && event !== null)) && "requestPermission" in event
+const asksPermission = (event: unknown): event is Permission =>
+  (typeof event === "function" || (typeof event === "object" && event !== null)) && "requestPermission" in event
 
 const permissionCall = (): Ask | null => {
   const event: unknown = window.DeviceOrientationEvent

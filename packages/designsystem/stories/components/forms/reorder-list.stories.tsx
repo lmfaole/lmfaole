@@ -30,7 +30,10 @@ const meta = {
       </form>
     ),
   ],
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 the visitor chooses the order of a short list: the sections of a front page. Five to ten items.
 
@@ -60,7 +63,10 @@ The legend says what is ordered («Rekkefølgen på forsiden»); the labels are 
 
 ### Related
 
-\`CheckboxList\`, \`SettingsSection\`, \`ToggleMatrix\`` } } },
+\`CheckboxList\`, \`SettingsSection\`, \`ToggleMatrix\``,
+      },
+    },
+  },
 } satisfies Meta<typeof ReorderList>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -113,7 +119,8 @@ export const Drag: Story = {
     const y = start.top + start.height / 2
     const end = target.getBoundingClientRect().top + target.getBoundingClientRect().height * 0.4
     handle.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerId: 1, clientX: x, clientY: y, isPrimary: true }))
-    for (let step = 1; step <= 10; step += 1) window.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 1, clientX: x, clientY: y + ((end - y) * step) / 10 }))
+    for (let step = 1; step <= 10; step += 1)
+      window.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 1, clientX: x, clientY: y + ((end - y) * step) / 10 }))
     window.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 1, clientX: x, clientY: end }))
     await waitFor(() => expect(order(canvasElement)).toBe("vaer,kalender,transport,github,nyheter"))
     await waitFor(() => expect(canvasElement.querySelector("[data-reorder-status]")?.textContent).toBe("Kalender flyttet til plass 2 av 5"))

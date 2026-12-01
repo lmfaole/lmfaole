@@ -38,7 +38,8 @@ export function enableNavigatingSelects(doc: Document = document): () => void {
   const on = (event: Event) => {
     const select = event.target
     if (!(select instanceof HTMLSelectElement) || !select.matches(NAVIGATING_SELECT)) return
-    const seen: SelectEvent = event instanceof KeyboardEvent ? { type: "keydown", key: event.key } : event.type === "change" ? { type: "change" } : { type: "focusout" }
+    const seen: SelectEvent =
+      event instanceof KeyboardEvent ? { type: "keydown", key: event.key } : event.type === "change" ? { type: "change" } : { type: "focusout" }
     const { go, state } = decide(states.get(select) ?? { keyed: false, pending: false }, seen)
     states.set(select, state)
     const href = select.selectedOptions[0]?.dataset.href

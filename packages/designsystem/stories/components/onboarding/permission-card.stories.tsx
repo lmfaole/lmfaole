@@ -16,7 +16,10 @@ const meta = {
     fallback: <LinkButton href="#">Velg holdeplass</LinkButton>,
   },
   argTypes: { action: { control: false }, fallback: { control: false } },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a page needs a permission of the browser (the position, notifications): say what it is for before asking, and what happened after.
 
@@ -43,7 +46,10 @@ The use first («Avganger nær deg»), then why («Med posisjonen din …»). \`
 
 ### Related
 
-\`IntroCallout\`, \`Banner\`, \`EmptyState\`` } } },
+\`IntroCallout\`, \`Banner\`, \`EmptyState\``,
+      },
+    },
+  },
 } satisfies Meta<typeof PermissionCard>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -63,4 +69,12 @@ export const Unsupported: Story = { args: { state: "unsupported" } }
 /** Asking failed: try again, or the other way. */
 export const Failed: Story = { args: { state: "error", action: <Button type="button">Prøv igjen</Button> } }
 /** Notifications, with their own symbol. */
-export const Notifications: Story = { args: { icon: "notification", title: "Varsler om forsinkelser", description: "Vi sier fra når toget ditt er forsinket.", action: <Button type="button">Slå på varsler</Button>, fallback: undefined } }
+export const Notifications: Story = {
+  args: {
+    icon: "notification",
+    title: "Varsler om forsinkelser",
+    description: "Vi sier fra når toget ditt er forsinket.",
+    action: <Button type="button">Slå på varsler</Button>,
+    fallback: undefined,
+  },
+}

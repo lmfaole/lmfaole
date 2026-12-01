@@ -51,7 +51,8 @@ export function classify(item: PullItem, whose: "mine" | "theirs"): GroupId {
   if (status === undefined) return "open"
   if (status.draft) return "drafts"
   if (failing(status) || status.mergeable === "CONFLICTING" || status.review === "CHANGES_REQUESTED" || status.openThreads > 0) return "blocked"
-  if (status.review === "APPROVED" ? status.checks === "SUCCESS" || status.checks === null : status.review === null && status.checks === "SUCCESS") return "ready"
+  if (status.review === "APPROVED" ? status.checks === "SUCCESS" || status.checks === null : status.review === null && status.checks === "SUCCESS")
+    return "ready"
   return "waiting"
 }
 
@@ -62,7 +63,13 @@ export function groupPulls({ reviews, mine }: { reviews: readonly PullItem[]; mi
   const entries: Entry[] = [...reviews.map((item) => ({ item, whose: "theirs" as const })), ...mine.map((item) => ({ item, whose: "mine" as const }))]
   return ORDER.flatMap((id) => {
     const inGroup = entries.filter((entry) => classify(entry.item, entry.whose) === id)
-    const sorted = [...inGroup].sort((a, b) => (id === "review" ? time(a.item.created) - time(b.item.created) : id === "blocked" ? time(a.item.updated) - time(b.item.updated) : time(b.item.updated) - time(a.item.updated)))
+    const sorted = [...inGroup].sort((a, b) =>
+      id === "review"
+        ? time(a.item.created) - time(b.item.created)
+        : id === "blocked"
+          ? time(a.item.updated) - time(b.item.updated)
+          : time(b.item.updated) - time(a.item.updated),
+    )
     return sorted.length === 0 ? [] : [{ id, title: TITLES[id], entries: sorted }]
   })
 }

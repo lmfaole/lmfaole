@@ -1,7 +1,21 @@
 import { strict as assert } from "node:assert"
 import { test } from "node:test"
 
-import { deckCompatibility, deckStatus, gameFeatures, levelProgress, newSales, newsKind, onSale, presenceOf, presenceWords, priceWords, releaseWords, reviewSummary, statFacts } from "./games.ts"
+import {
+  deckCompatibility,
+  deckStatus,
+  gameFeatures,
+  levelProgress,
+  newSales,
+  newsKind,
+  onSale,
+  presenceOf,
+  presenceWords,
+  priceWords,
+  releaseWords,
+  reviewSummary,
+  statFacts,
+} from "./games.ts"
 
 const plain = (text: string): string => text.replace(/[\u00a0\u202f]/g, " ")
 
@@ -70,7 +84,10 @@ test("a presence is read from Steam's state and game, in words, live when in a g
   assert.deepEqual(presenceWords(presenceOf(1, "Hades II")), { words: "Spiller Hades II", live: true })
   assert.deepEqual(presenceWords(presenceOf(1)), { words: "På nett", live: true })
   assert.deepEqual(presenceWords(presenceOf(3)), { words: "Borte", live: false })
-  assert.deepEqual(presenceOf(0, null, 1_700_000_000, "2023-11-15T00:00:00Z"), { state: "offline", lastOnline: { at: "2023-11-14T22:13:20.000Z", now: "2023-11-15T00:00:00Z" } })
+  assert.deepEqual(presenceOf(0, null, 1_700_000_000, "2023-11-15T00:00:00Z"), {
+    state: "offline",
+    lastOnline: { at: "2023-11-14T22:13:20.000Z", now: "2023-11-15T00:00:00Z" },
+  })
   assert.deepEqual(presenceOf(0, null, 1_700_000_000), { state: "offline" })
   assert.deepEqual(presenceOf(6), { state: "online" })
 })
@@ -84,8 +101,24 @@ test("a level's progress is the XP of this level against what it takes", () => {
 })
 
 test("stats keep the game's names and order, leave out nothing-values, format in Norwegian and stop at the limit", () => {
-  const facts = statFacts([{ label: "Fiender beseiret", value: 12_345 }, { label: "Nøyaktighet", value: 0.4567 }, { label: "Dødsfall", value: 0 }, { label: " ", value: 3 }, { label: "Avstand", value: Number.NaN }, { label: "Hopp", value: 7 }], 2)
-  assert.deepEqual(facts.map(([label, value]) => [label, plain(value)]), [["Fiender beseiret", "12 345"], ["Nøyaktighet", "0,46"]])
+  const facts = statFacts(
+    [
+      { label: "Fiender beseiret", value: 12_345 },
+      { label: "Nøyaktighet", value: 0.4567 },
+      { label: "Dødsfall", value: 0 },
+      { label: " ", value: 3 },
+      { label: "Avstand", value: Number.NaN },
+      { label: "Hopp", value: 7 },
+    ],
+    2,
+  )
+  assert.deepEqual(
+    facts.map(([label, value]) => [label, plain(value)]),
+    [
+      ["Fiender beseiret", "12 345"],
+      ["Nøyaktighet", "0,46"],
+    ],
+  )
 })
 
 test("a news item is patch notes or an event by its tags", () => {

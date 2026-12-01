@@ -5,7 +5,11 @@ import { discMesh, EDGE, FACE, HOLE } from "./disc-geometry.ts"
 
 const vertexAt = (vertices: Float32Array, index: number) => {
   const at = index * 9
-  return { p: [vertices[at] ?? 0, vertices[at + 1] ?? 0, vertices[at + 2] ?? 0], n: [vertices[at + 3] ?? 0, vertices[at + 4] ?? 0, vertices[at + 5] ?? 0], kind: vertices[at + 8] ?? -1 }
+  return {
+    p: [vertices[at] ?? 0, vertices[at + 1] ?? 0, vertices[at + 2] ?? 0],
+    n: [vertices[at + 3] ?? 0, vertices[at + 4] ?? 0, vertices[at + 5] ?? 0],
+    kind: vertices[at + 8] ?? -1,
+  }
 }
 
 test("a record has a face, an edge and a hole, with the sizes it was asked for", () => {

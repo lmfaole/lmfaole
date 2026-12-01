@@ -9,7 +9,10 @@ const meta = {
   component: Picture,
   tags: ["autodocs"],
   args: { src: poster(10, "A"), kind: "film" },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 one thing's picture in a frame of its own, in front of a row (\`context="row"\`, the default), at the head of its page (\`hero\`) or as a tile of a gallery (\`tile\`). Most pictures are drawn by the component that holds them (\`List\`, \`Tiles\`, \`DetailHeader\`), which take the same \`kind\`.
 
@@ -32,7 +35,10 @@ decoration, or a picture that carries information (give that its own text).
 
 ### Related
 
-\`Tiles\`, \`DetailHeader\`, \`Person\`, \`ImageLightbox\`` } }, },
+\`Tiles\`, \`DetailHeader\`, \`Person\`, \`ImageLightbox\``,
+      },
+    },
+  },
 } satisfies Meta<typeof Picture>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -52,13 +58,26 @@ export const Podcast: Story = { args: { kind: "podcast", src: square(160) } }
 /** The head of the thing's own page: the page's main picture, and the one thing a page lights. Its frame throws a shadow away from the light and has a rim of light towards it, both outside the picture (move the pointer over the page); nothing is painted over the picture. */
 export const Hero: Story = { args: { context: "hero" } }
 /** As wide as its cell, for a gallery tile. */
-export const Tile: Story = { args: { context: "tile" }, decorators: [(Story) => <div className="w-40"><Story /></div>] }
+export const Tile: Story = {
+  args: { context: "tile" },
+  decorators: [
+    (Story) => (
+      <div className="w-40">
+        <Story />
+      </div>
+    ),
+  ],
+}
 /** Every kind side by side, in a row: one shape each. */
 export const Kinds: Story = {
   render: () => (
     <div className="flex flex-wrap gap-4">
       {(["album", "track", "artist", "person", "film", "show", "game", "podcast", "episode", "place"] as const).map((kind, index) => (
-        <Picture key={kind} kind={kind} src={kind === "game" ? wide(index * 30, "G") : kind === "film" || kind === "show" ? poster(index * 30, kind[0]) : square(index * 30)} />
+        <Picture
+          key={kind}
+          kind={kind}
+          src={kind === "game" ? wide(index * 30, "G") : kind === "film" || kind === "show" ? poster(index * 30, kind[0]) : square(index * 30)}
+        />
       ))}
     </div>
   ),
@@ -68,7 +87,14 @@ export const NoPicture: Story = { args: { src: null } }
 
 /** The same picture in three widths: the browser takes the smallest that is sharp at the size it is drawn (`srcset`, `sizes`), not the largest. */
 export const WithSources: Story = {
-  args: { src: null, sources: [{ src: poster(10, "S"), width: 92 }, { src: poster(40, "M"), width: 185 }, { src: poster(70, "L"), width: 342 }] },
+  args: {
+    src: null,
+    sources: [
+      { src: poster(10, "S"), width: 92 },
+      { src: poster(40, "M"), width: 185 },
+      { src: poster(70, "L"), width: 342 },
+    ],
+  },
 }
 
 /** The picture that leads a detail page: fetched at once and first (`priority`), the only one on the page. */

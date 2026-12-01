@@ -5,7 +5,10 @@ import { AuroraChart } from "../../../src/components/aurora-chart"
 import type { AuroraChartSlot } from "../../../src/lib/aurora-chart"
 
 /** NOAA's Kp from Friday 20 November 2026 00 UTC, every three hours for four days: the first day and a half measured, a small storm on Saturday evening. */
-const KP = [1.33, 1, 1.67, 2, 2.33, 2.67, 3, 2.33, 2, 1.67, 2.33, 2.67, 3.33, 3.67, 4.67, 5.33, 4.33, 3.67, 3, 2.67, 2.33, 2.67, 3.33, 4, 3.67, 3, 2.33, 2, 2, 2.33, 2.67, 2.33]
+const KP = [
+  1.33, 1, 1.67, 2, 2.33, 2.67, 3, 2.33, 2, 1.67, 2.33, 2.67, 3.33, 3.67, 4.67, 5.33, 4.33, 3.67, 3, 2.67, 2.33, 2.67, 3.33, 4, 3.67, 3, 2.33, 2, 2, 2.33, 2.67,
+  2.33,
+]
 const SLOTS: AuroraChartSlot[] = KP.map((kp, index) => {
   const time = new Date(Date.UTC(2026, 10, 20, index * 3)).toISOString()
   return { time, kp, observed: time < "2026-11-21T18:00:00Z", clouds: [10, 20, 80, 90, 30, 5, 0, 15][index % 8] ?? null }
@@ -20,7 +23,10 @@ const meta = {
   tags: ["autodocs"],
   decorators: [(Story) => <ChartCard title="Nordlys de neste dagene">{Story()}</ChartCard>],
   args: { data: SLOTS, needed: 4.5, dark: OSLO_DARK, now: "2026-11-21T19:20:00Z", ariaLabel: "Nordlys i Oslo de neste dagene" },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 the chance of the northern lights over the next days is shown: how active the magnetic field is (the Kp index every three hours), against what the place needs, in the dark hours.
 
@@ -47,7 +53,10 @@ Times are Oslo's, a slot «lør. 21–24»; the index «Kp 4,7» with a decimal 
 
 ### Related
 
-\`Meteogram\`, \`ColumnChart\`, \`ChartCard\`` } } },
+\`Meteogram\`, \`ColumnChart\`, \`ChartCard\``,
+      },
+    },
+  },
 } satisfies Meta<typeof AuroraChart>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -55,6 +64,8 @@ type Story = StoryObj<typeof meta>
 /** Oslo, which needs about Kp 4,5: only Saturday evening's storm reaches the line in the dark. */
 export const Default: Story = {}
 /** Tromsø in the polar night: every hour is dark and the line is at 0, so every column reaches. */
-export const PolarNight: Story = { args: { needed: 0, dark: [{ from: "2026-11-18T00:00:00Z", to: "2027-01-15T11:00:00Z" }], ariaLabel: "Nordlys i Tromsø de neste dagene" } }
+export const PolarNight: Story = {
+  args: { needed: 0, dark: [{ from: "2026-11-18T00:00:00Z", to: "2027-01-15T11:00:00Z" }], ariaLabel: "Nordlys i Tromsø de neste dagene" },
+}
 /** No slots: a sentence in the chart's place. */
 export const Empty: Story = { args: { data: [] } }

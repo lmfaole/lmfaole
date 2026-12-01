@@ -41,19 +41,12 @@ function byHour(departures: readonly TimedDeparture[]): { hour: string; departur
  */
 export function DepartureList({ departures, now, emptyMessage = "Ingen avganger den nærmeste tiden.", lineHref }: DepartureListProps) {
   const hours = byHour(departureTimeline(departures, Date.parse(now)))
-  if (hours.length === 0)
-    return (
-      <Text role="quiet">
-        {emptyMessage}
-      </Text>
-    )
+  if (hours.length === 0) return <Text role="quiet">{emptyMessage}</Text>
   return (
     <div className="grid gap-6">
       {hours.map(({ hour, departures: inHour }, index) => (
         <div key={`${index}-${hour}`} className="grid gap-1">
-          <h3 className="text-muted-foreground border-b pb-1 text-sm font-semibold tabular-nums">
-            kl. {hour}
-          </h3>
+          <h3 className="text-muted-foreground border-b pb-1 text-sm font-semibold tabular-nums">kl. {hour}</h3>
           <ol className="divide-border grid grid-cols-[auto_auto_minmax(0,1fr)] gap-x-3 divide-y">
             {inHour.map((departure) => (
               <Departure key={departure.key} departure={departure} href={lineHref?.(departure)} />
@@ -72,7 +65,10 @@ function Departure({ departure, href }: { departure: TimedDeparture; href: strin
       {departure.label}
     </time>
   )
-  const meta = [departure.quay === undefined || departure.quay === "" ? null : `${departure.mode === "rail" ? "Spor" : "Plattform"} ${departure.quay}`, departure.realtime ? null : "Rutetid"].filter((part) => part !== null)
+  const meta = [
+    departure.quay === undefined || departure.quay === "" ? null : `${departure.mode === "rail" ? "Spor" : "Plattform"} ${departure.quay}`,
+    departure.realtime ? null : "Rutetid",
+  ].filter((part) => part !== null)
   return (
     <li className={`col-span-full grid grid-cols-subgrid items-baseline gap-y-1 py-2.5 ${href === undefined ? "" : STRETCHED_ROW}`}>
       <span className="min-w-[3.25rem] text-right">{cancelled ? <s className="text-muted-foreground">{time}</s> : time}</span>

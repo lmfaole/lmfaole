@@ -15,7 +15,17 @@ import { addDays, now, osloTime } from "../../../lib/day"
 import { dateLine } from "../../../lib/format"
 import { withBase } from "../../../lib/links"
 import { firstParam, positionParam, positionQuery, type SearchParams } from "../../../lib/position"
-import { AREA_PARAM, averagePrice, FIRST_PRICE_DATE, isPriceDate, parsePriceArea, PRICE_AREA_NAMES, PRICE_AREAS, PRICE_CREDIT, withArea } from "../../../lib/power"
+import {
+  AREA_PARAM,
+  averagePrice,
+  FIRST_PRICE_DATE,
+  isPriceDate,
+  parsePriceArea,
+  PRICE_AREA_NAMES,
+  PRICE_AREAS,
+  PRICE_CREDIT,
+  withArea,
+} from "../../../lib/power"
 
 export const dynamic = "force-dynamic"
 
@@ -52,17 +62,33 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       position={position}
       trail={TRAIL}
       title={title(dato)}
-      lead={prices === null ? "Spotpris time for time, uten mva og nettleie." : `Spotpris i ${prices.area} (${PRICE_AREA_NAMES[prices.area]}), uten mva og nettleie.`}
+      lead={
+        prices === null
+          ? "Spotpris time for time, uten mva og nettleie."
+          : `Spotpris i ${prices.area} (${PRICE_AREA_NAMES[prices.area]}), uten mva og nettleie.`
+      }
       actions={
         <Inline>
-          {before < FIRST_PRICE_DATE ? null : <LinkButton href={withBase(`/strom/${before}`) + query} icon="arrow-left">Dagen før</LinkButton>}
-          {after > tomorrow ? null : <LinkButton href={withBase(`/strom/${after}`) + query} icon="arrow-right">Dagen etter</LinkButton>}
+          {before < FIRST_PRICE_DATE ? null : (
+            <LinkButton href={withBase(`/strom/${before}`) + query} icon="arrow-left">
+              Dagen før
+            </LinkButton>
+          )}
+          {after > tomorrow ? null : (
+            <LinkButton href={withBase(`/strom/${after}`) + query} icon="arrow-right">
+              Dagen etter
+            </LinkButton>
+          )}
         </Inline>
       }
     >
       <>
         {prices === null ? (
-          dato === tomorrow ? <EmptyState reason="nothing-yet" what="strømpriser for i morgen" description="Prisene for i morgen settes rundt klokka ett." /> : <EmptyState reason="nothing-yet" what="strømpriser for denne dagen" />
+          dato === tomorrow ? (
+            <EmptyState reason="nothing-yet" what="strømpriser for i morgen" description="Prisene for i morgen settes rundt klokka ett." />
+          ) : (
+            <EmptyState reason="nothing-yet" what="strømpriser for denne dagen" />
+          )
         ) : (
           <>
             <KeyFigures figures={priceDayFigures(prices)} />
@@ -72,12 +98,19 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         {means.length < 2 ? null : (
           <PageSection id="areas" title="Prisområdene" icon="map">
             <ChartCard title="Snittpris i hvert prisområde">
-              <ColumnChart data={means} ariaLabel={`Snittprisen ${when} i hvert av de fem prisområdene`} valueLabel="kr/kWh" {...(prices === null ? {} : { highlight: prices.area })} />
+              <ColumnChart
+                data={means}
+                ariaLabel={`Snittprisen ${when} i hvert av de fem prisområdene`}
+                valueLabel="kr/kWh"
+                {...(prices === null ? {} : { highlight: prices.area })}
+              />
             </ChartCard>
           </PageSection>
         )}
         <Text role="note">
-          <TextLink external href={PRICE_CREDIT.href}>{PRICE_CREDIT.text}</TextLink>
+          <TextLink external href={PRICE_CREDIT.href}>
+            {PRICE_CREDIT.text}
+          </TextLink>
         </Text>
       </>
     </Shell>

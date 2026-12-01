@@ -3,7 +3,7 @@
  * answer of the Worker has (this site's rules, given to `@lmfaole/web/headers`' `secure`). Without the bindings (`astro dev`, the tests) nothing is limited. Pure, with a test.
  */
 
-import { secure as secureWith } from "@lmfaole/web/headers"
+import { secure as secureWith } from '@lmfaole/web/headers'
 
 /** A rate-limiting binding of Workers, as far as it is used here. */
 export interface RateLimit {
@@ -11,22 +11,25 @@ export interface RateLimit {
 }
 
 /** The bindings (`wrangler.jsonc`): pages and the API; the server islands (a page has up to five). */
-export type LimiterName = "LIMITER" | "ISLAND_LIMITER"
+export type LimiterName = 'LIMITER' | 'ISLAND_LIMITER'
 
 export const asRateLimit = (value: unknown): RateLimit | null =>
-  typeof value === "object" && value !== null && typeof (value as { limit?: unknown }).limit === "function" ? (value as RateLimit) : null
+  typeof value === 'object' && value !== null && typeof (value as { limit?: unknown }).limit === 'function' ? (value as RateLimit) : null
 
 /** The limits a request counts against: none for a built file, the islands' for an island, the pages' for the rest; the paths under the site's `base`. */
-export function limitersFor(pathname: string, base = "/"): LimiterName[] {
+export function limitersFor(pathname: string, base = '/'): LimiterName[] {
   if (pathname.startsWith(`${base}_astro/`) || /\.[a-z0-9]+$/i.test(pathname)) return []
-  return pathname.startsWith(`${base}_server-islands/`) ? ["ISLAND_LIMITER"] : ["LIMITER"]
+  return pathname.startsWith(`${base}_server-islands/`) ? ['ISLAND_LIMITER'] : ['LIMITER']
 }
 
 export const RETRY_AFTER = 60
 
 /** The answer to a visitor over the limit. */
 export const tooMany = (): Response =>
-  new Response("For mange forespørsler på kort tid. Vent et minutt og prøv igjen.\n", { status: 429, headers: { "Content-Type": "text/plain; charset=utf-8", "Retry-After": String(RETRY_AFTER), "Cache-Control": "no-store" } })
+  new Response('For mange forespørsler på kort tid. Vent et minutt og prøv igjen.\n', {
+    status: 429,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Retry-After': String(RETRY_AFTER), 'Cache-Control': 'no-store' },
+  })
 
 /** The origins a third party's script comes from and reports to, as the design system's `WEB_ANALYTICS_CSP` (`lib/cloudflare`) says them. */
 export interface ScriptOrigins {
@@ -43,10 +46,10 @@ export function contentSecurityPolicy(analytics: ScriptOrigins): string {
 }
 
 export const securityHeaders = (analytics: ScriptOrigins): Readonly<Record<string, string>> => ({
-  "Content-Security-Policy": contentSecurityPolicy(analytics),
-  "X-Content-Type-Options": "nosniff",
-  "Referrer-Policy": "strict-origin-when-cross-origin",
-  "X-Frame-Options": "DENY",
+  'Content-Security-Policy': contentSecurityPolicy(analytics),
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'X-Frame-Options': 'DENY',
 })
 
 /** The security headers, where the answer has none of its own. */

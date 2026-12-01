@@ -32,14 +32,24 @@ test("the night keeps only the dark slots, and clouds take the chance down", () 
     { time: "2026-11-21T21:00:00Z", clouds: 10 },
   ]
   const night = auroraNight(kp, clouds, new Date("2026-11-21T11:00:00Z"), 59.91, 10.75)
-  assert.deepEqual(night.map((slot) => [slot.from.slice(11, 13), slot.clouds, slot.chance]), [["15", null, "god"], ["18", 85, "liten"], ["21", 10, "god"]])
+  assert.deepEqual(
+    night.map((slot) => [slot.from.slice(11, 13), slot.clouds, slot.chance]),
+    [
+      ["15", null, "god"],
+      ["18", 85, "liten"],
+      ["21", 10, "god"],
+    ],
+  )
   assert.equal(bestSlot(night)?.from, "2026-11-21T15:00:00.000Z", "a tie goes to the earliest")
 })
 
 test("the night is one night: the next evening is left out", () => {
   const kp = ["2026-11-21T21", "2026-11-22T00", "2026-11-22T18"].map((hour) => ({ time: `${hour}:00:00.000Z`, kp: 2, observed: false }))
   const night = auroraNight(kp, [], new Date("2026-11-21T20:00:00Z"), 69.65, 18.96)
-  assert.deepEqual(night.map((slot) => slot.from.slice(0, 13)), ["2026-11-21T21", "2026-11-22T00"])
+  assert.deepEqual(
+    night.map((slot) => slot.from.slice(0, 13)),
+    ["2026-11-21T21", "2026-11-22T00"],
+  )
 })
 
 test("an aurora slot is said as tonight before midnight in Oslo and as the night after it", () => {

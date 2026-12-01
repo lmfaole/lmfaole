@@ -10,7 +10,10 @@ const meta = {
   tags: ["autodocs"],
   decorators: [(Story) => <ChartCard title="Avspillinger over tid">{Story()}</ChartCard>],
   args: { data: MONTHS, ariaLabel: "Utvikling over tid", valueLabel: "Avspillinger" },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a value changes over time or along an ordered axis (months, hours).
 
@@ -41,7 +44,10 @@ A title that says what it shows with the unit and the period. Data oldest first.
 
 ### Related
 
-\`ColumnChart\`, \`ChartCard\`, guide «Data visualisation»` } }, },
+\`ColumnChart\`, \`ChartCard\`, guide «Data visualisation»`,
+      },
+    },
+  },
 } satisfies Meta<typeof AreaChart>
 export default meta
 type Story = StoryObj<typeof meta>

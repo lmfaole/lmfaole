@@ -7,7 +7,10 @@ const meta = {
   component: SectionSkeleton,
   tags: ["autodocs"],
   args: { title: "pull requests", icon: "pull-request", lines: 3 },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a section is on its way and the page should not jump when it arrives: it stands at the section's final height.
 
@@ -33,7 +36,10 @@ The label names what is loading. \`lines\` is about how many rows the section wi
 
 ### Related
 
-\`StreamedSection\`, \`Skeleton\`, \`EmptyState\`` } } },
+\`StreamedSection\`, \`Skeleton\`, \`EmptyState\``,
+      },
+    },
+  },
 } satisfies Meta<typeof SectionSkeleton>
 export default meta
 type Story = StoryObj<typeof meta>

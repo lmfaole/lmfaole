@@ -3,7 +3,8 @@ import { test } from "node:test"
 
 import { categoryWords, languageWords, podcastFacts, releaseFrequency } from "./podcast-facts.ts"
 
-const every = (days: number, count: number, from = "2025-01-06T06:00:00Z"): string[] => Array.from({ length: count }, (_, index) => new Date(Date.parse(from) + index * days * 86_400_000).toISOString())
+const every = (days: number, count: number, from = "2025-01-06T06:00:00Z"): string[] =>
+  Array.from({ length: count }, (_, index) => new Date(Date.parse(from) + index * days * 86_400_000).toISOString())
 
 test("how often a podcast comes out is read from the median gap between its episodes", () => {
   assert.equal(releaseFrequency(every(1, 10)), "Hver dag")
@@ -34,14 +35,24 @@ test("categories and the language are in Norwegian", () => {
 
 test("a podcast's facts come in a fixed order, and what is not known is left out", () => {
   const dates = every(7, 12, "2023-04-03T06:00:00Z")
-  assert.deepEqual(podcastFacts({ publisher: "NRK", categories: ["News", "Daily News", "news"], language: "nb-NO", episodeDates: dates, episodes: 1240, now: "2023-06-26T08:00:00Z" }), [
-    ["Utgiver", "NRK"],
-    ["Kategorier", ["Nyheter", "Dagsnytt"]],
-    ["Språk", "Norsk bokmål"],
-    ["Nye episoder", "Hver uke"],
-    ["Episoder", "1\u00a0240"],
-    ["Startet", "2023"],
-  ])
+  assert.deepEqual(
+    podcastFacts({
+      publisher: "NRK",
+      categories: ["News", "Daily News", "news"],
+      language: "nb-NO",
+      episodeDates: dates,
+      episodes: 1240,
+      now: "2023-06-26T08:00:00Z",
+    }),
+    [
+      ["Utgiver", "NRK"],
+      ["Kategorier", ["Nyheter", "Dagsnytt"]],
+      ["Språk", "Norsk bokmål"],
+      ["Nye episoder", "Hver uke"],
+      ["Episoder", "1\u00a0240"],
+      ["Startet", "2023"],
+    ],
+  )
   assert.deepEqual(podcastFacts({ categories: ["Comedy"] }), [["Kategori", ["Humor"]]])
   assert.deepEqual(podcastFacts({}), [])
 })

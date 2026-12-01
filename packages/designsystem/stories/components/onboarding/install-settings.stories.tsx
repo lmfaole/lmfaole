@@ -7,7 +7,10 @@ const meta = {
   component: InstallSettings,
   tags: ["autodocs"],
   args: { appName: "Startside", cookiePath: "/" },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 the app can be installed: «Innstillinger › App» is this. The offer to install (\`InstallPrompt\`, answered once as \`install-settings\` in the \`seen\` cookie under \`cookiePath\`), and the way by hand where the browser has no button. In the overview, its row is \`appPage(href, appName)\`, second after «Utseende». It needs the browser (in Astro: \`client:idle\`).
 
@@ -32,7 +35,10 @@ All words are the component's, with the app's name.
 
 ### Related
 
-\`InstallPrompt\`, \`SubPages\`, \`AppearanceSettings\`` } } },
+\`InstallPrompt\`, \`SubPages\`, \`AppearanceSettings\``,
+      },
+    },
+  },
 } satisfies Meta<typeof InstallSettings>
 export default meta
 type Story = StoryObj<typeof meta>

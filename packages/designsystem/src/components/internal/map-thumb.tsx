@@ -53,9 +53,30 @@ export function MapThumb({ at, from, label, shape = "square", href = osmLink(at)
   const map = (
     <span aria-hidden="true" className="absolute inset-0 bg-muted">
       {placed.map((tile) => (
-        <img key={tile.key} src={tile.src} alt="" width={TILE_SIZE} height={TILE_SIZE} loading="lazy" decoding="async" draggable={false} className={`${TILES} block`} style={{ width: `${TILE_SIZE / 16}rem`, height: `${TILE_SIZE / 16}rem`, maxWidth: "none", transform: `translate(${tile.left / 16}rem, ${tile.top / 16}rem)` }} />
+        <img
+          key={tile.key}
+          src={tile.src}
+          alt=""
+          width={TILE_SIZE}
+          height={TILE_SIZE}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className={`${TILES} block`}
+          style={{
+            width: `${TILE_SIZE / 16}rem`,
+            height: `${TILE_SIZE / 16}rem`,
+            maxWidth: "none",
+            transform: `translate(${tile.left / 16}rem, ${tile.top / 16}rem)`,
+          }}
+        />
       ))}
-      {you === null ? null : <span className="absolute top-1/2 left-1/2 size-3 -translate-1/2 rounded-full border-2 border-background bg-foreground shadow-sm" style={{ marginLeft: `${you.x / 16}rem`, marginTop: `${you.y / 16}rem` }} />}
+      {you === null ? null : (
+        <span
+          className="absolute top-1/2 left-1/2 size-3 -translate-1/2 rounded-full border-2 border-background bg-foreground shadow-sm"
+          style={{ marginLeft: `${you.x / 16}rem`, marginTop: `${you.y / 16}rem` }}
+        />
+      )}
       <Pin size={shape === "square" ? "size-5" : "size-7"} />
     </span>
   )
@@ -74,7 +95,9 @@ export function MapThumb({ at, from, label, shape = "square", href = osmLink(at)
         <a href={href} aria-label={label} data-stretched="" className={`block [grid-area:1/1] ${STRETCHED_LINK}`}>
           <span className={`relative block overflow-hidden ${FRAME[shape]}`}>{map}</span>
         </a>
-        {credit ? <span className={`relative block overflow-hidden [grid-area:1/1] pointer-events-none [&_a]:pointer-events-auto ${FRAME[shape]}`}>{creditLink}</span> : null}
+        {credit ? (
+          <span className={`relative block overflow-hidden [grid-area:1/1] pointer-events-none [&_a]:pointer-events-auto ${FRAME[shape]}`}>{creditLink}</span>
+        ) : null}
       </span>
     )
   return (
@@ -102,7 +125,10 @@ export function MapCredit() {
   return (
     <p className="text-xs text-muted-foreground">
       Kart:{" "}
-      <a href={OSM_COPYRIGHT} className="relative inline-block min-h-6 underline decoration-dotted underline-offset-4 after:absolute after:-inset-1 after:content-[''] hover:decoration-solid">
+      <a
+        href={OSM_COPYRIGHT}
+        className="relative inline-block min-h-6 underline decoration-dotted underline-offset-4 after:absolute after:-inset-1 after:content-[''] hover:decoration-solid"
+      >
         © OpenStreetMap
       </a>
     </p>

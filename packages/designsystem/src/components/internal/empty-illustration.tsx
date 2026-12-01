@@ -20,7 +20,13 @@ export type EmptyPicture = "first-run" | "nothing-yet" | "no-results" | "all-don
  */
 export function EmptyIllustration({ picture }: { picture: EmptyPicture }) {
   return (
-    <svg viewBox="0 0 200 160" aria-hidden="true" focusable="false" data-empty-picture={picture} className="motion-float block h-auto w-[clamp(7.5rem,32cqi,11rem)] overflow-visible in-data-[frame=section]:w-[clamp(6rem,24cqi,8rem)]">
+    <svg
+      viewBox="0 0 200 160"
+      aria-hidden="true"
+      focusable="false"
+      data-empty-picture={picture}
+      className="motion-float block h-auto w-[clamp(7.5rem,32cqi,11rem)] overflow-visible in-data-[frame=section]:w-[clamp(6rem,24cqi,8rem)]"
+    >
       <circle cx="100" cy="86" r="66" className="fill-muted" />
       {COMPOSITIONS[picture]}
     </svg>
@@ -28,8 +34,33 @@ export function EmptyIllustration({ picture }: { picture: EmptyPicture }) {
 }
 
 /** A card of the stack: the theme's card on its border. */
-function Card({ x, y, width, height, turn = 0, look = "fill-card stroke-foreground/15" }: { x: number; y: number; width: number; height: number; turn?: number; look?: string }) {
-  return <rect x={x} y={y} width={width} height={height} rx="10" strokeWidth="2" className={look} {...(turn === 0 ? {} : { transform: `rotate(${turn} ${x + width / 2} ${y + height / 2})` })} />
+function Card({
+  x,
+  y,
+  width,
+  height,
+  turn = 0,
+  look = "fill-card stroke-foreground/15",
+}: {
+  x: number
+  y: number
+  width: number
+  height: number
+  turn?: number
+  look?: string
+}) {
+  return (
+    <rect
+      x={x}
+      y={y}
+      width={width}
+      height={height}
+      rx="10"
+      strokeWidth="2"
+      className={look}
+      {...(turn === 0 ? {} : { transform: `rotate(${turn} ${x + width / 2} ${y + height / 2})` })}
+    />
+  )
 }
 
 /** The lines of text on a card, as soft bars: a thing's name and the line under it. */
@@ -108,7 +139,15 @@ const COMPOSITIONS: Record<EmptyPicture, ReactNode> = {
       <Card x={44} y={74} width={112} height={56} />
       <Lines x={60} y={92} width={64} />
       <Badge look="fill-primary">
-        <path d="M139 62.5l6 6 12-13" pathLength="1" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" fill="none" className="motion-draw stroke-primary-foreground" />
+        <path
+          d="M139 62.5l6 6 12-13"
+          pathLength="1"
+          strokeWidth="4.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+          className="motion-draw stroke-primary-foreground"
+        />
       </Badge>
     </>
   ),

@@ -119,7 +119,11 @@ test("a named type of the system's own is opened where a component's file can se
     "a field written `?: never` is not a field",
   )
   const deeper = namedTypes(checker, at("/src/crumbs.tsx"), ["LinkTo"], (file) => file.startsWith("/src/"))
-  assert.deepEqual(deeper.map(({ name }) => name), ["LinkTo", "Tone"], "a field's own named type is opened too")
+  assert.deepEqual(
+    deeper.map(({ name }) => name),
+    ["LinkTo", "Tone"],
+    "a field's own named type is opened too",
+  )
   assert.deepEqual(deeper[1], { name: "Tone", description: "The colour of meaning.", type: '"default" | "muted"' })
 })
 
@@ -177,10 +181,16 @@ test("every prop of every component, and every field of a named type a prop take
   const bare = components.flatMap(({ name, props }) => props.filter((prop) => prop.description === undefined).map((prop) => `${name}.${prop.name}`))
   assert.deepEqual(bare, [], `${bare.length} props with no comment in the source: ${bare.join(", ")}`)
   const types = new Map(components.flatMap((component) => component.types.map((type) => [type.name, type])))
-  const blank = [...types.values()].flatMap(({ name, fields = [], shapes = [] }) =>
-    [...new Set([...fields, ...shapes.flat()].filter((field) => field.description === undefined).map((field) => `${name}.${field.name}`))],
-  )
+  const blank = [...types.values()].flatMap(({ name, fields = [], shapes = [] }) => [
+    ...new Set([...fields, ...shapes.flat()].filter((field) => field.description === undefined).map((field) => `${name}.${field.name}`)),
+  ])
   assert.deepEqual(blank, [], `${blank.length} fields with no comment in the source: ${blank.join(", ")}`)
-  assert.ok(types.get("Crumb")?.fields?.some(({ name }) => name === "href"), "Crumb is opened")
-  assert.ok(components.find(({ name }) => name === "EmptyState")?.types.some(({ shapes }) => shapes !== undefined), "EmptyState's shapes are opened")
+  assert.ok(
+    types.get("Crumb")?.fields?.some(({ name }) => name === "href"),
+    "Crumb is opened",
+  )
+  assert.ok(
+    components.find(({ name }) => name === "EmptyState")?.types.some(({ shapes }) => shapes !== undefined),
+    "EmptyState's shapes are opened",
+  )
 })

@@ -7,7 +7,10 @@ const meta = {
   title: "Components/Motion/Reveal",
   component: Reveal,
   tags: ["autodocs"],
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 one block rises into place when it first shows.
 
@@ -31,7 +34,10 @@ content that changes on a refetch, a sort or a filter, or more than once per mou
 
 ### Related
 
-\`Stagger\`, guide «Motion»` } }, },
+\`Stagger\`, guide «Motion»`,
+      },
+    },
+  },
 } satisfies Meta<typeof Reveal>
 export default meta
 type Story = StoryObj<typeof meta>

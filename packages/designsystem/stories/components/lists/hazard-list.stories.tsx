@@ -8,12 +8,35 @@ const meta = {
   tags: ["autodocs"],
   args: {
     hazards: [
-      { key: "snow", level: "yellow", title: "Mye snø", area: "Oslo og Akershus", when: "i dag 12:00 – i morgen 06:00", description: "Lokalt 15–25 cm snø på 12 timer. Vanskelige kjøreforhold.", source: "MET", href: "https://www.yr.no/nb/farevarsler", icon: "snow" },
-      { key: "slide", level: "orange", title: "Jord- og flomskredfare", area: "Oslo", when: "i dag 07:00 – i morgen 07:00", description: "Mye regn på mettet bakke. Hold deg unna bratte skråninger og bekker med stor vannføring.", source: "Varsom", href: "https://www.varsom.no/", icon: "rain" },
+      {
+        key: "snow",
+        level: "yellow",
+        title: "Mye snø",
+        area: "Oslo og Akershus",
+        when: "i dag 12:00 – i morgen 06:00",
+        description: "Lokalt 15–25 cm snø på 12 timer. Vanskelige kjøreforhold.",
+        source: "MET",
+        href: "https://www.yr.no/nb/farevarsler",
+        icon: "snow",
+      },
+      {
+        key: "slide",
+        level: "orange",
+        title: "Jord- og flomskredfare",
+        area: "Oslo",
+        when: "i dag 07:00 – i morgen 07:00",
+        description: "Mye regn på mettet bakke. Hold deg unna bratte skråninger og bekker med stor vannføring.",
+        source: "Varsom",
+        href: "https://www.varsom.no/",
+        icon: "rain",
+      },
     ],
     footer: "Farevarsler fra MET og Varsom (NVE).",
   },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 the authorities warn about the weather or nature where the reader is: MET's farevarsler (wind, snow, rain, ice), NVE's flood, landslide and avalanche warnings on Varsom.
 
@@ -42,7 +65,10 @@ The authority's own words for what is coming; the area and the time on one muted
 
 ### Related
 
-\`Banner\`, \`List\`, \`StatusLine\`` } } },
+\`Banner\`, \`List\`, \`StatusLine\``,
+      },
+    },
+  },
 } satisfies Meta<typeof HazardList>
 export default meta
 type Story = StoryObj<typeof meta>

@@ -12,7 +12,8 @@ test("a move goes one place up or down, and leaves the order it was given alone"
 })
 
 test("a move past an end, of an id that is not there, or not understood changes nothing", () => {
-  for (const move of ["vaer:up", "kalender:down", "borte:up", "github", "github:left", ":up", "", null, undefined]) assert.deepEqual(applyMove(order, move), order, String(move))
+  for (const move of ["vaer:up", "kalender:down", "borte:up", "github", "github:left", ":up", "", null, undefined])
+    assert.deepEqual(applyMove(order, move), order, String(move))
 })
 
 test("the direction is after the last colon, so an id may hold one", () => {

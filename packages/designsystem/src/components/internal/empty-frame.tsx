@@ -12,7 +12,23 @@ import { EmptyIllustration, type EmptyPicture } from "./empty-illustration"
  * the section's heading already names the place; it is the largest words of the frame (`text-2xl`, `text-lg` in a section).
  * In a chart's place (`chart`, `ChartEmpty`) it is a section's frame at the chart's own height (`--chart-height`), so nothing moves when data arrives.
  */
-export function EmptyFrame({ picture, title, description, role, action, chart = false, children }: { picture: EmptyPicture; title: string; description?: string | undefined; role?: "alert" | undefined; action?: ReactNode; /** In a chart's place: a section's frame, the chart's height. */ chart?: boolean; children?: ReactNode }) {
+export function EmptyFrame({
+  picture,
+  title,
+  description,
+  role,
+  action,
+  chart = false,
+  children,
+}: {
+  picture: EmptyPicture
+  title: string
+  description?: string | undefined
+  role?: "alert" | undefined
+  action?: ReactNode
+  /** In a chart's place: a section's frame, the chart's height. */ chart?: boolean
+  children?: ReactNode
+}) {
   return (
     <div
       data-empty-frame={picture}
@@ -27,8 +43,12 @@ export function EmptyFrame({ picture, title, description, role, action, chart = 
       <div className="grid w-full min-w-0 justify-items-center gap-5 text-center in-data-[frame=section]:gap-4">
         <EmptyIllustration picture={picture} />
         <div className="grid min-w-0 justify-items-center gap-2">
-          <p className="text-foreground max-w-[30ch] min-w-0 text-2xl font-semibold tracking-tight text-balance hyphens-auto [overflow-wrap:anywhere] in-data-[frame=section]:text-lg">{title}</p>
-          {description === undefined ? null : <p className="text-muted-foreground max-w-[42ch] text-base text-pretty [overflow-wrap:anywhere] in-data-[frame=section]:text-sm">{description}</p>}
+          <p className="text-foreground max-w-[30ch] min-w-0 text-2xl font-semibold tracking-tight text-balance hyphens-auto [overflow-wrap:anywhere] in-data-[frame=section]:text-lg">
+            {title}
+          </p>
+          {description === undefined ? null : (
+            <p className="text-muted-foreground max-w-[42ch] text-base text-pretty [overflow-wrap:anywhere] in-data-[frame=section]:text-sm">{description}</p>
+          )}
           {children}
         </div>
         {action === undefined || action === null ? null : <div className="flex w-full justify-center pt-1">{action}</div>}

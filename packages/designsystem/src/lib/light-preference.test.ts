@@ -5,7 +5,12 @@ import { readTiltPreference, resolveTiltPreference, TILT_KEY, writeTiltPreferenc
 
 const memory = () => {
   const data = new Map<string, string>()
-  return { data, getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => void data.set(key, value), removeItem: (key: string) => void data.delete(key) }
+  return {
+    data,
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => void data.set(key, value),
+    removeItem: (key: string) => void data.delete(key),
+  }
 }
 
 test("a yes and a no are kept and read back, and anything else is not an answer", () => {
@@ -22,7 +27,17 @@ test("a yes and a no are kept and read back, and anything else is not an answer"
 })
 
 test("storage that is missing or throws loses the answer and breaks nothing", () => {
-  const broken = { getItem: () => { throw new Error("blocked") }, setItem: () => { throw new Error("blocked") }, removeItem: () => { throw new Error("blocked") } }
+  const broken = {
+    getItem: () => {
+      throw new Error("blocked")
+    },
+    setItem: () => {
+      throw new Error("blocked")
+    },
+    removeItem: () => {
+      throw new Error("blocked")
+    },
+  }
   assert.equal(readTiltPreference(null), null)
   assert.equal(readTiltPreference(broken), null)
   assert.doesNotThrow(() => writeTiltPreference(broken, "on"))

@@ -43,7 +43,9 @@ export function AuroraChart({ data: slots, needed, dark = [], now, ariaLabel, su
   const nowAt = now === undefined ? null : at(now)
   const shownNow = nowAt !== null && nowAt >= 0 && nowAt <= count ? nowAt : null
   // A day's name too near «Nå» (a sixth of the width before it, a twelfth after) is left out, so the two never run into each other on a phone.
-  const days = slots.flatMap((slot, index) => (index === 0 || dayOf(slot.time) !== dayOf(slots[index - 1]?.time ?? "") ? [index] : [])).filter((index) => shownNow === null || index < shownNow - count / 6 || index > shownNow + count / 12)
+  const days = slots
+    .flatMap((slot, index) => (index === 0 || dayOf(slot.time) !== dayOf(slots[index - 1]?.time ?? "") ? [index] : []))
+    .filter((index) => shownNow === null || index < shownNow - count / 6 || index > shownNow + count / 12)
   const text = summary ?? summariseAurora(slots, needed, darkness)
   const line = top(needed)
   const clouds = slots.some((slot) => slot.clouds !== undefined && slot.clouds !== null)
@@ -76,7 +78,16 @@ export function AuroraChart({ data: slots, needed, dark = [], now, ariaLabel, su
               <rect key={span.from} x={span.from} y={0} width={span.to - span.from} height={100} fill="var(--foreground)" fillOpacity={0.06} />
             ))}
             {TICKS.map((tick) => (
-              <line key={tick} x1={0} x2={count} y1={top(tick)} y2={top(tick)} stroke={tick === 0 ? "var(--muted-foreground)" : "var(--border)"} strokeWidth={1} vectorEffect="non-scaling-stroke" />
+              <line
+                key={tick}
+                x1={0}
+                x2={count}
+                y1={top(tick)}
+                y2={top(tick)}
+                stroke={tick === 0 ? "var(--muted-foreground)" : "var(--border)"}
+                strokeWidth={1}
+                vectorEffect="non-scaling-stroke"
+              />
             ))}
             {days
               .filter((index) => index > 0)
@@ -84,12 +95,27 @@ export function AuroraChart({ data: slots, needed, dark = [], now, ariaLabel, su
                 <line key={index} x1={index} x2={index} y1={0} y2={100} stroke="var(--border)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
               ))}
             {slots.map((slot, index) => (
-              <rect key={slot.time} data-chart-mark x={index + 0.15} y={top(slot.kp)} width={0.7} height={Math.max(100 - top(slot.kp), 0.5)} rx={0.08} fill={slot.kp >= needed && darkness[index] === true ? REACH : REST} />
+              <rect
+                key={slot.time}
+                data-chart-mark
+                x={index + 0.15}
+                y={top(slot.kp)}
+                width={0.7}
+                height={Math.max(100 - top(slot.kp), 0.5)}
+                rx={0.08}
+                fill={slot.kp >= needed && darkness[index] === true ? REACH : REST}
+              />
             ))}
             <line x1={0} x2={count} y1={line} y2={line} stroke="var(--foreground)" strokeWidth={1.5} strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />
-            {nowAt === null || nowAt < 0 || nowAt > count ? null : <line x1={nowAt} x2={nowAt} y1={0} y2={100} stroke="var(--foreground)" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />}
+            {nowAt === null || nowAt < 0 || nowAt > count ? null : (
+              <line x1={nowAt} x2={nowAt} y1={0} y2={100} stroke="var(--foreground)" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+            )}
           </svg>
-          <span className="bg-background/80 text-foreground absolute right-0 -translate-y-full rounded px-1 whitespace-nowrap" style={{ top: `${line}%` }} aria-hidden>
+          <span
+            className="bg-background/80 text-foreground absolute right-0 -translate-y-full rounded px-1 whitespace-nowrap"
+            style={{ top: `${line}%` }}
+            aria-hidden
+          >
             {formatKp(needed)} trengs her
           </span>
         </div>
@@ -97,7 +123,11 @@ export function AuroraChart({ data: slots, needed, dark = [], now, ariaLabel, su
         <div className="relative mt-1 h-5" aria-hidden>
           {slots.map((slot, index) =>
             index % 2 === 0 ? (
-              <span key={slot.time} className={`absolute top-0 -translate-x-1/2 ${index % 4 === 2 ? "@max-[32rem]:hidden" : ""}`} style={{ left: `${(index / count) * 100}%` }}>
+              <span
+                key={slot.time}
+                className={`absolute top-0 -translate-x-1/2 ${index % 4 === 2 ? "@max-[32rem]:hidden" : ""}`}
+                style={{ left: `${(index / count) * 100}%` }}
+              >
                 {formatHour(slot.time)}
               </span>
             ) : null,

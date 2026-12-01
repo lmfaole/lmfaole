@@ -22,7 +22,14 @@ export function gramsFor(bytes) {
 
 /** SWDM v4's rating of a page view, by grams per view. */
 /** @type {ReadonlyArray<readonly [string, number]>} */
-export const RATINGS = [["A+", 0.04], ["A", 0.079], ["B", 0.145], ["C", 0.209], ["D", 0.278], ["E", 0.359]]
+export const RATINGS = [
+  ["A+", 0.04],
+  ["A", 0.079],
+  ["B", 0.145],
+  ["C", 0.209],
+  ["D", 0.278],
+  ["E", 0.359],
+]
 
 /** @param {number} grams @returns {string} */
 export function ratingOf(grams) {

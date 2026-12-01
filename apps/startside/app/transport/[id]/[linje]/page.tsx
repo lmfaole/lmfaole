@@ -17,7 +17,19 @@ import { getStop, getTrip } from "../../../../lib/entur"
 import { positionParam, type SearchParams } from "../../../../lib/position"
 import { settle } from "../../../../lib/settle"
 import { withBase } from "../../../../lib/links"
-import { destinationsOf, isJourneyId, lineOf, shownTrip, stopIdOf, stopPath, toBoard, tripPosition, type Departure, type Stop, type TripStop } from "../../../../lib/transit"
+import {
+  destinationsOf,
+  isJourneyId,
+  lineOf,
+  shownTrip,
+  stopIdOf,
+  stopPath,
+  toBoard,
+  tripPosition,
+  type Departure,
+  type Stop,
+  type TripStop,
+} from "../../../../lib/transit"
 
 export const dynamic = "force-dynamic"
 
@@ -58,23 +70,56 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       current="transport"
       position={from}
       width="wide"
-      trail={[{ path: "/transport", label: "Transport" }, { path: stopPath(stop.id), label: stop.name }]}
+      trail={[
+        { path: "/transport", label: "Transport" },
+        { path: stopPath(stop.id), label: stop.name },
+      ]}
       title={name}
-      lead={<>Fra {stop.name} de neste tre timene · <Freshness at={instant.toISOString()} now={instant.toISOString()} staleAfterSeconds={STALE_AFTER} /></>}
+      lead={
+        <>
+          Fra {stop.name} de neste tre timene · <Freshness at={instant.toISOString()} now={instant.toISOString()} staleAfterSeconds={STALE_AFTER} />
+        </>
+      }
     >
       <DetailLayout map={stop.at === null ? undefined : { at: stop.at, ...(from === null ? {} : { from }), label: `Kart over ${stop.name}` }}>
-          <StopLines stop={stop} current={line} />
-          {departures.length === 0 ? (
-            <EmptyState reason="all-done" what="avganger" />
-          ) : (
-            await Promise.all(destinationsOf(departures).map(async (destination, index) => <Way key={destination} index={index} destination={destination} stop={stop} departures={departures.filter((departure) => departure.destination === destination)} mode={mode} now={instant.toISOString()} />))
-          )}
+        <StopLines stop={stop} current={line} />
+        {departures.length === 0 ? (
+          <EmptyState reason="all-done" what="avganger" />
+        ) : (
+          await Promise.all(
+            destinationsOf(departures).map(async (destination, index) => (
+              <Way
+                key={destination}
+                index={index}
+                destination={destination}
+                stop={stop}
+                departures={departures.filter((departure) => departure.destination === destination)}
+                mode={mode}
+                now={instant.toISOString()}
+              />
+            )),
+          )
+        )}
       </DetailLayout>
     </Shell>
   )
 }
 
-async function Way({ index, destination, stop, departures, mode, now }: { index: number; destination: string; stop: Stop; departures: Departure[]; mode: Departure["mode"] | undefined; now: string }) {
+async function Way({
+  index,
+  destination,
+  stop,
+  departures,
+  mode,
+  now,
+}: {
+  index: number
+  destination: string
+  stop: Stop
+  departures: Departure[]
+  mode: Departure["mode"] | undefined
+  now: string
+}) {
   const shown = shownTrip(departures)
   const trip = shown !== undefined && isJourneyId(shown.journey) ? await settle(getTrip(shown.journey)) : null
   const stops: TripStop[] | null = trip?.ok === true ? trip.value : null
@@ -89,7 +134,18 @@ async function Way({ index, destination, stop, departures, mode, now }: { index:
             {`Tidene er for avgangen kl. ${clock(shown.time)} herfra.`}
             {later.length === 0 ? null : ` Deretter ${later.map((departure) => clock(departure.time)).join(" · ")}.`}
           </Text>
-          <StopSequence stops={stops.map((call, position) => ({ key: `${position}-${call.id}`, name: call.name, expected: call.expected, aimed: call.aimed, cancelled: call.cancelled, href: withBase(stopPath(call.id)) }))} current={tripPosition(stops, stop)} mode={mode === undefined || mode === "walk" ? "other" : mode} />
+          <StopSequence
+            stops={stops.map((call, position) => ({
+              key: `${position}-${call.id}`,
+              name: call.name,
+              expected: call.expected,
+              aimed: call.aimed,
+              cancelled: call.cancelled,
+              href: withBase(stopPath(call.id)),
+            }))}
+            current={tripPosition(stops, stop)}
+            mode={mode === undefined || mode === "walk" ? "other" : mode}
+          />
         </Stack>
       )}
     </PageSection>

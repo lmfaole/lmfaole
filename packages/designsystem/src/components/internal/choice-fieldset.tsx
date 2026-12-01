@@ -66,21 +66,28 @@ export function ChoiceFieldset({
                 <span aria-hidden="true" className="grid overflow-hidden rounded-lg">
                   {option.preview}
                 </span>
-                <span aria-hidden="true" className="bg-primary text-primary-foreground absolute end-3 top-3 hidden size-7 place-items-center rounded-full shadow-sm group-has-checked:grid">
+                <span
+                  aria-hidden="true"
+                  className="bg-primary text-primary-foreground absolute end-3 top-3 hidden size-7 place-items-center rounded-full shadow-sm group-has-checked:grid"
+                >
                   <Icon name="done" size="sm" />
                 </span>
                 <span className="flex items-start gap-3 px-1">
-                  <input data-haptic="selection" type="radio" name={name} value={option.value} defaultChecked={option.value === value} aria-invalid={error === undefined ? undefined : true} className="accent-primary mt-1 size-4 shrink-0" />
+                  <input
+                    data-haptic="selection"
+                    type="radio"
+                    name={name}
+                    value={option.value}
+                    defaultChecked={option.value === value}
+                    aria-invalid={error === undefined ? undefined : true}
+                    className="accent-primary mt-1 size-4 shrink-0"
+                  />
                   <span className="grid min-w-0 flex-1 gap-0.5">
                     <span className="flex items-center gap-2 font-medium">
                       {option.icon === undefined ? null : <Icon name={option.icon} tone="muted" />}
                       {option.label}
                     </span>
-                    {option.description === undefined ? null : (
-                      <span className="text-muted-foreground text-sm">
-                        {option.description}
-                      </span>
-                    )}
+                    {option.description === undefined ? null : <span className="text-muted-foreground text-sm">{option.description}</span>}
                   </span>
                 </span>
               </label>
@@ -94,17 +101,21 @@ export function ChoiceFieldset({
               key={option.value}
               className={`border-border bg-background hover:bg-muted/40 has-checked:border-primary has-checked:bg-muted/40 has-focus-visible:ring-ring flex cursor-pointer items-center gap-3 rounded-lg border p-3 has-checked:ring-primary has-checked:ring-1 has-focus-visible:ring-2 ${error === undefined ? "" : "border-destructive"}`}
             >
-              <input data-haptic="selection" type="radio" name={name} value={option.value} defaultChecked={option.value === value} aria-invalid={error === undefined ? undefined : true} className="accent-primary size-4 shrink-0" />
+              <input
+                data-haptic="selection"
+                type="radio"
+                name={name}
+                value={option.value}
+                defaultChecked={option.value === value}
+                aria-invalid={error === undefined ? undefined : true}
+                className="accent-primary size-4 shrink-0"
+              />
               <span className="grid min-w-0 flex-1 gap-0.5">
                 <span className="flex items-center gap-2 font-medium">
                   {option.icon === undefined ? null : <Icon name={option.icon} tone="muted" />}
                   {option.label}
                 </span>
-                {option.description === undefined ? null : (
-                  <span className="text-muted-foreground text-sm">
-                    {option.description}
-                  </span>
-                )}
+                {option.description === undefined ? null : <span className="text-muted-foreground text-sm">{option.description}</span>}
               </span>
               {option.preview === undefined ? null : (
                 <span aria-hidden="true" className="shrink-0">

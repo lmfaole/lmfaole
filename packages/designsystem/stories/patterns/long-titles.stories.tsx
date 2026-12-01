@@ -12,7 +12,8 @@ import { RATE_KEY } from "../../src/lib/podcast-player"
 import { episode, square } from "../sample"
 
 /** The titles a podcast feed really has: long, with a part in brackets, and names with no place to break. */
-const LONG = "#412 – Hvorfor vi sover dårligere enn før, og hva forskningen faktisk sier om melatonin, skjermbruk og søvnhygiene (med professor Ingrid Haugen fra Universitetet i Bergen)"
+const LONG =
+  "#412 – Hvorfor vi sover dårligere enn før, og hva forskningen faktisk sier om melatonin, skjermbruk og søvnhygiene (med professor Ingrid Haugen fra Universitetet i Bergen)"
 const UNBROKEN = "Episode_2026_11_22_FINAL_v2_masterert_uten_musikk"
 const URL = "https://www.eksempel.no/podkast/episoder/2026/11/22/hvorfor-vi-sover-darligere-enn-for"
 const SHOW = "Søvnpodden med Kari Nordmann og gjester fra Universitetet i Bergen og Oslo universitetssykehus"
@@ -69,7 +70,15 @@ export const Rows: Story = {
         kind="podcast"
         label="Episoder"
         rows={[
-          { key: "long", title: LONG, href: "#long", meta: [SHOW, "22. nov. 2026", "1 t 12 min"], value: "72 min", badge: { label: "Ny" }, picture: { src: square(200, "S") } },
+          {
+            key: "long",
+            title: LONG,
+            href: "#long",
+            meta: [SHOW, "22. nov. 2026", "1 t 12 min"],
+            value: "72 min",
+            badge: { label: "Ny" },
+            picture: { src: square(200, "S") },
+          },
           { key: "unbroken", title: UNBROKEN, href: "#unbroken", meta: [URL], value: "4 min", picture: { src: square(30, "E") } },
           { key: "url", title: URL, href: "#url", external: true, meta: ["Lenke"], picture: { src: square(120, "U") } },
           { key: "short", title: "Kort tittel", href: "#short", meta: ["Søvnpodden"], value: "31 min", picture: { src: square(300, "K") } },
@@ -140,7 +149,19 @@ const loadLong = () => {
   player.close()
   localStorage.removeItem(RATE_KEY)
   player.setRate(1)
-  player.load(episode({ id: "ep-412", title: LONG, show: SHOW, href: "#ep-412", chapters: [{ start: 0, title: "Intro" }, { start: 60, title: UNBROKEN }] }), 90)
+  player.load(
+    episode({
+      id: "ep-412",
+      title: LONG,
+      show: SHOW,
+      href: "#ep-412",
+      chapters: [
+        { start: 0, title: "Intro" },
+        { start: 60, title: UNBROKEN },
+      ],
+    }),
+    90,
+  )
   return {}
 }
 

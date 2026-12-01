@@ -43,7 +43,9 @@ async function spotify(): Promise<void> {
       }
       const got = url.searchParams.get("code")
       const ok = got !== null && url.searchParams.get("state") === state
-      response.writeHead(ok ? 200 : 400, { "Content-Type": "text/plain; charset=utf-8" }).end(ok ? "Ferdig. Du kan lukke denne fanen." : "Noe gikk galt. Prøv igjen.")
+      response
+        .writeHead(ok ? 200 : 400, { "Content-Type": "text/plain; charset=utf-8" })
+        .end(ok ? "Ferdig. Du kan lukke denne fanen." : "Noe gikk galt. Prøv igjen.")
       server.close()
       if (ok) resolve(got)
       else reject(new Error(url.searchParams.get("error") ?? "the answer did not carry the state we sent"))

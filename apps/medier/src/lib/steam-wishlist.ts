@@ -2,11 +2,12 @@
  * A profile's wishlist on Steam (`IWishlistService/GetWishlist`, which must be public) with each game's name and price in Norway, and which of them are on sale now. Pure, with a test.
  */
 
-import type { StoreItem, StorePrice } from "./steam-store.ts"
+import type { StoreItem, StorePrice } from './steam-store.ts'
 
-const API = "https://api.steampowered.com"
+const API = 'https://api.steampowered.com'
 
-const record = (value: unknown): Record<string, unknown> => (typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {})
+const record = (value: unknown): Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {}
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : [])
 
 /** No key: a public wishlist is anyone's to see. */
@@ -22,15 +23,15 @@ export interface Wish {
 
 /** A wishlist in the profile's order (the ordered first, then the rest, last added first); `null` where it is not public (Steam answers an empty `response`). */
 export function parseWishlist(answer: unknown): Wish[] | null {
-  const response = record(record(answer)["response"])
-  if (!Array.isArray(response["items"])) return null
-  return list(response["items"])
+  const response = record(record(answer)['response'])
+  if (!Array.isArray(response['items'])) return null
+  return list(response['items'])
     .map(record)
     .flatMap((one): Wish[] => {
-      const appId = one["appid"]
-      if (typeof appId !== "number" || !Number.isInteger(appId)) return []
-      const priority = typeof one["priority"] === "number" && one["priority"] > 0 ? one["priority"] : null
-      return [{ appId, added: typeof one["date_added"] === "number" ? one["date_added"] : 0, priority }]
+      const appId = one['appid']
+      if (typeof appId !== 'number' || !Number.isInteger(appId)) return []
+      const priority = typeof one['priority'] === 'number' && one['priority'] > 0 ? one['priority'] : null
+      return [{ appId, added: typeof one['date_added'] === 'number' ? one['date_added'] : 0, priority }]
     })
     .sort((a, b) => (a.priority ?? Number.MAX_SAFE_INTEGER) - (b.priority ?? Number.MAX_SAFE_INTEGER) || b.added - a.added)
 }
@@ -58,16 +59,29 @@ export interface Wishlist {
 /** How many games of a wishlist are named and priced, in its order: two asks of each, at most. */
 export const WISHLIST_LIMIT = 200
 
-const STORE = "https://store.steampowered.com"
-const CDN = "https://cdn.cloudflare.steamstatic.com/steam/apps"
+const STORE = 'https://store.steampowered.com'
+const CDN = 'https://cdn.cloudflare.steamstatic.com/steam/apps'
 
 /** The wishlist with names and prices, and its sales. */
-export function wishlistOf(wishes: readonly Wish[], names: ReadonlyMap<number, StoreItem>, prices: ReadonlyMap<number, StorePrice | null>, truncated = false): Wishlist {
+export function wishlistOf(
+  wishes: readonly Wish[],
+  names: ReadonlyMap<number, StoreItem>,
+  prices: ReadonlyMap<number, StorePrice | null>,
+  truncated = false,
+): Wishlist {
   const games = wishes.map((wish): WishlistGame => {
     const price = prices.get(wish.appId) ?? null
     const onSale = price !== null && price.discountPercent > 0
     const item = names.get(wish.appId)
-    return { ...wish, name: item?.name ?? null, price, comingSoon: item?.comingSoon ?? false, onSale, url: `${STORE}/app/${wish.appId}/`, image: `${CDN}/${wish.appId}/header.jpg` }
+    return {
+      ...wish,
+      name: item?.name ?? null,
+      price,
+      comingSoon: item?.comingSoon ?? false,
+      onSale,
+      url: `${STORE}/app/${wish.appId}/`,
+      image: `${CDN}/${wish.appId}/header.jpg`,
+    }
   })
   const onSale = games.filter((game) => game.onSale).sort((a, b) => (b.price?.discountPercent ?? 0) - (a.price?.discountPercent ?? 0))
   return { games, onSale, truncated }

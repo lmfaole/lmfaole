@@ -29,7 +29,10 @@ const meta = {
   component: PageContents,
   tags: ["autodocs"],
   args: { items, children: text },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a long page of text has sections a reader may want to go straight to (a guide): «På denne siden», its \`h2\`s as links. A pane beside the text from 56rem of room, a list above it narrower. With fewer than three sections it draws the text alone.
 
@@ -55,7 +58,11 @@ The headings' own words, in their order; nothing added.
 
 ### Related
 
-\`SideNav\`, \`Pager\`, \`DetailLayout\`` } }, layout: "fullscreen" },
+\`SideNav\`, \`Pager\`, \`DetailLayout\``,
+      },
+    },
+    layout: "fullscreen",
+  },
 } satisfies Meta<typeof PageContents>
 export default meta
 type Story = StoryObj<typeof meta>

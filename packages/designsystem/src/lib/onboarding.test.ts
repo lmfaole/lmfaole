@@ -5,14 +5,27 @@ import { SEEN_COOKIE, addSeen, isNew, isSeen, parseSeen, seenCookieString } from
 
 test("the cookie is read as ids and versions, and garbled parts are ignored", () => {
   const seen = parseSeen("intro-transport@1, new-historikk@2,,install,@3,Bad@1,x@0,y@abc,install@1")
-  assert.deepEqual([...seen], [["intro-transport", 1], ["new-historikk", 2], ["install", 1]])
+  assert.deepEqual(
+    [...seen],
+    [
+      ["intro-transport", 1],
+      ["new-historikk", 2],
+      ["install", 1],
+    ],
+  )
   assert.equal(parseSeen(undefined).size, 0)
   assert.equal(parseSeen(null).size, 0)
   assert.equal(parseSeen("").size, 0)
 })
 
 test("a URL-encoded value is read as well, and a broken encoding is nothing", () => {
-  assert.deepEqual([...parseSeen("intro%401%2Cinstall%402")], [["intro", 1], ["install", 2]])
+  assert.deepEqual(
+    [...parseSeen("intro%401%2Cinstall%402")],
+    [
+      ["intro", 1],
+      ["install", 2],
+    ],
+  )
   assert.equal(parseSeen("%E0%A4%A").size, 0)
 })
 
@@ -49,7 +62,13 @@ test("the oldest entries go past 60 entries or 1500 characters", () => {
 
 test("the cookie string is encoded, under the app's path, for a year", () => {
   assert.equal(seenCookieString("intro@1,install@1", "/start"), `${SEEN_COOKIE}=intro%401%2Cinstall%401; path=/start; max-age=31536000; samesite=lax; secure`)
-  assert.deepEqual([...parseSeen(decodeURIComponent("intro%401%2Cinstall%401"))], [["intro", 1], ["install", 1]])
+  assert.deepEqual(
+    [...parseSeen(decodeURIComponent("intro%401%2Cinstall%401"))],
+    [
+      ["intro", 1],
+      ["install", 1],
+    ],
+  )
 })
 
 test("something is new until its time, and a time that cannot be read is not new", () => {

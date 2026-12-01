@@ -7,7 +7,10 @@ const meta = {
   component: InstallPrompt,
   tags: ["autodocs"],
   args: { appName: "Startside", seen: false, cookiePath: "/", preview: "install" },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 an app can be installed (it has a manifest; see «Installed apps (PWA)»): offer it once, on the front page.
 
@@ -33,7 +36,10 @@ on any page but the front page, in a dialog, or again after «Ikke nå». The st
 
 ### Related
 
-\`IntroCallout\`` } } },
+\`IntroCallout\``,
+      },
+    },
+  },
 } satisfies Meta<typeof InstallPrompt>
 export default meta
 type Story = StoryObj<typeof meta>

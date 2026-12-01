@@ -89,11 +89,11 @@ dialog[data-first-run][data-enhanced] [data-step]:not([hidden]) {
   animation: first-run-forward var(--motion-duration-enter) var(--motion-ease-enter) both;
 }
 
-dialog[data-first-run][data-enhanced][data-direction='back'] [data-step]:not([hidden]) {
+dialog[data-first-run][data-enhanced][data-direction="back"] [data-step]:not([hidden]) {
   animation-name: first-run-back;
 }
 
-dialog[data-first-run][data-enhanced][data-direction='none'] [data-step]:not([hidden]) {
+dialog[data-first-run][data-enhanced][data-direction="none"] [data-step]:not([hidden]) {
   animation-name: motion-rise;
   animation-duration: var(--motion-duration-reveal);
 }

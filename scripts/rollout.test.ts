@@ -1,6 +1,19 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import { fillIds, importDays, importEstimate, missingBindings, parseEnv, pendingMigrations, placeholders, quota, reportedToday, selectSteps, STEPS, toUpload } from "./rollout.ts"
+import {
+  fillIds,
+  importDays,
+  importEstimate,
+  missingBindings,
+  parseEnv,
+  pendingMigrations,
+  placeholders,
+  quota,
+  reportedToday,
+  selectSteps,
+  STEPS,
+  toUpload,
+} from "./rollout.ts"
 
 describe("placeholder ids", () => {
   const config = `{
@@ -97,12 +110,19 @@ per database:
   })
 
   it("reads the last count of today's rows import-dump printed", () => {
-    assert.equal(reportedToday("music: listens +5,000 (5,000/92,463) → 5,000 rows written, 12,000 today\nmusic: … → 3 rows written, 12,003 today\n\ndone"), 12_003)
+    assert.equal(
+      reportedToday("music: listens +5,000 (5,000/92,463) → 5,000 rows written, 12,000 today\nmusic: … → 3 rows written, 12,003 today\n\ndone"),
+      12_003,
+    )
     assert.equal(reportedToday("dry run"), undefined)
   })
 
   it("reads an env file", () => {
-    assert.deepEqual(parseEnv('# books\nHARDCOVER_TOKEN="Bearer a=b"\nexport OTHER=x # note\nEMPTY=\nnot a line\n'), { HARDCOVER_TOKEN: "Bearer a=b", OTHER: "x", EMPTY: "" })
+    assert.deepEqual(parseEnv('# books\nHARDCOVER_TOKEN="Bearer a=b"\nexport OTHER=x # note\nEMPTY=\nnot a line\n'), {
+      HARDCOVER_TOKEN: "Bearer a=b",
+      OTHER: "x",
+      EMPTY: "",
+    })
   })
 })
 
@@ -135,6 +155,13 @@ describe("what is there already", () => {
       { type: "d1", name: "LIBRARY", id: "old-id" },
     ]
     assert.deepEqual(missingBindings(want, deployed), ["LIBRARY (d1 → library-id)", "CATALOG (service → catalog)"])
-    assert.deepEqual(missingBindings(want, [...deployed.slice(0, 1), { type: "d1", name: "LIBRARY", id: "library-id" }, { type: "service", name: "CATALOG", service: "catalog" }]), [])
+    assert.deepEqual(
+      missingBindings(want, [
+        ...deployed.slice(0, 1),
+        { type: "d1", name: "LIBRARY", id: "library-id" },
+        { type: "service", name: "CATALOG", service: "catalog" },
+      ]),
+      [],
+    )
   })
 })

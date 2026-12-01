@@ -40,10 +40,12 @@ export function discMesh(segments = 96, inner = 0.22, thickness = 0.1): DiscMesh
   const backOuter = ring(1, -half, down, FACE, -1)
   strip(backInner, backOuter)
   // The edge is rounded: its normals lean toward each face, so the light rolls over it instead of stopping at a corner.
-  const rounded = (lean: number) => (cos: number, sin: number): [number, number, number] => {
-    const length = Math.hypot(1, lean)
-    return [cos / length, sin / length, lean / length]
-  }
+  const rounded =
+    (lean: number) =>
+    (cos: number, sin: number): [number, number, number] => {
+      const length = Math.hypot(1, lean)
+      return [cos / length, sin / length, lean / length]
+    }
   const edgeTop = ring(1, half, rounded(0.6), EDGE)
   const edgeBottom = ring(1, -half, rounded(-0.6), EDGE)
   strip(edgeTop, edgeBottom)

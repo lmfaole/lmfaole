@@ -5,14 +5,26 @@
  * first, and the rest are filled in by the next pages. Pure but for `get`, which is passed in, so a test hands it a fake one.
  */
 
-import { type ChartArtist, artistChartUrl, artistInfoUrl, type Play, parseArtistChart, parseArtistInfo, parseRecentPage, parseTrackInfo, playsInRangeUrl, playsTotalUrl, trackInfoUrl } from "./lastfm.ts"
-import { type Env, type Get, lastfmBase, setting, settle, TTL, withPosters } from "./sources.ts"
-import { mergeHistory, parseHistory, type Watch } from "./trakt.ts"
-import type { Query } from "./d1.ts"
-import { artistChartIn, listenCount, listensCover, listensCursor, listensIn, newArtistsIn, watchesIn } from "./stored.ts"
-import { type Month, previousMonth } from "./months.ts"
-import { previousWeek, type Week } from "./weeks.ts"
-import { artistsByPlays, trackKey, tracksByPlays, type WatchStats, type WeekStats, watchStats, weekStats } from "./wrapped.ts"
+import {
+  type ChartArtist,
+  artistChartUrl,
+  artistInfoUrl,
+  type Play,
+  parseArtistChart,
+  parseArtistInfo,
+  parseRecentPage,
+  parseTrackInfo,
+  playsInRangeUrl,
+  playsTotalUrl,
+  trackInfoUrl,
+} from './lastfm.ts'
+import { type Env, type Get, lastfmBase, setting, settle, TTL, withPosters } from './sources.ts'
+import { mergeHistory, parseHistory, type Watch } from './trakt.ts'
+import type { Query } from './d1.ts'
+import { artistChartIn, listenCount, listensCover, listensCursor, listensIn, newArtistsIn, watchesIn } from './stored.ts'
+import { type Month, previousMonth } from './months.ts'
+import { previousWeek, type Week } from './weeks.ts'
+import { artistsByPlays, trackKey, tracksByPlays, type WatchStats, type WeekStats, watchStats, weekStats } from './wrapped.ts'
 
 /** The most pages of plays (200 each) a week is read from: a week of more than this is cut, and says so. */
 export const MAX_PLAY_PAGES = 8
@@ -46,7 +58,7 @@ export interface Range {
 
 /** What a stretch of time has to tell: the music and what was watched, each `null` where its source is not set up or fails. */
 /** What a wrapped is of: the music (Last.fm), the films or the shows' episodes (Trakt). Each has its own pages, and asks only its own source (the films only Trakt's films, the TV only its episodes). */
-export type Medium = "music" | "film" | "tv"
+export type Medium = 'music' | 'film' | 'tv'
 
 export interface PeriodData {
   /** The time is over: its numbers are final. */
@@ -104,10 +116,18 @@ async function readPlays(base: string, week: Range, get: Get, ttl: number, maxPa
 }
 
 /** The lengths in seconds of the most played songs, as far as the limit on new questions goes; those `known` already are not asked for. */
-async function readLengths(env: Env, base: string, plays: readonly Play[], get: Get, known: ReadonlyMap<string, number> = new Map()): Promise<Map<string, number>> {
-  const user = setting(env, "LASTFM_USER")
+async function readLengths(
+  env: Env,
+  base: string,
+  plays: readonly Play[],
+  get: Get,
+  known: ReadonlyMap<string, number> = new Map(),
+): Promise<Map<string, number>> {
+  const user = setting(env, 'LASTFM_USER')
   const lengths = new Map(known)
-  const wanted = tracksByPlays(plays).slice(0, LENGTH_CANDIDATES).filter((track) => !known.has(trackKey(track.artist, track.title)))
+  const wanted = tracksByPlays(plays)
+    .slice(0, LENGTH_CANDIDATES)
+    .filter((track) => !known.has(trackKey(track.artist, track.title)))
   const found = await within(wanted, MAX_LENGTH_LOOKUPS, async (track) => {
     const answer = await get(trackInfoUrl(base, track.artist, track.title, user), { ttl: TTL.length })
     return { value: { key: trackKey(track.artist, track.title), seconds: parseTrackInfo(answer.data).seconds }, hit: answer.hit }
@@ -123,7 +143,14 @@ const same = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCas
  * an artist that is on it is not new; one that is not is new if the chart is whole, and if the chart is cut (a library of more than a thousand artists) it is asked about by the owner's total for it, less the plays in the week
  * and after it (`user.getartisttracks`, which would say it directly, is gone from Last.fm). `null` when it could not be told.
  */
-async function readNewArtists(env: Env, base: string, plays: readonly Play[], week: Range, nowMs: number, get: Get): Promise<{ name: string; plays: number }[] | null> {
+async function readNewArtists(
+  env: Env,
+  base: string,
+  plays: readonly Play[],
+  week: Range,
+  nowMs: number,
+  get: Get,
+): Promise<{ name: string; plays: number }[] | null> {
   const candidates = artistsByPlays(plays).slice(0, FIRSTS_CANDIDATES)
   if (candidates.length === 0) return []
   const answer = await settle(get(artistChartUrl(base, 0, week.start), { ttl: TTL.firsts }))
@@ -132,11 +159,12 @@ async function readNewArtists(env: Env, base: string, plays: readonly Play[], we
   const absent = candidates.filter((artist) => !before.some((one) => same(one.name, artist.name)))
   if (before.length < CHART_CAP) return absent
   // The chart is cut: what is not on it may have been played a few times before. Ask the totals, and what came after the week.
-  const afterChart = nowMs >= week.end * 1000 ? await settle(get(artistChartUrl(base, week.end, Math.floor(nowMs / 1000)), { ttl: TTL.weekLive })) : { data: null }
+  const afterChart =
+    nowMs >= week.end * 1000 ? await settle(get(artistChartUrl(base, week.end, Math.floor(nowMs / 1000)), { ttl: TTL.weekLive })) : { data: null }
   if (afterChart === null) return null
   const after = parseArtistChart(afterChart.data)
   const afterCut = after.length >= CHART_CAP
-  const user = setting(env, "LASTFM_USER")
+  const user = setting(env, 'LASTFM_USER')
   const asked = await within(absent, MAX_FIRSTS_LOOKUPS, async (artist) => {
     const info = await get(artistInfoUrl(base, artist.name, user), { ttl: TTL.weekLive })
     const afterPlays = after.find((one) => same(one.name, artist.name))?.plays ?? (afterCut ? null : 0)
@@ -152,24 +180,34 @@ async function musicWeek(env: Env, get: Get, week: Range, previous: Range, ttl: 
   if (base === null) return null
   const [{ plays, truncated }, chart] = await Promise.all([
     readPlays(base, week, get, ttl, maxPages),
-    settle(get(artistChartUrl(base, previous.start, previous.end), { ttl: TTL.weekDone })).then((answer): ChartArtist[] | null => (answer === null ? null : parseArtistChart(answer.data))),
+    settle(get(artistChartUrl(base, previous.start, previous.end), { ttl: TTL.weekDone })).then((answer): ChartArtist[] | null =>
+      answer === null ? null : parseArtistChart(answer.data),
+    ),
   ])
   const [lengths, newArtists] = await Promise.all([readLengths(env, base, plays, get), readNewArtists(env, base, plays, week, nowMs, get)])
-  return { stats: weekStats(plays, chart, lengths), truncated, previousTotal: chart === null ? null : chart.reduce((sum, artist) => sum + artist.plays, 0), newArtists }
+  return {
+    stats: weekStats(plays, chart, lengths),
+    truncated,
+    previousTotal: chart === null ? null : chart.reduce((sum, artist) => sum + artist.plays, 0),
+    newArtists,
+  }
 }
 
 /** A stretch's music from the listens in D1: the songs' lengths the listens do not know are Last.fm's, as far as the limit goes. */
 async function storedMusicWeek(env: Env, get: Get, query: Query, week: Range, previous: Range, ttl: number): Promise<MusicWeek> {
   const [{ plays, lengths: known, truncated }, chart] = await Promise.all([listensIn(query, week, ttl, trackKey), artistChartIn(query, previous, TTL.weekDone)])
   const base = lastfmBase(env)
-  const [lengths, newArtists] = await Promise.all([base === null ? known : readLengths(env, base, plays, get, known), newArtistsIn(query, artistsByPlays(plays).slice(0, FIRSTS_CANDIDATES), week)])
+  const [lengths, newArtists] = await Promise.all([
+    base === null ? known : readLengths(env, base, plays, get, known),
+    newArtistsIn(query, artistsByPlays(plays).slice(0, FIRSTS_CANDIDATES), week),
+  ])
   return { stats: weekStats(plays, chart, lengths), truncated, previousTotal: chart.reduce((sum, artist) => sum + artist.plays, 0), newArtists }
 }
 
 /** A stretch's films or episodes from Trakt's history in D1 (and the logs, where they are), with their posters. */
-async function storedWatchedWeek(env: Env, get: Get, query: Query, week: Range, ttl: number, kind: "movies" | "episodes"): Promise<PeriodData["watched"]> {
-  if (setting(env, "TRAKT_USER") === "") return null
-  const items = await withPosters(await watchesIn(query, week, kind === "movies" ? "movie" : "episode", ttl), setting(env, "TMDB_API_KEY"), get)
+async function storedWatchedWeek(env: Env, get: Get, query: Query, week: Range, ttl: number, kind: 'movies' | 'episodes'): Promise<PeriodData['watched']> {
+  if (setting(env, 'TRAKT_USER') === '') return null
+  const items = await withPosters(await watchesIn(query, week, kind === 'movies' ? 'movie' : 'episode', ttl), setting(env, 'TMDB_API_KEY'), get)
   return { items, stats: watchStats(items) }
 }
 
@@ -179,12 +217,12 @@ async function storedOr<T>(stored: (() => Promise<T | null>) | null, service: ()
   return found ?? service()
 }
 
-async function watchedWeek(env: Env, get: Get, week: Range, ttl: number, kind: "movies" | "episodes"): Promise<PeriodData["watched"]> {
-  const clientId = setting(env, "TRAKT_CLIENT_ID")
-  if (clientId === "" || setting(env, "TRAKT_USER") === "") return null
-  const user = encodeURIComponent(setting(env, "TRAKT_USER"))
+async function watchedWeek(env: Env, get: Get, week: Range, ttl: number, kind: 'movies' | 'episodes'): Promise<PeriodData['watched']> {
+  const clientId = setting(env, 'TRAKT_CLIENT_ID')
+  if (clientId === '' || setting(env, 'TRAKT_USER') === '') return null
+  const user = encodeURIComponent(setting(env, 'TRAKT_USER'))
   const range = `start_at=${encodeURIComponent(new Date(week.start * 1000).toISOString())}&end_at=${encodeURIComponent(new Date((week.end - 1) * 1000).toISOString())}&limit=100`
-  const headers = { "trakt-api-version": "2", "trakt-api-key": clientId }
+  const headers = { 'trakt-api-version': '2', 'trakt-api-key': clientId }
   // Up to a few pages of a hundred: a month of episodes can be more than one. A page that is not full is the last.
   const pages = async (kind: string): Promise<Watch[]> => {
     const found: Watch[] = []
@@ -196,7 +234,7 @@ async function watchedWeek(env: Env, get: Get, week: Range, ttl: number, kind: "
     return found
   }
   const found = await pages(kind)
-  const items = await withPosters(mergeHistory(found), setting(env, "TMDB_API_KEY"), get)
+  const items = await withPosters(mergeHistory(found), setting(env, 'TMDB_API_KEY'), get)
   return { items, stats: watchStats(items) }
 }
 
@@ -204,15 +242,30 @@ async function watchedWeek(env: Env, get: Get, week: Range, ttl: number, kind: "
  * The sum of a stretch of time of one medium: the music, or the films or episodes watched (the other is `null`). `null` too where the source is not set up or fails. With `query`, from D1 where it has
  * the stretch (the listens only once they reach its end), and from Last.fm or Trakt where it has not or cannot answer.
  */
-async function loadPeriod(env: Env, get: Get, range: Range, previous: Range, nowMs: number, maxPages: number, medium: Medium, query: Query | null): Promise<PeriodData> {
+async function loadPeriod(
+  env: Env,
+  get: Get,
+  range: Range,
+  previous: Range,
+  nowMs: number,
+  maxPages: number,
+  medium: Medium,
+  query: Query | null,
+): Promise<PeriodData> {
   const complete = nowMs >= range.end * 1000
   const ttl = complete ? TTL.weekDone : TTL.weekLive
-  const storedMusic = query === null ? null : async (): Promise<MusicWeek | null> => (listensCover(await listensCursor(query), range.end, Math.floor(nowMs / 1000)) ? storedMusicWeek(env, get, query, range, previous, ttl) : null)
-  const kind = medium === "film" ? "movies" : "episodes"
+  const storedMusic =
+    query === null
+      ? null
+      : async (): Promise<MusicWeek | null> =>
+          listensCover(await listensCursor(query), range.end, Math.floor(nowMs / 1000)) ? storedMusicWeek(env, get, query, range, previous, ttl) : null
+  const kind = medium === 'film' ? 'movies' : 'episodes'
   const storedWatched = query === null ? null : () => storedWatchedWeek(env, get, query, range, ttl, kind)
   const [music, watched] = await Promise.all([
-    medium === "music" ? settle(storedOr(lastfmBase(env) === null ? null : storedMusic, () => musicWeek(env, get, range, previous, ttl, nowMs, maxPages))) : null,
-    medium === "music" ? null : settle(storedOr(storedWatched, () => watchedWeek(env, get, range, ttl, kind))),
+    medium === 'music'
+      ? settle(storedOr(lastfmBase(env) === null ? null : storedMusic, () => musicWeek(env, get, range, previous, ttl, nowMs, maxPages)))
+      : null,
+    medium === 'music' ? null : settle(storedOr(storedWatched, () => watchedWeek(env, get, range, ttl, kind))),
   ])
   return { complete, music, watched }
 }
@@ -237,7 +290,13 @@ export interface TrendPoint {
  * How many plays each of the periods had, oldest first: one small question each (ended periods are kept a day, the one still running five minutes), of D1 where it has the period (`query`) and of Last.fm
  * where it has not. A question that fails is asked once more, one at a time, and then its period is `null`, so a gap shows as a gap and never as a period with no plays.
  */
-export async function loadTrend(env: Env, get: Get, periods: readonly (Range & { id: string })[], nowMs: number, query: Query | null = null): Promise<TrendPoint[]> {
+export async function loadTrend(
+  env: Env,
+  get: Get,
+  periods: readonly (Range & { id: string })[],
+  nowMs: number,
+  query: Query | null = null,
+): Promise<TrendPoint[]> {
   const base = lastfmBase(env)
   if (base === null) return []
   const cursor = query === null ? null : await settle(listensCursor(query))

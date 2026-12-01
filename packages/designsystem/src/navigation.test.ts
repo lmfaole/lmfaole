@@ -53,7 +53,10 @@ test("the contents of a page link only to its own headings, and the way to the n
 })
 
 test("there is no tabs component: tabs switch views of the same content, and the design system does not hide content in tabs", () => {
-  assert.equal(readdirSync(join(import.meta.dirname, "components")).some((file) => /tabs/.test(file)), false)
+  assert.equal(
+    readdirSync(join(import.meta.dirname, "components")).some((file) => /tabs/.test(file)),
+    false,
+  )
 })
 
 test("a section can link to the page with all of it", () => {

@@ -7,7 +7,10 @@ const meta = {
   component: TextLink,
   tags: ["autodocs"],
   args: { href: "#", children: "A link" },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a link in running text: one that stays in the app, or, with \`external\`, one out to another site (a credit, «Værdata fra Yr»).
 
@@ -36,7 +39,10 @@ Never «Klikk her» or «Les mer».
 
 ### Related
 
-\`List\`, \`LinkButton\`` } }, },
+\`List\`, \`LinkButton\``,
+      },
+    },
+  },
 } satisfies Meta<typeof TextLink>
 export default meta
 type Story = StoryObj<typeof meta>

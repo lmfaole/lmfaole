@@ -10,7 +10,12 @@
  */
 
 /** A chapter of an episode (Podcasting 2.0 JSON chapters, Podlove Simple Chapters): where it starts, in seconds, and its name. */
-export type Chapter = { /** Where it starts, in seconds from the start of the episode. */ start: number; /** Its name. */ title: string; /** A page about what the chapter is on. */ href?: string; /** The chapter's own picture, shown in place of the artwork while it plays. */ picture?: string }
+export type Chapter = {
+  /** Where it starts, in seconds from the start of the episode. */ start: number
+  /** Its name. */ title: string
+  /** A page about what the chapter is on. */ href?: string
+  /** The chapter's own picture, shown in place of the artwork while it plays. */ picture?: string
+}
 
 /** One episode, as the player needs it. */
 export type Episode = {
@@ -121,7 +126,8 @@ export function formatClock(seconds: number): string {
 /** A time in words, for a screen reader and for a length: «12 min 5 s», «1 t 2 min» (no seconds from an hour up), «0 s». */
 export function spokenTime(seconds: number): string {
   const [hours, minutes, rest] = split(seconds)
-  const parts = hours > 0 ? [`${hours} t`, minutes > 0 ? `${minutes} min` : ""] : [minutes > 0 ? `${minutes} min` : "", rest > 0 || minutes === 0 ? `${rest} s` : ""]
+  const parts =
+    hours > 0 ? [`${hours} t`, minutes > 0 ? `${minutes} min` : ""] : [minutes > 0 ? `${minutes} min` : "", rest > 0 || minutes === 0 ? `${rest} s` : ""]
   return parts.filter((part) => part !== "").join(" ")
 }
 

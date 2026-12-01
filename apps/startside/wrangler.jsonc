@@ -39,6 +39,6 @@
     // "1" once Image Transformations is on for lmfaole.party with github.com and avatars.githubusercontent.com allowed: avatars as AVIF/WebP via /cdn-cgi/image.
     "IMAGE_TRANSFORMS": "0",
     // Web Analytics' site token (32 hex); empty, no beacon.
-    "CF_BEACON_TOKEN": ""
-  }
+    "CF_BEACON_TOKEN": "",
+  },
 }

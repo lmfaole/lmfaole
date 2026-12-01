@@ -7,8 +7,18 @@ const meta = {
   component: NativeSelect,
   tags: ["autodocs"],
   subcomponents: { NativeSelectOption, NativeSelectOptGroup },
-  args: { "aria-label": "Type", children: [<NativeSelectOption key="a">Alle</NativeSelectOption>, <NativeSelectOption key="b">Filmer</NativeSelectOption>, <NativeSelectOption key="c">Serier</NativeSelectOption>] },
-  parameters: { docs: { description: { component: `### Use it when
+  args: {
+    "aria-label": "Type",
+    children: [
+      <NativeSelectOption key="a">Alle</NativeSelectOption>,
+      <NativeSelectOption key="b">Filmer</NativeSelectOption>,
+      <NativeSelectOption key="c">Serier</NativeSelectOption>,
+    ],
+  },
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 the reader chooses one from a known list: the platform's own picker.
 
@@ -37,7 +47,10 @@ The label names what is chosen.
 
 ### Related
 
-\`FilterChips\` (a navigating select beyond six), \`TextField\`` } }, },
+\`FilterChips\` (a navigating select beyond six), \`TextField\``,
+      },
+    },
+  },
 } satisfies Meta<typeof NativeSelect>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -52,8 +65,13 @@ export const Disabled: Story = { args: { disabled: true } }
 export const Grouped: Story = {
   render: (args) => (
     <NativeSelect {...args}>
-      <NativeSelectOptGroup label="Medier"><NativeSelectOption>Musikk</NativeSelectOption><NativeSelectOption>Podkast</NativeSelectOption></NativeSelectOptGroup>
-      <NativeSelectOptGroup label="Annet"><NativeSelectOption>Bøker</NativeSelectOption></NativeSelectOptGroup>
+      <NativeSelectOptGroup label="Medier">
+        <NativeSelectOption>Musikk</NativeSelectOption>
+        <NativeSelectOption>Podkast</NativeSelectOption>
+      </NativeSelectOptGroup>
+      <NativeSelectOptGroup label="Annet">
+        <NativeSelectOption>Bøker</NativeSelectOption>
+      </NativeSelectOptGroup>
     </NativeSelect>
   ),
 }

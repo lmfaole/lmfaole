@@ -50,7 +50,11 @@ test("the page frame has no maximum width, and what is read stands in a reading 
   assert.ok(frame !== undefined, "PAGE_COLUMN is a string")
   assert.doesNotMatch(frame, /max-w|max-inline|container\b|\bmx-auto\b/, "the frame fills the page area; the measure is the reading column's")
   assert.match(frame, /\bw-full\b/)
-  assert.match(widths, /READING_COLUMN\s*=\s*"[^"]*\bmax-w-3xl\b[^"]*\bmx-auto\b|READING_COLUMN\s*=\s*"[^"]*\bmx-auto\b[^"]*\bmax-w-3xl\b/, "READING_COLUMN is 48rem and centred")
+  assert.match(
+    widths,
+    /READING_COLUMN\s*=\s*"[^"]*\bmax-w-3xl\b[^"]*\bmx-auto\b|READING_COLUMN\s*=\s*"[^"]*\bmx-auto\b[^"]*\bmax-w-3xl\b/,
+    "READING_COLUMN is 48rem and centred",
+  )
   assert.match(read("components/page-layout.tsx"), /width = "reading"/, "a page is in the reading column unless it says it is wide")
   assert.match(read("components/layout.tsx"), /export function PageColumn\b[\s\S]*?READING_COLUMN/, "PageColumn is always in it")
 })
@@ -61,7 +65,11 @@ test("a max-width in a component is only a measure for text or the size of a mar
     const classes = [...new Set(readFileSync(file, "utf8").match(/(?<![\w-])max-(?:w|inline)-[^\s"'`}]+/g) ?? [])].toSorted()
     if (classes.length > 0) found[relative(src, file)] = classes
   }
-  assert.deepEqual(found, ALLOWED_MAX_W, "a layout got a max-width (the reading column is the one measure for a layout), or ALLOWED_MAX_W lists more than is left (lower it)")
+  assert.deepEqual(
+    found,
+    ALLOWED_MAX_W,
+    "a layout got a max-width (the reading column is the one measure for a layout), or ALLOWED_MAX_W lists more than is left (lower it)",
+  )
 })
 
 test("every list of text is ONE column, under each other: no CSS columns, no grid of columns", () => {
@@ -87,14 +95,23 @@ test("columns are only for what is looked at: pictures, charts, small cards, fig
     .filter((file) => /(?<![\w-])(?:\w+:)?grid-cols-\[repeat\(auto-/.test(readFileSync(file, "utf8")))
     .map((file) => relative(src, file))
     .toSorted()
-  assert.deepEqual(found, [...VISUAL].toSorted(), "a component lays things out in columns: if they are read, stand them under each other; if they are looked at, list it in VISUAL")
+  assert.deepEqual(
+    found,
+    [...VISUAL].toSorted(),
+    "a component lays things out in columns: if they are read, stand them under each other; if they are looked at, list it in VISUAL",
+  )
 })
 
 test("a Grid fits as many columns as there is room for, for what is looked at", () => {
   const layout = read("components/layout.tsx")
   const columns = layout.match(/const COLUMNS = \{([\s\S]*?)\} as const/)?.[1] ?? ""
-  for (const name of ["tiles", "charts"]) assert.match(columns, new RegExp(`\\b${name}: "[^"]*auto-(?:fill|fit)`), `Grid columns="${name}" fits as many as there is room for`)
-  assert.match(read("components/detail-layout.tsx"), /export function DetailLayout\b/, "DetailLayout: a rail of reference beside the content on a wide screen, for the detail page's layout")
+  for (const name of ["tiles", "charts"])
+    assert.match(columns, new RegExp(`\\b${name}: "[^"]*auto-(?:fill|fit)`), `Grid columns="${name}" fits as many as there is room for`)
+  assert.match(
+    read("components/detail-layout.tsx"),
+    /export function DetailLayout\b/,
+    "DetailLayout: a rail of reference beside the content on a wide screen, for the detail page's layout",
+  )
 })
 
 test("galleries fit by room, not by a fixed count", () => {

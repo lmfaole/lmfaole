@@ -9,7 +9,10 @@ const meta = {
   title: "Foundations/Icons/BrandIcon",
   component: BrandIcon,
   tags: ["autodocs"],
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 A link goes to a service a reader knows by its mark: GitHub, Spotify, Bluesky, Mastodon, Steam, PlayStation, Last.fm, Trakt, TMDB, Yr, Entur, OpenStreetMap; or a source is named with its mark (\`SourcesSettings\`).
 
@@ -37,7 +40,10 @@ The name of the service, as the service writes it.
 
 ### Related
 
-\`Icon\`, \`TextLink\`, guide «Colour and state»` } } },
+\`Icon\`, \`TextLink\`, guide «Colour and state»`,
+      },
+    },
+  },
 } satisfies Meta<typeof BrandIcon>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -51,7 +57,10 @@ export const All: Story = {
   render: () => (
     <Inline>
       {(Object.keys(BRAND_MARKS) as BrandName[]).map((name) => (
-        <Inline key={name}><BrandIcon name={name} size="lg" decorative /><Text role="quiet">{name}</Text></Inline>
+        <Inline key={name}>
+          <BrandIcon name={name} size="lg" decorative />
+          <Text role="quiet">{name}</Text>
+        </Inline>
       ))}
     </Inline>
   ),

@@ -33,7 +33,11 @@ function Marked({ text, item, matches, current }: { text: string; item: number; 
     part.match === undefined ? (
       <span key={index}>{part.text}</span>
     ) : (
-      <mark key={index} data-match={part.match} className={`rounded-sm ${part.match === current ? "bg-primary text-primary-foreground" : "bg-primary/20 text-foreground"}`}>
+      <mark
+        key={index}
+        data-match={part.match}
+        className={`rounded-sm ${part.match === current ? "bg-primary text-primary-foreground" : "bg-primary/20 text-foreground"}`}
+      >
         {part.text}
       </mark>
     ),
@@ -51,7 +55,15 @@ function Marked({ text, item, matches, current }: { text: string; item: number; 
  * Without `currentTime` and `onSeek`, give `episode`: it follows the design system's player (`PodcastPlayer`) when that episode plays, and a
  * tap starts it there. With neither cues nor text it is an `EmptyState`; with `error` (the transcript could not be fetched) an `ErrorMessage`.
  */
-export function Transcript({ cues, text, currentTime, onSeek, episode, error, retry }: {
+export function Transcript({
+  cues,
+  text,
+  currentTime,
+  onSeek,
+  episode,
+  error,
+  retry,
+}: {
   /** The timed lines, in the order they are said. */
   cues?: readonly TranscriptCue[]
   /** A transcript without times, as plain text; paragraphs are split at blank lines. Used when there are no `cues`. */
@@ -153,7 +165,8 @@ export function Transcript({ cues, text, currentTime, onSeek, episode, error, re
         </span>
       </>
     )
-    const look = "grid w-full min-w-0 grid-cols-[3.5rem_minmax(0,1fr)] gap-3 rounded-lg border-s-4 border-transparent px-2 py-1.5 text-left aria-[current=true]:border-primary aria-[current=true]:bg-brand-subtle"
+    const look =
+      "grid w-full min-w-0 grid-cols-[3.5rem_minmax(0,1fr)] gap-3 rounded-lg border-s-4 border-transparent px-2 py-1.5 text-left aria-[current=true]:border-primary aria-[current=true]:bg-brand-subtle"
     return (
       <li key={`${cue.start}-${index}`} data-cue={index}>
         {seek === undefined ? (

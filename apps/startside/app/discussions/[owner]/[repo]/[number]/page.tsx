@@ -39,15 +39,27 @@ export default async function Page({ params }: { params: Promise<{ owner: string
 
   const status: Status[] = [
     ...(discussion.category === "" ? [] : [{ text: discussion.category, icon: "tag" as const, tone: "muted" as const }]),
-    ...(discussion.answered === null ? [] : [discussion.answered ? { text: "Besvart", icon: "success" as const } : { text: "Ubesvart", icon: "question" as const, tone: "destructive" as const }]),
+    ...(discussion.answered === null
+      ? []
+      : [discussion.answered ? { text: "Besvart", icon: "success" as const } : { text: "Ubesvart", icon: "question" as const, tone: "destructive" as const }]),
   ]
 
   return (
-    <Shell current="github" width="pane" trail={trail} crumb={`#${ref.number}`} title={discussion.title} lead={<Byline at={ref} author={discussion.author} created={discussion.created} />}>
+    <Shell
+      current="github"
+      width="pane"
+      trail={trail}
+      crumb={`#${ref.number}`}
+      title={discussion.title}
+      lead={<Byline at={ref} author={discussion.author} created={discussion.created} />}
+    >
       <DetailLayout
         status={status}
         steps={{ label: `Status for discussion #${ref.number}`, steps: discussionSteps(discussion, at), now: at }}
-        facts={[["Kategori", discussion.category], ["Besvart av", discussion.answer === null ? "" : <GitHubPerson login={discussion.answer.author} />]]}
+        facts={[
+          ["Kategori", discussion.category],
+          ["Besvart av", discussion.answer === null ? "" : <GitHubPerson login={discussion.answer.author} />],
+        ]}
         links={[{ href: discussion.url, label: "Åpne på GitHub" }]}
         updated={{ at: discussion.updated, now: at }}
       >
@@ -64,7 +76,13 @@ export default async function Page({ params }: { params: Promise<{ owner: string
           </PageSection>
         )}
         <TimeInState spans={discussionSpans(discussion, at)} now={at} />
-        <History label={`Historikk for discussion #${ref.number}`} events={discussionTimeline(discussion)} note={truncatedNote(discussion.thread)} url={discussion.url} now={at} />
+        <History
+          label={`Historikk for discussion #${ref.number}`}
+          events={discussionTimeline(discussion)}
+          note={truncatedNote(discussion.thread)}
+          url={discussion.url}
+          now={at}
+        />
       </DetailLayout>
     </Shell>
   )

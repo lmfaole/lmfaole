@@ -5,7 +5,10 @@
  */
 
 /** Why a row is recommended: by whom (`by`), because of what the reader follows (`follows`), or who is in it (`with`). */
-export type ListReason = { /** Who recommends it (the podcast's makers): «Anbefalt av …». */ by: string } | { /** What the reader follows that it is like: «Fordi du følger …». */ follows: string } | { /** Who is in it, one or several, named in a sentence. */ with: string | readonly string[] }
+export type ListReason =
+  | { /** Who recommends it (the podcast's makers): «Anbefalt av …». */ by: string }
+  | { /** What the reader follows that it is like: «Fordi du følger …». */ follows: string }
+  | { /** Who is in it, one or several, named in a sentence. */ with: string | readonly string[] }
 
 /** Names in a sentence: «A», «A og B», «A, B og C». */
 export function namesInWords(names: readonly string[]): string {

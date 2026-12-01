@@ -6,8 +6,17 @@ const meta = {
   title: "Components/Lists/StatusLine",
   component: StatusLine,
   tags: ["autodocs"],
-  args: { items: [{ text: "Tester OK", icon: "success" }, { text: "Godkjent", icon: "success" }, { text: "Stille i 3 dager", icon: "time", tone: "muted" }] },
-  parameters: { docs: { description: { component: `### Use it when
+  args: {
+    items: [
+      { text: "Tester OK", icon: "success" },
+      { text: "Godkjent", icon: "success" },
+      { text: "Stille i 3 dager", icon: "time", tone: "muted" },
+    ],
+  },
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 short statuses stand on one line under a title: «Tester feilet», «Godkjent».
 
@@ -37,7 +46,10 @@ Sentence case, one meaning for one word; \`destructive\` only for what stops som
 
 ### Related
 
-\`Badge\`, \`SummaryBar\`, \`Banner\`` } }, },
+\`Badge\`, \`SummaryBar\`, \`Banner\``,
+      },
+    },
+  },
 } satisfies Meta<typeof StatusLine>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -46,8 +58,23 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {}
 
 /** What stops something is `destructive`: red, medium weight and a symbol, so it reads the same without colour. */
-export const Blocked: Story = { args: { items: [{ text: "Tester feilet", icon: "failure", tone: "destructive" }, { text: "Konflikter", icon: "warning", tone: "destructive" }, { text: "2 åpne kommentarer", icon: "discussion", tone: "destructive" }] } }
+export const Blocked: Story = {
+  args: {
+    items: [
+      { text: "Tester feilet", icon: "failure", tone: "destructive" },
+      { text: "Konflikter", icon: "warning", tone: "destructive" },
+      { text: "2 åpne kommentarer", icon: "discussion", tone: "destructive" },
+    ],
+  },
+}
 /** What is under way is `muted`: grey words with a symbol, never red. */
-export const Waiting: Story = { args: { items: [{ text: "Tester kjører", icon: "pending", tone: "muted" }, { text: "Venter på review", icon: "waiting", tone: "muted" }] } }
+export const Waiting: Story = {
+  args: {
+    items: [
+      { text: "Tester kjører", icon: "pending", tone: "muted" },
+      { text: "Venter på review", icon: "waiting", tone: "muted" },
+    ],
+  },
+}
 /** Statuses without symbols: plain words, where no sign at a glance is needed. */
 export const NoIcons: Story = { args: { items: [{ text: "Utkast" }, { text: "Ny i dag", tone: "muted" }] } }

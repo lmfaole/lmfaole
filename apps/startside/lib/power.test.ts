@@ -1,9 +1,25 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { averagePrice, cheapestSpan, formatPrice, isPriceDate, priceExtremes, parsePriceArea, parsePrices, priceAreaFor, priceNow, pricesUrl, withArea } from "./power.ts"
+import {
+  averagePrice,
+  cheapestSpan,
+  formatPrice,
+  isPriceDate,
+  priceExtremes,
+  parsePriceArea,
+  parsePrices,
+  priceAreaFor,
+  priceNow,
+  pricesUrl,
+  withArea,
+} from "./power.ts"
 
-const hourly = Array.from({ length: 24 }, (_, hour) => ({ NOK_per_kWh: [5, 6, 7].includes(hour) ? 0.2 : 1 + hour / 10, time_start: `2026-11-21T${String(hour).padStart(2, "0")}:00:00+01:00`, time_end: `2026-11-21T${String(hour + 1).padStart(2, "0")}:00:00+01:00` }))
+const hourly = Array.from({ length: 24 }, (_, hour) => ({
+  NOK_per_kWh: [5, 6, 7].includes(hour) ? 0.2 : 1 + hour / 10,
+  time_start: `2026-11-21T${String(hour).padStart(2, "0")}:00:00+01:00`,
+  time_end: `2026-11-21T${String(hour + 1).padStart(2, "0")}:00:00+01:00`,
+}))
 
 test("the price area is guessed from the position, NO1 without one", () => {
   assert.equal(priceAreaFor(null), "NO1")
@@ -22,7 +38,11 @@ test("the chosen area is read loosely", () => {
 })
 
 test("quarter hours are averaged into hours", () => {
-  const quarters = [0.4, 0.6, 0.8, 1.0].map((price, index) => ({ NOK_per_kWh: price, time_start: `2026-11-21T00:${String(index * 15).padStart(2, "0")}:00+01:00`, time_end: index === 3 ? "2026-11-21T01:00:00+01:00" : `2026-11-21T00:${String(index * 15 + 15).padStart(2, "0")}:00+01:00` }))
+  const quarters = [0.4, 0.6, 0.8, 1.0].map((price, index) => ({
+    NOK_per_kWh: price,
+    time_start: `2026-11-21T00:${String(index * 15).padStart(2, "0")}:00+01:00`,
+    time_end: index === 3 ? "2026-11-21T01:00:00+01:00" : `2026-11-21T00:${String(index * 15 + 15).padStart(2, "0")}:00+01:00`,
+  }))
   const hours = parsePrices(quarters)
   assert.equal(hours.length, 1)
   assert.ok(Math.abs(hours[0]!.price - 0.7) < 1e-9)
@@ -39,7 +59,13 @@ test("the price now and the cheapest three hours that are left", () => {
   assert.equal(cheapestSpan(hours, late), undefined)
   assert.equal(cheapestSpan(hours, late, 2)?.start, "2026-11-21T22:00:00+01:00")
   assert.equal(averagePrice([]), undefined)
-  assert.equal(averagePrice([{ start: "", end: "", price: 1 }, { start: "", end: "", price: 2 }]), 1.5)
+  assert.equal(
+    averagePrice([
+      { start: "", end: "", price: 1 },
+      { start: "", end: "", price: 2 },
+    ]),
+    1.5,
+  )
 })
 
 test("prices in kroner or øre, and the address of a day", () => {
@@ -55,7 +81,10 @@ test("the cheapest and the dearest hour of a day", () => {
 })
 
 test("a day has a page from the first prices up to tomorrow, and only a real date", () => {
-  assert.deepEqual(["2026-11-21", "2026-11-23", "2026-11-24", "2021-11-30", "2026-02-30", "2026-1-01", "x"].map((date) => isPriceDate(date, "2026-11-23")), [true, true, false, false, false, false, false])
+  assert.deepEqual(
+    ["2026-11-21", "2026-11-23", "2026-11-24", "2021-11-30", "2026-02-30", "2026-1-01", "x"].map((date) => isPriceDate(date, "2026-11-23")),
+    [true, true, false, false, false, false, false],
+  )
 })
 
 test("a chosen area is added to the position's query, and nothing is added without one", () => {

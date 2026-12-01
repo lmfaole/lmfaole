@@ -39,11 +39,27 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   if (stop === null) notFound()
 
   return (
-    <Shell current="transport" position={from} width="wide" trail={TRAIL} title={stop.name} lead={<>Alle avganger de neste tre timene · <Freshness at={instant.toISOString()} now={instant.toISOString()} staleAfterSeconds={STALE_AFTER} /></>}>
+    <Shell
+      current="transport"
+      position={from}
+      width="wide"
+      trail={TRAIL}
+      title={stop.name}
+      lead={
+        <>
+          Alle avganger de neste tre timene · <Freshness at={instant.toISOString()} now={instant.toISOString()} staleAfterSeconds={STALE_AFTER} />
+        </>
+      }
+    >
       <DetailLayout map={stop.at === null ? undefined : { at: stop.at, ...(from === null ? {} : { from }), label: `Kart over ${stop.name}` }}>
         <PageSection id="departures" title="Avganger" icon="bus">
           <StopLines stop={stop} current={null} />
-          <DepartureList departures={stop.departures.map((departure) => toBoard(departure))} now={instant.toISOString()} lineHref={(line) => withBase(linePath(stop.id, line.line)) + positionQuery(from)} emptyMessage="Ingenting går herfra de neste tre timene." />
+          <DepartureList
+            departures={stop.departures.map((departure) => toBoard(departure))}
+            now={instant.toISOString()}
+            lineHref={(line) => withBase(linePath(stop.id, line.line)) + positionQuery(from)}
+            emptyMessage="Ingenting går herfra de neste tre timene."
+          />
         </PageSection>
       </DetailLayout>
     </Shell>

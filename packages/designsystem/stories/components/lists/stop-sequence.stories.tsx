@@ -6,7 +6,19 @@ import { StopSequence, type RouteStop } from "../../../src/components/stop-seque
 const NOW = "2026-11-20T13:00:00.000Z"
 const at = (minutes: number) => new Date(Date.parse(NOW) + minutes * 60_000).toISOString()
 
-const NAMES = ["Fornebu", "Fornebu vest", "Lysaker stasjon", "Skøyen", "Majorstuen", "Bislett", "Alexander Kiellands plass", "Carl Berners plass", "Hasle", "Økern", "Tonsenhagen"]
+const NAMES = [
+  "Fornebu",
+  "Fornebu vest",
+  "Lysaker stasjon",
+  "Skøyen",
+  "Majorstuen",
+  "Bislett",
+  "Alexander Kiellands plass",
+  "Carl Berners plass",
+  "Hasle",
+  "Økern",
+  "Tonsenhagen",
+]
 
 const TRIP: RouteStop[] = NAMES.map((name, index) => ({ key: String(index), name, expected: at(index * 3 - 21) }))
 const LINKED = TRIP.map((stop) => ({ ...stop, href: `#${stop.key}` }))
@@ -18,7 +30,10 @@ const meta = {
   tags: ["autodocs"],
   args: { stops: LINKED, current: 7, mode: "bus" },
   decorators: [(Story) => <div className="max-w-md">{Story()}</div>],
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a line has its own page, and the reader wants to know where it goes: every stop on one trip, in the order it calls, and when it is there. The stop the page is seen from is marked, and the stops before it are folded away.
 
@@ -42,7 +57,10 @@ Entur's \`serviceJourney.estimatedCalls\` for one departure: the stop place's na
 
 ### Related
 
-\`DepartureList\`, \`DepartureBoard\`, \`LineBadge\`, \`Timeline\`.` } } },
+\`DepartureList\`, \`DepartureBoard\`, \`LineBadge\`, \`Timeline\`.`,
+      },
+    },
+  },
 } satisfies Meta<typeof StopSequence>
 
 export default meta

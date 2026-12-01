@@ -50,7 +50,17 @@ test('GitHub: the last year’s contributions and merges, and the latest merged 
   db.exec(`INSERT INTO github_days (day, contributions) VALUES ('2025-11-25', 40), ('2025-11-26', 3), ('2026-06-01', 10), ('2026-11-24', 2);`)
   const items = db.prepare('INSERT INTO github_items (id, kind, repo, number, title, state, merged, created_at, closed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
   items.run(1, 'pr', 'navikt/aksel', 1798, 'Ikon label og tekstendringer', 'closed', 1, at('2023-02-09T13:00:00Z'), at('2023-02-09T13:29:23Z'))
-  items.run(2, 'pr', 'fremtind/jokul', 6844, 'feat(portal): skru på autocapture i Mixpanel', 'closed', 1, at('2026-11-17T12:53:03Z'), at('2026-11-17T14:27:14Z'))
+  items.run(
+    2,
+    'pr',
+    'fremtind/jokul',
+    6844,
+    'feat(portal): skru på autocapture i Mixpanel',
+    'closed',
+    1,
+    at('2026-11-17T12:53:03Z'),
+    at('2026-11-17T14:27:14Z'),
+  )
   items.run(3, 'pr', 'fremtind/jokul', 6850, 'fix(text-area): bruk field-sizing', 'open', 0, at('2026-11-18T10:16:44Z'), null)
   items.run(4, 'pr', 'fremtind/jokul', 6700, 'chore: lukket uten merge', 'closed', 0, at('2026-10-01T10:00:00Z'), at('2026-10-02T10:00:00Z'))
   items.run(5, 'issue', 'fremtind/jokul', 6849, 'Støtte for span i Title og Text', 'closed', 0, at('2026-11-18T09:57:19Z'), at('2026-11-19T09:57:19Z'))

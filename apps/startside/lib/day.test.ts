@@ -8,7 +8,17 @@ import { planFor } from "./plan.ts"
 const at = (iso: string) => dayOf(new Date(iso))
 
 test("the four parts of the day, with their edges, in Oslo time", () => {
-  for (const [hour, part] of [[4, "natt"], [5, "morgen"], [8, "morgen"], [9, "arbeidsdag"], [15, "arbeidsdag"], [16, "kveld"], [21, "kveld"], [22, "natt"], [0, "natt"]] as const) {
+  for (const [hour, part] of [
+    [4, "natt"],
+    [5, "morgen"],
+    [8, "morgen"],
+    [9, "arbeidsdag"],
+    [15, "arbeidsdag"],
+    [16, "kveld"],
+    [21, "kveld"],
+    [22, "natt"],
+    [0, "natt"],
+  ] as const) {
     assert.equal(partOfHour(hour), part, `${hour}:00`)
   }
 })
@@ -44,16 +54,41 @@ test("addDays crosses months and years", () => {
 
 test("the plan for each time of day", () => {
   const weekday = (part: Parameters<typeof planFor>[0]["part"]) => planFor({ part, weekend: false })
-  assert.deepEqual(weekday("morgen"), { greeting: "God morgen", sections: ["alerts", "pulls", "issues", "discussions", "weather"], weatherWindow: "today", pulls: "all" })
-  assert.deepEqual(weekday("arbeidsdag"), { greeting: "God dag", sections: ["alerts", "pulls", "issues", "discussions", "weather"], weatherWindow: "today", pulls: "all" })
+  assert.deepEqual(weekday("morgen"), {
+    greeting: "God morgen",
+    sections: ["alerts", "pulls", "issues", "discussions", "weather"],
+    weatherWindow: "today",
+    pulls: "all",
+  })
+  assert.deepEqual(weekday("arbeidsdag"), {
+    greeting: "God dag",
+    sections: ["alerts", "pulls", "issues", "discussions", "weather"],
+    weatherWindow: "today",
+    pulls: "all",
+  })
   assert.deepEqual(weekday("kveld"), { greeting: "God kveld", sections: ["alerts", "pulls", "weather"], weatherWindow: "tomorrow", pulls: "mine" })
   assert.deepEqual(weekday("natt"), { greeting: "God natt", sections: ["weather"], weatherWindow: "tomorrow", pulls: "mine" })
 })
 
 test("a weekend leaves out reviews and assigned issues", () => {
-  assert.deepEqual(planFor({ part: "morgen", weekend: true }), { greeting: "God morgen", sections: ["alerts", "pulls", "weather"], weatherWindow: "today", pulls: "mine" })
-  assert.deepEqual(planFor({ part: "arbeidsdag", weekend: true }), { greeting: "God dag", sections: ["alerts", "pulls", "weather"], weatherWindow: "today", pulls: "mine" })
-  assert.deepEqual(planFor({ part: "kveld", weekend: true }), { greeting: "God kveld", sections: ["alerts", "pulls", "weather"], weatherWindow: "tomorrow", pulls: "mine" })
+  assert.deepEqual(planFor({ part: "morgen", weekend: true }), {
+    greeting: "God morgen",
+    sections: ["alerts", "pulls", "weather"],
+    weatherWindow: "today",
+    pulls: "mine",
+  })
+  assert.deepEqual(planFor({ part: "arbeidsdag", weekend: true }), {
+    greeting: "God dag",
+    sections: ["alerts", "pulls", "weather"],
+    weatherWindow: "today",
+    pulls: "mine",
+  })
+  assert.deepEqual(planFor({ part: "kveld", weekend: true }), {
+    greeting: "God kveld",
+    sections: ["alerts", "pulls", "weather"],
+    weatherWindow: "tomorrow",
+    pulls: "mine",
+  })
   assert.deepEqual(planFor({ part: "natt", weekend: true }), { greeting: "God natt", sections: ["weather"], weatherWindow: "tomorrow", pulls: "mine" })
 })
 
@@ -66,12 +101,16 @@ test("NOW stands in for the clock, and nonsense is ignored", () => {
 import { dailyOutlook, dayHours, dayLabel, forecastDates, pickHours, weatherIcon, type Timeseries } from "./forecast.ts"
 
 const series = (isos: string[]): Timeseries[] => isos.map((time) => ({ time, data: { instant: { details: { air_temperature: 1, wind_speed: 1 } } } }))
-const hourly = (from: string, count: number) => series(Array.from({ length: count }, (_, i) => new Date(Date.parse(from) + i * 3_600_000).toISOString().replace(".000Z", "Z")))
+const hourly = (from: string, count: number) =>
+  series(Array.from({ length: count }, (_, i) => new Date(Date.parse(from) + i * 3_600_000).toISOString().replace(".000Z", "Z")))
 
 test("the forecast for the rest of today stops at midnight in Oslo, not in UTC", () => {
   // Wed 18 Nov 2026, 20:00 CET = 19:00Z. Oslo midnight is 23:00Z, so 22:00Z (23:00 CET) is in, 23:00Z (Thursday 00:00) is out.
   const picked = pickHours(hourly("2026-11-18T19:00:00Z", 8), "today", "2026-11-18", new Date("2026-11-18T19:00:00Z"))
-  assert.deepEqual(picked.map((entry) => entry.time), ["2026-11-18T19:00:00Z", "2026-11-18T21:00:00Z"])
+  assert.deepEqual(
+    picked.map((entry) => entry.time),
+    ["2026-11-18T19:00:00Z", "2026-11-18T21:00:00Z"],
+  )
 })
 
 test("tomorrow is the whole next Oslo day, every third hour", () => {
@@ -121,22 +160,56 @@ test("the coming days in one line each, from the day after tomorrow", () => {
   const series = [
     entry("2026-11-19T11:00:00Z", 1, 0, 0), // tomorrow: not in the outlook
     // The 20th in Oslo (CET): 00:00 is 23:00Z on the 19th.
-    entry("2026-11-19T23:00:00Z", -2, undefined, 0.2), entry("2026-11-20T05:00:00Z", -4, undefined, 0.5), entry("2026-11-20T11:00:00Z", 3, undefined, 1.1, "rain"), entry("2026-11-20T17:00:00Z", 1, undefined, 0.2),
-    entry("2026-11-21T11:00:00Z", 5, 0.4, undefined, "lightrain"), entry("2026-11-21T12:00:00Z", 6, 0.1, undefined, "lightrain"),
+    entry("2026-11-19T23:00:00Z", -2, undefined, 0.2),
+    entry("2026-11-20T05:00:00Z", -4, undefined, 0.5),
+    entry("2026-11-20T11:00:00Z", 3, undefined, 1.1, "rain"),
+    entry("2026-11-20T17:00:00Z", 1, undefined, 0.2),
+    entry("2026-11-21T11:00:00Z", 5, 0.4, undefined, "lightrain"),
+    entry("2026-11-21T12:00:00Z", 6, 0.1, undefined, "lightrain"),
   ]
   const outlook = dailyOutlook(series, "2026-11-18", 3)
-  assert.deepEqual(outlook.map((day) => day.date), ["2026-11-20", "2026-11-21"])
+  assert.deepEqual(
+    outlook.map((day) => day.date),
+    ["2026-11-20", "2026-11-21"],
+  )
   assert.deepEqual(outlook[0], { date: "2026-11-20", min: -4, max: 3, precipitation: 2, symbol: "rain" })
   assert.deepEqual(outlook[1], { date: "2026-11-21", min: 5, max: 6, precipitation: 0.5, symbol: "lightrain" })
   assert.deepEqual(dailyOutlook([], "2026-11-18", 3), [])
 })
 
 test("a day's own chart has its hours while there are hours, then its six-hour entries with their rain, and leaves out the hours gone", () => {
-  const entry = (time: string, one?: number, six?: number): Timeseries => ({ time, data: { instant: { details: { air_temperature: 2, wind_speed: 3 } }, ...(one === undefined ? {} : { next_1_hours: { summary: { symbol_code: "rain" }, details: { precipitation_amount: one } } }), ...(six === undefined ? {} : { next_6_hours: { summary: { symbol_code: "cloudy" }, details: { precipitation_amount: six } } }) } })
-  const series = [entry("2026-11-19T21:00:00Z", 0.1, 1), entry("2026-11-19T22:00:00Z", 0.3, 1), entry("2026-11-19T23:00:00Z", undefined, 2), entry("2026-11-20T05:00:00Z", undefined, 4)]
-  assert.deepEqual(dayHours(series, "2026-11-19").map((hour) => [hour.precipitation, hour.symbol]), [[0.1, "rain"], [0.3, "rain"]])
-  assert.deepEqual(dayHours(series, "2026-11-20").map((hour) => [hour.precipitation, hour.symbol]), [[2, "cloudy"], [4, "cloudy"]])
-  assert.deepEqual(dayHours(series, "2026-11-19", new Date("2026-11-19T22:10:00Z")).map((hour) => hour.time), ["2026-11-19T22:00:00Z"])
+  const entry = (time: string, one?: number, six?: number): Timeseries => ({
+    time,
+    data: {
+      instant: { details: { air_temperature: 2, wind_speed: 3 } },
+      ...(one === undefined ? {} : { next_1_hours: { summary: { symbol_code: "rain" }, details: { precipitation_amount: one } } }),
+      ...(six === undefined ? {} : { next_6_hours: { summary: { symbol_code: "cloudy" }, details: { precipitation_amount: six } } }),
+    },
+  })
+  const series = [
+    entry("2026-11-19T21:00:00Z", 0.1, 1),
+    entry("2026-11-19T22:00:00Z", 0.3, 1),
+    entry("2026-11-19T23:00:00Z", undefined, 2),
+    entry("2026-11-20T05:00:00Z", undefined, 4),
+  ]
+  assert.deepEqual(
+    dayHours(series, "2026-11-19").map((hour) => [hour.precipitation, hour.symbol]),
+    [
+      [0.1, "rain"],
+      [0.3, "rain"],
+    ],
+  )
+  assert.deepEqual(
+    dayHours(series, "2026-11-20").map((hour) => [hour.precipitation, hour.symbol]),
+    [
+      [2, "cloudy"],
+      [4, "cloudy"],
+    ],
+  )
+  assert.deepEqual(
+    dayHours(series, "2026-11-19", new Date("2026-11-19T22:10:00Z")).map((hour) => hour.time),
+    ["2026-11-19T22:00:00Z"],
+  )
 })
 
 test("the days with a page are the Oslo dates the forecast reaches, from today", () => {
@@ -145,5 +218,8 @@ test("the days with a page are the Oslo dates the forecast reaches, from today",
 })
 
 test("a day in a row of days is today, tomorrow, or its weekday and date", () => {
-  assert.deepEqual(["2026-11-18", "2026-11-19", "2026-11-21"].map((date) => dayLabel(date, "2026-11-18")), ["I dag", "I morgen", "lør. 21."])
+  assert.deepEqual(
+    ["2026-11-18", "2026-11-19", "2026-11-21"].map((date) => dayLabel(date, "2026-11-18")),
+    ["I dag", "I morgen", "lør. 21."],
+  )
 })

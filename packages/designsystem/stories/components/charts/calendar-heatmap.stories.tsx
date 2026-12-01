@@ -10,7 +10,10 @@ const meta = {
   tags: ["autodocs"],
   decorators: [(Story) => <ChartCard title="Dagene du spilte">{Story()}</ChartCard>],
   args: { data: sampleDays(), ariaLabel: "Avspillinger per dag i 2026", unit: "avspillinger" },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 the question is rhythm: which days, which weekdays and which stretches had something, over a few months to a year (GitHub's contribution graph is this).
 
@@ -42,7 +45,10 @@ Say the unit in the plural: «avspillinger», «commits». Title: what the patte
 
 ### Related
 
-\`ColumnChart\`, \`ChartCard\`, guide «Data visualisation»` } } },
+\`ColumnChart\`, \`ChartCard\`, guide «Data visualisation»`,
+      },
+    },
+  },
 } satisfies Meta<typeof CalendarHeatmap>
 export default meta
 type Story = StoryObj<typeof meta>

@@ -1,9 +1,9 @@
-import type { NavItem } from "@lmfaole/designsystem/components/nav-bar"
+import type { NavItem } from '@lmfaole/designsystem/components/nav-bar'
 
-export type Place = "front" | "music" | "film" | "tv" | "games"
+export type Place = 'front' | 'music' | 'film' | 'tv' | 'games'
 
 /** Which of the places beyond the front page have anything to show: a medium with no username (or, for «Spill», no key) is not in the bar. */
-export type Shown = Readonly<Record<Exclude<Place, "front">, boolean>>
+export type Shown = Readonly<Record<Exclude<Place, 'front'>, boolean>>
 
 /**
  * The places of the app, for its `NavBar` (a bar at the foot on a phone, which scrolls sideways once they are more than fit, and a rail from tablet width): Forside, Musikk, Film, TV and Spill,
@@ -12,11 +12,11 @@ export type Shown = Readonly<Record<Exclude<Place, "front">, boolean>>
  */
 export function navItems(base: string, current: Place | undefined, shown: Shown): NavItem[] {
   const places = [
-    { key: "front", label: "Forside", href: base, icon: "home" },
-    { key: "music", label: "Musikk", href: `${base}musikk/`, icon: "music" },
-    { key: "film", label: "Film", href: `${base}film/`, icon: "film" },
-    { key: "tv", label: "TV", href: `${base}tv/`, icon: "tv" },
-    { key: "games", label: "Spill", href: `${base}spill/`, icon: "game" },
+    { key: 'front', label: 'Forside', href: base, icon: 'home' },
+    { key: 'music', label: 'Musikk', href: `${base}musikk/`, icon: 'music' },
+    { key: 'film', label: 'Film', href: `${base}film/`, icon: 'film' },
+    { key: 'tv', label: 'TV', href: `${base}tv/`, icon: 'tv' },
+    { key: 'games', label: 'Spill', href: `${base}spill/`, icon: 'game' },
   ] as const
-  return places.filter((place) => place.key === "front" || shown[place.key]).map((place) => ({ ...place, current: place.key === current }))
+  return places.filter((place) => place.key === 'front' || shown[place.key]).map((place) => ({ ...place, current: place.key === current }))
 }

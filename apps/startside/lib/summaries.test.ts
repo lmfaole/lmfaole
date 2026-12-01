@@ -37,12 +37,30 @@ test("every search is the user's, open where it can be, and public", () => {
 
 test("only public items are candidates, each once, the newest first", () => {
   const data = {
-    involved: { nodes: [node("Me/A", 1, "2026-11-20T10:00:00Z"), node("me/secret", 2, "2026-11-21T10:00:00Z", { repository: { nameWithOwner: "me/secret", isPrivate: true, visibility: "PRIVATE" } }), null] },
-    reviews: { nodes: [node("me/a", 1, "2026-11-20T10:00:00Z"), node("me/b", 3, "2026-11-22T10:00:00Z", { __typename: "Issue" }), node("me/c", 4, "2026-11-23T10:00:00Z", { repository: { nameWithOwner: "me/c", visibility: "INTERNAL", isPrivate: false } })] },
+    involved: {
+      nodes: [
+        node("Me/A", 1, "2026-11-20T10:00:00Z"),
+        node("me/secret", 2, "2026-11-21T10:00:00Z", { repository: { nameWithOwner: "me/secret", isPrivate: true, visibility: "PRIVATE" } }),
+        null,
+      ],
+    },
+    reviews: {
+      nodes: [
+        node("me/a", 1, "2026-11-20T10:00:00Z"),
+        node("me/b", 3, "2026-11-22T10:00:00Z", { __typename: "Issue" }),
+        node("me/c", 4, "2026-11-23T10:00:00Z", { repository: { nameWithOwner: "me/c", visibility: "INTERNAL", isPrivate: false } }),
+      ],
+    },
     discussions: { nodes: [node("me/d", 5, "2026-11-19T10:00:00Z", { __typename: "Discussion", repository: { nameWithOwner: "me/d" } })] },
   }
   const found = summaryCandidates(data)
-  assert.deepEqual(found.map((c) => [c.ref, c.kind]), [["me/b#3", "issue"], ["me/a#1", "pull request"]])
+  assert.deepEqual(
+    found.map((c) => [c.ref, c.kind]),
+    [
+      ["me/b#3", "issue"],
+      ["me/a#1", "pull request"],
+    ],
+  )
   assert.deepEqual(found[1]?.input, { title: "Tittel 1", body: "Beskrivelse", comments: ["a: hei"] })
   assert.equal(summaryRef("LmFaole/X", 7), "lmfaole/x#7")
 })
@@ -71,11 +89,21 @@ test("a run makes at most MAX_NEW, newest first, keeps what has not changed, and
 test("a changed text is made again, one gone is dropped, and a failing model keeps the old one", async () => {
   const store = memory()
   const run = async () => ({ response: "En kort oppsummering av saken." })
-  await refreshSummaries(store, async () => ({ involved: { nodes: [node("me/a", 1, "2026-11-20T10:00:00Z"), node("me/a", 2, "2026-11-20T09:00:00Z")] } }), run, 0)
+  await refreshSummaries(
+    store,
+    async () => ({ involved: { nodes: [node("me/a", 1, "2026-11-20T10:00:00Z"), node("me/a", 2, "2026-11-20T09:00:00Z")] } }),
+    run,
+    0,
+  )
   const failing = async () => {
     throw new Error("nei")
   }
-  const changed = await refreshSummaries(store, async () => ({ involved: { nodes: [node("me/a", 1, "2026-11-21T10:00:00Z", { body: "Ny tekst" })] } }), failing, 0)
+  const changed = await refreshSummaries(
+    store,
+    async () => ({ involved: { nodes: [node("me/a", 1, "2026-11-21T10:00:00Z", { body: "Ny tekst" })] } }),
+    failing,
+    0,
+  )
   assert.deepEqual([changed.made, changed.failed, changed.kept, changed.written], [0, 1, 1, true])
   assert.deepEqual(Object.keys(readSummaries(store.data[SUMMARIES_KEY] ?? null).items), ["me/a#1"])
   assert.deepEqual(readSummaries("not json"), { version: 1, items: {} })

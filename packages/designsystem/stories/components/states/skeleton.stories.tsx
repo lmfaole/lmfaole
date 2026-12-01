@@ -6,7 +6,10 @@ const meta = {
   title: "Components/States/Skeleton",
   component: Skeleton,
   tags: ["autodocs"],
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a part waits for its data for longer than a second: a skeleton at the part's final height.
 
@@ -32,7 +35,10 @@ A hidden label says what is loading («Henter pull requests»).
 
 ### Related
 
-\`EmptyState\`, \`ErrorMessage\`` } }, },
+\`EmptyState\`, \`ErrorMessage\``,
+      },
+    },
+  },
 } satisfies Meta<typeof Skeleton>
 export default meta
 type Story = StoryObj<typeof meta>

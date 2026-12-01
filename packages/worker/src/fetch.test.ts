@@ -27,11 +27,19 @@ test("a User-Agent is added where the request has none, never over its own", asy
   const get = workerFetch({ fetch, userAgent: "test (+https://lmfaole.party)" })
   await get("https://example.com/a")
   await get("https://example.com/b", { headers: { "User-Agent": "own" } })
-  assert.deepEqual(calls.map((c) => c.headers.get("user-agent")), ["test (+https://lmfaole.party)", "own"])
+  assert.deepEqual(
+    calls.map((c) => c.headers.get("user-agent")),
+    ["test (+https://lmfaole.party)", "own"],
+  )
 })
 
 test("a GET is tried again on 5xx, 429 and network errors, up to retries, and the last answer is given", async () => {
-  const { fetch, calls } = recorder([new Response("", { status: 503 }), new Error("reset"), new Response("", { status: 429, headers: { "retry-after": "1" } }), new Response("ok")])
+  const { fetch, calls } = recorder([
+    new Response("", { status: 503 }),
+    new Error("reset"),
+    new Response("", { status: 429, headers: { "retry-after": "1" } }),
+    new Response("ok"),
+  ])
   const waits: number[] = []
   const response = await workerFetch({ fetch, retries: 3, backoff: 100, sleep: async (ms) => void waits.push(ms) })("https://example.com/a")
   assert.equal(response.status, 200)

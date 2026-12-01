@@ -7,7 +7,10 @@ const meta = {
   component: UserChip,
   tags: ["autodocs"],
   args: { user: "octocat", href: "/start/brukernavn" },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 an app shows the data of a username the reader gave: say whose, in the frame of every page, with the way to change it.
 
@@ -34,7 +37,10 @@ no name has been given (show the \`UsernameForm\`), or as a sign-in status: ther
 
 ### Related
 
-\`UsernameForm\`` } } },
+\`UsernameForm\``,
+      },
+    },
+  },
 } satisfies Meta<typeof UserChip>
 export default meta
 type Story = StoryObj<typeof meta>

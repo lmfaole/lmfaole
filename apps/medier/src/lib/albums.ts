@@ -4,9 +4,9 @@
  * kept; where it could not, the titles that say they are something else are left out. Each album is shown once, with the plays of all its editions.
  */
 
-import type { ArtistAlbum } from "./lastfm.ts"
-import { coverArtUrl, type StudioAlbum } from "./musicbrainz.ts"
-import { plain } from "./spotify.ts"
+import type { ArtistAlbum } from './lastfm.ts'
+import { coverArtUrl, type StudioAlbum } from './musicbrainz.ts'
+import { plain } from './spotify.ts'
 
 /** What an edition is called, in brackets or after a dash at the end of a title: «(Deluxe Edition)», «[2011 Remaster]», « - Expanded». */
 const EDITION = /\b(deluxe|remaster(ed)?|expanded|edition|anniversary|bonus|version|reissue|special|collector'?s|super|explicit|clean|mono|stereo)\b/i
@@ -28,7 +28,12 @@ export function albumKey(title: string): string {
   for (;;) {
     const bracket = /\s*[([]([^()[\]]*)[)\]]\s*$/.exec(rest)
     const dash = /\s+[-–]\s+([^-–]*)$/.exec(rest)
-    const end = bracket !== null && EDITION.test(bracket[1] ?? "") ? bracket : dash !== null && (EDITION.test(dash[1] ?? "") || /^(single|ep)$/i.test((dash[1] ?? "").trim())) ? dash : null
+    const end =
+      bracket !== null && EDITION.test(bracket[1] ?? '')
+        ? bracket
+        : dash !== null && (EDITION.test(dash[1] ?? '') || /^(single|ep)$/i.test((dash[1] ?? '').trim()))
+          ? dash
+          : null
     if (end === null || end.index === 0) break
     rest = rest.slice(0, end.index)
   }
@@ -51,13 +56,17 @@ export function realAlbums(lastfm: readonly ArtistAlbum[], studio: readonly Stud
   const editions = new Map<string, ArtistAlbum[]>()
   for (const album of lastfm) {
     const key = albumKey(album.title)
-    if (key === "" || isSingleOrEp(album.title) || (allowed === null ? !looksLikeAlbum(album.title) : !allowed.has(key))) continue
+    if (key === '' || isSingleOrEp(album.title) || (allowed === null ? !looksLikeAlbum(album.title) : !allowed.has(key))) continue
     editions.set(key, [...(editions.get(key) ?? []), album])
   }
   return [...editions.values()]
     .map((all) => {
       const first = all.reduce((best, album) => (album.plays > best.plays ? album : best))
-      return { ...first, plays: all.reduce((sum, album) => sum + album.plays, 0), image: first.image ?? all.find((album) => album.image !== null)?.image ?? null }
+      return {
+        ...first,
+        plays: all.reduce((sum, album) => sum + album.plays, 0),
+        image: first.image ?? all.find((album) => album.image !== null)?.image ?? null,
+      }
     })
     .sort((a, b) => b.plays - a.plays)
     .slice(0, limit)
@@ -87,5 +96,5 @@ export function albumShelf(lastfm: readonly ArtistAlbum[], studio: readonly Stud
       const found = ranked.get(albumKey(album.title))
       return { title: album.title, released: album.released, plays: found?.plays ?? null, image: found?.image ?? coverArtUrl(album.id) }
     })
-    .sort((a, b) => (a.released ?? "9999").localeCompare(b.released ?? "9999"))
+    .sort((a, b) => (a.released ?? '9999').localeCompare(b.released ?? '9999'))
 }

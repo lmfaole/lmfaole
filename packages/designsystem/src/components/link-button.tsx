@@ -8,7 +8,17 @@ import { ActionLink } from "./internal/action"
  * and is the LAST action on a page, never the first (see «Links» in the README). A link that only continues in the same place is a
  * `TextLink`, not a button. Its target reaches 0.25rem above and below the button (0.375rem on a touch screen).
  */
-export function LinkButton({ href, external = false, icon, children }: { /** Where it goes. */ href: string; /** A link out to another site. */ external?: boolean; /** A symbol before the words, where it says the action faster. */ icon?: IconName; /** What the action does, in a verb or two («Åpne på GitHub»). */ children: string }) {
+export function LinkButton({
+  href,
+  external = false,
+  icon,
+  children,
+}: {
+  /** Where it goes. */ href: string
+  /** A link out to another site. */ external?: boolean
+  /** A symbol before the words, where it says the action faster. */ icon?: IconName
+  /** What the action does, in a verb or two («Åpne på GitHub»). */ children: string
+}) {
   return (
     <ActionLink href={href} external={external} icon={icon} look="outline">
       {children}

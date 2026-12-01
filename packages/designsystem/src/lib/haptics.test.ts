@@ -1,7 +1,18 @@
 import { strict as assert } from "node:assert"
 import { test } from "node:test"
 
-import { BRAND_SIGNATURES, HAPTICS_KEY, HAPTIC_PATTERNS, createHaptics, haptic, hapticPattern, hapticsSupported, readHapticsPreference, writeHapticsPreference, type HapticsEnvironment } from "./haptics.ts"
+import {
+  BRAND_SIGNATURES,
+  HAPTICS_KEY,
+  HAPTIC_PATTERNS,
+  createHaptics,
+  haptic,
+  hapticPattern,
+  hapticsSupported,
+  readHapticsPreference,
+  writeHapticsPreference,
+  type HapticsEnvironment,
+} from "./haptics.ts"
 
 /** A player over a mocked device: what it was asked to play, and a clock and settings the test moves. */
 function device(overrides: Partial<HapticsEnvironment> = {}) {
@@ -34,7 +45,12 @@ test("a kind plays its pattern, and the signature is the brand's", () => {
   state.now += 1000
   state.brand = "rose"
   play("signature")
-  assert.deepEqual(played, [[...HAPTIC_PATTERNS.success], [...(BRAND_SIGNATURES.amber ?? [])], [...(BRAND_SIGNATURES.teal ?? [])], [...HAPTIC_PATTERNS.success]])
+  assert.deepEqual(played, [
+    [...HAPTIC_PATTERNS.success],
+    [...(BRAND_SIGNATURES.amber ?? [])],
+    [...(BRAND_SIGNATURES.teal ?? [])],
+    [...HAPTIC_PATTERNS.success],
+  ])
 })
 
 test("every pattern is short: under 200 ms from start to end", () => {
@@ -93,7 +109,11 @@ test("a device that refuses or throws is not remembered", () => {
 
 test("the preference is kept in storage, and missing or refusing storage breaks nothing", () => {
   const map = new Map<string, string>()
-  const storage = { getItem: (key: string) => map.get(key) ?? null, setItem: (key: string, value: string) => void map.set(key, value), removeItem: (key: string) => void map.delete(key) }
+  const storage = {
+    getItem: (key: string) => map.get(key) ?? null,
+    setItem: (key: string, value: string) => void map.set(key, value),
+    removeItem: (key: string) => void map.delete(key),
+  }
   assert.equal(readHapticsPreference(storage), null)
   writeHapticsPreference(storage, "off")
   assert.equal(map.get(HAPTICS_KEY), "off")
@@ -122,7 +142,10 @@ test("in a browser: `haptic` reads the mocked navigator, `<html>` and storage", 
   const store = new Map<string, string>()
   const saved = Object.getOwnPropertyDescriptor(globalThis, "navigator")
   const globals: Record<string, unknown> = globalThis
-  Object.defineProperty(globalThis, "navigator", { configurable: true, value: { vibrate: (pattern: number[]) => played.push(pattern) > 0, userActivation: { hasBeenActive: true } } })
+  Object.defineProperty(globalThis, "navigator", {
+    configurable: true,
+    value: { vibrate: (pattern: number[]) => played.push(pattern) > 0, userActivation: { hasBeenActive: true } },
+  })
   globals["window"] = { localStorage: { getItem: (key: string) => store.get(key) ?? null }, matchMedia: () => ({ matches: false }) }
   globals["document"] = { documentElement: { getAttribute: (name: string) => attributes[name] ?? null } }
   try {

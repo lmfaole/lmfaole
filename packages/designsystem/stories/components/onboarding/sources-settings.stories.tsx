@@ -11,10 +11,19 @@ const meta = {
       { name: "GitHub", brand: "github", href: "https://github.com", description: "Offentlige pull requests, saker og diskusjoner for brukeren du har valgt." },
       { name: "Entur", brand: "entur", href: "https://entur.no", description: "Stasjoner og avganger." },
       { name: "Yr", brand: "yr", href: "https://www.yr.no", description: "Værdata fra Meteorologisk institutt." },
-      { name: "OpenStreetMap", brand: "openstreetmap", href: "https://www.openstreetmap.org/copyright", description: "Navnet på stedet du er.", credit: "© OpenStreetMap-bidragsytere." },
+      {
+        name: "OpenStreetMap",
+        brand: "openstreetmap",
+        href: "https://www.openstreetmap.org/copyright",
+        description: "Navnet på stedet du er.",
+        credit: "© OpenStreetMap-bidragsytere.",
+      },
     ],
   },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 the app shows data from others: «Kilder», last on the settings overview, says once where the data comes from rather than on every page that uses it. Each source with its mark (\`brand\`), its name linking to it, what the app gets from it (\`description\`), and the credit its terms ask for (\`credit\`).
 
@@ -40,7 +49,10 @@ for a credit a source's terms ask to be shown beside its data (a map's attributi
 
 ### Related
 
-\`SubPages\`, \`IntroSettings\`, \`BrandIcon\`` } } },
+\`SubPages\`, \`IntroSettings\`, \`BrandIcon\``,
+      },
+    },
+  },
 } satisfies Meta<typeof SourcesSettings>
 export default meta
 type Story = StoryObj<typeof meta>

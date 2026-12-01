@@ -35,9 +35,22 @@ export function HapticsSetting() {
 
   return (
     <div className="relative grid gap-1">
-      <label htmlFor={id} className="has-focus-visible:ring-ring flex cursor-pointer items-center justify-between gap-3 rounded-lg after:absolute after:-inset-y-2 after:inset-x-0 after:content-[''] has-focus-visible:ring-2 has-disabled:cursor-default">
+      <label
+        htmlFor={id}
+        className="has-focus-visible:ring-ring flex cursor-pointer items-center justify-between gap-3 rounded-lg after:absolute after:-inset-y-2 after:inset-x-0 after:content-[''] has-focus-visible:ring-2 has-disabled:cursor-default"
+      >
         <span className="font-medium">Vibrasjon</span>
-        <input {...SWITCH} id={id} type="checkbox" role="switch" checked={supported && on} disabled={!supported} onChange={change} aria-describedby={`${id}-description`} className="accent-primary size-5 shrink-0" />
+        <input
+          {...SWITCH}
+          id={id}
+          type="checkbox"
+          role="switch"
+          checked={supported && on}
+          disabled={!supported}
+          onChange={change}
+          aria-describedby={`${id}-description`}
+          className="accent-primary size-5 shrink-0"
+        />
       </label>
       <Text role="quiet" id={`${id}-description`}>
         {supported ? "Korte vibrasjoner når du velger noe, er ferdig eller noe går galt." : "Nettleseren din lar ikke nettsider vibrere."}

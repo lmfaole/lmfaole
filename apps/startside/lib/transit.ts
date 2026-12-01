@@ -135,7 +135,8 @@ export interface LineChoice {
 /** The lines that leave from a stop, each once, in the order of their numbers (`2` before `10`, then letters). */
 export function linesOf(departures: readonly Departure[]): LineChoice[] {
   const seen = new Map<string, LineChoice>()
-  for (const departure of departures) if (departure.line !== "" && !seen.has(departure.line)) seen.set(departure.line, { line: departure.line, mode: departure.mode })
+  for (const departure of departures)
+    if (departure.line !== "" && !seen.has(departure.line)) seen.set(departure.line, { line: departure.line, mode: departure.mode })
   return [...seen.values()].toSorted((a, b) => a.line.localeCompare(b.line, "nb", { numeric: true }))
 }
 

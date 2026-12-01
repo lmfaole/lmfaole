@@ -1,5 +1,8 @@
 /** How a place in a ranking moved since the list before it. Never colour alone: `changeWords` says it. */
-export type RankChange = { /** It moved up or down the list. */ kind: "up" | "down"; /** How many places it moved. */ by: number } | { /** It stands where it stood. */ kind: "same" } | { /** It was not on the list before. */ kind: "new" }
+export type RankChange =
+  | { /** It moved up or down the list. */ kind: "up" | "down"; /** How many places it moved. */ by: number }
+  | { /** It stands where it stood. */ kind: "same" }
+  | { /** It was not on the list before. */ kind: "new" }
 
 /** What a change says in words («Opp 3», «Ned 1», «Uendret», «Ny»); a move of nothing is «Uendret», however it was asked for. */
 export function changeWords(change: RankChange): string {

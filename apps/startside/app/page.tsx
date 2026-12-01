@@ -68,15 +68,38 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   })
 
   return (
-    <Shell current="front" position={position} title={plan.greeting ?? "Startside"} lead={<>{dateLine.format(instant)} · <Freshness at={instant.toISOString()} now={instant.toISOString()} staleAfterSeconds={STALE_AFTER} /></>} actions={<PositionControl current={position} />}>
+    <Shell
+      current="front"
+      position={position}
+      title={plan.greeting ?? "Startside"}
+      lead={
+        <>
+          {dateLine.format(instant)} · <Freshness at={instant.toISOString()} now={instant.toISOString()} staleAfterSeconds={STALE_AFTER} />
+        </>
+      }
+      actions={<PositionControl current={position} />}
+    >
       <>
         <WarningsSection warnings={warnings} instant={instant} compact />
         {plan.sections.map((id) => {
-          if (id === "alerts" && ci && replies && dependabot) return <AlertsSection key={id} data={{ ci, replies, dependabot }} mode="digest" instant={instant} counts={countsOf(summary, "alerts")} />
+          if (id === "alerts" && ci && replies && dependabot)
+            return <AlertsSection key={id} data={{ ci, replies, dependabot }} mode="digest" instant={instant} counts={countsOf(summary, "alerts")} />
           if (id === "pulls" && pulls) return <PullsSection key={id} data={pulls} mode="digest" instant={instant} counts={countsOf(summary, "pulls")} />
           if (id === "issues" && issues) return <IssuesSection key={id} data={issues} mode="digest" instant={instant} counts={countsOf(summary, "issues")} />
-          if (id === "discussions" && discussions) return <DiscussionsSection key={id} data={discussions} mode="digest" counts={countsOf(summary, "discussions")} />
-          if (id === "weather" && forecast) return <WeatherDigest key={id} data={forecast} kp={kp} window={plan.weatherWindow} day={day} instant={instant} extras={forecast.ok ? conditionRows({ nowcast, timeseries: forecast.value.timeseries, air, prices, instant, window: plan.weatherWindow }) : []} />
+          if (id === "discussions" && discussions)
+            return <DiscussionsSection key={id} data={discussions} mode="digest" counts={countsOf(summary, "discussions")} />
+          if (id === "weather" && forecast)
+            return (
+              <WeatherDigest
+                key={id}
+                data={forecast}
+                kp={kp}
+                window={plan.weatherWindow}
+                day={day}
+                instant={instant}
+                extras={forecast.ok ? conditionRows({ nowcast, timeseries: forecast.value.timeseries, air, prices, instant, window: plan.weatherWindow }) : []}
+              />
+            )
           return null
         })}
       </>

@@ -3,16 +3,16 @@
  * tracks, how long it is and about how long they have listened to it. Pure, so a test pins it; `sources.ts` asks Last.fm for what it is read from.
  */
 
-import { albumKey } from "./albums.ts"
-import type { Play, TopTrack } from "./lastfm.ts"
-import type { Month } from "./months.ts"
-import { dateAt } from "./weeks.ts"
-import { plain } from "./spotify.ts"
+import { albumKey } from './albums.ts'
+import type { Play, TopTrack } from './lastfm.ts'
+import type { Month } from './months.ts'
+import { dateAt } from './weeks.ts'
+import { plain } from './spotify.ts'
 
 type Json = Record<string, unknown>
-const object = (value: unknown): Json => (typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Json) : {})
+const object = (value: unknown): Json => (typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Json) : {})
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : [])
-const text = (value: unknown): string => (typeof value === "string" ? value : "")
+const text = (value: unknown): string => (typeof value === 'string' ? value : '')
 
 /** The user's albums in a stretch of time (unix seconds, `to` not included), the most played first: the same for every album's page, so it is asked once. */
 export const albumChartUrl = (base: string, from: number, to: number): string => `${base}&method=user.getweeklyalbumchart&from=${from}&to=${to}`
@@ -25,12 +25,12 @@ export interface ChartAlbum {
 }
 
 export function parseAlbumChart(answer: unknown): ChartAlbum[] {
-  return list(object(object(answer)["weeklyalbumchart"])["album"]).flatMap((value) => {
+  return list(object(object(answer)['weeklyalbumchart'])['album']).flatMap((value) => {
     const album = object(value)
-    const title = text(album["name"]).trim()
-    const artist = text(object(album["artist"])["#text"]).trim()
-    const plays = Number(text(album["playcount"]))
-    return title === "" || artist === "" || !Number.isFinite(plays) ? [] : [{ title, artist, plays }]
+    const title = text(album['name']).trim()
+    const artist = text(object(album['artist'])['#text']).trim()
+    const plays = Number(text(album['playcount']))
+    return title === '' || artist === '' || !Number.isFinite(plays) ? [] : [{ title, artist, plays }]
   })
 }
 
@@ -45,10 +45,12 @@ export const albumPlaysIn = (chart: readonly ChartAlbum[], artist: string, title
 export function trackPlays(top: readonly TopTrack[], artist: string, titles: readonly string[]): Map<string, number> {
   const by = new Map<string, number>()
   for (const track of top) if (plain(track.artist) === plain(artist)) by.set(albumKey(track.title), (by.get(albumKey(track.title)) ?? 0) + track.plays)
-  return new Map(titles.flatMap((title) => {
-    const plays = by.get(albumKey(title))
-    return plays === undefined ? [] : [[title, plays] as const]
-  }))
+  return new Map(
+    titles.flatMap((title) => {
+      const plays = by.get(albumKey(title))
+      return plays === undefined ? [] : [[title, plays] as const]
+    }),
+  )
 }
 
 /** How long the album is, in seconds: the sum of its tracks, only where every track's length is known. */
@@ -64,19 +66,26 @@ const FEWEST_PLAYS = 3
  * About how long the user has listened to an album, in seconds: its plays (`album.getinfo`'s count of theirs) times the length of a play of it, which is the average of its tracks weighted by how
  * much they played each where their plays of the tracks are known (`trackPlays`), else the plain average. `null` where it would be a guess: too few plays, or the lengths of half the tracks unknown.
  */
-export function listenedSeconds(tracks: readonly { title: string; seconds: number | null }[], plays: number | null, perTrack: ReadonlyMap<string, number>): number | null {
+export function listenedSeconds(
+  tracks: readonly { title: string; seconds: number | null }[],
+  plays: number | null,
+  perTrack: ReadonlyMap<string, number>,
+): number | null {
   const timed = tracks.filter((track): track is { title: string; seconds: number } => track.seconds !== null)
   if (plays === null || plays < FEWEST_PLAYS || timed.length === 0 || timed.length * 2 < tracks.length) return null
   const weighed = timed.filter((track) => (perTrack.get(track.title) ?? 0) > 0)
   const weight = weighed.reduce((sum, track) => sum + (perTrack.get(track.title) ?? 0), 0)
-  const average = weight > 0 ? weighed.reduce((sum, track) => sum + track.seconds * (perTrack.get(track.title) ?? 0), 0) / weight : timed.reduce((sum, track) => sum + track.seconds, 0) / timed.length
+  const average =
+    weight > 0
+      ? weighed.reduce((sum, track) => sum + track.seconds * (perTrack.get(track.title) ?? 0), 0) / weight
+      : timed.reduce((sum, track) => sum + track.seconds, 0) / timed.length
   return plays * average
 }
 
 /** A length as «47 min» or «1 t 12 min». */
 export function durationText(seconds: number): string {
   const minutes = Math.round(seconds / 60)
-  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} t${minutes % 60 === 0 ? "" : ` ${minutes % 60} min`}`
+  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} t${minutes % 60 === 0 ? '' : ` ${minutes % 60} min`}`
 }
 
 /** About how long, rounded as a person would say it: «omtrent 40 min», «omtrent 6 t», «omtrent 120 t». */
@@ -84,7 +93,7 @@ export function aboutText(seconds: number): string {
   const minutes = seconds / 60
   if (minutes < 55) return `omtrent ${Math.max(5, Math.round(minutes / 5) * 5)} min`
   const hours = minutes / 60
-  return `omtrent ${(hours < 10 ? Math.round(hours * 2) / 2 : Math.round(hours)).toLocaleString("nb-NO")} t`
+  return `omtrent ${(hours < 10 ? Math.round(hours * 2) / 2 : Math.round(hours)).toLocaleString('nb-NO')} t`
 }
 
 /** The user's albums of all time, the most played first, their first thousand: one answer every album's page shares (`user.gettopalbums`). */
@@ -92,12 +101,12 @@ export const allTimeAlbumsUrl = (base: string): string => `${base}&method=user.g
 
 /** The user's albums of all time (`user.gettopalbums`), as a chart: title, artist and their plays of it. */
 export function parseTopAlbumsOfUser(answer: unknown): ChartAlbum[] {
-  return list(object(object(answer)["topalbums"])["album"]).flatMap((value) => {
+  return list(object(object(answer)['topalbums'])['album']).flatMap((value) => {
     const album = object(value)
-    const title = text(album["name"]).trim()
-    const artist = text(object(album["artist"])["name"]).trim()
-    const plays = Number(text(album["playcount"]))
-    return title === "" || artist === "" || !Number.isFinite(plays) ? [] : [{ title, artist, plays }]
+    const title = text(album['name']).trim()
+    const artist = text(object(album['artist'])['name']).trim()
+    const plays = Number(text(album['playcount']))
+    return title === '' || artist === '' || !Number.isFinite(plays) ? [] : [{ title, artist, plays }]
   })
 }
 
@@ -109,30 +118,43 @@ export interface DiscographyAlbum {
 }
 
 /** The artist's studio albums in the order they came out, each with the user's plays of it. */
-export const discographyPlays = (studio: readonly { title: string; released: string | null }[], top: readonly ChartAlbum[], artist: string): DiscographyAlbum[] =>
-  studio.map((album) => ({ title: album.title, released: album.released, plays: albumPlaysIn(top, artist, album.title) }))
+export const discographyPlays = (
+  studio: readonly { title: string; released: string | null }[],
+  top: readonly ChartAlbum[],
+  artist: string,
+): DiscographyAlbum[] => studio.map((album) => ({ title: album.title, released: album.released, plays: albumPlaysIn(top, artist, album.title) }))
 
 /** The fewest albums a chart of a discography is drawn for: with fewer, the numbers say it better. */
 export const FEWEST_ALBUMS = 3
 
-const ORDINAL = ["", "nest", "tredje", "fjerde", "femte", "sjette", "sjuende", "åttende", "niende", "tiende"] as const
-const playsText = (n: number): string => `${n.toLocaleString("nb-NO")} ${n === 1 ? "avspilling" : "avspillinger"}`
+const ORDINAL = ['', 'nest', 'tredje', 'fjerde', 'femte', 'sjette', 'sjuende', 'åttende', 'niende', 'tiende'] as const
+const playsText = (n: number): string => `${n.toLocaleString('nb-NO')} ${n === 1 ? 'avspilling' : 'avspillinger'}`
 
 /**
  * What the chart of the user's plays of each of the artist's albums says: its title (where this album is among them: «Junior er det mest spilte albumet av Röyksopp»), its subtitle (what is counted,
  * in what order, over what time) and its summary. `null` with fewer than `FEWEST_ALBUMS` albums, this one not among them, or none played.
  */
-export function discographyChartText(albums: readonly DiscographyAlbum[], title: string, artist: string): { title: string; description: string; summary: string; highlight: string } | null {
+export function discographyChartText(
+  albums: readonly DiscographyAlbum[],
+  title: string,
+  artist: string,
+): { title: string; description: string; summary: string; highlight: string } | null {
   const here = albums.find((album) => albumKey(album.title) === albumKey(title))
   if (albums.length < FEWEST_ALBUMS || here === undefined || albums.every((album) => album.plays === 0)) return null
   const top = albums.reduce((best, album) => (album.plays > best.plays ? album : best))
   const rank = 1 + albums.filter((album) => album.plays > here.plays).length
   const word = ORDINAL[rank - 1]
   const heading =
-    here.plays === 0 ? `${here.title} er ikke spilt, men ${top.title} er spilt mest` : rank === 1 ? `${here.title} er det mest spilte albumet av ${artist}` : word === undefined ? `${top.title} er det mest spilte albumet av ${artist}` : `${here.title} er det ${word} mest spilte albumet av ${artist}`
+    here.plays === 0
+      ? `${here.title} er ikke spilt, men ${top.title} er spilt mest`
+      : rank === 1
+        ? `${here.title} er det mest spilte albumet av ${artist}`
+        : word === undefined
+          ? `${top.title} er det mest spilte albumet av ${artist}`
+          : `${here.title} er det ${word} mest spilte albumet av ${artist}`
   const first = albums[0]
   const last = albums.at(-1)
-  const span = first?.released != null && last?.released != null ? `, ${first.released.slice(0, 4)}–${last.released.slice(0, 4)}` : ""
+  const span = first?.released != null && last?.released != null ? `, ${first.released.slice(0, 4)}–${last.released.slice(0, 4)}` : ''
   return {
     title: heading,
     description: `Avspillinger av hvert av de ${albums.length} studioalbumene${span}, eldste først, siden historikken på Last.fm begynte. Alle utgaver av et album telles sammen.`,
@@ -145,20 +167,26 @@ export function discographyChartText(albums: readonly DiscographyAlbum[], title:
 export function albumFigures(plays: number | null, listened: number | null, artistPlays: number | null): { value: string; label: string }[] {
   const share = plays === null || artistPlays === null || artistPlays <= 0 || plays > artistPlays ? null : plays / artistPlays
   return [
-    plays === null ? null : { value: plays.toLocaleString("nb-NO"), label: plays === 1 ? "avspilling" : "avspillinger" },
-    listened === null ? null : { value: aboutText(listened).replace(/^omtrent /, ""), label: "lyttetid, omtrent" },
-    share === null ? null : { value: `${Math.round(share * 100).toLocaleString("nb-NO")} %`, label: "av avspillingene av artisten" },
+    plays === null ? null : { value: plays.toLocaleString('nb-NO'), label: plays === 1 ? 'avspilling' : 'avspillinger' },
+    listened === null ? null : { value: aboutText(listened).replace(/^omtrent /, ''), label: 'lyttetid, omtrent' },
+    share === null ? null : { value: `${Math.round(share * 100).toLocaleString('nb-NO')} %`, label: 'av avspillingene av artisten' },
   ].filter((one) => one !== null)
 }
 
-const two = (n: number): string => String(n).padStart(2, "0")
+const two = (n: number): string => String(n).padStart(2, '0')
 const DAY_MS = 86_400_000
 
 /**
  * The user's plays of an album each day of the months read (oldest first, whole months): a row for every day from the first of the oldest to the end of the newest or `today` (`YYYY-MM-DD`, Oslo),
  * whichever is first, 0 where they did not play it. A play counts on its date in Oslo, whatever edition of the album it was.
  */
-export function albumDayCounts(months: readonly Month[], plays: readonly Play[], artist: string, title: string, today: string): { date: string; value: number }[] {
+export function albumDayCounts(
+  months: readonly Month[],
+  plays: readonly Play[],
+  artist: string,
+  title: string,
+  today: string,
+): { date: string; value: number }[] {
   const first = months[0]
   const newest = months.at(-1)
   if (first === undefined || newest === undefined) return []
@@ -179,7 +207,8 @@ export function albumDayCounts(months: readonly Month[], plays: readonly Play[],
   return days
 }
 
-const dayText = (date: string): string => new Intl.DateTimeFormat("nb-NO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`))
+const dayText = (date: string): string =>
+  new Intl.DateTimeFormat('nb-NO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))
 
 /** What the calendar of the days the user played an album says: its title (how many days), and its subtitle (what is counted, from which day to which). `null` with no days read. */
 export function albumDaysText(days: readonly { date: string; value: number }[], title: string): { title: string; description: string } | null {
@@ -189,7 +218,8 @@ export function albumDaysText(days: readonly { date: string; value: number }[], 
   const played = days.filter((day) => day.value > 0).length
   const total = days.reduce((sum, day) => sum + day.value, 0)
   return {
-    title: played === 0 ? `${title} er ikke spilt i det siste` : `${title} er spilt ${played.toLocaleString("nb-NO")} ${played === 1 ? "dag" : "dager"} i det siste`,
+    title:
+      played === 0 ? `${title} er ikke spilt i det siste` : `${title} er spilt ${played.toLocaleString('nb-NO')} ${played === 1 ? 'dag' : 'dager'} i det siste`,
     description: `Avspillinger av albumet hver dag fra ${dayText(first.date)} til ${dayText(last.date)}: ${playsText(total)} i alt.`,
   }
 }

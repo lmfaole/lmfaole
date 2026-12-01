@@ -17,7 +17,10 @@ const counted = (value: number | null | undefined): value is number => typeof va
 
 /** The episode's number for the eye and for the ear, or `null` when the feed gives neither a season nor a number. */
 export function episodeNumberWords({ season, number }: EpisodeNumber): { short: string; spoken: string } | null {
-  const parts = [counted(season) ? { short: `S${season}`, spoken: `Sesong ${season}` } : null, counted(number) ? { short: `E${number}`, spoken: counted(season) ? `episode ${number}` : `Episode ${number}` } : null].filter((part) => part !== null)
+  const parts = [
+    counted(season) ? { short: `S${season}`, spoken: `Sesong ${season}` } : null,
+    counted(number) ? { short: `E${number}`, spoken: counted(season) ? `episode ${number}` : `Episode ${number}` } : null,
+  ].filter((part) => part !== null)
   if (parts.length === 0) return null
   return { short: parts.map((part) => part.short).join(" "), spoken: parts.map((part) => part.spoken).join(", ") }
 }

@@ -11,18 +11,18 @@ export interface Service {
 }
 
 export const asService = (value: unknown): Service | null =>
-  typeof value === "object" && value !== null && typeof (value as { fetch?: unknown }).fetch === "function" ? (value as Service) : null
+  typeof value === 'object' && value !== null && typeof (value as { fetch?: unknown }).fetch === 'function' ? (value as Service) : null
 
 /** The relay's address through its binding: a binding is given the whole request, and only the path (`/<host>/<path>`) is read, so the host is a name of no one's. */
-const BOUND_RELAY = "https://medier-upstream.internal"
+const BOUND_RELAY = 'https://medier-upstream.internal'
 
 export type Route =
   /** The relay, through its binding. */
-  | { via: "upstream"; url: string; key: string }
+  | { via: 'upstream'; url: string; key: string }
   /** The relay, at its public address. */
-  | { via: "relay"; url: string; key: string }
+  | { via: 'relay'; url: string; key: string }
   /** The source itself. */
-  | { via: "direct"; url: string }
+  | { via: 'direct'; url: string }
 
 export interface Ways {
   /** Whether the Worker has the `UPSTREAM` binding. */
@@ -33,12 +33,12 @@ export interface Ways {
   key: string | undefined
 }
 
-const through = (base: string, target: URL): string => `${base.replace(/\/$/, "")}/${target.host}${target.pathname}${target.search}`
+const through = (base: string, target: URL): string => `${base.replace(/\/$/, '')}/${target.host}${target.pathname}${target.search}`
 
 export function routeOf(url: string, ways: Ways): Route {
   const target = new URL(url)
-  const key = ways.key === undefined || ways.key === "" ? undefined : ways.key
-  if (key !== undefined && ways.upstream) return { via: "upstream", url: through(BOUND_RELAY, target), key }
-  if (key !== undefined && ways.relay !== undefined && ways.relay !== "") return { via: "relay", url: through(ways.relay, target), key }
-  return { via: "direct", url }
+  const key = ways.key === undefined || ways.key === '' ? undefined : ways.key
+  if (key !== undefined && ways.upstream) return { via: 'upstream', url: through(BOUND_RELAY, target), key }
+  if (key !== undefined && ways.relay !== undefined && ways.relay !== '') return { via: 'relay', url: through(ways.relay, target), key }
+  return { via: 'direct', url }
 }

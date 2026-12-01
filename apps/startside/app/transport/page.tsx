@@ -30,7 +30,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   const [stops, bikes] = await Promise.all([position === null ? null : settle(getStops(position, RADIUS)), getBikes(position)])
 
   return (
-    <Shell current="transport" position={position} width="wide" title="Transport" lead={<>Nærmeste stasjoner og avganger fra der du er · <Freshness at={instant.toISOString()} now={instant.toISOString()} staleAfterSeconds={STALE_AFTER} /></>} actions={position === null ? undefined : <PositionControl current={position} />}>
+    <Shell
+      current="transport"
+      position={position}
+      width="wide"
+      title="Transport"
+      lead={
+        <>
+          Nærmeste stasjoner og avganger fra der du er · <Freshness at={instant.toISOString()} now={instant.toISOString()} staleAfterSeconds={STALE_AFTER} />
+        </>
+      }
+      actions={position === null ? undefined : <PositionControl current={position} />}
+    >
       <>
         <PositionPermission
           current={position}

@@ -8,7 +8,10 @@ const meta = {
   component: Pager,
   tags: ["autodocs"],
   args: { previous: { href: "#tokens", label: "Tokens" }, next: { href: "#typography", label: "Typography" } },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a page is one of a sequence that is read in order (the guides of a section): the page before and the page after, each named, at the page's foot.
 
@@ -33,7 +36,10 @@ The pages' titles, as they are in the menu.
 
 ### Related
 
-\`SideNav\`, \`PageContents\`, \`Breadcrumbs\`` } } },
+\`SideNav\`, \`PageContents\`, \`Breadcrumbs\``,
+      },
+    },
+  },
 } satisfies Meta<typeof Pager>
 export default meta
 type Story = StoryObj<typeof meta>

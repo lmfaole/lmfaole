@@ -20,7 +20,9 @@ const option = (name, fallback) => {
 const hue = option("hue")
 const glyph = option("glyph")
 if (hue === undefined || glyph === undefined) {
-  console.error(`Usage: designsystem-app-icons --hue <${HUES.join("|")}|none> --glyph <${Object.keys(GLYPHS).join("|")}> [--out public/icons] [--apple path] [--favicon path] [--svg path] [--svg-only]`)
+  console.error(
+    `Usage: designsystem-app-icons --hue <${HUES.join("|")}|none> --glyph <${Object.keys(GLYPHS).join("|")}> [--out public/icons] [--apple path] [--favicon path] [--svg path] [--svg-only]`,
+  )
   process.exit(1)
 }
 
@@ -54,7 +56,9 @@ if (!process.argv.includes("--svg-only")) {
   for (const [path, size, purpose] of icons) {
     mkdirSync(dirname(resolve(path)), { recursive: true })
     await page.setViewportSize({ width: size, height: size })
-    await page.setContent(`<style>html,body{margin:0;background:transparent}svg{display:block;width:${size}px;height:${size}px}</style>${appIconSvg({ hue, glyph, purpose })}`)
+    await page.setContent(
+      `<style>html,body{margin:0;background:transparent}svg{display:block;width:${size}px;height:${size}px}</style>${appIconSvg({ hue, glyph, purpose })}`,
+    )
     await page.locator("svg").screenshot({ path: resolve(path), omitBackground: true })
     console.log(path)
   }

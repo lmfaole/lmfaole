@@ -10,9 +10,7 @@ async function Summary({ repo, number }: { repo: string; number: number }) {
   return (
     <PageSection id="summary" title="Oppsummering" icon="idea">
       <Text role="quiet">{summary.text}</Text>
-      <Text role="note">
-        Skrevet av KI ut fra teksten, så den kan ha feil. Den lages jevnlig, så den kan ligge litt etter siste endring.
-      </Text>
+      <Text role="note">Skrevet av KI ut fra teksten, så den kan ha feil. Den lages jevnlig, så den kan ligge litt etter siste endring.</Text>
     </PageSection>
   )
 }

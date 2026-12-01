@@ -16,7 +16,11 @@ export type Crumb = Omit<LinkTo, "icon">
  * whole trail. It is plain links, so it works without a script. The way back is 2.75rem tall and reaches past its words (a thumb's target
  * without a larger look), and each crumb of the trail is the 2.5rem height of the trail.
  */
-export function Breadcrumbs({ items }: { /** The trail from the top, the group first and the page the reader is on last; fewer than two, and nothing is drawn. */ items: readonly Crumb[] }) {
+export function Breadcrumbs({
+  items,
+}: {
+  /** The trail from the top, the group first and the page the reader is on last; fewer than two, and nothing is drawn. */ items: readonly Crumb[]
+}) {
   if (items.length < 2) return null
   const parent = items[items.length - 2]
   return (
@@ -32,13 +36,20 @@ export function Breadcrumbs({ items }: { /** The trail from the top, the group f
           const current = index === items.length - 1
           return (
             <li key={item.href} className="inline-flex min-w-0 items-center gap-1">
-              {index === 0 ? null : <span className="shrink-0"><Icon name="chevron-right" size="sm" /></span>}
+              {index === 0 ? null : (
+                <span className="shrink-0">
+                  <Icon name="chevron-right" size="sm" />
+                </span>
+              )}
               {current ? (
                 <span aria-current="page" className="text-foreground min-w-0 truncate font-medium">
                   {item.label}
                 </span>
               ) : (
-                <a href={item.href} className={`hover:text-foreground inline-flex min-h-10 min-w-0 items-center underline underline-offset-4 ${index === 0 ? "" : "max-w-[16ch]"}`}>
+                <a
+                  href={item.href}
+                  className={`hover:text-foreground inline-flex min-h-10 min-w-0 items-center underline underline-offset-4 ${index === 0 ? "" : "max-w-[16ch]"}`}
+                >
                   <span className="min-w-0 truncate">{item.label}</span>
                 </a>
               )}

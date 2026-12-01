@@ -272,7 +272,8 @@ async function api(ctx: Ctx, path: string): Promise<{ status: number; result: an
   ctx.token ??= (JSON.parse(capture({ bin: "wrangler", args: ["auth", "token", "--json"] })) as { token: string }).token
   const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}${path}`, { headers: { authorization: `Bearer ${ctx.token}` } })
   const json = (await response.json().catch(() => ({}))) as { result?: unknown; result_info?: unknown; errors?: { code: number; message: string }[] }
-  if (!response.ok && response.status !== 404) throw new Error(`${path}: ${response.status} ${(json.errors ?? []).map((e) => `${e.code} ${e.message}`).join("; ")}`)
+  if (!response.ok && response.status !== 404)
+    throw new Error(`${path}: ${response.status} ${(json.errors ?? []).map((e) => `${e.code} ${e.message}`).join("; ")}`)
   return { status: response.status, result: json.result, info: json.result_info }
 }
 
@@ -343,7 +344,9 @@ export const STEPS: Step[] = [
     async run(ctx) {
       const q = quota(await usedToday(ctx))
       console.log(`${utcDay()} (UTC): ${n(q.used)} of ${n(DAILY_LIMIT)} rows written, ${n(q.remaining)} left`)
-      console.log(`  import may write ${n(q.importRoom)} more today (--max-day ${n(MAX_DAY)}); backfill would get --max ${n(q.backfillMax)} (margin ${n(MARGIN)})`)
+      console.log(
+        `  import may write ${n(q.importRoom)} more today (--max-day ${n(MAX_DAY)}); backfill would get --max ${n(q.backfillMax)} (margin ${n(MARGIN)})`,
+      )
     },
   },
   {
@@ -353,7 +356,13 @@ export const STEPS: Step[] = [
       const have = d1List()
       const missing = SHARED_DBS.filter((db) => !have.has(db))
       if (missing.length === 0 && !ctx.force) return done(SHARED_DBS.map((db) => `${db} ${have.get(db)}`).join(", "))
-      if (!(await act(ctx, missing.map((db) => ({ bin: "wrangler", args: ["d1", "create", db] }))))) return
+      if (
+        !(await act(
+          ctx,
+          missing.map((db) => ({ bin: "wrangler", args: ["d1", "create", db] })),
+        ))
+      )
+        return
       const now = d1List()
       for (const db of SHARED_DBS) console.log(`  ${db}: ${now.get(db) ?? "still missing!"}`)
     },
@@ -435,14 +444,16 @@ export const STEPS: Step[] = [
     title: "import the dump into D1 (resumable, stops at --max-day)",
     async run(ctx) {
       const before = ctx.estimate ?? estimateNow()
-      if (before.all === 0) return done(`nothing left up to the worker's cursor${before.later ? ` (${n(before.later)} listens wait for it: run import again after backfill)` : ""}`)
+      if (before.all === 0)
+        return done(`nothing left up to the worker's cursor${before.later ? ` (${n(before.later)} listens wait for it: run import again after backfill)` : ""}`)
       const q = quota(await usedToday(ctx))
       console.log(`  ${n(before.all)} rows billed to write; ${n(q.importRoom)} of room today under --max-day ${n(MAX_DAY)}`)
       if (q.importRoom <= 0) {
         ctx.blocked.push(`import: no room under --max-day today (${n(q.used)} written)`)
         return console.log("  ✗ no room today: skipped")
       }
-      if (before.all > q.importRoom) console.log(`  more than today's room: it stops at --max-day, and the rest is for another day (about ${importDays(before.all, q.used)} days)`)
+      if (before.all > q.importRoom)
+        console.log(`  more than today's room: it stops at --max-day, and the rest is for another day (about ${importDays(before.all, q.used)} days)`)
       if (!(await approve(ctx, [importDump()]))) return
       const { out } = await run(importDump(), { yes: ctx.yes, tee: true })
       const today = reportedToday(out)
@@ -456,7 +467,11 @@ export const STEPS: Step[] = [
     title: `upload the raw Apple Music and Spotify exports to R2 ${BUCKET}`,
     async run(ctx) {
       const walk = (dir: string): string[] =>
-        existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith(".ndjson.gz") ? [join(dir, e.name)] : [])) : []
+        existsSync(dir)
+          ? readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+              e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith(".ndjson.gz") ? [join(dir, e.name)] : [],
+            )
+          : []
       let files = walk(join(R2_DIR, "raw"))
       if (files.length === 0) {
         console.log("  no exports yet; they are made from the dump (locally):")
@@ -465,7 +480,7 @@ export const STEPS: Step[] = [
       }
       const local = files.map((f) => ({ key: relative(R2_DIR, f).split("\\").join("/"), size: statSync(f).size, file: f }))
       const remote: Obj[] = []
-      for (let cursor: string | undefined, more = true; more; ) {
+      for (let cursor: string | undefined, more = true; more;) {
         const r = await api(ctx, `/r2/buckets/${BUCKET}/objects?prefix=raw/&per_page=1000${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`)
         if (r.status === 404) throw new Error(`no R2 bucket ${BUCKET}`)
         remote.push(...(r.result as Obj[]).map((o) => ({ key: o.key, size: o.size })))
@@ -479,7 +494,10 @@ export const STEPS: Step[] = [
         ctx,
         local
           .filter((o) => ctx.force || todo.has(o.key))
-          .map((o) => ({ bin: "wrangler", args: ["r2", "object", "put", `${BUCKET}/${o.key}`, "--file", rel(o.file), "--content-type", "application/x-ndjson", "--remote"] })),
+          .map((o) => ({
+            bin: "wrangler",
+            args: ["r2", "object", "put", `${BUCKET}/${o.key}`, "--file", rel(o.file), "--content-type", "application/x-ndjson", "--remote"],
+          })),
       )
     },
   },
@@ -529,7 +547,8 @@ export const STEPS: Step[] = [
           if (!v) throw new Error(`no HARDCOVER_TOKEN in ${BOOKS_ENV}`)
           return v
         },
-        GITHUB_TOKEN: async () => process.env.GITHUB_TOKEN || (await hiddenInput("  GITHUB_TOKEN (fine-grained, public repositories read-only; not shown, empty skips): ")),
+        GITHUB_TOKEN: async () =>
+          process.env.GITHUB_TOKEN || (await hiddenInput("  GITHUB_TOKEN (fine-grained, public repositories read-only; not shown, empty skips): ")),
       }
       if (missing.includes("HARDCOVER_TOKEN")) await values.HARDCOVER_TOKEN!() // fails early if the file lacks it
       console.log(`  HARDCOVER_TOKEN from ${BOOKS_ENV}; GITHUB_TOKEN from ${process.env.GITHUB_TOKEN ? "$GITHUB_TOKEN" : "a hidden prompt"}`)
@@ -572,11 +591,19 @@ export const STEPS: Step[] = [
     name: "backfill",
     title: "fill music.listens from ListenBrainz up to now, with what is left of today's quota",
     async run(ctx) {
-      const out = JSON.parse(capture({ bin: "wrangler", args: ["d1", "execute", "music", "--remote", "-y", "--json", "--command", "SELECT value FROM state WHERE key = 'cursor'"], cwd: ACTIVITY })) as {
+      const out = JSON.parse(
+        capture({
+          bin: "wrangler",
+          args: ["d1", "execute", "music", "--remote", "-y", "--json", "--command", "SELECT value FROM state WHERE key = 'cursor'"],
+          cwd: ACTIVITY,
+        }),
+      ) as {
         results?: { value: string }[]
       }[]
       const cursor = Number(out[0]?.results?.[0]?.value ?? 0)
-      const response = await fetch(`https://api.listenbrainz.org/1/user/lmfaole/listens?min_ts=${cursor}&count=1`, { headers: { "User-Agent": "listens (lmfaole.party)" } })
+      const response = await fetch(`https://api.listenbrainz.org/1/user/lmfaole/listens?min_ts=${cursor}&count=1`, {
+        headers: { "User-Agent": "listens (lmfaole.party)" },
+      })
       if (!response.ok) throw new Error(`ListenBrainz ${response.status}`)
       const newer = ((await response.json()) as { payload: { listens: unknown[] } }).payload.listens.length
       console.log(`  the worker's cursor: ${new Date(cursor * 1000).toISOString()}`)
@@ -607,7 +634,9 @@ export const STEPS: Step[] = [
       const ids = d1List()
       const git = (...args: string[]): string => execFileSync("git", args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
       const branch = git("rev-parse", "--abbrev-ref", "HEAD").trim()
-      const branches = git("for-each-ref", "--format=%(refname:short)", "refs/heads").split("\n").filter((b) => b && b !== branch)
+      const branches = git("for-each-ref", "--format=%(refname:short)", "refs/heads")
+        .split("\n")
+        .filter((b) => b && b !== branch)
       for (const b of branches) {
         let hits: string
         try {
@@ -633,7 +662,10 @@ export const STEPS: Step[] = [
         for (const name of names) if (ids.has(name)) console.log(`    sed -i '' 's/${name}-not-created-yet/${ids.get(name)}/' ${files.join(" ")}`)
         console.log(`    git commit -am "D1-id-er" && git switch ${branch} && git merge ${b} && git push   # CI deploys apps/startside on a push to main`)
       }
-      if (ctx.estimate?.later) console.log(`\n${n(ctx.estimate.later)} dump listens wait for the worker's cursor: after backfill has moved it, run \`npm run rollout -- --only import-dry,import\` (another day if today is full).`)
+      if (ctx.estimate?.later)
+        console.log(
+          `\n${n(ctx.estimate.later)} dump listens wait for the worker's cursor: after backfill has moved it, run \`npm run rollout -- --only import-dry,import\` (another day if today is full).`,
+        )
       for (const note of ctx.notes) console.log(`\nnote: ${note}`)
       if (ctx.blocked.length) {
         console.log("\nNot done today (run again after 00:00 UTC, `npm run rollout` skips what is done):")

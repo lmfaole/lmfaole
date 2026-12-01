@@ -7,8 +7,17 @@ const url = (path: string) => new URL(`https://lmfaole.party${path}`)
 const none = new Headers()
 
 test("only a GET of a page under /start is kept; never Next's data requests, built files or other sites' paths", () => {
-  for (const path of ["/start", "/start/github", "/start/vaer/2026-11-20?pos=59.9,10.7", "/start/pull-requests/lmfaole/lmfaole/12"]) assert.equal(cacheableRequest("GET", url(path), none), true, path)
-  for (const path of ["/", "/startx", "/start/_next/static/chunks/a.js", "/start/sw.js", "/start/manifest.webmanifest", "/start/icon.png", "/start/transport?_rsc=abc"]) {
+  for (const path of ["/start", "/start/github", "/start/vaer/2026-11-20?pos=59.9,10.7", "/start/pull-requests/lmfaole/lmfaole/12"])
+    assert.equal(cacheableRequest("GET", url(path), none), true, path)
+  for (const path of [
+    "/",
+    "/startx",
+    "/start/_next/static/chunks/a.js",
+    "/start/sw.js",
+    "/start/manifest.webmanifest",
+    "/start/icon.png",
+    "/start/transport?_rsc=abc",
+  ]) {
     assert.equal(cacheableRequest("GET", url(path), none), false, path)
   }
   assert.equal(cacheableRequest("POST", url("/start"), none), false)
@@ -33,7 +42,8 @@ test("the departure boards are kept a quarter of a minute, the rest a minute", (
 })
 
 test("only a whole HTML page that went well and sets no cookie is kept, whatever Next says of it", () => {
-  const html = (more: Record<string, string> = {}) => new Headers({ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, no-cache, no-store, max-age=0, must-revalidate", ...more })
+  const html = (more: Record<string, string> = {}) =>
+    new Headers({ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, no-cache, no-store, max-age=0, must-revalidate", ...more })
   assert.equal(cacheableResponse(200, html()), true)
   assert.equal(cacheableResponse(404, html()), false)
   assert.equal(cacheableResponse(500, html()), false)

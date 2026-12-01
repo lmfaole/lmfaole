@@ -3,10 +3,7 @@
   "artists": [
     {
       "name": "a-ha",
-      "tags": [
-        "Pop",
-        "norwegian"
-      ],
+      "tags": ["Pop", "norwegian"],
       "weight": 10,
       "since": 1500,
       "bio": "a-ha er en norsk pop-/rockgruppe dannet i 1982 med Magne Furuholmen, Paul Waaktaar-Savoy og Morten Harket (sang).",
@@ -119,12 +116,8 @@
                 "date": "1986-06-02",
                 "country": "GB",
                 "disambiguation": "",
-                "labels": [
-                  "Warner Bros. Records"
-                ],
-                "formats": [
-                  "7\" Vinyl"
-                ]
+                "labels": ["Warner Bros. Records"],
+                "formats": ["7\" Vinyl"]
               },
               {
                 "title": "Hunting High and Low",
@@ -132,12 +125,8 @@
                 "date": "1986-06-02",
                 "country": "US",
                 "disambiguation": "",
-                "labels": [
-                  "Warner Bros. Records"
-                ],
-                "formats": [
-                  "12\" Vinyl"
-                ]
+                "labels": ["Warner Bros. Records"],
+                "formats": ["12\" Vinyl"]
               }
             ],
             "firstRelease": 0,
@@ -153,9 +142,7 @@
                 "level": "recording",
                 "track": 0,
                 "type": "producer",
-                "attributes": [
-                  "additional"
-                ],
+                "attributes": ["additional"],
                 "name": "Alan Tarney"
               },
               {
@@ -263,10 +250,7 @@
                 "country": "XW",
                 "disambiguation": "Deluxe Edition",
                 "labels": [],
-                "formats": [
-                  "Digital Media",
-                  "Digital Media"
-                ]
+                "formats": ["Digital Media", "Digital Media"]
               },
               {
                 "title": "Scoundrel Days",
@@ -274,13 +258,8 @@
                 "date": "1986",
                 "country": "DE",
                 "disambiguation": "",
-                "labels": [
-                  "Bertelsmann Club",
-                  "Warner Bros. Records"
-                ],
-                "formats": [
-                  "12\" Vinyl"
-                ]
+                "labels": ["Bertelsmann Club", "Warner Bros. Records"],
+                "formats": ["12\" Vinyl"]
               },
               {
                 "title": "Scoundrel Days",
@@ -288,13 +267,8 @@
                 "date": "1986",
                 "country": "HU",
                 "disambiguation": "",
-                "labels": [
-                  "Gong",
-                  "wea"
-                ],
-                "formats": [
-                  "12\" Vinyl"
-                ]
+                "labels": ["Gong", "wea"],
+                "formats": ["12\" Vinyl"]
               },
               {
                 "title": "Scoundrel Days",
@@ -302,13 +276,8 @@
                 "date": "2010-08-06",
                 "country": "XE",
                 "disambiguation": "deluxe edition",
-                "labels": [
-                  "Rhino"
-                ],
-                "formats": [
-                  "CD",
-                  "CD"
-                ]
+                "labels": ["Rhino"],
+                "formats": ["CD", "CD"]
               },
               {
                 "title": "Scoundrel Days",
@@ -316,12 +285,8 @@
                 "date": "1986",
                 "country": "GB",
                 "disambiguation": "",
-                "labels": [
-                  "Warner Bros. Records"
-                ],
-                "formats": [
-                  "12\" Vinyl"
-                ]
+                "labels": ["Warner Bros. Records"],
+                "formats": ["12\" Vinyl"]
               },
               {
                 "title": "Scoundrel Days",
@@ -329,12 +294,8 @@
                 "date": "1986",
                 "country": "XE",
                 "disambiguation": "",
-                "labels": [
-                  "Warner Bros. Records"
-                ],
-                "formats": [
-                  "12\" Vinyl"
-                ]
+                "labels": ["Warner Bros. Records"],
+                "formats": ["12\" Vinyl"]
               },
               {
                 "title": "Scoundrel Days",
@@ -342,12 +303,8 @@
                 "date": "1986-11-27",
                 "country": "DE",
                 "disambiguation": "",
-                "labels": [
-                  "Warner Bros. Records"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Warner Bros. Records"],
+                "formats": ["CD"]
               },
               {
                 "title": "Scoundrel Days",
@@ -355,14 +312,8 @@
                 "date": "2010-07-07",
                 "country": "XE",
                 "disambiguation": "deluxe edition, remastered",
-                "labels": [
-                  "Rhino",
-                  "Warner Bros. Records"
-                ],
-                "formats": [
-                  "CD",
-                  "CD"
-                ]
+                "labels": ["Rhino", "Warner Bros. Records"],
+                "formats": ["CD", "CD"]
               },
               {
                 "title": "Scoundrel Days",
@@ -370,13 +321,8 @@
                 "date": "2010-07-06",
                 "country": "GB",
                 "disambiguation": "deluxe edition",
-                "labels": [
-                  "Rhino"
-                ],
-                "formats": [
-                  "Digital Media",
-                  "Digital Media"
-                ]
+                "labels": ["Rhino"],
+                "formats": ["Digital Media", "Digital Media"]
               },
               {
                 "title": "Scoundrel Days",
@@ -384,13 +330,8 @@
                 "date": "2010-06-28",
                 "country": "NO",
                 "disambiguation": "Deluxe Edition)",
-                "labels": [
-                  "Rhino",
-                  "Warner Bros. Records"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Rhino", "Warner Bros. Records"],
+                "formats": ["Digital Media"]
               },
               {
                 "title": "Scoundrel Days",
@@ -398,12 +339,8 @@
                 "date": "2013-12-03",
                 "country": "US",
                 "disambiguation": "",
-                "labels": [
-                  "Warner Bros. Records"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Warner Bros. Records"],
+                "formats": ["Digital Media"]
               },
               {
                 "title": "Scoundrel Days",
@@ -411,12 +348,8 @@
                 "date": "1986",
                 "country": "US",
                 "disambiguation": "",
-                "labels": [
-                  "Warner Bros. Records"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Warner Bros. Records"],
+                "formats": ["CD"]
               },
               {
                 "title": "Scoundrel Days",
@@ -424,12 +357,8 @@
                 "date": "1986-12-21",
                 "country": "JP",
                 "disambiguation": "",
-                "labels": [
-                  "Warner Bros. Records"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Warner Bros. Records"],
+                "formats": ["CD"]
               },
               {
                 "title": "Scoundrel Days",
@@ -437,12 +366,8 @@
                 "date": "1986-11-28",
                 "country": "JP",
                 "disambiguation": "",
-                "labels": [
-                  "Warner Bros. Records"
-                ],
-                "formats": [
-                  "12\" Vinyl"
-                ]
+                "labels": ["Warner Bros. Records"],
+                "formats": ["12\" Vinyl"]
               },
               {
                 "title": "Scoundrel Days",
@@ -450,12 +375,8 @@
                 "date": "1986",
                 "country": "US",
                 "disambiguation": "",
-                "labels": [
-                  "Warner Bros. Records"
-                ],
-                "formats": [
-                  "12\" Vinyl"
-                ]
+                "labels": ["Warner Bros. Records"],
+                "formats": ["12\" Vinyl"]
               },
               {
                 "title": "Scoundrel Days",
@@ -463,12 +384,8 @@
                 "date": "1986",
                 "country": "VE",
                 "disambiguation": "",
-                "labels": [
-                  "Warner Bros. Records"
-                ],
-                "formats": [
-                  "12\" Vinyl"
-                ]
+                "labels": ["Warner Bros. Records"],
+                "formats": ["12\" Vinyl"]
               },
               {
                 "title": "Scoundrel Days",
@@ -476,12 +393,8 @@
                 "date": "",
                 "country": "XE",
                 "disambiguation": "",
-                "labels": [
-                  "Warner Bros. Records"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Warner Bros. Records"],
+                "formats": ["CD"]
               },
               {
                 "title": "Scoundrel Days",
@@ -489,14 +402,8 @@
                 "date": "2010-07-21",
                 "country": "JP",
                 "disambiguation": "deluxe edition",
-                "labels": [
-                  "Rhino",
-                  "Warner Bros. Records"
-                ],
-                "formats": [
-                  "CD",
-                  "CD"
-                ]
+                "labels": ["Rhino", "Warner Bros. Records"],
+                "formats": ["CD", "CD"]
               }
             ],
             "firstRelease": 6,
@@ -519,9 +426,7 @@
                 "level": "recording",
                 "track": 0,
                 "type": "instrument",
-                "attributes": [
-                  "strings"
-                ],
+                "attributes": ["strings"],
                 "name": "Graham Preskett"
               },
               {
@@ -577,9 +482,7 @@
                 "level": "recording",
                 "track": 1,
                 "type": "instrument",
-                "attributes": [
-                  "drums (drum set)"
-                ],
+                "attributes": ["drums (drum set)"],
                 "name": "Mike Sturgis"
               },
               {
@@ -628,18 +531,14 @@
                 "level": "recording",
                 "track": 2,
                 "type": "instrument",
-                "attributes": [
-                  "bass guitar"
-                ],
+                "attributes": ["bass guitar"],
                 "name": "Leif K. Johansen"
               },
               {
                 "level": "recording",
                 "track": 2,
                 "type": "instrument",
-                "attributes": [
-                  "drums (drum set)"
-                ],
+                "attributes": ["drums (drum set)"],
                 "name": "Mike Sturgis"
               },
               {
@@ -786,9 +685,7 @@
                 "level": "recording",
                 "track": 5,
                 "type": "instrument",
-                "attributes": [
-                  "drums (drum set)"
-                ],
+                "attributes": ["drums (drum set)"],
                 "name": "Øystein Jevanord"
               },
               {
@@ -998,9 +895,7 @@
                 "level": "recording",
                 "track": 9,
                 "type": "instrument",
-                "attributes": [
-                  "drums (drum set)"
-                ],
+                "attributes": ["drums (drum set)"],
                 "name": "Mike Sturgis"
               },
               {
@@ -1052,10 +947,7 @@
     },
     {
       "name": "Röyksopp",
-      "tags": [
-        "Dance",
-        "norwegian"
-      ],
+      "tags": ["Dance", "norwegian"],
       "weight": 8,
       "since": 1200,
       "bio": "Röyksopp er en norsk musikkgruppe som spiller elektronisk musikk. Röyksopp består av duoen Svein Berge og Torbjørn Brundtland som begge kommer fra Tromsø, og gruppen ble offisielt dannet i 1998. Året etter debuterte de med singelen «So Easy». Röyksopp har vunnet Spellemann seks ganger, Alarmprisen fire ganger og ble innlemmet i Rockheim Hall of Fame i 2024. I tillegg har de vunnet og blitt nominert til flere internasjonale priser.",
@@ -1177,9 +1069,7 @@
                 "country": null,
                 "disambiguation": "",
                 "labels": [],
-                "formats": [
-                  null
-                ]
+                "formats": [null]
               },
               {
                 "title": "Melody A.M.",
@@ -1187,14 +1077,8 @@
                 "date": "2003-06-18",
                 "country": "JP",
                 "disambiguation": "special edition",
-                "labels": [
-                  "Labels",
-                  "Wall of Sound"
-                ],
-                "formats": [
-                  "CD",
-                  "CD"
-                ]
+                "labels": ["Labels", "Wall of Sound"],
+                "formats": ["CD", "CD"]
               },
               {
                 "title": "Melody A.M.",
@@ -1203,10 +1087,7 @@
                 "country": "US",
                 "disambiguation": "",
                 "labels": [],
-                "formats": [
-                  "CD",
-                  "CD"
-                ]
+                "formats": ["CD", "CD"]
               },
               {
                 "title": "Melody A.M.",
@@ -1214,13 +1095,8 @@
                 "date": "2002",
                 "country": "US",
                 "disambiguation": "",
-                "labels": [
-                  "Astralwerks"
-                ],
-                "formats": [
-                  "12\" Vinyl",
-                  "12\" Vinyl"
-                ]
+                "labels": ["Astralwerks"],
+                "formats": ["12\" Vinyl", "12\" Vinyl"]
               },
               {
                 "title": "Melody A.M.",
@@ -1228,12 +1104,8 @@
                 "date": "2002",
                 "country": "CA",
                 "disambiguation": "",
-                "labels": [
-                  "Virgin Music Canada"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Virgin Music Canada"],
+                "formats": ["CD"]
               },
               {
                 "title": "Melody A.M.",
@@ -1242,10 +1114,7 @@
                 "country": "FR",
                 "disambiguation": "",
                 "labels": [],
-                "formats": [
-                  "CD",
-                  "CD"
-                ]
+                "formats": ["CD", "CD"]
               },
               {
                 "title": "Melody A.M.",
@@ -1253,13 +1122,8 @@
                 "date": "2001",
                 "country": "XE",
                 "disambiguation": "",
-                "labels": [
-                  "Wall of Sound"
-                ],
-                "formats": [
-                  "12\" Vinyl",
-                  "12\" Vinyl"
-                ]
+                "labels": ["Wall of Sound"],
+                "formats": ["12\" Vinyl", "12\" Vinyl"]
               },
               {
                 "title": "Melody A.M.",
@@ -1267,15 +1131,8 @@
                 "date": "2002-10-15",
                 "country": "US",
                 "disambiguation": "",
-                "labels": [
-                  "Astralwerks",
-                  "Labels",
-                  "Wall of Sound"
-                ],
-                "formats": [
-                  "CD",
-                  "CD"
-                ]
+                "labels": ["Astralwerks", "Labels", "Wall of Sound"],
+                "formats": ["CD", "CD"]
               },
               {
                 "title": "Melody A.M.",
@@ -1283,13 +1140,8 @@
                 "date": "2002",
                 "country": "GB",
                 "disambiguation": "",
-                "labels": [
-                  "Wall of Sound"
-                ],
-                "formats": [
-                  "CD",
-                  "CD"
-                ]
+                "labels": ["Wall of Sound"],
+                "formats": ["CD", "CD"]
               },
               {
                 "title": "Melody A.M.",
@@ -1297,13 +1149,8 @@
                 "date": "2003",
                 "country": "FR",
                 "disambiguation": "",
-                "labels": [
-                  "Labels"
-                ],
-                "formats": [
-                  "CD",
-                  "Enhanced CD"
-                ]
+                "labels": ["Labels"],
+                "formats": ["CD", "Enhanced CD"]
               },
               {
                 "title": "Melody A.M.",
@@ -1311,13 +1158,8 @@
                 "date": "2001-10-08",
                 "country": "XE",
                 "disambiguation": "",
-                "labels": [
-                  "Labels",
-                  "Wall of Sound"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Labels", "Wall of Sound"],
+                "formats": ["CD"]
               },
               {
                 "title": "Melody A.M.",
@@ -1325,12 +1167,8 @@
                 "date": "2002-04-23",
                 "country": "AU",
                 "disambiguation": "Australian manufactured release",
-                "labels": [
-                  "Wall of Sound"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Wall of Sound"],
+                "formats": ["CD"]
               },
               {
                 "title": "Melody A.M.",
@@ -1338,12 +1176,8 @@
                 "date": "2001-10-08",
                 "country": "GB",
                 "disambiguation": "",
-                "labels": [
-                  "Wall of Sound"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Wall of Sound"],
+                "formats": ["CD"]
               },
               {
                 "title": "Melody A.M.",
@@ -1351,12 +1185,8 @@
                 "date": "2017-04-14",
                 "country": null,
                 "disambiguation": "",
-                "labels": [
-                  "Parlophone France"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Parlophone France"],
+                "formats": ["Digital Media"]
               },
               {
                 "title": "Melody A.M.",
@@ -1364,13 +1194,8 @@
                 "date": "2002",
                 "country": "FR",
                 "disambiguation": "",
-                "labels": [
-                  "Labels"
-                ],
-                "formats": [
-                  "CD",
-                  "CD"
-                ]
+                "labels": ["Labels"],
+                "formats": ["CD", "CD"]
               },
               {
                 "title": "Melody A.M.",
@@ -1378,12 +1203,8 @@
                 "date": "2001",
                 "country": "US",
                 "disambiguation": "",
-                "labels": [
-                  "Astralwerks"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Astralwerks"],
+                "formats": ["CD"]
               }
             ],
             "firstRelease": 10,
@@ -1539,11 +1360,7 @@
                 "level": "recording",
                 "track": 4,
                 "type": "instrument",
-                "attributes": [
-                  "additional",
-                  "bass",
-                  "guest"
-                ],
+                "attributes": ["additional", "bass", "guest"],
                 "name": "Ole Vegard Skauge"
               },
               {
@@ -1557,10 +1374,7 @@
                 "level": "recording",
                 "track": 4,
                 "type": "vocal",
-                "attributes": [
-                  "guest",
-                  "lead vocals"
-                ],
+                "attributes": ["guest", "lead vocals"],
                 "name": "Erlend Øye"
               },
               {
@@ -1595,27 +1409,21 @@
                 "level": "recording",
                 "track": 5,
                 "type": "instrument",
-                "attributes": [
-                  "bass guitar"
-                ],
+                "attributes": ["bass guitar"],
                 "name": "Ole Vegard Skauge"
               },
               {
                 "level": "recording",
                 "track": 5,
                 "type": "misc",
-                "attributes": [
-                  "task"
-                ],
+                "attributes": ["task"],
                 "name": "Rune Lindbæk"
               },
               {
                 "level": "recording",
                 "track": 5,
                 "type": "producer",
-                "attributes": [
-                  "co"
-                ],
+                "attributes": ["co"],
                 "name": "Ole Mjøs"
               },
               {
@@ -1685,10 +1493,7 @@
                 "level": "recording",
                 "track": 7,
                 "type": "vocal",
-                "attributes": [
-                  "guest",
-                  "lead vocals"
-                ],
+                "attributes": ["guest", "lead vocals"],
                 "name": "Erlend Øye"
               },
               {
@@ -1758,9 +1563,7 @@
                 "level": "recording",
                 "track": 9,
                 "type": "misc",
-                "attributes": [
-                  "task"
-                ],
+                "attributes": ["task"],
                 "name": "Rune Lindbæk"
               },
               {
@@ -1857,12 +1660,8 @@
                 "date": "2009-03-18",
                 "country": "JP",
                 "disambiguation": "",
-                "labels": [
-                  "EMI Music Japan Inc."
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["EMI Music Japan Inc."],
+                "formats": ["CD"]
               },
               {
                 "title": "Junior",
@@ -1870,13 +1669,8 @@
                 "date": "2009-03-20",
                 "country": "DE",
                 "disambiguation": "",
-                "labels": [
-                  "EMI Music France",
-                  "Wall of Sound"
-                ],
-                "formats": [
-                  "Enhanced CD"
-                ]
+                "labels": ["EMI Music France", "Wall of Sound"],
+                "formats": ["Enhanced CD"]
               },
               {
                 "title": "Junior",
@@ -1884,12 +1678,8 @@
                 "date": "2009-03-20",
                 "country": "DE",
                 "disambiguation": "",
-                "labels": [
-                  "EMI Music France"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["EMI Music France"],
+                "formats": ["Digital Media"]
               },
               {
                 "title": "Junior",
@@ -1897,13 +1687,8 @@
                 "date": "2009-03-23",
                 "country": "GB",
                 "disambiguation": "",
-                "labels": [
-                  "Wall of Sound"
-                ],
-                "formats": [
-                  "12\" Vinyl",
-                  "12\" Vinyl"
-                ]
+                "labels": ["Wall of Sound"],
+                "formats": ["12\" Vinyl", "12\" Vinyl"]
               },
               {
                 "title": "Junior",
@@ -1911,12 +1696,8 @@
                 "date": "2009-03-22",
                 "country": "IE",
                 "disambiguation": "",
-                "labels": [
-                  "Wall of Sound"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Wall of Sound"],
+                "formats": ["Digital Media"]
               },
               {
                 "title": "Junior",
@@ -1924,12 +1705,8 @@
                 "date": "2009-03-23",
                 "country": "GB",
                 "disambiguation": "",
-                "labels": [
-                  "Wall of Sound"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Wall of Sound"],
+                "formats": ["CD"]
               },
               {
                 "title": "Junior",
@@ -1937,12 +1714,8 @@
                 "date": "2009-03-24",
                 "country": "US",
                 "disambiguation": "",
-                "labels": [
-                  "Astralwerks"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Astralwerks"],
+                "formats": ["CD"]
               },
               {
                 "title": "Junior",
@@ -1950,13 +1723,8 @@
                 "date": "2009",
                 "country": "AU",
                 "disambiguation": "",
-                "labels": [
-                  "EMI Music Australia",
-                  "Wall of Sound"
-                ],
-                "formats": [
-                  "Enhanced CD"
-                ]
+                "labels": ["EMI Music Australia", "Wall of Sound"],
+                "formats": ["Enhanced CD"]
               },
               {
                 "title": "Junior",
@@ -1964,12 +1732,8 @@
                 "date": "2009-03-23",
                 "country": "XE",
                 "disambiguation": "",
-                "labels": [
-                  "EMI Music France"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["EMI Music France"],
+                "formats": ["CD"]
               },
               {
                 "title": "Junior",
@@ -1977,12 +1741,8 @@
                 "date": "2009-03-18",
                 "country": "JP",
                 "disambiguation": "",
-                "labels": [
-                  "Parlophone"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Parlophone"],
+                "formats": ["CD"]
               },
               {
                 "title": "Junior",
@@ -1990,12 +1750,8 @@
                 "date": "2009-03-22",
                 "country": "GB",
                 "disambiguation": "",
-                "labels": [
-                  "Wall of Sound"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Wall of Sound"],
+                "formats": ["Digital Media"]
               },
               {
                 "title": "Junior",
@@ -2003,12 +1759,8 @@
                 "date": "2009-03-23",
                 "country": "XW",
                 "disambiguation": "",
-                "labels": [
-                  "Parlophone France"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Parlophone France"],
+                "formats": ["Digital Media"]
               }
             ],
             "firstRelease": 0,
@@ -2017,55 +1769,42 @@
                 "level": "recording",
                 "track": 1,
                 "type": "instrument",
-                "attributes": [
-                  "strings"
-                ],
+                "attributes": ["strings"],
                 "name": "Davide Rossi"
               },
               {
                 "level": "recording",
                 "track": 1,
                 "type": "instrument",
-                "attributes": [
-                  "strings"
-                ],
+                "attributes": ["strings"],
                 "name": "Röyksopp"
               },
               {
                 "level": "recording",
                 "track": 1,
                 "type": "instrument arranger",
-                "attributes": [
-                  "strings"
-                ],
+                "attributes": ["strings"],
                 "name": "Davide Rossi"
               },
               {
                 "level": "recording",
                 "track": 1,
                 "type": "instrument arranger",
-                "attributes": [
-                  "strings"
-                ],
+                "attributes": ["strings"],
                 "name": "Röyksopp"
               },
               {
                 "level": "recording",
                 "track": 1,
                 "type": "vocal",
-                "attributes": [
-                  "background vocals",
-                  "guest"
-                ],
+                "attributes": ["background vocals", "guest"],
                 "name": "Anneli Drecker"
               },
               {
                 "level": "recording",
                 "track": 1,
                 "type": "vocal",
-                "attributes": [
-                  "guest"
-                ],
+                "attributes": ["guest"],
                 "name": "Robyn"
               },
               {
@@ -2079,18 +1818,14 @@
                 "level": "recording",
                 "track": 2,
                 "type": "vocal",
-                "attributes": [
-                  "guest"
-                ],
+                "attributes": ["guest"],
                 "name": "Anneli Drecker"
               },
               {
                 "level": "recording",
                 "track": 3,
                 "type": "vocal",
-                "attributes": [
-                  "guest"
-                ],
+                "attributes": ["guest"],
                 "name": "Karin Dreijer"
               },
               {
@@ -2139,155 +1874,119 @@
                 "level": "recording",
                 "track": 4,
                 "type": "instrument",
-                "attributes": [
-                  "bass"
-                ],
+                "attributes": ["bass"],
                 "name": "Kato Ådland"
               },
               {
                 "level": "recording",
                 "track": 4,
                 "type": "instrument",
-                "attributes": [
-                  "strings"
-                ],
+                "attributes": ["strings"],
                 "name": "Davide Rossi"
               },
               {
                 "level": "recording",
                 "track": 4,
                 "type": "instrument arranger",
-                "attributes": [
-                  "strings"
-                ],
+                "attributes": ["strings"],
                 "name": "Davide Rossi"
               },
               {
                 "level": "recording",
                 "track": 4,
                 "type": "vocal",
-                "attributes": [
-                  "additional"
-                ],
+                "attributes": ["additional"],
                 "name": "Lindy‐Fay Hella"
               },
               {
                 "level": "recording",
                 "track": 5,
                 "type": "vocal",
-                "attributes": [
-                  "guest"
-                ],
+                "attributes": ["guest"],
                 "name": "Lykke Li"
               },
               {
                 "level": "recording",
                 "track": 6,
                 "type": "instrument",
-                "attributes": [
-                  "vocoder"
-                ],
+                "attributes": ["vocoder"],
                 "name": "Röyksopp"
               },
               {
                 "level": "recording",
                 "track": 6,
                 "type": "vocal",
-                "attributes": [
-                  "guest",
-                  "lead vocals"
-                ],
+                "attributes": ["guest", "lead vocals"],
                 "name": "Karin Dreijer"
               },
               {
                 "level": "recording",
                 "track": 7,
                 "type": "instrument",
-                "attributes": [
-                  "strings"
-                ],
+                "attributes": ["strings"],
                 "name": "Davide Rossi"
               },
               {
                 "level": "recording",
                 "track": 7,
                 "type": "instrument arranger",
-                "attributes": [
-                  "strings"
-                ],
+                "attributes": ["strings"],
                 "name": "Davide Rossi"
               },
               {
                 "level": "recording",
                 "track": 7,
                 "type": "vocal",
-                "attributes": [
-                  "guest"
-                ],
+                "attributes": ["guest"],
                 "name": "Anneli Drecker"
               },
               {
                 "level": "recording",
                 "track": 7,
                 "type": "vocal",
-                "attributes": [
-                  "background vocals"
-                ],
+                "attributes": ["background vocals"],
                 "name": "Röyksopp"
               },
               {
                 "level": "recording",
                 "track": 8,
                 "type": "instrument",
-                "attributes": [
-                  "strings"
-                ],
+                "attributes": ["strings"],
                 "name": "Davide Rossi"
               },
               {
                 "level": "recording",
                 "track": 8,
                 "type": "instrument arranger",
-                "attributes": [
-                  "strings"
-                ],
+                "attributes": ["strings"],
                 "name": "Davide Rossi"
               },
               {
                 "level": "recording",
                 "track": 9,
                 "type": "instrument",
-                "attributes": [
-                  "bass"
-                ],
+                "attributes": ["bass"],
                 "name": "Röyksopp"
               },
               {
                 "level": "recording",
                 "track": 9,
                 "type": "instrument",
-                "attributes": [
-                  "bass"
-                ],
+                "attributes": ["bass"],
                 "name": "Ole Vegard Skauge"
               },
               {
                 "level": "recording",
                 "track": 9,
                 "type": "vocal",
-                "attributes": [
-                  "guest"
-                ],
+                "attributes": ["guest"],
                 "name": "Anneli Drecker"
               },
               {
                 "level": "recording",
                 "track": 10,
                 "type": "vocal",
-                "attributes": [
-                  "background vocals",
-                  "guest"
-                ],
+                "attributes": ["background vocals", "guest"],
                 "name": "Anneli Drecker"
               },
               {
@@ -2322,11 +2021,7 @@
     },
     {
       "name": "Kings of Convenience",
-      "tags": [
-        "Alternative",
-        "Rock",
-        "norwegian"
-      ],
+      "tags": ["Alternative", "Rock", "norwegian"],
       "weight": 7,
       "since": 1000,
       "bio": "Kings of Convenience er en norsk indie og indie folk-duo bestående av Erlend Øye og Eirik Glambek Bøe fra Bergen.",
@@ -2439,9 +2134,7 @@
                 "country": null,
                 "disambiguation": "",
                 "labels": [],
-                "formats": [
-                  null
-                ]
+                "formats": [null]
               },
               {
                 "title": "Riot on an Empty Street",
@@ -2449,12 +2142,8 @@
                 "date": "2004-06-21",
                 "country": "GB",
                 "disambiguation": "",
-                "labels": [
-                  "Source UK"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Source UK"],
+                "formats": ["CD"]
               },
               {
                 "title": "Riot on an Empty Street",
@@ -2462,13 +2151,8 @@
                 "date": "2004-06-21",
                 "country": "XE",
                 "disambiguation": "",
-                "labels": [
-                  "Source UK",
-                  "Virgin"
-                ],
-                "formats": [
-                  "Copy Control CD"
-                ]
+                "labels": ["Source UK", "Virgin"],
+                "formats": ["Copy Control CD"]
               },
               {
                 "title": "Riot on an Empty Street",
@@ -2476,14 +2160,8 @@
                 "date": "2004",
                 "country": "XE",
                 "disambiguation": "",
-                "labels": [
-                  "EMI",
-                  "Source",
-                  "Virgin"
-                ],
-                "formats": [
-                  "Copy Control CD"
-                ]
+                "labels": ["EMI", "Source", "Virgin"],
+                "formats": ["Copy Control CD"]
               },
               {
                 "title": "Riot on an Empty Street",
@@ -2491,12 +2169,8 @@
                 "date": "2004-07-27",
                 "country": "US",
                 "disambiguation": "",
-                "labels": [
-                  "Astralwerks"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Astralwerks"],
+                "formats": ["CD"]
               },
               {
                 "title": "Riot on an Empty Street",
@@ -2504,12 +2178,8 @@
                 "date": "2004",
                 "country": "GB",
                 "disambiguation": "",
-                "labels": [
-                  "Source UK"
-                ],
-                "formats": [
-                  "12\" Vinyl"
-                ]
+                "labels": ["Source UK"],
+                "formats": ["12\" Vinyl"]
               },
               {
                 "title": "Riot on an Empty Street",
@@ -2517,12 +2187,8 @@
                 "date": "2004-06-30",
                 "country": "JP",
                 "disambiguation": "",
-                "labels": [
-                  "Virgin"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Virgin"],
+                "formats": ["CD"]
               },
               {
                 "title": "Riot on an Empty Street",
@@ -2530,12 +2196,8 @@
                 "date": "2004-06-21",
                 "country": "XW",
                 "disambiguation": "",
-                "labels": [
-                  "[PIAS] Recordings"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["[PIAS] Recordings"],
+                "formats": ["Digital Media"]
               }
             ],
             "firstRelease": 1,
@@ -2600,18 +2262,14 @@
                 "level": "recording",
                 "track": 0,
                 "type": "instrument",
-                "attributes": [
-                  "classical guitar"
-                ],
+                "attributes": ["classical guitar"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 0,
                 "type": "instrument",
-                "attributes": [
-                  "electric guitar"
-                ],
+                "attributes": ["electric guitar"],
                 "name": "Erlend Øye"
               },
               {
@@ -2646,18 +2304,14 @@
                 "level": "recording",
                 "track": 0,
                 "type": "vocal",
-                "attributes": [
-                  "other vocals"
-                ],
+                "attributes": ["other vocals"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 0,
                 "type": "vocal",
-                "attributes": [
-                  "other vocals"
-                ],
+                "attributes": ["other vocals"],
                 "name": "Erlend Øye"
               },
               {
@@ -2678,45 +2332,35 @@
                 "level": "recording",
                 "track": 1,
                 "type": "instrument",
-                "attributes": [
-                  "double bass"
-                ],
+                "attributes": ["double bass"],
                 "name": "Davide Bertolini"
               },
               {
                 "level": "recording",
                 "track": 1,
                 "type": "instrument",
-                "attributes": [
-                  "piano"
-                ],
+                "attributes": ["piano"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 1,
                 "type": "instrument",
-                "attributes": [
-                  "guitar"
-                ],
+                "attributes": ["guitar"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 1,
                 "type": "instrument",
-                "attributes": [
-                  "viola"
-                ],
+                "attributes": ["viola"],
                 "name": "Tobias Hett"
               },
               {
                 "level": "recording",
                 "track": 1,
                 "type": "instrument",
-                "attributes": [
-                  "cello"
-                ],
+                "attributes": ["cello"],
                 "name": "Siri Annapurna Hilmen"
               },
               {
@@ -2772,36 +2416,28 @@
                 "level": "recording",
                 "track": 2,
                 "type": "instrument",
-                "attributes": [
-                  "classical guitar"
-                ],
+                "attributes": ["classical guitar"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 2,
                 "type": "instrument",
-                "attributes": [
-                  "cello"
-                ],
+                "attributes": ["cello"],
                 "name": "Siri Annapurna Hilmen"
               },
               {
                 "level": "recording",
                 "track": 2,
                 "type": "instrument",
-                "attributes": [
-                  "steel-string acoustic guitar"
-                ],
+                "attributes": ["steel-string acoustic guitar"],
                 "name": "Erlend Øye"
               },
               {
                 "level": "recording",
                 "track": 2,
                 "type": "instrument arranger",
-                "attributes": [
-                  "cello"
-                ],
+                "attributes": ["cello"],
                 "name": "Siri Annapurna Hilmen"
               },
               {
@@ -2836,18 +2472,14 @@
                 "level": "recording",
                 "track": 2,
                 "type": "vocal",
-                "attributes": [
-                  "other vocals"
-                ],
+                "attributes": ["other vocals"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 2,
                 "type": "vocal",
-                "attributes": [
-                  "other vocals"
-                ],
+                "attributes": ["other vocals"],
                 "name": "Erlend Øye"
               },
               {
@@ -2868,45 +2500,35 @@
                 "level": "recording",
                 "track": 3,
                 "type": "instrument",
-                "attributes": [
-                  "double bass"
-                ],
+                "attributes": ["double bass"],
                 "name": "Davide Bertolini"
               },
               {
                 "level": "recording",
                 "track": 3,
                 "type": "instrument",
-                "attributes": [
-                  "classical guitar"
-                ],
+                "attributes": ["classical guitar"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 3,
                 "type": "instrument",
-                "attributes": [
-                  "viola"
-                ],
+                "attributes": ["viola"],
                 "name": "Tobias Hett"
               },
               {
                 "level": "recording",
                 "track": 3,
                 "type": "instrument",
-                "attributes": [
-                  "cello"
-                ],
+                "attributes": ["cello"],
                 "name": "Siri Annapurna Hilmen"
               },
               {
                 "level": "recording",
                 "track": 3,
                 "type": "instrument",
-                "attributes": [
-                  "steel-string acoustic guitar"
-                ],
+                "attributes": ["steel-string acoustic guitar"],
                 "name": "Erlend Øye"
               },
               {
@@ -2941,18 +2563,14 @@
                 "level": "recording",
                 "track": 3,
                 "type": "vocal",
-                "attributes": [
-                  "other vocals"
-                ],
+                "attributes": ["other vocals"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 3,
                 "type": "vocal",
-                "attributes": [
-                  "other vocals"
-                ],
+                "attributes": ["other vocals"],
                 "name": "Erlend Øye"
               },
               {
@@ -2973,45 +2591,35 @@
                 "level": "recording",
                 "track": 4,
                 "type": "instrument",
-                "attributes": [
-                  "double bass"
-                ],
+                "attributes": ["double bass"],
                 "name": "Davide Bertolini"
               },
               {
                 "level": "recording",
                 "track": 4,
                 "type": "instrument",
-                "attributes": [
-                  "piano"
-                ],
+                "attributes": ["piano"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 4,
                 "type": "instrument",
-                "attributes": [
-                  "guitar"
-                ],
+                "attributes": ["guitar"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 4,
                 "type": "instrument",
-                "attributes": [
-                  "drums (drum set)"
-                ],
+                "attributes": ["drums (drum set)"],
                 "name": "Erlend Øye"
               },
               {
                 "level": "recording",
                 "track": 4,
                 "type": "instrument",
-                "attributes": [
-                  "steel-string acoustic guitar"
-                ],
+                "attributes": ["steel-string acoustic guitar"],
                 "name": "Erlend Øye"
               },
               {
@@ -3046,27 +2654,21 @@
                 "level": "recording",
                 "track": 4,
                 "type": "vocal",
-                "attributes": [
-                  "lead vocals"
-                ],
+                "attributes": ["lead vocals"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 4,
                 "type": "vocal",
-                "attributes": [
-                  "guest"
-                ],
+                "attributes": ["guest"],
                 "name": "Feist"
               },
               {
                 "level": "recording",
                 "track": 4,
                 "type": "vocal",
-                "attributes": [
-                  "other vocals"
-                ],
+                "attributes": ["other vocals"],
                 "name": "Erlend Øye"
               },
               {
@@ -3094,72 +2696,56 @@
                 "level": "recording",
                 "track": 5,
                 "type": "instrument",
-                "attributes": [
-                  "double bass"
-                ],
+                "attributes": ["double bass"],
                 "name": "Davide Bertolini"
               },
               {
                 "level": "recording",
                 "track": 5,
                 "type": "instrument",
-                "attributes": [
-                  "piano"
-                ],
+                "attributes": ["piano"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 5,
                 "type": "instrument",
-                "attributes": [
-                  "guitar"
-                ],
+                "attributes": ["guitar"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 5,
                 "type": "instrument",
-                "attributes": [
-                  "viola"
-                ],
+                "attributes": ["viola"],
                 "name": "Tobias Hett"
               },
               {
                 "level": "recording",
                 "track": 5,
                 "type": "instrument",
-                "attributes": [
-                  "drums (drum set)"
-                ],
+                "attributes": ["drums (drum set)"],
                 "name": "Erlend Øye"
               },
               {
                 "level": "recording",
                 "track": 5,
                 "type": "instrument",
-                "attributes": [
-                  "trumpet"
-                ],
+                "attributes": ["trumpet"],
                 "name": "Erlend Øye"
               },
               {
                 "level": "recording",
                 "track": 5,
                 "type": "instrument",
-                "attributes": [
-                  "banjo"
-                ],
+                "attributes": ["banjo"],
                 "name": "Erlend Øye"
               },
               {
                 "level": "recording",
                 "track": 5,
                 "type": "instrument",
-                "attributes": [
-                  "trumpet"
-                ],
+                "attributes": ["trumpet"],
                 "name": "Gary Peterson"
               },
               {
@@ -3194,18 +2780,14 @@
                 "level": "recording",
                 "track": 5,
                 "type": "vocal",
-                "attributes": [
-                  "other vocals"
-                ],
+                "attributes": ["other vocals"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 5,
                 "type": "vocal",
-                "attributes": [
-                  "lead vocals"
-                ],
+                "attributes": ["lead vocals"],
                 "name": "Erlend Øye"
               },
               {
@@ -3226,54 +2808,42 @@
                 "level": "recording",
                 "track": 6,
                 "type": "instrument",
-                "attributes": [
-                  "bass"
-                ],
+                "attributes": ["bass"],
                 "name": "Davide Bertolini"
               },
               {
                 "level": "recording",
                 "track": 6,
                 "type": "instrument",
-                "attributes": [
-                  "drums (drum set)"
-                ],
+                "attributes": ["drums (drum set)"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 6,
                 "type": "instrument",
-                "attributes": [
-                  "piano"
-                ],
+                "attributes": ["piano"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 6,
                 "type": "instrument",
-                "attributes": [
-                  "guitar"
-                ],
+                "attributes": ["guitar"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 6,
                 "type": "instrument",
-                "attributes": [
-                  "banjo"
-                ],
+                "attributes": ["banjo"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 6,
                 "type": "instrument",
-                "attributes": [
-                  "guitar"
-                ],
+                "attributes": ["guitar"],
                 "name": "Erlend Øye"
               },
               {
@@ -3308,18 +2878,14 @@
                 "level": "recording",
                 "track": 6,
                 "type": "vocal",
-                "attributes": [
-                  "other vocals"
-                ],
+                "attributes": ["other vocals"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 6,
                 "type": "vocal",
-                "attributes": [
-                  "other vocals"
-                ],
+                "attributes": ["other vocals"],
                 "name": "Erlend Øye"
               },
               {
@@ -3340,92 +2906,70 @@
                 "level": "recording",
                 "track": 7,
                 "type": "instrument",
-                "attributes": [
-                  "percussion"
-                ],
+                "attributes": ["percussion"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 7,
                 "type": "instrument",
-                "attributes": [
-                  "piano"
-                ],
+                "attributes": ["piano"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 7,
                 "type": "instrument",
-                "attributes": [
-                  "guitar"
-                ],
+                "attributes": ["guitar"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 7,
                 "type": "instrument",
-                "attributes": [
-                  "bass guitar"
-                ],
+                "attributes": ["bass guitar"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 7,
                 "type": "instrument",
-                "attributes": [
-                  "viola"
-                ],
+                "attributes": ["viola"],
                 "name": "Tobias Hett"
               },
               {
                 "level": "recording",
                 "track": 7,
                 "type": "instrument",
-                "attributes": [
-                  "additional",
-                  "cymbal"
-                ],
+                "attributes": ["additional", "cymbal"],
                 "name": "Peter Kates"
               },
               {
                 "level": "recording",
                 "track": 7,
                 "type": "instrument",
-                "attributes": [
-                  "additional",
-                  "hi-hat"
-                ],
+                "attributes": ["additional", "hi-hat"],
                 "name": "Peter Kates"
               },
               {
                 "level": "recording",
                 "track": 7,
                 "type": "instrument",
-                "attributes": [
-                  "drums (drum set)"
-                ],
+                "attributes": ["drums (drum set)"],
                 "name": "Erlend Øye"
               },
               {
                 "level": "recording",
                 "track": 7,
                 "type": "instrument",
-                "attributes": [
-                  "piano"
-                ],
+                "attributes": ["piano"],
                 "name": "Erlend Øye"
               },
               {
                 "level": "recording",
                 "track": 7,
                 "type": "instrument",
-                "attributes": [
-                  "bass guitar"
-                ],
+                "attributes": ["bass guitar"],
                 "name": "Erlend Øye"
               },
               {
@@ -3467,18 +3011,14 @@
                 "level": "recording",
                 "track": 7,
                 "type": "vocal",
-                "attributes": [
-                  "other vocals"
-                ],
+                "attributes": ["other vocals"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 7,
                 "type": "vocal",
-                "attributes": [
-                  "lead vocals"
-                ],
+                "attributes": ["lead vocals"],
                 "name": "Erlend Øye"
               },
               {
@@ -3506,27 +3046,21 @@
                 "level": "recording",
                 "track": 8,
                 "type": "instrument",
-                "attributes": [
-                  "piano"
-                ],
+                "attributes": ["piano"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 8,
                 "type": "instrument",
-                "attributes": [
-                  "guitar"
-                ],
+                "attributes": ["guitar"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 8,
                 "type": "instrument",
-                "attributes": [
-                  "trombone"
-                ],
+                "attributes": ["trombone"],
                 "name": "John‐Arild Suther"
               },
               {
@@ -3561,18 +3095,14 @@
                 "level": "recording",
                 "track": 8,
                 "type": "vocal",
-                "attributes": [
-                  "lead vocals"
-                ],
+                "attributes": ["lead vocals"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 8,
                 "type": "vocal",
-                "attributes": [
-                  "other vocals"
-                ],
+                "attributes": ["other vocals"],
                 "name": "Erlend Øye"
               },
               {
@@ -3614,18 +3144,14 @@
                 "level": "recording",
                 "track": 9,
                 "type": "instrument",
-                "attributes": [
-                  "classical guitar"
-                ],
+                "attributes": ["classical guitar"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 9,
                 "type": "instrument",
-                "attributes": [
-                  "steel-string acoustic guitar"
-                ],
+                "attributes": ["steel-string acoustic guitar"],
                 "name": "Erlend Øye"
               },
               {
@@ -3660,18 +3186,14 @@
                 "level": "recording",
                 "track": 9,
                 "type": "vocal",
-                "attributes": [
-                  "lead vocals"
-                ],
+                "attributes": ["lead vocals"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 9,
                 "type": "vocal",
-                "attributes": [
-                  "other vocals"
-                ],
+                "attributes": ["other vocals"],
                 "name": "Erlend Øye"
               },
               {
@@ -3692,45 +3214,35 @@
                 "level": "recording",
                 "track": 10,
                 "type": "instrument",
-                "attributes": [
-                  "bass"
-                ],
+                "attributes": ["bass"],
                 "name": "Davide Bertolini"
               },
               {
                 "level": "recording",
                 "track": 10,
                 "type": "instrument",
-                "attributes": [
-                  "piano"
-                ],
+                "attributes": ["piano"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 10,
                 "type": "instrument",
-                "attributes": [
-                  "other instruments"
-                ],
+                "attributes": ["other instruments"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 10,
                 "type": "instrument",
-                "attributes": [
-                  "guitar"
-                ],
+                "attributes": ["guitar"],
                 "name": "Erlend Øye"
               },
               {
                 "level": "recording",
                 "track": 10,
                 "type": "instrument",
-                "attributes": [
-                  "trombone"
-                ],
+                "attributes": ["trombone"],
                 "name": "John‐Arild Suther"
               },
               {
@@ -3765,18 +3277,14 @@
                 "level": "recording",
                 "track": 10,
                 "type": "vocal",
-                "attributes": [
-                  "other vocals"
-                ],
+                "attributes": ["other vocals"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "recording",
                 "track": 10,
                 "type": "vocal",
-                "attributes": [
-                  "other vocals"
-                ],
+                "attributes": ["other vocals"],
                 "name": "Erlend Øye"
               },
               {
@@ -3797,18 +3305,14 @@
                 "level": "recording",
                 "track": 11,
                 "type": "instrument",
-                "attributes": [
-                  "drum machine"
-                ],
+                "attributes": ["drum machine"],
                 "name": "Erlend Øye"
               },
               {
                 "level": "recording",
                 "track": 11,
                 "type": "instrument",
-                "attributes": [
-                  "guitar"
-                ],
+                "attributes": ["guitar"],
                 "name": "Erlend Øye"
               },
               {
@@ -3843,18 +3347,14 @@
                 "level": "recording",
                 "track": 11,
                 "type": "vocal",
-                "attributes": [
-                  "guest"
-                ],
+                "attributes": ["guest"],
                 "name": "Feist"
               },
               {
                 "level": "recording",
                 "track": 11,
                 "type": "vocal",
-                "attributes": [
-                  "lead vocals"
-                ],
+                "attributes": ["lead vocals"],
                 "name": "Erlend Øye"
               },
               {
@@ -3948,12 +3448,8 @@
                 "date": "2001-03-06",
                 "country": "US",
                 "disambiguation": "",
-                "labels": [
-                  "Astralwerks"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Astralwerks"],
+                "formats": ["CD"]
               },
               {
                 "title": "Quiet Is the New Loud",
@@ -3961,12 +3457,8 @@
                 "date": "",
                 "country": "XW",
                 "disambiguation": "",
-                "labels": [
-                  "[PIAS] Recordings"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["[PIAS] Recordings"],
+                "formats": ["Digital Media"]
               },
               {
                 "title": "Quiet Is the New Loud",
@@ -3974,12 +3466,8 @@
                 "date": "2001",
                 "country": "GB",
                 "disambiguation": "",
-                "labels": [
-                  "Source UK"
-                ],
-                "formats": [
-                  "12\" Vinyl"
-                ]
+                "labels": ["Source UK"],
+                "formats": ["12\" Vinyl"]
               },
               {
                 "title": "Quiet Is the New Loud",
@@ -3987,13 +3475,8 @@
                 "date": "2001",
                 "country": "XE",
                 "disambiguation": "",
-                "labels": [
-                  "Source UK"
-                ],
-                "formats": [
-                  "CD",
-                  "CD"
-                ]
+                "labels": ["Source UK"],
+                "formats": ["CD", "CD"]
               },
               {
                 "title": "Quiet Is the New Loud",
@@ -4001,12 +3484,8 @@
                 "date": "2001-07-11",
                 "country": "JP",
                 "disambiguation": "",
-                "labels": [
-                  "東芝EMI 株式会社"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["東芝EMI 株式会社"],
+                "formats": ["CD"]
               },
               {
                 "title": "Quiet Is the New Loud",
@@ -4014,12 +3493,8 @@
                 "date": "2006-10-19",
                 "country": "KR",
                 "disambiguation": "",
-                "labels": [
-                  "EMI Music Publishing Korea"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["EMI Music Publishing Korea"],
+                "formats": ["CD"]
               },
               {
                 "title": "Quiet Is the New Loud",
@@ -4027,12 +3502,8 @@
                 "date": "2001-01-29",
                 "country": "XE",
                 "disambiguation": "",
-                "labels": [
-                  "Source UK"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Source UK"],
+                "formats": ["CD"]
               }
             ],
             "firstRelease": 6,
@@ -4062,42 +3533,28 @@
                 "level": "release",
                 "track": null,
                 "type": "engineer",
-                "attributes": [
-                  "additional"
-                ],
+                "attributes": ["additional"],
                 "name": "Andrea Wright"
               },
               {
                 "level": "release",
                 "track": null,
                 "type": "instrument",
-                "attributes": [
-                  "classical guitar",
-                  "electric guitar",
-                  "membranophone",
-                  "piano"
-                ],
+                "attributes": ["classical guitar", "electric guitar", "membranophone", "piano"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "release",
                 "track": null,
                 "type": "instrument",
-                "attributes": [
-                  "acoustic guitar",
-                  "electric guitar",
-                  "membranophone",
-                  "piano"
-                ],
+                "attributes": ["acoustic guitar", "electric guitar", "membranophone", "piano"],
                 "name": "Erlend Øye"
               },
               {
                 "level": "release",
                 "track": null,
                 "type": "instrument arranger",
-                "attributes": [
-                  "strings"
-                ],
+                "attributes": ["strings"],
                 "name": "Kings of Convenience"
               },
               {
@@ -4125,9 +3582,7 @@
                 "level": "release",
                 "track": null,
                 "type": "mix",
-                "attributes": [
-                  "additional"
-                ],
+                "attributes": ["additional"],
                 "name": "Andrea Wright"
               },
               {
@@ -4148,36 +3603,28 @@
                 "level": "release",
                 "track": null,
                 "type": "recording",
-                "attributes": [
-                  "additional"
-                ],
+                "attributes": ["additional"],
                 "name": "Andrea Wright"
               },
               {
                 "level": "release",
                 "track": null,
                 "type": "vocal",
-                "attributes": [
-                  "lead vocals"
-                ],
+                "attributes": ["lead vocals"],
                 "name": "Eirik Glambek Bøe"
               },
               {
                 "level": "release",
                 "track": null,
                 "type": "vocal",
-                "attributes": [
-                  "background vocals"
-                ],
+                "attributes": ["background vocals"],
                 "name": "Erlend Øye"
               },
               {
                 "level": "recording",
                 "track": 0,
                 "type": "instrument",
-                "attributes": [
-                  "cello"
-                ],
+                "attributes": ["cello"],
                 "name": "Matt McGeever"
               },
               {
@@ -4198,9 +3645,7 @@
                 "level": "recording",
                 "track": 0,
                 "type": "vocal",
-                "attributes": [
-                  "lead vocals"
-                ],
+                "attributes": ["lead vocals"],
                 "name": "Eirik Glambek Bøe"
               },
               {
@@ -4270,9 +3715,7 @@
                 "level": "recording",
                 "track": 1,
                 "type": "vocal",
-                "attributes": [
-                  "lead vocals"
-                ],
+                "attributes": ["lead vocals"],
                 "name": "Eirik Glambek Bøe"
               },
               {
@@ -4307,9 +3750,7 @@
                 "level": "recording",
                 "track": 2,
                 "type": "instrument",
-                "attributes": [
-                  "trumpet"
-                ],
+                "attributes": ["trumpet"],
                 "name": "Ben Dumville"
               },
               {
@@ -4330,9 +3771,7 @@
                 "level": "recording",
                 "track": 2,
                 "type": "vocal",
-                "attributes": [
-                  "lead vocals"
-                ],
+                "attributes": ["lead vocals"],
                 "name": "Eirik Glambek Bøe"
               },
               {
@@ -4353,9 +3792,7 @@
                 "level": "recording",
                 "track": 3,
                 "type": "instrument",
-                "attributes": [
-                  "cello"
-                ],
+                "attributes": ["cello"],
                 "name": "Ian Bracken"
               },
               {
@@ -4376,9 +3813,7 @@
                 "level": "recording",
                 "track": 3,
                 "type": "vocal",
-                "attributes": [
-                  "lead vocals"
-                ],
+                "attributes": ["lead vocals"],
                 "name": "Eirik Glambek Bøe"
               },
               {
@@ -4420,27 +3855,21 @@
                 "level": "recording",
                 "track": 4,
                 "type": "instrument",
-                "attributes": [
-                  "cello"
-                ],
+                "attributes": ["cello"],
                 "name": "Ian Bracken"
               },
               {
                 "level": "recording",
                 "track": 4,
                 "type": "instrument",
-                "attributes": [
-                  "membranophone"
-                ],
+                "attributes": ["membranophone"],
                 "name": "Tarjei Strøm"
               },
               {
                 "level": "recording",
                 "track": 4,
                 "type": "instrument",
-                "attributes": [
-                  "drums (drum set)"
-                ],
+                "attributes": ["drums (drum set)"],
                 "name": "Tarjei Strøm"
               },
               {
@@ -4475,9 +3904,7 @@
                 "level": "recording",
                 "track": 4,
                 "type": "vocal",
-                "attributes": [
-                  "lead vocals"
-                ],
+                "attributes": ["lead vocals"],
                 "name": "Erlend Øye"
               },
               {
@@ -4526,9 +3953,7 @@
                 "level": "recording",
                 "track": 5,
                 "type": "vocal",
-                "attributes": [
-                  "lead vocals"
-                ],
+                "attributes": ["lead vocals"],
                 "name": "Eirik Glambek Bøe"
               },
               {
@@ -4577,9 +4002,7 @@
                 "level": "recording",
                 "track": 6,
                 "type": "vocal",
-                "attributes": [
-                  "lead vocals"
-                ],
+                "attributes": ["lead vocals"],
                 "name": "Eirik Glambek Bøe"
               },
               {
@@ -4614,9 +4037,7 @@
                 "level": "recording",
                 "track": 7,
                 "type": "instrument",
-                "attributes": [
-                  "cello"
-                ],
+                "attributes": ["cello"],
                 "name": "Ian Bracken"
               },
               {
@@ -4637,9 +4058,7 @@
                 "level": "recording",
                 "track": 7,
                 "type": "vocal",
-                "attributes": [
-                  "lead vocals"
-                ],
+                "attributes": ["lead vocals"],
                 "name": "Eirik Glambek Bøe"
               },
               {
@@ -4688,9 +4107,7 @@
                 "level": "recording",
                 "track": 8,
                 "type": "vocal",
-                "attributes": [
-                  "lead vocals"
-                ],
+                "attributes": ["lead vocals"],
                 "name": "Eirik Glambek Bøe"
               },
               {
@@ -4725,9 +4142,7 @@
                 "level": "recording",
                 "track": 9,
                 "type": "instrument",
-                "attributes": [
-                  "cello"
-                ],
+                "attributes": ["cello"],
                 "name": "Ian Bracken"
               },
               {
@@ -4748,9 +4163,7 @@
                 "level": "recording",
                 "track": 9,
                 "type": "vocal",
-                "attributes": [
-                  "lead vocals"
-                ],
+                "attributes": ["lead vocals"],
                 "name": "Eirik Glambek Bøe"
               },
               {
@@ -4785,9 +4198,7 @@
                 "level": "recording",
                 "track": 10,
                 "type": "vocal",
-                "attributes": [
-                  "lead vocals"
-                ],
+                "attributes": ["lead vocals"],
                 "name": "Eirik Glambek Bøe"
               },
               {
@@ -4822,9 +4233,7 @@
                 "level": "recording",
                 "track": 11,
                 "type": "vocal",
-                "attributes": [
-                  "lead vocals"
-                ],
+                "attributes": ["lead vocals"],
                 "name": "Eirik Glambek Bøe"
               },
               {
@@ -4855,10 +4264,7 @@
     },
     {
       "name": "Sigrid",
-      "tags": [
-        "Pop",
-        "norwegian"
-      ],
+      "tags": ["Pop", "norwegian"],
       "weight": 6,
       "since": 700,
       "bio": "Sigrid Solbakk Raabe, known mononymously as Sigrid, is a Norwegian singer and songwriter. She has released three studio albums, Sucker Punch (2019), How to Let Go (2022), and There's Always More That I Could Say (2025). Both her debut and second album reached the top of the charts in Norway as well as reaching the top 5 in the United Kingdom. She has also released three EPs.",
@@ -4939,12 +4345,8 @@
                 "date": "2018-10-04",
                 "country": "MX",
                 "disambiguation": "",
-                "labels": [
-                  "Island"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Island"],
+                "formats": ["Digital Media"]
               },
               {
                 "title": "Sucker Punch",
@@ -4952,12 +4354,8 @@
                 "date": "2018-10-04",
                 "country": "NO",
                 "disambiguation": "",
-                "labels": [
-                  "Petroleum Records"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Petroleum Records"],
+                "formats": ["Digital Media"]
               },
               {
                 "title": "Sucker Punch",
@@ -4965,12 +4363,8 @@
                 "date": "2018-10-04",
                 "country": "MX",
                 "disambiguation": "",
-                "labels": [
-                  "Island"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Island"],
+                "formats": ["Digital Media"]
               }
             ],
             "firstRelease": 0,
@@ -5000,9 +4394,7 @@
                 "level": "recording",
                 "track": 0,
                 "type": "instrument",
-                "attributes": [
-                  "electric guitar"
-                ],
+                "attributes": ["electric guitar"],
                 "name": "Thomas Stenersen"
               },
               {
@@ -5051,18 +4443,14 @@
                 "level": "recording",
                 "track": 0,
                 "type": "recording",
-                "attributes": [
-                  "lead vocals"
-                ],
+                "attributes": ["lead vocals"],
                 "name": "Stephen Bartlett"
               },
               {
                 "level": "recording",
                 "track": 0,
                 "type": "vocal",
-                "attributes": [
-                  "lead vocals"
-                ],
+                "attributes": ["lead vocals"],
                 "name": "Sigrid"
               },
               {
@@ -5164,12 +4552,8 @@
                 "date": "2022-05-06",
                 "country": null,
                 "disambiguation": "",
-                "labels": [
-                  "Island"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Island"],
+                "formats": ["Digital Media"]
               },
               {
                 "title": "How to Let Go",
@@ -5177,12 +4561,8 @@
                 "date": "2022-05-06",
                 "country": null,
                 "disambiguation": "Dolby Atmos mix",
-                "labels": [
-                  "Island"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Island"],
+                "formats": ["Digital Media"]
               },
               {
                 "title": "How to Let Go",
@@ -5190,12 +4570,8 @@
                 "date": "2022-05-06",
                 "country": "NO",
                 "disambiguation": "",
-                "labels": [
-                  "Petroleum Records"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Petroleum Records"],
+                "formats": ["Digital Media"]
               },
               {
                 "title": "How to Let Go",
@@ -5203,12 +4579,8 @@
                 "date": "2022-05-06",
                 "country": null,
                 "disambiguation": "Apple Music edition",
-                "labels": [
-                  "Island"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Island"],
+                "formats": ["Digital Media"]
               },
               {
                 "title": "How to Let Go",
@@ -5216,12 +4588,8 @@
                 "date": "2023-05-10",
                 "country": "JP",
                 "disambiguation": "",
-                "labels": [
-                  "Island"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Island"],
+                "formats": ["CD"]
               },
               {
                 "title": "How to Let Go (special edition)",
@@ -5229,13 +4597,8 @@
                 "date": "2022-11-04",
                 "country": null,
                 "disambiguation": "Dolby Atmos mix",
-                "labels": [
-                  "Island"
-                ],
-                "formats": [
-                  "Digital Media",
-                  "Digital Media"
-                ]
+                "labels": ["Island"],
+                "formats": ["Digital Media", "Digital Media"]
               },
               {
                 "title": "How to Let Go (special edition)",
@@ -5243,13 +4606,8 @@
                 "date": "2022-11-04",
                 "country": "NO",
                 "disambiguation": "",
-                "labels": [
-                  "Petroleum Records"
-                ],
-                "formats": [
-                  "Digital Media",
-                  "Digital Media"
-                ]
+                "labels": ["Petroleum Records"],
+                "formats": ["Digital Media", "Digital Media"]
               },
               {
                 "title": "How to Let Go (special edition)",
@@ -5257,13 +4615,8 @@
                 "date": "2022-11-04",
                 "country": "XE",
                 "disambiguation": "",
-                "labels": [
-                  "Island"
-                ],
-                "formats": [
-                  "CD",
-                  "CD"
-                ]
+                "labels": ["Island"],
+                "formats": ["CD", "CD"]
               },
               {
                 "title": "How to Let Go",
@@ -5271,12 +4624,8 @@
                 "date": "2022-05-06",
                 "country": "NO",
                 "disambiguation": "extended",
-                "labels": [
-                  "Petroleum Records"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Petroleum Records"],
+                "formats": ["Digital Media"]
               },
               {
                 "title": "How to Let Go (special edition)",
@@ -5284,13 +4633,8 @@
                 "date": "2022-11-04",
                 "country": null,
                 "disambiguation": "",
-                "labels": [
-                  "Island"
-                ],
-                "formats": [
-                  "Digital Media",
-                  "Digital Media"
-                ]
+                "labels": ["Island"],
+                "formats": ["Digital Media", "Digital Media"]
               },
               {
                 "title": "How to Let Go",
@@ -5298,12 +4642,8 @@
                 "date": "2022-05-06",
                 "country": "XE",
                 "disambiguation": "",
-                "labels": [
-                  "Island"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Island"],
+                "formats": ["CD"]
               },
               {
                 "title": "How to Let Go (special edition)",
@@ -5311,13 +4651,8 @@
                 "date": "2022-11-04",
                 "country": null,
                 "disambiguation": "",
-                "labels": [
-                  "Island"
-                ],
-                "formats": [
-                  "Digital Media",
-                  "Digital Media"
-                ]
+                "labels": ["Island"],
+                "formats": ["Digital Media", "Digital Media"]
               },
               {
                 "title": "How to Let Go",
@@ -5325,12 +4660,8 @@
                 "date": "2022-05-06",
                 "country": null,
                 "disambiguation": "",
-                "labels": [
-                  "Island"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Island"],
+                "formats": ["Digital Media"]
               }
             ],
             "firstRelease": 0,
@@ -5381,9 +4712,7 @@
                 "level": "recording",
                 "track": 1,
                 "type": "producer",
-                "attributes": [
-                  "task"
-                ],
+                "attributes": ["task"],
                 "name": "Caroline Ailin"
               },
               {
@@ -5397,9 +4726,7 @@
                 "level": "recording",
                 "track": 1,
                 "type": "producer",
-                "attributes": [
-                  "task"
-                ],
+                "attributes": ["task"],
                 "name": "Sylvester"
               },
               {
@@ -5434,9 +4761,7 @@
                 "level": "recording",
                 "track": 2,
                 "type": "producer",
-                "attributes": [
-                  "task"
-                ],
+                "attributes": ["task"],
                 "name": "Caroline Ailin"
               },
               {
@@ -5450,9 +4775,7 @@
                 "level": "recording",
                 "track": 2,
                 "type": "producer",
-                "attributes": [
-                  "task"
-                ],
+                "attributes": ["task"],
                 "name": "Sylvester"
               },
               {
@@ -5487,9 +4810,7 @@
                 "level": "recording",
                 "track": 3,
                 "type": "producer",
-                "attributes": [
-                  "task"
-                ],
+                "attributes": ["task"],
                 "name": "Caroline Ailin"
               },
               {
@@ -5503,9 +4824,7 @@
                 "level": "recording",
                 "track": 3,
                 "type": "producer",
-                "attributes": [
-                  "task"
-                ],
+                "attributes": ["task"],
                 "name": "Sylvester"
               },
               {
@@ -5540,9 +4859,7 @@
                 "level": "recording",
                 "track": 4,
                 "type": "producer",
-                "attributes": [
-                  "task"
-                ],
+                "attributes": ["task"],
                 "name": "Caroline Ailin"
               },
               {
@@ -5591,9 +4908,7 @@
                 "level": "recording",
                 "track": 5,
                 "type": "producer",
-                "attributes": [
-                  "task"
-                ],
+                "attributes": ["task"],
                 "name": "Caroline Ailin"
               },
               {
@@ -5614,9 +4929,7 @@
                 "level": "recording",
                 "track": 5,
                 "type": "producer",
-                "attributes": [
-                  "task"
-                ],
+                "attributes": ["task"],
                 "name": "Sylvester"
               },
               {
@@ -5651,9 +4964,7 @@
                 "level": "recording",
                 "track": 6,
                 "type": "producer",
-                "attributes": [
-                  "task"
-                ],
+                "attributes": ["task"],
                 "name": "Caroline Ailin"
               },
               {
@@ -5667,9 +4978,7 @@
                 "level": "recording",
                 "track": 6,
                 "type": "producer",
-                "attributes": [
-                  "task"
-                ],
+                "attributes": ["task"],
                 "name": "Sylvester"
               },
               {
@@ -5704,9 +5013,7 @@
                 "level": "recording",
                 "track": 7,
                 "type": "producer",
-                "attributes": [
-                  "task"
-                ],
+                "attributes": ["task"],
                 "name": "Caroline Ailin"
               },
               {
@@ -5720,9 +5027,7 @@
                 "level": "recording",
                 "track": 7,
                 "type": "producer",
-                "attributes": [
-                  "task"
-                ],
+                "attributes": ["task"],
                 "name": "Sylvester"
               },
               {
@@ -5757,18 +5062,14 @@
                 "level": "recording",
                 "track": 8,
                 "type": "producer",
-                "attributes": [
-                  "additional"
-                ],
+                "attributes": ["additional"],
                 "name": "Caroline Ailin"
               },
               {
                 "level": "recording",
                 "track": 8,
                 "type": "producer",
-                "attributes": [
-                  "task"
-                ],
+                "attributes": ["task"],
                 "name": "Caroline Ailin"
               },
               {
@@ -5789,9 +5090,7 @@
                 "level": "recording",
                 "track": 8,
                 "type": "producer",
-                "attributes": [
-                  "task"
-                ],
+                "attributes": ["task"],
                 "name": "Sylvester"
               },
               {
@@ -5826,9 +5125,7 @@
                 "level": "recording",
                 "track": 9,
                 "type": "producer",
-                "attributes": [
-                  "additional"
-                ],
+                "attributes": ["additional"],
                 "name": "Zakk Cervini"
               },
               {
@@ -5870,9 +5167,7 @@
                 "level": "recording",
                 "track": 10,
                 "type": "producer",
-                "attributes": [
-                  "task"
-                ],
+                "attributes": ["task"],
                 "name": "Rob Cohen"
               },
               {
@@ -5893,9 +5188,7 @@
                 "level": "recording",
                 "track": 10,
                 "type": "producer",
-                "attributes": [
-                  "task"
-                ],
+                "attributes": ["task"],
                 "name": "Sylvester"
               },
               {
@@ -5930,9 +5223,7 @@
                 "level": "recording",
                 "track": 11,
                 "type": "producer",
-                "attributes": [
-                  "task"
-                ],
+                "attributes": ["task"],
                 "name": "Caroline Ailin"
               },
               {
@@ -5946,9 +5237,7 @@
                 "level": "recording",
                 "track": 11,
                 "type": "producer",
-                "attributes": [
-                  "task"
-                ],
+                "attributes": ["task"],
                 "name": "Sylvester"
               },
               {
@@ -5986,10 +5275,7 @@
     },
     {
       "name": "Aurora",
-      "tags": [
-        "Pop",
-        "norwegian"
-      ],
+      "tags": ["Pop", "norwegian"],
       "weight": 5,
       "since": 500,
       "bio": "Aurora Aksnes, known mononymously as AURORA, is a Norwegian singer, songwriter and record producer. Known for blending electropop, folk, and art pop, she has been described as a pioneer of the Norwegian art pop scene and dubbed the \"Fairy of Pop\". She started writing songs and learning dance at age six, and gained recognition as a teenager after a classmate posted her music online without her knowledge. Initially trained on the piano, she later learned percussion and production.",
@@ -6114,14 +5400,8 @@
                 "date": "2026-09-02",
                 "country": null,
                 "disambiguation": "",
-                "labels": [
-                  "Glassnote",
-                  "VMG",
-                  "Decca Records"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Glassnote", "VMG", "Decca Records"],
+                "formats": ["Digital Media"]
               },
               {
                 "title": "All My Demons Greeting Me as a Friend",
@@ -6129,12 +5409,8 @@
                 "date": "2026-09-02",
                 "country": null,
                 "disambiguation": "",
-                "labels": [
-                  "Decca Records"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Decca Records"],
+                "formats": ["Digital Media"]
               }
             ],
             "firstRelease": 0,
@@ -6268,12 +5544,8 @@
                 "date": "2019-05-31",
                 "country": "XW",
                 "disambiguation": "",
-                "labels": [
-                  "Decca Records"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Decca Records"],
+                "formats": ["Digital Media"]
               }
             ],
             "firstRelease": 0,
@@ -6282,46 +5554,35 @@
                 "level": "recording",
                 "track": 0,
                 "type": "instrument",
-                "attributes": [
-                  "synthesizer"
-                ],
+                "attributes": ["synthesizer"],
                 "name": "Askjell"
               },
               {
                 "level": "recording",
                 "track": 0,
                 "type": "instrument",
-                "attributes": [
-                  "bass synthesizer"
-                ],
+                "attributes": ["bass synthesizer"],
                 "name": "Askjell"
               },
               {
                 "level": "recording",
                 "track": 0,
                 "type": "instrument",
-                "attributes": [
-                  "synthesizer"
-                ],
+                "attributes": ["synthesizer"],
                 "name": "AURORA"
               },
               {
                 "level": "recording",
                 "track": 0,
                 "type": "instrument",
-                "attributes": [
-                  "bass synthesizer"
-                ],
+                "attributes": ["bass synthesizer"],
                 "name": "Magnus Åserud Skylstad"
               },
               {
                 "level": "recording",
                 "track": 0,
                 "type": "instrument",
-                "attributes": [
-                  "additional",
-                  "keyboard"
-                ],
+                "attributes": ["additional", "keyboard"],
                 "name": "Magnus Åserud Skylstad"
               },
               {
@@ -6370,9 +5631,7 @@
                 "level": "recording",
                 "track": 0,
                 "type": "vocal",
-                "attributes": [
-                  "choir vocals"
-                ],
+                "attributes": ["choir vocals"],
                 "name": "Studentkoret Blandede Akademikere"
               },
               {
@@ -6396,10 +5655,7 @@
     },
     {
       "name": "Susanne Sundfør",
-      "tags": [
-        "Pop",
-        "norwegian"
-      ],
+      "tags": ["Pop", "norwegian"],
       "weight": 4,
       "since": 300,
       "bio": "Susanne Aartun Sundfør er en sanger og låtskriver fra Haugesund. Hun har gitt ut seks soloalbum og vunnet fem Spellemannpriser.",
@@ -6508,12 +5764,8 @@
                 "date": "2015-02-16",
                 "country": "GB",
                 "disambiguation": "",
-                "labels": [
-                  "Sonnet Sound Limited"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Sonnet Sound Limited"],
+                "formats": ["CD"]
               },
               {
                 "title": "Ten Love Songs",
@@ -6521,12 +5773,8 @@
                 "date": "2015-02-16",
                 "country": "XW",
                 "disambiguation": "",
-                "labels": [
-                  "Sonnet Sound Limited"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Sonnet Sound Limited"],
+                "formats": ["Digital Media"]
               },
               {
                 "title": "Ten Love Songs",
@@ -6534,12 +5782,8 @@
                 "date": "2015-02-16",
                 "country": "NO",
                 "disambiguation": "",
-                "labels": [
-                  "Warner Music Norway"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Warner Music Norway"],
+                "formats": ["CD"]
               },
               {
                 "title": "Ten Love Songs",
@@ -6547,12 +5791,8 @@
                 "date": "2015-02-16",
                 "country": "XE",
                 "disambiguation": "",
-                "labels": [
-                  "Sonnet Sound Limited"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Sonnet Sound Limited"],
+                "formats": ["CD"]
               }
             ],
             "firstRelease": 0,
@@ -6617,9 +5857,7 @@
                 "level": "recording",
                 "track": 1,
                 "type": "producer",
-                "attributes": [
-                  "additional"
-                ],
+                "attributes": ["additional"],
                 "name": "Jon Bates"
               },
               {
@@ -6808,9 +6046,7 @@
                 "level": "recording",
                 "track": 5,
                 "type": "producer",
-                "attributes": [
-                  "co"
-                ],
+                "attributes": ["co"],
                 "name": "Anthony Gonzalez"
               },
               {
@@ -6901,9 +6137,7 @@
                 "level": "recording",
                 "track": 7,
                 "type": "producer",
-                "attributes": [
-                  "additional"
-                ],
+                "attributes": ["additional"],
                 "name": "Röyksopp"
               },
               {
@@ -7080,12 +6314,8 @@
                 "date": "2010-03-15",
                 "country": "NO",
                 "disambiguation": "",
-                "labels": [
-                  "EMI"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["EMI"],
+                "formats": ["CD"]
               },
               {
                 "title": "The Brothel",
@@ -7093,12 +6323,8 @@
                 "date": "2010-03-15",
                 "country": "NO",
                 "disambiguation": "",
-                "labels": [
-                  "EMI"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["EMI"],
+                "formats": ["CD"]
               },
               {
                 "title": "The Brothel",
@@ -7106,12 +6332,8 @@
                 "date": "2010-03-15",
                 "country": "NO",
                 "disambiguation": "",
-                "labels": [
-                  "Parlophone Norway"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Parlophone Norway"],
+                "formats": ["Digital Media"]
               }
             ],
             "firstRelease": 0,
@@ -7333,11 +6555,7 @@
     },
     {
       "name": "Highasakite",
-      "tags": [
-        "Pop",
-        "Alternative",
-        "norwegian"
-      ],
+      "tags": ["Pop", "Alternative", "norwegian"],
       "weight": 3,
       "since": 40,
       "bio": "Highasakite er en norsk indiepopgruppe bestående av vokalist Ingrid Helene Håvik, trommeslager Trond Bersu, gitarist Kristoffer Bonsaksen og synthist Øystein Moen. Tidligere medlemmer av gruppen er gitarist Kristoffer Lo samt keyboardistene Marte Eberson og Øystein Skar.",
@@ -7442,12 +6660,8 @@
                 "date": "2014-02-03",
                 "country": null,
                 "disambiguation": "",
-                "labels": [
-                  "Propeller Recordings"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Propeller Recordings"],
+                "formats": ["Digital Media"]
               },
               {
                 "title": "Silent Treatment",
@@ -7455,12 +6669,8 @@
                 "date": "2014-08-29",
                 "country": null,
                 "disambiguation": "",
-                "labels": [
-                  "Four Music"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Four Music"],
+                "formats": ["Digital Media"]
               },
               {
                 "title": "Silent Treatment",
@@ -7468,12 +6678,8 @@
                 "date": "2014-02-03",
                 "country": "NO",
                 "disambiguation": "",
-                "labels": [
-                  "Propeller Recordings"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Propeller Recordings"],
+                "formats": ["CD"]
               },
               {
                 "title": "Silent Treatment",
@@ -7481,12 +6687,8 @@
                 "date": "2014-08-29",
                 "country": "AT",
                 "disambiguation": "",
-                "labels": [
-                  "Four Music"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Four Music"],
+                "formats": ["Digital Media"]
               },
               {
                 "title": "Silent Treatment",
@@ -7494,13 +6696,8 @@
                 "date": "2013",
                 "country": "AU",
                 "disambiguation": "",
-                "labels": [
-                  "Caroline Australia",
-                  "Propeller Recordings"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Caroline Australia", "Propeller Recordings"],
+                "formats": ["CD"]
               }
             ],
             "firstRelease": 4,
@@ -7562,12 +6759,8 @@
                 "date": "2016-05-27",
                 "country": "XE",
                 "disambiguation": "",
-                "labels": [
-                  "Propeller Recordings"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Propeller Recordings"],
+                "formats": ["CD"]
               },
               {
                 "title": "Camp Echo",
@@ -7575,12 +6768,8 @@
                 "date": "2016-05-20",
                 "country": "NO",
                 "disambiguation": "",
-                "labels": [
-                  "Propeller Recordings"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Propeller Recordings"],
+                "formats": ["Digital Media"]
               },
               {
                 "title": "Camp Echo",
@@ -7588,12 +6777,8 @@
                 "date": "",
                 "country": null,
                 "disambiguation": "",
-                "labels": [
-                  "Propeller Recordings"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Propeller Recordings"],
+                "formats": ["CD"]
               },
               {
                 "title": "Camp Echo",
@@ -7601,12 +6786,8 @@
                 "date": "2016-05-20",
                 "country": "NO",
                 "disambiguation": "",
-                "labels": [
-                  "Propeller Recordings"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Propeller Recordings"],
+                "formats": ["CD"]
               },
               {
                 "title": "Camp Echo",
@@ -7614,12 +6795,8 @@
                 "date": "2016-05-20",
                 "country": null,
                 "disambiguation": "",
-                "labels": [
-                  "Propeller Recordings"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Propeller Recordings"],
+                "formats": ["Digital Media"]
               }
             ],
             "firstRelease": 1,
@@ -7630,11 +6807,7 @@
     },
     {
       "name": "Todd Terje",
-      "tags": [
-        "Electro",
-        "Dance",
-        "norwegian"
-      ],
+      "tags": ["Electro", "Dance", "norwegian"],
       "weight": 2,
       "since": 12,
       "bio": "Todd Terje er artistnavet til Terje Olsen, en norsk DJ og produsent innen elektronisk dansemusikk. Artistnavnet er en hyllest til den amerikanske produsenten og DJ-en Todd Terry. Sammen med blant andre Hans-Peter Lindstrøm og Prins Thomas er han del av den såkalte «Oslo-disco»-scenen. Siden 2012 har han drevet plateselskapet Olsen. Todd Terje er opprinnelig fra Mjøndalen, men er i dag bosatt i Oslo. Han er bror av Big Bang-trommeslageren Olaf Olsen.",
@@ -7743,12 +6916,8 @@
                 "date": "2014-04-07",
                 "country": "XW",
                 "disambiguation": "",
-                "labels": [
-                  "Olsen Records"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Olsen Records"],
+                "formats": ["Digital Media"]
               },
               {
                 "title": "It’s Album Time",
@@ -7756,13 +6925,8 @@
                 "date": "2014-04-07",
                 "country": null,
                 "disambiguation": "",
-                "labels": [
-                  "Olsen Records"
-                ],
-                "formats": [
-                  "CD",
-                  "CD"
-                ]
+                "labels": ["Olsen Records"],
+                "formats": ["CD", "CD"]
               },
               {
                 "title": "It’s Album Time",
@@ -7770,12 +6934,8 @@
                 "date": "2014-04-08",
                 "country": "XE",
                 "disambiguation": "",
-                "labels": [
-                  "Olsen Records"
-                ],
-                "formats": [
-                  "CD"
-                ]
+                "labels": ["Olsen Records"],
+                "formats": ["CD"]
               }
             ],
             "firstRelease": 0,
@@ -7826,27 +6986,21 @@
                 "level": "recording",
                 "track": 6,
                 "type": "instrument",
-                "attributes": [
-                  "omnichord"
-                ],
+                "attributes": ["omnichord"],
                 "name": "Bryan Ferry"
               },
               {
                 "level": "recording",
                 "track": 6,
                 "type": "instrument",
-                "attributes": [
-                  "drums (drum set)"
-                ],
+                "attributes": ["drums (drum set)"],
                 "name": "Cherisse Osei"
               },
               {
                 "level": "recording",
                 "track": 6,
                 "type": "instrument",
-                "attributes": [
-                  "guitar"
-                ],
+                "attributes": ["guitar"],
                 "name": "Oliver Thompson"
               },
               {
@@ -7881,9 +7035,7 @@
                 "level": "recording",
                 "track": 7,
                 "type": "instrument",
-                "attributes": [
-                  "flute"
-                ],
+                "attributes": ["flute"],
                 "name": "Line Horntveth"
               },
               {
@@ -7963,12 +7115,8 @@
                 "date": "2012-01-09",
                 "country": "XW",
                 "disambiguation": "",
-                "labels": [
-                  "Smalltown Supersound"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Smalltown Supersound"],
+                "formats": ["Digital Media"]
               },
               {
                 "title": "It’s the Arps EP",
@@ -7976,12 +7124,8 @@
                 "date": "2014-03-17",
                 "country": "XW",
                 "disambiguation": "",
-                "labels": [
-                  "Olsen Records"
-                ],
-                "formats": [
-                  "Digital Media"
-                ]
+                "labels": ["Olsen Records"],
+                "formats": ["Digital Media"]
               },
               {
                 "title": "It’s the Arps EP",
@@ -7989,12 +7133,8 @@
                 "date": "2012-01-09",
                 "country": "NO",
                 "disambiguation": "",
-                "labels": [
-                  "Smalltown Supersound"
-                ],
-                "formats": [
-                  "12\" Vinyl"
-                ]
+                "labels": ["Smalltown Supersound"],
+                "formats": ["12\" Vinyl"]
               }
             ],
             "firstRelease": 0,
@@ -8220,11 +7360,7 @@
       "slug": "arrival-2016",
       "title": "Arrival",
       "year": 2016,
-      "genres": [
-        "drama",
-        "science fiction",
-        "thriller"
-      ],
+      "genres": ["drama", "science fiction", "thriller"],
       "length": 116,
       "overview": "Arrival er en amerikansk science fiction-mysteriefilm fra 2016 regissert av Denis Villeneuve. Filmen handler om vesener fra en fremmed planet som besøker jorden. En gruppe språkforskere forsøker desperat å tolke hva de vil på jorden. Samtidig er jorden på randen av verdenskrig. Hovedrollen spilles av Amy Adams, mens Jeremy Renner og Forest Whitaker har sentrale biroller. Manus er av Eric Heisserer, og er basert på Ted Chiangs novelle Story of Your Life.",
       "poster": {
@@ -8238,11 +7374,7 @@
       "slug": "blade-runner-2049-2017",
       "title": "Blade Runner 2049",
       "year": 2017,
-      "genres": [
-        "science fiction",
-        "mystery",
-        "cyberpunk"
-      ],
+      "genres": ["science fiction", "mystery", "cyberpunk"],
       "length": 164,
       "overview": "Blade Runner 2049 er en amerikansk science fiction-spillefilm fra 2017 regissert av Denis Villeneuve med Ryan Gosling og Harrison Ford i hovedrollene. Ana de Armas, Sylvia Hoeks, Robin Wright, Mackenzie Davis, Carla Juri, Lennie James, Dave Bautista, og Jared Leto spiller viktige biroller.",
       "poster": {
@@ -8256,11 +7388,7 @@
       "slug": "parasite-2019",
       "title": "Parasite",
       "year": 2019,
-      "genres": [
-        "dramakomedie",
-        "svart humor",
-        "thriller"
-      ],
+      "genres": ["dramakomedie", "svart humor", "thriller"],
       "length": 132,
       "overview": "Parasite is a 2019 South Korean black comedy thriller film directed by Bong Joon Ho, who co-wrote the screenplay with Han Jin-won. It stars Song Kang-ho, Lee Sun-kyun, Cho Yeo-jeong, Choi Woo-shik, Park So-dam, Jang Hye-jin, Park Myung-hoon, and Lee Jung-eun. The film follows a poor family who infiltrates the home and life of a wealthy family.",
       "poster": {
@@ -8274,11 +7402,7 @@
       "slug": "ex-machina-2015",
       "title": "Ex Machina",
       "year": 2015,
-      "genres": [
-        "science fiction",
-        "psykologisk thrillerfilm",
-        "drama"
-      ],
+      "genres": ["science fiction", "psykologisk thrillerfilm", "drama"],
       "length": 108,
       "overview": "Ex Machina is a 2014 science fiction film, written and directed by Alex Garland in his directorial debut. It stars Domhnall Gleeson, Alicia Vikander, and Oscar Isaac. It follows a programmer who is invited by his CEO to administer the Turing test to an intelligent female humanoid robot.",
       "poster": {
@@ -8292,11 +7416,7 @@
       "slug": "verdens-verste-menneske-2021",
       "title": "Verdens verste menneske",
       "year": 2021,
-      "genres": [
-        "drama",
-        "komedie",
-        "romantikk"
-      ],
+      "genres": ["drama", "komedie", "romantikk"],
       "length": 121,
       "overview": "The Worst Person in the World is a 2021 romantic comedy-drama film directed by Joachim Trier, who co-wrote the screenplay with Eskil Vogt. It is the third and final film in the director's Oslo trilogy, following Reprise (2006) and Oslo, August 31st (2011). The film premiered in competition at the 2021 Cannes Film Festival to widespread critical acclaim, with Renate Reinsve winning the award for Best Actress for her performance in the film. At the 94th Academy Awards, the film was nominated for Best International Feature Film and Best Original Screenplay.",
       "poster": {
@@ -8310,9 +7430,7 @@
       "slug": "oslo-31-august-2011",
       "title": "Oslo, 31. august",
       "year": 2011,
-      "genres": [
-        "drama"
-      ],
+      "genres": ["drama"],
       "length": 96,
       "overview": "Oslo, August 31st is a 2011 Norwegian drama film directed by Joachim Trier. It is the second film, along with Reprise (2006) and The Worst Person in the World (2021), in Trier's Oslo trilogy. The film is a homage to, and loosely based on Pierre Drieu La Rochelle's novel Will O' the Wisp (1931) and Louis Malle's feature film The Fire Within (1963).",
       "poster": {
@@ -8326,11 +7444,7 @@
       "slug": "hodejegerne-2011",
       "title": "Hodejegerne",
       "year": 2011,
-      "genres": [
-        "thriller",
-        "krim",
-        "action"
-      ],
+      "genres": ["thriller", "krim", "action"],
       "length": 98,
       "overview": "Headhunters is a 2011 Norwegian action thriller film based on the 2008 novel of the same name by Jo Nesbø. The film was directed by Morten Tyldum and stars Aksel Hennie, Nikolaj Coster-Waldau and Synnøve Macody Lund. Hennie portrays the successful but insecure corporate recruiter Roger Brown who lives a double life as an art thief to fund his lavish lifestyle. He discovers that one of his job prospects owns a valuable painting and sets out to steal it.",
       "poster": {
@@ -8344,11 +7458,7 @@
       "slug": "dune-2021",
       "title": "Dune",
       "year": 2021,
-      "genres": [
-        "science fiction",
-        "action",
-        "eventyr"
-      ],
+      "genres": ["science fiction", "action", "eventyr"],
       "length": 155,
       "overview": "Dune, også skrevet Dune: Part One, er en amerikansk science fiction-film fra 2021 regissert av Denis Villeneuve. Filmen er den første av to filmer basert på boken Sand (Dune) fra 1965 av Frank Herbert. Filmserien er den andre filmversjonen av boken etter David Lynchs Dune fra 1984.",
       "poster": {
@@ -8362,10 +7472,7 @@
       "slug": "lilyhammer-2012",
       "title": "Lilyhammer",
       "year": 2012,
-      "genres": [
-        "dramakomedie",
-        "krim"
-      ],
+      "genres": ["dramakomedie", "krim"],
       "length": 3,
       "overview": "Lilyhammer er en norsk krim- og komiserie som gikk på NRK1 fra 2012 til 2014. Serien var produsert av Rubicon TV for NRK og Netflix og hadde Steven Van Zandt i hovedrollen.",
       "poster": {
@@ -8379,9 +7486,7 @@
       "slug": "succession-2018",
       "title": "Succession",
       "year": 2018,
-      "genres": [
-        "dramakomedie"
-      ],
+      "genres": ["dramakomedie"],
       "length": 4,
       "overview": "Succession is an American satirical comedy-drama television series created by English screenwriter Jesse Armstrong that aired for four seasons on HBO from June 3, 2018, to May 28, 2023. The series centers on the Roy family, the owners of global media and entertainment conglomerate Waystar RoyCo, and their fight for control of the company amidst uncertainty about the health of the family's patriarch.",
       "poster": {
@@ -8395,9 +7500,7 @@
       "slug": "chernobyl-2019",
       "title": "Chernobyl",
       "year": 2019,
-      "genres": [
-        "periode"
-      ],
+      "genres": ["periode"],
       "length": 1,
       "overview": "Chernobyl is a 2019 historical drama television miniseries that revolves around the Chernobyl disaster of 1986 and the cleanup efforts that followed. The series was created and written by Craig Mazin and directed by Johan Renck. It features an ensemble cast led by Jared Harris, Stellan Skarsgård, Emily Watson, and Paul Ritter. The series was produced by HBO in the United States and Sky UK in the United Kingdom.",
       "poster": {

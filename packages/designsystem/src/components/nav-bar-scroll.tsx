@@ -20,7 +20,8 @@ export function NavBarScroll() {
     const current = list.querySelector<HTMLElement>("[aria-current=page]")?.closest("li")
     if (current !== null && current !== undefined && list.scrollWidth > list.clientWidth) {
       const left = current.offsetLeft - list.offsetLeft
-      if (left < list.scrollLeft || left + current.offsetWidth > list.scrollLeft + list.clientWidth) list.scrollLeft = left - (list.clientWidth - current.offsetWidth) / 2
+      if (left < list.scrollLeft || left + current.offsetWidth > list.scrollLeft + list.clientWidth)
+        list.scrollLeft = left - (list.clientWidth - current.offsetWidth) / 2
     }
     mark()
     list.addEventListener("scroll", mark, { passive: true })

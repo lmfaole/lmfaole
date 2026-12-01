@@ -12,7 +12,12 @@ import { Text } from "./text"
 import { toRem } from "../lib/units"
 import { Button } from "./ui/button"
 
-export type ReorderItem = { /** What the order is sent as, in the hidden field (`vaer`). */ id: string; /** What it is, the row's words and the name in its buttons («Været»). */ label: string; /** A quiet line under the label, on what it holds. */ description?: string; /** Its symbol, before the label. */ icon?: IconName }
+export type ReorderItem = {
+  /** What the order is sent as, in the hidden field (`vaer`). */ id: string
+  /** What it is, the row's words and the name in its buttons («Været»). */ label: string
+  /** A quiet line under the label, on what it holds. */ description?: string
+  /** Its symbol, before the label. */ icon?: IconName
+}
 
 const subscribe = () => () => undefined
 
@@ -35,7 +40,17 @@ const motionMs = (element: Element, token: string): number => {
  * before it runs) there is no handle, and the buttons are submit buttons `name="move" value="<id>:up|down"`: the app's endpoint applies `applyMove(order, move)` (`lib/reorder`)
  * to the submitted order, saves it and redirects back to the page. With JavaScript they are plain buttons that move the row in place.
  */
-export function ReorderList({ name, legend, items, hint }: { /** The hidden field the order is sent in (`order`); also the fieldset's id. */ name: string; /** What is ordered, the fieldset's legend («Rekkefølge på forsiden»). */ legend: string; /** The rows in the order they start in. */ items: readonly ReorderItem[]; /** A line under the legend on how to move them. */ hint?: string }) {
+export function ReorderList({
+  name,
+  legend,
+  items,
+  hint,
+}: {
+  /** The hidden field the order is sent in (`order`); also the fieldset's id. */ name: string
+  /** What is ordered, the fieldset's legend («Rekkefølge på forsiden»). */ legend: string
+  /** The rows in the order they start in. */ items: readonly ReorderItem[]
+  /** A line under the legend on how to move them. */ hint?: string
+}) {
   const [order, setOrder] = useState<readonly ReorderItem[]>(items)
   // False on the server and while hydrating, so the first render is the server's; true after.
   const enhanced = useSyncExternalStore(
@@ -98,7 +113,9 @@ export function ReorderList({ name, legend, items, hint }: { /** The hidden fiel
     focusAfter.current = null
     if (wanted !== null) {
       const buttons = row(wanted.id)?.querySelectorAll<HTMLButtonElement>("[data-move]")
-      const target = [...(buttons ?? [])].toSorted((a, b) => Number(b.dataset["move"] === wanted.direction) - Number(a.dataset["move"] === wanted.direction)).find((button) => !button.disabled)
+      const target = [...(buttons ?? [])]
+        .toSorted((a, b) => Number(b.dataset["move"] === wanted.direction) - Number(a.dataset["move"] === wanted.direction))
+        .find((button) => !button.disabled)
       target?.focus()
     }
   })
@@ -182,7 +199,14 @@ export function ReorderList({ name, legend, items, hint }: { /** The hidden fiel
   }
 
   return (
-    <fieldset id={name} className="grid min-w-0 gap-2" aria-describedby={hint === undefined ? undefined : hintId} data-field="" data-reorder-list="" data-enhanced={enhanced ? "" : undefined}>
+    <fieldset
+      id={name}
+      className="grid min-w-0 gap-2"
+      aria-describedby={hint === undefined ? undefined : hintId}
+      data-field=""
+      data-reorder-list=""
+      data-enhanced={enhanced ? "" : undefined}
+    >
       <legend className="mb-1 text-sm font-medium">{legend}</legend>
       {hint === undefined ? null : (
         <Text role="quiet" id={hintId}>
@@ -210,11 +234,7 @@ export function ReorderList({ name, legend, items, hint }: { /** The hidden fiel
             {item.icon === undefined ? null : <Icon name={item.icon} tone="muted" />}
             <span className="grid min-w-0 flex-1 gap-0.5 py-1">
               <span className="font-medium">{item.label}</span>
-              {item.description === undefined ? null : (
-                <span className="text-muted-foreground text-sm">
-                  {item.description}
-                </span>
-              )}
+              {item.description === undefined ? null : <span className="text-muted-foreground text-sm">{item.description}</span>}
             </span>
             <span className="flex shrink-0 gap-1">
               {(["up", "down"] as const).map((direction) => (
@@ -226,7 +246,9 @@ export function ReorderList({ name, legend, items, hint }: { /** The hidden fiel
                   data-move={direction}
                   disabled={direction === "up" ? index === 0 : index === order.length - 1}
                   aria-label={`Flytt ${item.label} ${direction === "up" ? "opp" : "ned"}`}
-                  {...(enhanced ? { type: "button" as const, onClick: () => move(item.id, direction) } : { type: "submit" as const, name: "move", value: `${item.id}:${direction}` })}
+                  {...(enhanced
+                    ? { type: "button" as const, onClick: () => move(item.id, direction) }
+                    : { type: "submit" as const, name: "move", value: `${item.id}:${direction}` })}
                 >
                   <Icon name={direction === "up" ? "arrow-up" : "arrow-down"} />
                 </Button>

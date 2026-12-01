@@ -16,7 +16,10 @@ if (files.length === 0) {
 const env = need(readEnvFiles(files), SECRETS)
 
 const wrangler = (args: string[], quiet = false): { status: number | null; stdout: string } => {
-  const run = spawnSync("npx", ["wrangler", "kv", "key", ...args, "--binding", "STATE", "--remote"], { encoding: "utf8", stdio: ["ignore", "pipe", quiet ? "ignore" : "inherit"] })
+  const run = spawnSync("npx", ["wrangler", "kv", "key", ...args, "--binding", "STATE", "--remote"], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", quiet ? "ignore" : "inherit"],
+  })
   return { status: run.status, stdout: run.stdout }
 }
 

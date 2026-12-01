@@ -4,9 +4,27 @@ name: design
 # Cloudflare Workers (the Worker `design`, lmfaole.party/design and lmfaole.party/design/*: Designsystem). The steps are `astro-app.yml`'s.
 on:
   push:
-    paths: [apps/design/**, packages/designsystem/**, packages/web/**, packages/worker/**, package-lock.json, .github/workflows/design.yml, .github/workflows/astro-app.yml]
+    paths:
+      [
+        apps/design/**,
+        packages/designsystem/**,
+        packages/web/**,
+        packages/worker/**,
+        package-lock.json,
+        .github/workflows/design.yml,
+        .github/workflows/astro-app.yml,
+      ]
   pull_request:
-    paths: [apps/design/**, packages/designsystem/**, packages/web/**, packages/worker/**, package-lock.json, .github/workflows/design.yml, .github/workflows/astro-app.yml]
+    paths:
+      [
+        apps/design/**,
+        packages/designsystem/**,
+        packages/web/**,
+        packages/worker/**,
+        package-lock.json,
+        .github/workflows/design.yml,
+        .github/workflows/astro-app.yml,
+      ]
   workflow_dispatch:
 
 concurrency:

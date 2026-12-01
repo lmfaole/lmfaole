@@ -9,7 +9,15 @@ const SIZES = { md: 16, lg: 20 } as const
  * reader unless the words beside it already say it (`decorative`). A service that is not in the closed set has no mark; use the
  * words, or an `Icon` for what the link is (`external`).
  */
-export function BrandIcon({ name, size = "md", decorative = false }: { /** The service whose mark it is, also its name for a screen reader. */ name: BrandName; /** `md` beside a line of text (the default), `lg` beside larger words. */ size?: keyof typeof SIZES; /** The words beside it already name the service. */ decorative?: boolean }) {
+export function BrandIcon({
+  name,
+  size = "md",
+  decorative = false,
+}: {
+  /** The service whose mark it is, also its name for a screen reader. */ name: BrandName
+  /** `md` beside a line of text (the default), `lg` beside larger words. */ size?: keyof typeof SIZES
+  /** The words beside it already name the service. */ decorative?: boolean
+}) {
   const pixels = SIZES[size]
   return (
     <svg

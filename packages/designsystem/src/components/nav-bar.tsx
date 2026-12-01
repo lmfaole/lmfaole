@@ -80,24 +80,28 @@ export function NavBar({
         {items.map((item) => {
           const mark = item.count !== undefined && item.count.value > 0 ? <Count count={item.count} /> : item.badge
           return (
-          <li key={item.key} className={`min-w-[4.5rem] flex-1 snap-start md:min-w-0 md:flex-none ${item.current ? "[scroll-initial-target:nearest]" : ""}`}>
-            <a
-              href={item.href}
-              className="group hover:bg-muted/50 relative isolate flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-xs md:min-h-10 md:flex-row md:justify-start md:gap-3 md:rounded-lg md:px-3 md:py-2 md:text-sm md:after:absolute md:after:inset-x-0 md:after:-inset-y-0.5 md:after:content-[''] aria-[current=page]:font-medium"
-              {...(item.current ? { "aria-current": "page" as const } : {})}
-            >
-              {/* The current place's indicator: the whole row on the rail, a pill under the icon on a phone (the indicator of a navigation bar). One element,
+            <li key={item.key} className={`min-w-[4.5rem] flex-1 snap-start md:min-w-0 md:flex-none ${item.current ? "[scroll-initial-target:nearest]" : ""}`}>
+              <a
+                href={item.href}
+                className="group hover:bg-muted/50 relative isolate flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-xs md:min-h-10 md:flex-row md:justify-start md:gap-3 md:rounded-lg md:px-3 md:py-2 md:text-sm md:after:absolute md:after:inset-x-0 md:after:-inset-y-0.5 md:after:content-[''] aria-[current=page]:font-medium"
+                {...(item.current ? { "aria-current": "page" as const } : {})}
+              >
+                {/* The current place's indicator: the whole row on the rail, a pill under the icon on a phone (the indicator of a navigation bar). One element,
                   shown at one width at a time, so a change of page can move it from the old place to the new (`data-nav-indicator`, shell.css). */}
-              {item.current ? <span data-nav-indicator="" aria-hidden="true" className="bg-brand-subtle absolute inset-0 -z-10 hidden rounded-lg md:block" /> : null}
-              <span className="group-aria-[current=page]:text-brand relative isolate rounded-full px-4 py-1 md:p-0">
-                {item.current ? <span data-nav-indicator="" aria-hidden="true" className="bg-brand-subtle absolute inset-0 -z-10 rounded-full md:hidden" /> : null}
-                <Icon name={item.icon} />
-                {mark === undefined ? null : <span className="bg-background absolute -top-2 left-1/2 rounded-full md:hidden">{mark}</span>}
-              </span>
-              <span className="max-w-full min-w-0 truncate">{item.label}</span>
-              {mark === undefined ? null : <span className="hidden shrink-0 md:ml-auto md:inline-flex">{mark}</span>}
-            </a>
-          </li>
+                {item.current ? (
+                  <span data-nav-indicator="" aria-hidden="true" className="bg-brand-subtle absolute inset-0 -z-10 hidden rounded-lg md:block" />
+                ) : null}
+                <span className="group-aria-[current=page]:text-brand relative isolate rounded-full px-4 py-1 md:p-0">
+                  {item.current ? (
+                    <span data-nav-indicator="" aria-hidden="true" className="bg-brand-subtle absolute inset-0 -z-10 rounded-full md:hidden" />
+                  ) : null}
+                  <Icon name={item.icon} />
+                  {mark === undefined ? null : <span className="bg-background absolute -top-2 left-1/2 rounded-full md:hidden">{mark}</span>}
+                </span>
+                <span className="max-w-full min-w-0 truncate">{item.label}</span>
+                {mark === undefined ? null : <span className="hidden shrink-0 md:ml-auto md:inline-flex">{mark}</span>}
+              </a>
+            </li>
           )
         })}
       </ul>

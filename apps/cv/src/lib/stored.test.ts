@@ -30,18 +30,51 @@ function importSnapshot(db: DatabaseSync, cv: Cv): void {
     rows.push(['cv_employer', { id: e + 1, navn: employer.navn, sted: employer.sted }])
     for (const role of employer.roles) {
       const id = ++position
-      rows.push(['cv_position', { id, arbeidsgiver_id: e + 1, fra: role.fra, til: role.til, aar: role.aar, tittel: role.tittel, beskrivelse: role.beskrivelse, kortbeskrivelse: null }])
+      rows.push([
+        'cv_position',
+        { id, arbeidsgiver_id: e + 1, fra: role.fra, til: role.til, aar: role.aar, tittel: role.tittel, beskrivelse: role.beskrivelse, kortbeskrivelse: null },
+      ])
       for (const p of role.projects) {
-        rows.push(['cv_project', { id: ++project, stilling_id: id, fra: p.fra, til: p.til, aar: p.aar, navn: p.navn, tittel: p.tittel, url: p.url, beskrivelse: p.beskrivelse, kortbeskrivelse: null, repo: p.github?.repo ?? null }])
+        rows.push([
+          'cv_project',
+          {
+            id: ++project,
+            stilling_id: id,
+            fra: p.fra,
+            til: p.til,
+            aar: p.aar,
+            navn: p.navn,
+            tittel: p.tittel,
+            url: p.url,
+            beskrivelse: p.beskrivelse,
+            kortbeskrivelse: null,
+            repo: p.github?.repo ?? null,
+          },
+        ])
         if (p.github !== null) {
           const sha = p.github.commit.url.split('/').at(-1)!
-          rows.push(['github_project_commits', { repo: p.github.repo, sha, message: p.github.commit.message, committed_at: Date.parse(p.github.commit.at) / 1000 }])
+          rows.push([
+            'github_project_commits',
+            { repo: p.github.repo, sha, message: p.github.commit.message, committed_at: Date.parse(p.github.commit.at) / 1000 },
+          ])
         }
       }
     }
   })
   cv.education.forEach((education, i) => rows.push(['cv_education', { id: i + 10, ...education, kortbeskrivelse: null }]))
-  rows.push(['cv_education', { id: 1, fra: '2003-08-01', til: '2010-06-30', aar: 2010, grad: 'Grunnskole, 1.–7. trinn', institusjon: 'Barneskolen', beskrivelse: null, kortbeskrivelse: null }])
+  rows.push([
+    'cv_education',
+    {
+      id: 1,
+      fra: '2003-08-01',
+      til: '2010-06-30',
+      aar: 2010,
+      grad: 'Grunnskole, 1.–7. trinn',
+      institusjon: 'Barneskolen',
+      beskrivelse: null,
+      kortbeskrivelse: null,
+    },
+  ])
   cv.links.forEach((link, i) => rows.push(['cv_link', { id: i + 1, ...link }]))
   for (const [table, row] of rows.toReversed()) insert(db, table, row)
 }
@@ -71,9 +104,21 @@ test('a project without a public commit has no GitHub part; an employer without 
   insert(db, 'cv_project', { id: 3, stilling_id: 99, aar: 2020, navn: 'Borte' })
   insert(db, 'github_project_commits', { repo: 'fremtind/jokul', sha: 'abc123', message: 'fix: noe', committed_at: 1763384135 })
   const cv = await storedCv(d1(db))
-  assert.deepEqual(cv?.employers.map((employer) => employer.navn), ['Fremtind'])
+  assert.deepEqual(
+    cv?.employers.map((employer) => employer.navn),
+    ['Fremtind'],
+  )
   assert.deepEqual(cv?.employers[0]?.roles[0]?.projects, [
-    { aar: 2025, fra: '2025-01-01', til: null, navn: 'Jøkul', tittel: null, url: null, beskrivelse: null, github: { repo: 'fremtind/jokul', commit: { message: 'fix: noe', at: '2025-11-17T12:55:35Z', url: 'https://github.com/fremtind/jokul/commit/abc123' } } },
+    {
+      aar: 2025,
+      fra: '2025-01-01',
+      til: null,
+      navn: 'Jøkul',
+      tittel: null,
+      url: null,
+      beskrivelse: null,
+      github: { repo: 'fremtind/jokul', commit: { message: 'fix: noe', at: '2025-11-17T12:55:35Z', url: 'https://github.com/fremtind/jokul/commit/abc123' } },
+    },
     { aar: 2024, fra: '2024-06-01', til: null, navn: 'Intern', tittel: null, url: null, beskrivelse: null, github: null },
   ])
   assert.deepEqual(cv?.education, [])

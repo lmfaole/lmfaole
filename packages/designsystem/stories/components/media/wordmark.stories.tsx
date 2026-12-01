@@ -4,18 +4,23 @@ import { AppMark, Wordmark } from "../../../src/components/wordmark"
 import { BRAND_HUES, type BrandHue } from "../../../src/lib/brand"
 
 /** The app's `<html data-brand>`, on a wrapper in a story. */
-const brand = (hue: BrandHue): Decorator => (Story) => (
-  <div data-brand={hue}>
-    <Story />
-  </div>
-)
+const brand =
+  (hue: BrandHue): Decorator =>
+  (Story) => (
+    <div data-brand={hue}>
+      <Story />
+    </div>
+  )
 
 const meta = {
   title: "Components/Media/Wordmark",
   component: Wordmark,
   tags: ["autodocs"],
   args: { name: "Medier", glyph: "play", family: "lmfaole", size: "md" },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 the app says its own name: at the top of the \`NavBar\` rail (\`glyph\` and \`family\` on \`NavBar\` draw it), in the first-run introduction (\`FirstRun\` \`glyph\`), on a page about the app. It is the app's glyph on a rounded tile in the app's brand colour (\`AppMark\`), then its name in the reading font, then, quieter, the family that vouches for it: «Medier · lmfaole». The tile is the same drawing as the app's icon on a home screen and in a tab (\`npx designsystem-app-icons\`), so the app is known by one mark everywhere.
 
@@ -45,7 +50,10 @@ The app's name, one or two words, and the family's name in lower case as it is w
 
 ### Related
 
-\`AppMark\`, \`NavBar\` (\`glyph\`, \`family\`), \`FirstRun\` (\`glyph\`), \`Logo\`, guide «Brand»` } } },
+\`AppMark\`, \`NavBar\` (\`glyph\`, \`family\`), \`FirstRun\` (\`glyph\`), \`Logo\`, guide «Brand»`,
+      },
+    },
+  },
 } satisfies Meta<typeof Wordmark>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -67,7 +75,6 @@ export const Sizes: Story = {
     </div>
   ),
 }
-
 
 /** No brand on the page: the tile is the ink, so a mark works before an app has chosen its hue. */
 export const Unbranded: Story = {}

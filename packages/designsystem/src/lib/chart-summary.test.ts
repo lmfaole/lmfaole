@@ -5,7 +5,12 @@ import { formatChartValue } from "./chart-format.ts"
 import { summariseSeries } from "./chart-summary.ts"
 import { sparklinePoints } from "./sparkline.ts"
 
-const months = [{ label: "des", value: 210 }, { label: "jan", value: 250 }, { label: "mar", value: 402 }, { label: "nov", value: 380 }]
+const months = [
+  { label: "des", value: 210 },
+  { label: "jan", value: 250 },
+  { label: "mar", value: 402 },
+  { label: "nov", value: 380 },
+]
 
 test("a series in order says what it counts, the highest, the lowest and how it moved", () => {
   const text = summariseSeries(months, { kind: "Linjediagram", valueLabel: "Avspillinger", ordered: true })
@@ -19,8 +24,29 @@ test("categories say the highest and the lowest, and not how they moved", () => 
 })
 
 test("a flat series is «omtrent uendret», and equal values are said once", () => {
-  assert.match(summariseSeries([{ label: "a", value: 100 }, { label: "b", value: 101 }, { label: "c", value: 100 }, { label: "d", value: 160 }, { label: "e", value: 100 }], { kind: "K", valueLabel: "V", ordered: true }) ?? "", /Omtrent uendret/)
-  assert.match(summariseSeries([{ label: "a", value: 5 }, { label: "b", value: 5 }], { kind: "K", valueLabel: "V", ordered: true }) ?? "", /Alle er 5\. Omtrent uendret\./)
+  assert.match(
+    summariseSeries(
+      [
+        { label: "a", value: 100 },
+        { label: "b", value: 101 },
+        { label: "c", value: 100 },
+        { label: "d", value: 160 },
+        { label: "e", value: 100 },
+      ],
+      { kind: "K", valueLabel: "V", ordered: true },
+    ) ?? "",
+    /Omtrent uendret/,
+  )
+  assert.match(
+    summariseSeries(
+      [
+        { label: "a", value: 5 },
+        { label: "b", value: 5 },
+      ],
+      { kind: "K", valueLabel: "V", ordered: true },
+    ) ?? "",
+    /Alle er 5\. Omtrent uendret\./,
+  )
 })
 
 test("one value and no value", () => {

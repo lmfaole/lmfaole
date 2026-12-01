@@ -18,7 +18,10 @@ const meta = {
   tags: ["autodocs"],
   args: { title: "Forsiden", description: "Hvilke deler som står på forsiden.", id: "forside", children: fields.sections() },
   argTypes: { children: { control: false } },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 an app has a setting of its own (the account, the front page, a place): one section for each, in a subpage of «Innstillinger» with breadcrumbs, its own small form with \`back\` set to the subpage, «Lagre», and a \`Banner tone="success"\` after the save, with the same fields as the first-run wizard (\`FirstRun\`). The page itself is an overview (see SubPages, «Settings overview»). The parts every app has are whole components built of this: \`AppearanceSettings\` («Utseende»), \`InstallSettings\` («App»), \`IntroSettings\` and \`SourcesSettings\`.
 
@@ -44,7 +47,10 @@ The title is the thing («Tema», «Effekter»), the description what it changes
 
 ### Related
 
-\`FirstRun\`, \`AppearanceSettings\`, \`ChoiceCards\`, \`CheckboxList\`, \`ListField\`, \`TextField\`, \`PageSection\`` } } },
+\`FirstRun\`, \`AppearanceSettings\`, \`ChoiceCards\`, \`CheckboxList\`, \`ListField\`, \`TextField\`, \`PageSection\``,
+      },
+    },
+  },
 } satisfies Meta<typeof SettingsSection>
 export default meta
 type Story = StoryObj<typeof meta>

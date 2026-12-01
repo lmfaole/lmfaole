@@ -6,7 +6,10 @@ const meta = {
   title: "Patterns/Error pages/ServerErrorPage",
   component: ServerErrorPage,
   tags: ["autodocs"],
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a page crashed while rendering (a 500).
 
@@ -35,7 +38,10 @@ Say that the page could not load and what to do (reload); no error code as the o
 
 ### Related
 
-\`ErrorPage\`, \`NotFoundPage\`, \`ErrorMessage\`` } }, },
+\`ErrorPage\`, \`NotFoundPage\`, \`ErrorMessage\``,
+      },
+    },
+  },
 } satisfies Meta<typeof ServerErrorPage>
 export default meta
 type Story = StoryObj<typeof meta>

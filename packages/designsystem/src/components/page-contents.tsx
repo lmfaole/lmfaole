@@ -17,7 +17,13 @@ export interface ContentsItem {
  * text scrolls, with the text at its 48rem measure: the numbers of the detail page (`LAYOUT_REM`), so it is used in `PageLayout width="pane"`.
  * A page of fewer than three sections needs no contents, and gets the text alone.
  */
-export function PageContents({ items, children }: { /** The page's sections, in order. */ items: readonly ContentsItem[]; /** The text. */ children: ReactNode }) {
+export function PageContents({
+  items,
+  children,
+}: {
+  /** The page's sections, in order. */ items: readonly ContentsItem[]
+  /** The text. */ children: ReactNode
+}) {
   const id = useId()
   const main = <div className="grid min-w-0 content-start gap-6 @4xl:col-start-1 @4xl:row-start-1">{children}</div>
   if (items.length < 3) return main

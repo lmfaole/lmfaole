@@ -30,7 +30,33 @@
   --motion-ease-linear: linear;
   /* A light spring (about 3 % overshoot), for a press, a lift and the beat of a mark only, never text or a large surface. Falls back to `enter`. */
   --motion-ease-spring: var(--motion-ease-enter);
-  --motion-ease-spring: linear(0, 0.029, 0.101, 0.198, 0.308, 0.42, 0.528, 0.627, 0.714, 0.789, 0.852, 0.903, 0.942, 0.973, 0.995, 1.01, 1.02, 1.026, 1.028, 1.028, 1.027, 1.024, 1.021, 1.018, 1);
+  --motion-ease-spring: linear(
+    0,
+    0.029,
+    0.101,
+    0.198,
+    0.308,
+    0.42,
+    0.528,
+    0.627,
+    0.714,
+    0.789,
+    0.852,
+    0.903,
+    0.942,
+    0.973,
+    0.995,
+    1.01,
+    1.02,
+    1.026,
+    1.028,
+    1.028,
+    1.027,
+    1.024,
+    1.021,
+    1.018,
+    1
+  );
   /* The old names, kept for the apps: `out` is `enter`, `in` is `exit` (softer than the old one, which barely moved for its first half). */
   --motion-ease-out: var(--motion-ease-enter);
   --motion-ease-in: var(--motion-ease-exit);
@@ -56,7 +82,7 @@
 }
 
 /* Rhythmic (Medier, the play mark): two short beats on the light spring, 120 ms apart, the second smaller: the mark lands on the downbeat. */
-[data-brand='amber'] {
+[data-brand="amber"] {
   --motion-brand-duration: 300ms;
   --motion-brand-ease: var(--motion-ease-spring);
   --motion-brand-beats: 2;
@@ -64,7 +90,7 @@
 }
 
 /* Calm and rising (Start, the sunrise): one slow glide upward that only decelerates. No overshoot, no spring anywhere. */
-[data-brand='teal'] {
+[data-brand="teal"] {
   --motion-brand-duration: 400ms;
   --motion-brand-ease: var(--motion-ease-enter);
   --motion-brand-distance: calc(var(--motion-distance) * 1.5);
@@ -99,7 +125,7 @@
 
 /* Registered so a bar or a ring can grow from nothing: a gradient stop is only animatable as a typed number. */
 @property --share {
-  syntax: '<number>';
+  syntax: "<number>";
   inherits: true;
   initial-value: 0;
 }
@@ -177,11 +203,21 @@
     animation: motion-rise var(--motion-duration-reveal) var(--motion-ease-enter) both;
   }
 
-  .motion-stagger > :nth-child(2) { animation-delay: calc(var(--motion-stagger) * 1); }
-  .motion-stagger > :nth-child(3) { animation-delay: calc(var(--motion-stagger) * 2); }
-  .motion-stagger > :nth-child(4) { animation-delay: calc(var(--motion-stagger) * 3); }
-  .motion-stagger > :nth-child(5) { animation-delay: calc(var(--motion-stagger) * 4); }
-  .motion-stagger > :nth-child(n + 6) { animation-delay: calc(var(--motion-stagger) * 5); }
+  .motion-stagger > :nth-child(2) {
+    animation-delay: calc(var(--motion-stagger) * 1);
+  }
+  .motion-stagger > :nth-child(3) {
+    animation-delay: calc(var(--motion-stagger) * 2);
+  }
+  .motion-stagger > :nth-child(4) {
+    animation-delay: calc(var(--motion-stagger) * 3);
+  }
+  .motion-stagger > :nth-child(5) {
+    animation-delay: calc(var(--motion-stagger) * 4);
+  }
+  .motion-stagger > :nth-child(n + 6) {
+    animation-delay: calc(var(--motion-stagger) * 5);
+  }
 
   /*
    * The picture of an empty state or a failure (`EmptyState`, `ErrorMessage`) arriving: the whole settles into place, then its one
@@ -222,25 +258,26 @@
    * own way. Two animations make the two beats: the second, on `transform`, runs `beats - 1` times (none with one beat), after the first and
    * the rest between them.
    */
-  [data-mark-motion='reveal']:not([data-app-mark='play'], [data-app-mark='sunrise']) {
+  [data-mark-motion="reveal"]:not([data-app-mark="play"], [data-app-mark="sunrise"]) {
     animation: brand-mark-in var(--motion-brand-duration) var(--motion-brand-ease) var(--motion-mark-delay) both;
   }
 
-  [data-mark-motion='reveal'][data-app-mark='play'] [data-glyph],
-  [data-mark-motion='loading'] [data-glyph] {
+  [data-mark-motion="reveal"][data-app-mark="play"] [data-glyph],
+  [data-mark-motion="loading"] [data-glyph] {
     --beat-start: var(--motion-mark-delay);
     transform-box: fill-box;
     transform-origin: center;
     animation:
       brand-beat var(--motion-brand-duration) var(--motion-brand-ease) var(--beat-start) both,
-      brand-beat-again var(--motion-brand-duration) var(--motion-brand-ease) calc(var(--beat-start) + var(--motion-brand-duration) + var(--motion-brand-beat)) calc(var(--motion-brand-beats) - 1) none;
+      brand-beat-again var(--motion-brand-duration) var(--motion-brand-ease) calc(var(--beat-start) + var(--motion-brand-duration) + var(--motion-brand-beat))
+        calc(var(--motion-brand-beats) - 1) none;
   }
 
-  [data-mark-motion='loading'] [data-glyph] {
+  [data-mark-motion="loading"] [data-glyph] {
     --beat-start: 1s;
   }
 
-  [data-mark-motion='reveal'][data-app-mark='sunrise'] [data-sun] {
+  [data-mark-motion="reveal"][data-app-mark="sunrise"] [data-sun] {
     animation: brand-sunrise var(--motion-brand-duration) var(--motion-brand-ease) var(--motion-mark-delay) both;
   }
 
@@ -256,8 +293,8 @@
     transition: opacity var(--motion-duration-fast) var(--motion-ease-standard);
   }
 
-  .motion-pending[aria-busy='true'],
-  main[aria-busy='true'] {
+  .motion-pending[aria-busy="true"],
+  main[aria-busy="true"] {
     opacity: 0.5;
   }
 
@@ -280,7 +317,7 @@
   }
 
   .motion-lift::after {
-    content: '';
+    content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
@@ -307,7 +344,7 @@
     transition: grid-template-rows var(--motion-duration-enter) var(--motion-ease-standard);
   }
 
-  .motion-collapse[data-state='closed'] {
+  .motion-collapse[data-state="closed"] {
     grid-template-rows: 0fr;
   }
 
@@ -326,7 +363,7 @@
     interpolate-size: allow-keywords;
   }
 
-  details[data-motion='disclosure']::details-content {
+  details[data-motion="disclosure"]::details-content {
     block-size: 0;
     overflow: clip;
     transition:
@@ -334,7 +371,7 @@
       content-visibility var(--motion-duration-exit) allow-discrete;
   }
 
-  details[data-motion='disclosure'][open]::details-content {
+  details[data-motion="disclosure"][open]::details-content {
     block-size: auto;
     transition-duration: var(--motion-duration-enter);
     transition-timing-function: var(--motion-ease-enter);
@@ -360,9 +397,9 @@
     animation: none;
   }
 
-  *:not([data-motion='essential']),
-  *:not([data-motion='essential'])::before,
-  *:not([data-motion='essential'])::after,
+  *:not([data-motion="essential"]),
+  *:not([data-motion="essential"])::before,
+  *:not([data-motion="essential"])::after,
   *::backdrop,
   ::view-transition-group(*),
   ::view-transition-old(*),

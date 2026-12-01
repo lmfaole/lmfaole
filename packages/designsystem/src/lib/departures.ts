@@ -188,7 +188,9 @@ export function groupDepartures(departures: readonly BoardDeparture[], now: numb
     }
     return [{ group, at: (target ?? first).exact, catchable: target !== undefined }]
   })
-  const ordered = built.toSorted((a, b) => Number(b.catchable) - Number(a.catchable) || a.at - b.at || a.group.key.localeCompare(b.group.key, "nb")).map(({ group }) => group)
+  const ordered = built
+    .toSorted((a, b) => Number(b.catchable) - Number(a.catchable) || a.at - b.at || a.group.key.localeCompare(b.group.key, "nb"))
+    .map(({ group }) => group)
   return limit === undefined ? ordered : ordered.slice(0, Math.max(0, limit))
 }
 
@@ -196,6 +198,7 @@ export function groupDepartures(departures: readonly BoardDeparture[], now: numb
 export function stopMeta(walkMinutes: number | undefined, distance: number | undefined): string {
   const parts: string[] = []
   if (walkMinutes !== undefined) parts.push(`${walkMinutes} min å gå`)
-  if (distance !== undefined && Number.isFinite(distance)) parts.push(distance < 1000 ? `${Math.round(distance / 10) * 10} m` : `${(Math.round(distance / 100) / 10).toLocaleString("nb-NO")} km`)
+  if (distance !== undefined && Number.isFinite(distance))
+    parts.push(distance < 1000 ? `${Math.round(distance / 10) * 10} m` : `${(Math.round(distance / 100) / 10).toLocaleString("nb-NO")} km`)
   return parts.join(" · ")
 }

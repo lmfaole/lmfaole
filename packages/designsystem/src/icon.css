@@ -18,20 +18,20 @@
     stroke-linecap: round;
     stroke-linejoin: round;
 
-    &[data-size='sm'] {
+    &[data-size="sm"] {
       --icon-size: 0.875rem;
     }
-    &[data-size='lg'] {
+    &[data-size="lg"] {
       --icon-size: 1.25rem;
     }
 
-    &[data-tone='muted'] {
+    &[data-tone="muted"] {
       color: var(--muted-foreground);
     }
-    &[data-tone='destructive'] {
+    &[data-tone="destructive"] {
       color: var(--destructive);
     }
-    &[data-tone='primary'] {
+    &[data-tone="primary"] {
       color: var(--primary);
     }
 

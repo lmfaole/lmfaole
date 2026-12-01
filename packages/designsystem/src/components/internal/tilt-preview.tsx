@@ -96,7 +96,12 @@ export function TiltPreview({ mode }: { mode: "follow" | "still" }) {
     aimLight(lightFromPointer(event.clientX - box.left, event.clientY - box.top, box.width, box.height))
   }
 
-  const said = status === "on" ? "Lyset følger nå telefonen." : status === "denied" ? "Du sa nei, så lyset står stille. Du kan endre det i nettleserens innstillinger for nettstedet." : WORDS[support]
+  const said =
+    status === "on"
+      ? "Lyset følger nå telefonen."
+      : status === "denied"
+        ? "Du sa nei, så lyset står stille. Du kan endre det i nettleserens innstillinger for nettstedet."
+        : WORDS[support]
   const tag = mode === "still" ? null : status === "denied" ? "Du sa nei: lyset står stille" : status === "on" ? "Lyset følger telefonen" : TAGS[support]
   return (
     <div
@@ -111,7 +116,9 @@ export function TiltPreview({ mode }: { mode: "follow" | "still" }) {
       <span aria-hidden="true" className="lit-frame bg-muted block size-24 overflow-hidden rounded-md">
         {cover === null ? null : <img src={cover} alt="" className="size-full object-cover" />}
       </span>
-      {tag === null ? null : <span className="bg-background/80 text-muted-foreground absolute start-2 bottom-2 rounded-sm px-1.5 py-0.5 text-xs font-medium">{tag}</span>}
+      {tag === null ? null : (
+        <span className="bg-background/80 text-muted-foreground absolute start-2 bottom-2 rounded-sm px-1.5 py-0.5 text-xs font-medium">{tag}</span>
+      )}
       {mode === "follow" && mounted && status !== "idle"
         ? createPortal(
             <p role="status" className="sr-only">

@@ -2,7 +2,13 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 
 import { ColorToken } from "../../tokens"
 
-const meta = { title: "Foundations/Tokens/Chart colours", tags: ["autodocs", "!manifest"], parameters: { docs: { description: { component: `The grey ramp of the chart components, the same in light and dark.
+const meta = {
+  title: "Foundations/Tokens/Chart colours",
+  tags: ["autodocs", "!manifest"],
+  parameters: {
+    docs: {
+      description: {
+        component: `The grey ramp of the chart components, the same in light and dark.
 
 **Use it** for marks that are not given a colour of their own.
 
@@ -10,7 +16,11 @@ const meta = { title: "Foundations/Tokens/Chart colours", tags: ["autodocs", "!m
 
 ### Related
 
-\`AreaChart\`, \`ColumnChart\`, guide «Data visualisation»` } } } } satisfies Meta
+\`AreaChart\`, \`ColumnChart\`, guide «Data visualisation»`,
+      },
+    },
+  },
+} satisfies Meta
 export default meta
 type Story = StoryObj<typeof meta>
 

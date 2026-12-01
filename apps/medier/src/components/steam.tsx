@@ -1,13 +1,13 @@
-import { EmptyState } from "@lmfaole/designsystem/components/empty-state"
-import { List } from "@lmfaole/designsystem/components/list"
-import { Progress } from "@lmfaole/designsystem/components/progress"
-import { levelProgress } from "@lmfaole/designsystem/lib/games"
+import { EmptyState } from '@lmfaole/designsystem/components/empty-state'
+import { List } from '@lmfaole/designsystem/components/list'
+import { Progress } from '@lmfaole/designsystem/components/progress'
+import { levelProgress } from '@lmfaole/designsystem/lib/games'
 
-import { gameHref } from "../lib/pages.ts"
-import type { SteamBadges } from "../lib/steam-profile.ts"
-import type { WishlistGame } from "../lib/steam-wishlist.ts"
-import { gamePrice } from "../lib/steam-view.ts"
-import { shortWhen } from "../lib/when.ts"
+import { gameHref } from '../lib/pages.ts'
+import type { SteamBadges } from '../lib/steam-profile.ts'
+import type { WishlistGame } from '../lib/steam-wishlist.ts'
+import { gamePrice } from '../lib/steam-view.ts'
+import { shortWhen } from '../lib/when.ts'
 
 /** Games of the wishlist: the store's picture, the price (with a sale struck through), and the game in the store. */
 export function WishlistRows({ games }: { games: readonly WishlistGame[] }) {
@@ -17,7 +17,15 @@ export function WishlistRows({ games }: { games: readonly WishlistGame[] }) {
       kind="game"
       rows={games.map((game) => {
         const price = gamePrice(game.price)
-        return { key: String(game.appId), title: game.name ?? `Spill ${game.appId}`, href: game.url, external: true, picture: { src: game.image }, ...(game.comingSoon ? { meta: ["Kommer snart"] } : {}), ...(price === null ? {} : { price }) }
+        return {
+          key: String(game.appId),
+          title: game.name ?? `Spill ${game.appId}`,
+          href: game.url,
+          external: true,
+          picture: { src: game.image },
+          ...(game.comingSoon ? { meta: ['Kommer snart'] } : {}),
+          ...(price === null ? {} : { price }),
+        }
       })}
     />
   )
@@ -36,10 +44,10 @@ export function BadgeRows({ badges, base, owned }: { badges: SteamBadges; base: 
     <List
       kind="achievement"
       rows={badges.badges.slice(0, 10).map((badge) => ({
-        key: `${badge.badgeId}-${badge.appId ?? 0}-${badge.foil ? "folie" : "vanlig"}`,
-        title: badge.name ?? "Merke",
+        key: `${badge.badgeId}-${badge.appId ?? 0}-${badge.foil ? 'folie' : 'vanlig'}`,
+        title: badge.name ?? 'Merke',
         ...(badge.appId !== null && badge.name !== null && owned.has(badge.appId) ? { href: gameHref(base, badge.appId, badge.name) } : {}),
-        meta: [`Nivå ${badge.level}`, badge.foil ? "Folie" : null, `${badge.xp.toLocaleString("nb-NO")} XP`],
+        meta: [`Nivå ${badge.level}`, badge.foil ? 'Folie' : null, `${badge.xp.toLocaleString('nb-NO')} XP`],
         value: badge.completed === null ? null : shortWhen(new Date(badge.completed * 1000).toISOString()),
       }))}
     />

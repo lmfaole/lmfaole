@@ -1,10 +1,10 @@
-import { LiveRegion } from "@lmfaole/designsystem/components/live-region"
-import { useEffect, useState } from "react"
+import { LiveRegion } from '@lmfaole/designsystem/components/live-region'
+import { useEffect, useState } from 'react'
 
-import { cloudflareImages } from "../lib/cloudflare-images.ts"
-import { transformImages } from "../lib/image-sources.ts"
-import { type Playing, parsePlaying, samePlaying } from "../lib/now.ts"
-import { NowPlayingSection } from "./sections.tsx"
+import { cloudflareImages } from '../lib/cloudflare-images.ts'
+import { transformImages } from '../lib/image-sources.ts'
+import { type Playing, parsePlaying, samePlaying } from '../lib/now.ts'
+import { NowPlayingSection } from './sections.tsx'
 
 /** How often the front page asks what plays, in milliseconds: as often as the Worker keeps its answer, so a song is on the page within a few seconds of its start. */
 const EVERY = 15_000
@@ -15,7 +15,15 @@ const MISSES = 2
  * What plays now, and it keeps up: the card is asked for again every fifteen seconds while the page is open and visible (nothing is asked while the tab is hidden, and it asks at once when it is back),
  * and a new song changes it: the card is given the new song (not made again), so the disc takes the new cover and the colours of its stage go over to the cover's in one move. The region is on the page before anything plays, so a screen reader is told when a song starts or changes, politely (WCAG 4.1.3). An island: `client:load`.
  */
-export function NowPlayingLive({ initial, endpoint, transforms }: { initial: Playing | null; endpoint: string; /** `IMAGE_TRANSFORMS`, as the server drew the card: the island draws its covers the same way. */ transforms: boolean }) {
+export function NowPlayingLive({
+  initial,
+  endpoint,
+  transforms,
+}: {
+  initial: Playing | null
+  endpoint: string
+  /** `IMAGE_TRANSFORMS`, as the server drew the card: the island draws its covers the same way. */ transforms: boolean
+}) {
   transformImages(cloudflareImages(transforms))
   const [now, setNow] = useState<Playing | null>(initial)
 
@@ -25,7 +33,7 @@ export function NowPlayingLive({ initial, endpoint, transforms }: { initial: Pla
     let alive = true
     const ask = async () => {
       try {
-        const response = await fetch(endpoint, { headers: { Accept: "application/json" } })
+        const response = await fetch(endpoint, { headers: { Accept: 'application/json' } })
         if (!response.ok || !alive) return
         const next = parsePlaying(await response.json())
         if (next !== null) {
@@ -55,11 +63,11 @@ export function NowPlayingLive({ initial, endpoint, transforms }: { initial: Pla
       }
     }
     schedule()
-    document.addEventListener("visibilitychange", visibility)
+    document.addEventListener('visibilitychange', visibility)
     return () => {
       alive = false
       window.clearTimeout(timer)
-      document.removeEventListener("visibilitychange", visibility)
+      document.removeEventListener('visibilitychange', visibility)
     }
   }, [endpoint])
 

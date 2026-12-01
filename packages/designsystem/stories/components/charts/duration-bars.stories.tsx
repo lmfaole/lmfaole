@@ -27,7 +27,10 @@ const meta = {
   component: DurationBars,
   tags: ["autodocs"],
   args: { ariaLabel: "Tid i hver tilstand", data: PULL_REQUEST, now: NOW },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 the time something spent in each state is compared on one axis: how long a pull request waited for review, how long changes were asked for, how long the checks failed. Spans side by side in time, like Aksel's timeline, on a wide screen; a list of each with its length on a phone.
 
@@ -55,7 +58,10 @@ Labels are states, not actions: «Venter på review», «Endringer etterspurt»,
 
 ### Related
 
-\`StateSteps\`, \`Timeline\`, \`DumbbellChart\`, \`Meteogram\`` } } },
+\`StateSteps\`, \`Timeline\`, \`DumbbellChart\`, \`Meteogram\``,
+      },
+    },
+  },
 } satisfies Meta<typeof DurationBars>
 export default meta
 type Story = StoryObj<typeof meta>

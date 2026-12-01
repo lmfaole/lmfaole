@@ -7,7 +7,10 @@ const meta = {
   component: StreamedSection,
   tags: ["autodocs"],
   args: { title: "pull requests", icon: "pull-request", children: "Her kommer innholdet." },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a part of a server-rendered page arrives on its own while the rest is already shown: around each source that is slow, so the slowest does not hold the page back.
 
@@ -34,7 +37,10 @@ The title names what is loading.
 
 ### Related
 
-\`SectionSkeleton\`, \`ErrorMessage\`, guide «Server rendering»` } } },
+\`SectionSkeleton\`, \`ErrorMessage\`, guide «Server rendering»`,
+      },
+    },
+  },
 } satisfies Meta<typeof StreamedSection>
 export default meta
 type Story = StoryObj<typeof meta>

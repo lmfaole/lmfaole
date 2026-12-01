@@ -22,15 +22,17 @@ const context = (url: string, method = 'GET', isPrerendered = false): APIContext
 
 /** A `next` that draws a page and counts how often it was asked. */
 function drawing(init: ResponseInit = { headers: { 'Content-Type': 'text/html' } }): MiddlewareNext & { drawn: number } {
-  const next = Object.assign(async () => {
-    next.drawn++
-    return new Response(`page ${next.drawn}`, init)
-  }, { drawn: 0 })
+  const next = Object.assign(
+    async () => {
+      next.drawn++
+      return new Response(`page ${next.drawn}`, init)
+    },
+    { drawn: 0 },
+  )
   return next as MiddlewareNext & { drawn: number }
 }
 
-const cached = (edge: Edge | null, options: Partial<PageCacheOptions> = {}) =>
-  pageCache({ cacheable: cacheablePaths(['/app/']), edge: () => edge, ...options })
+const cached = (edge: Edge | null, options: Partial<PageCacheOptions> = {}) => pageCache({ cacheable: cacheablePaths(['/app/']), edge: () => edge, ...options })
 
 test('a page drawn once is kept at the edge and the next visitor gets the copy, one for every query', async () => {
   const edge = fakeEdge()
@@ -62,7 +64,10 @@ test('by query, with a marker and its own ttl', async () => {
 test('what may not be kept is drawn anew and left as it is', async () => {
   const edge = fakeEdge()
   const answer = cached(edge)
-  for (const [url, method] of [['https://lmfaole.party/app/x/', 'GET'], ['https://lmfaole.party/app/', 'HEAD']] as const) {
+  for (const [url, method] of [
+    ['https://lmfaole.party/app/x/', 'GET'],
+    ['https://lmfaole.party/app/', 'HEAD'],
+  ] as const) {
     const response = await answer(context(url, method), drawing())
     assert.equal(response.headers.get('Cache-Control'), null, `${method} ${url}`)
   }
@@ -76,8 +81,14 @@ test('what may not be kept is drawn anew and left as it is', async () => {
 test('every page says it may be kept, and the rest says `uncached` where it says nothing of its own', async () => {
   const answer = cached(null, { everyPage: true, keep: cacheablePage, uncached: 'no-cache' })
   assert.equal((await answer(context('https://lmfaole.party/app/x/'), drawing())).headers.get('Cache-Control'), 'public, max-age=0, s-maxage=300')
-  assert.equal((await answer(context('https://lmfaole.party/app/'), drawing({ headers: { 'Content-Type': 'application/json' } }))).headers.get('Cache-Control'), 'no-cache')
-  assert.equal((await answer(context('https://lmfaole.party/app/'), drawing({ status: 404, headers: { 'Cache-Control': 'max-age=60' } }))).headers.get('Cache-Control'), 'max-age=60')
+  assert.equal(
+    (await answer(context('https://lmfaole.party/app/'), drawing({ headers: { 'Content-Type': 'application/json' } }))).headers.get('Cache-Control'),
+    'no-cache',
+  )
+  assert.equal(
+    (await answer(context('https://lmfaole.party/app/'), drawing({ status: 404, headers: { 'Cache-Control': 'max-age=60' } }))).headers.get('Cache-Control'),
+    'max-age=60',
+  )
 })
 
 test('every answer of the Worker gets the security headers; a prerendered page is left alone', async () => {

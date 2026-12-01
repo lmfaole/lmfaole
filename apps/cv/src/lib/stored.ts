@@ -49,8 +49,20 @@ function projectOf(row: Row): Project | null {
   const sha = str(row['commit_sha'])
   const message = str(row['commit_message'])
   const at = num(row['commit_at'])
-  const github = repo !== null && sha !== null && message !== null && at !== null ? { repo, commit: { message, at: isoSeconds(at), url: `https://github.com/${repo}/commit/${sha}` } } : null
-  return { aar, fra: str(row['fra']), til: str(row['til']), navn, tittel: str(row['tittel']), url: str(row['url']), beskrivelse: str(row['beskrivelse']), github }
+  const github =
+    repo !== null && sha !== null && message !== null && at !== null
+      ? { repo, commit: { message, at: isoSeconds(at), url: `https://github.com/${repo}/commit/${sha}` } }
+      : null
+  return {
+    aar,
+    fra: str(row['fra']),
+    til: str(row['til']),
+    navn,
+    tittel: str(row['tittel']),
+    url: str(row['url']),
+    beskrivelse: str(row['beskrivelse']),
+    github,
+  }
 }
 
 function educationOf(row: Row): Education | null {
@@ -101,6 +113,13 @@ export function cvOf(rows: CvRows): Cv | null {
 
 /** The CV from the database, in one round trip; none while it has none. Throws where it cannot answer (a table not there yet). */
 export async function storedCv(db: Database): Promise<Cv | null> {
-  const [person = [], employers = [], positions = [], education = [], projects = [], links = []] = await readAll(db, [SQL.person, SQL.employers, SQL.positions, SQL.education, SQL.projects, SQL.links])
+  const [person = [], employers = [], positions = [], education = [], projects = [], links = []] = await readAll(db, [
+    SQL.person,
+    SQL.employers,
+    SQL.positions,
+    SQL.education,
+    SQL.projects,
+    SQL.links,
+  ])
   return cvOf({ person, employers, positions, education, projects, links })
 }

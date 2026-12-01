@@ -22,7 +22,11 @@ const meta = {
   component: ErrorMessage,
   tags: ["autodocs"],
   args: { what: "episodene", error: new Error("Feeden svarte 502 Bad Gateway"), retry: true },
-  parameters: { layout: "fullscreen", docs: { description: { component: `### Use it when
+  parameters: {
+    layout: "fullscreen",
+    docs: {
+      description: {
+        component: `### Use it when
 
 the data of a page or a section could not be fetched. It is the only way to say so: the frame of \`EmptyState\` with a warning, the fixed
 title «Kunne ikke hente {what}», the error's own words folded under «Detaljer», and «Prøv igjen» (\`retry\`: \`true\` reloads the page,
@@ -53,7 +57,10 @@ The title is fixed; \`what\` is the definite form or a name («episodene», «Gi
 
 ### Related
 
-\`EmptyState\`, \`PageSection\`, \`Banner\`, \`NotFoundPage\`` } } },
+\`EmptyState\`, \`PageSection\`, \`Banner\`, \`NotFoundPage\``,
+      },
+    },
+  },
 } satisfies Meta<typeof ErrorMessage>
 export default meta
 type Story = StoryObj<typeof meta>

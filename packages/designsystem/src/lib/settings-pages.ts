@@ -10,7 +10,9 @@ const THEME_WORD: Readonly<Record<Theme, string>> = { system: "Som enheten", lig
 
 /** The look in words, the value of «Utseende» in the overview: «Mørkt · effekter av · fast lys». */
 export function appearanceSummary(prefs: Pick<Prefs, "theme" | "effects" | "tilt">): string {
-  return [THEME_WORD[prefs.theme], prefs.effects === "on" ? "effekter på" : "effekter av", prefs.tilt === "on" ? "lyset følger telefonen" : "fast lys"].join(" · ")
+  return [THEME_WORD[prefs.theme], prefs.effects === "on" ? "effekter på" : "effekter av", prefs.tilt === "on" ? "lyset følger telefonen" : "fast lys"].join(
+    " · ",
+  )
 }
 
 /** The overview's row for the appearance subpage (`AppearanceSettings`), with what is chosen now. */

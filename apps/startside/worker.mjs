@@ -88,9 +88,11 @@ export default {
     const asset = read ? assets[pathname] : undefined
     if (asset !== undefined) {
       const immutable = pathname.includes("/_next/static/")
-      return secure(new Response(request.method === "HEAD" ? null : bytes(pathname), {
-        headers: { "Content-Type": asset.type, "Cache-Control": immutable ? "public, max-age=31536000, immutable" : "public, max-age=3600" },
-      }))
+      return secure(
+        new Response(request.method === "HEAD" ? null : bytes(pathname), {
+          headers: { "Content-Type": asset.type, "Cache-Control": immutable ? "public, max-age=31536000, immutable" : "public, max-age=3600" },
+        }),
+      )
     }
     // Nothing here adds or changes anything: every page is read, so any other method is refused before Next sees it.
     if (!read) return secure(new Response(null, { status: 405, headers: { Allow: "GET, HEAD", "Cache-Control": "no-store" } }))

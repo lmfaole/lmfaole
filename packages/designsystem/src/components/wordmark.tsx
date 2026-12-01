@@ -18,11 +18,32 @@ const HORIZON: Partial<Record<AppGlyph, number>> = { sunrise: 66 }
  * appears (the play mark beats twice, the sun rises over its horizon, any other mark rises into place), on the brand's tokens, within a second.
  * `loading` is a wait: after a second the glyph beats twice and rests, so say in words what is waited for. Under reduced motion both stand still.
  */
-export function AppMark({ glyph, size = "md", reveal = false, loading = false }: { /** The app's glyph, drawn on the tile. */ glyph: AppGlyph; /** The tile's size: 1.5rem, 2rem or 3rem across. */ size?: MarkSize; /** Play the mark's gesture once as it appears: the first run's first step, an empty page. */ reveal?: boolean; /** A wait of more than a second: the glyph beats twice, then rests. */ loading?: boolean }) {
+export function AppMark({
+  glyph,
+  size = "md",
+  reveal = false,
+  loading = false,
+}: {
+  /** The app's glyph, drawn on the tile. */ glyph: AppGlyph
+  /** The tile's size: 1.5rem, 2rem or 3rem across. */ size?: MarkSize
+  /** Play the mark's gesture once as it appears: the first run's first step, an empty page. */ reveal?: boolean
+  /** A wait of more than a second: the glyph beats twice, then rests. */ loading?: boolean
+}) {
   const motion = reveal ? "reveal" : loading ? "loading" : undefined
   const horizon = reveal ? HORIZON[glyph] : undefined
   const paths = APP_GLYPHS[glyph].map((path, index) => {
-    const drawn = <path key={path.d} d={path.d} fill={path.fill} stroke={path.stroke} strokeWidth={path.strokeWidth} strokeLinejoin={path.strokeLinejoin === "round" ? "round" : undefined} strokeLinecap={path.strokeLinecap === "round" ? "round" : undefined} {...(horizon !== undefined && index === 0 ? { "data-sun": "" } : {})} />
+    const drawn = (
+      <path
+        key={path.d}
+        d={path.d}
+        fill={path.fill}
+        stroke={path.stroke}
+        strokeWidth={path.strokeWidth}
+        strokeLinejoin={path.strokeLinejoin === "round" ? "round" : undefined}
+        strokeLinecap={path.strokeLinecap === "round" ? "round" : undefined}
+        {...(horizon !== undefined && index === 0 ? { "data-sun": "" } : {})}
+      />
+    )
     // A nested <svg> clips what is under its height, so the sun is hidden below the horizon as it rises: no clip-path id to keep unique on the page.
     return horizon !== undefined && index === 0 ? (
       <svg key={path.d} width="100" height={horizon} viewBox={`0 0 100 ${horizon}`} overflow="hidden">
@@ -33,7 +54,14 @@ export function AppMark({ glyph, size = "md", reveal = false, loading = false }:
     )
   })
   return (
-    <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false" data-app-mark={glyph} data-mark-motion={motion} className={`${TILE[size]} shrink-0 text-brand-foreground`}>
+    <svg
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+      focusable="false"
+      data-app-mark={glyph}
+      data-mark-motion={motion}
+      className={`${TILE[size]} shrink-0 text-brand-foreground`}
+    >
       <rect width="100" height="100" rx="22" className="fill-brand" />
       {motion === undefined ? paths : <g data-glyph="">{paths}</g>}
     </svg>
@@ -45,7 +73,17 @@ export function AppMark({ glyph, size = "md", reveal = false, loading = false }:
  * family it belongs to, said after the name and quieter («Medier · lmfaole»): the app leads, the family vouches for it (an endorsed brand).
  * The name is text in the reading font, in the ink; the colour is in the mark only.
  */
-export function Wordmark({ name, glyph, family, size = "md" }: { /** The app's name, beside the mark. */ name: string; /** The app's glyph, drawn on the mark's tile. */ glyph: AppGlyph; /** The family the app belongs to, said after the name and quieter («Medier · lmfaole»). */ family?: string; /** The size of the mark and the name together. */ size?: MarkSize }) {
+export function Wordmark({
+  name,
+  glyph,
+  family,
+  size = "md",
+}: {
+  /** The app's name, beside the mark. */ name: string
+  /** The app's glyph, drawn on the mark's tile. */ glyph: AppGlyph
+  /** The family the app belongs to, said after the name and quieter («Medier · lmfaole»). */ family?: string
+  /** The size of the mark and the name together. */ size?: MarkSize
+}) {
   return (
     <span className={`inline-flex min-w-0 items-center ${GAP[size]}`}>
       <AppMark glyph={glyph} size={size} />

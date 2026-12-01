@@ -70,7 +70,11 @@ function client(options: GithubOptions) {
       return response.json()
     },
     async graphql(query: string, variables: Record<string, unknown>): Promise<unknown> {
-      const response = await options.fetch(`${API}/graphql`, { method: "POST", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify({ query, variables }) })
+      const response = await options.fetch(`${API}/graphql`, {
+        method: "POST",
+        headers: { ...headers, "content-type": "application/json" },
+        body: JSON.stringify({ query, variables }),
+      })
       if (!response.ok) throw await failure(response, "graphql")
       return response.json()
     },
@@ -110,7 +114,9 @@ async function syncRepos(db: Database, github: Client, options: GithubOptions): 
     db.prepare(REPO_UPSERT).bind(r.fullName, r.description, r.language, r.stars, r.fork ? 1 : 0, r.archived ? 1 : 0, r.createdAt, r.pushedAt),
   )
   if (whole && repos.length > 0) {
-    statements.push(db.prepare("DELETE FROM github_repos WHERE full_name NOT IN (SELECT value FROM json_each(?))").bind(JSON.stringify(repos.map((r) => r.fullName))))
+    statements.push(
+      db.prepare("DELETE FROM github_repos WHERE full_name NOT IN (SELECT value FROM json_each(?))").bind(JSON.stringify(repos.map((r) => r.fullName))),
+    )
   }
   return `repos ${repos.length}${whole ? "" : " (not all)"}, ${await write(db, statements)} rows`
 }
@@ -154,7 +160,9 @@ async function syncCalendar(db: Database, github: Client, options: GithubOptions
   const statements: Statement[] = []
   let count = 0
   for (const year of years) {
-    const days: Day[] = parseCalendar(await github.graphql(CALENDAR_QUERY, { login: options.user, from: `${year}-01-01T00:00:00Z`, to: `${year}-12-31T23:59:59Z` }))
+    const days: Day[] = parseCalendar(
+      await github.graphql(CALENDAR_QUERY, { login: options.user, from: `${year}-01-01T00:00:00Z`, to: `${year}-12-31T23:59:59Z` }),
+    )
     count += days.length
     statements.push(...days.map((d) => db.prepare(DAY_UPSERT).bind(d.day, d.contributions)))
     statements.push(
@@ -171,7 +179,10 @@ async function syncCalendar(db: Database, github: Client, options: GithubOptions
  *  request failed keeps the row it had; one with no public commit by the owner, or no longer in the CV, loses it. */
 async function syncProjectCommits(db: Database, github: Client, options: GithubOptions): Promise<string> {
   const rows = (await db.prepare("SELECT DISTINCT repo FROM cv_project WHERE repo IS NOT NULL ORDER BY repo").all<{ repo: string }>()).results
-  const repos = rows.map((r) => r.repo.trim()).filter(isRepoName).slice(0, options.maxProjects ?? 10)
+  const repos = rows
+    .map((r) => r.repo.trim())
+    .filter(isRepoName)
+    .slice(0, options.maxProjects ?? 10)
   const found = new Map<string, ProjectCommit | null>()
   const failed: string[] = []
   if (repos.length > 0 && options.token) {
@@ -209,7 +220,13 @@ export async function syncGithub(db: Database, options: GithubOptions): Promise<
   const steps: [string, () => Promise<string>][] = [
     ["repos", () => syncRepos(db, github, options)],
     ["items", () => syncItems(db, github, options, year)],
-    ["calendar", () => (options.token ? syncCalendar(db, github, options, year === current ? [current] : [current, year]) : Promise.resolve("calendar skipped: no GITHUB_TOKEN"))],
+    [
+      "calendar",
+      () =>
+        options.token
+          ? syncCalendar(db, github, options, year === current ? [current] : [current, year])
+          : Promise.resolve("calendar skipped: no GITHUB_TOKEN"),
+    ],
     ["project commits", () => syncProjectCommits(db, github, options)],
   ]
   const errors: unknown[] = []

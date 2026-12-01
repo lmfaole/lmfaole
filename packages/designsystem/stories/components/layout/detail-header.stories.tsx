@@ -12,8 +12,13 @@ const meta = {
   component: DetailHeader,
   tags: ["autodocs"],
   args: { kind: "artist", label: "Artist", title: "CHXRRY", picture: poster(20, "C") },
-  decorators: [(Story, { parameters }) => <div className={`@container ${typeof parameters["width"] === "string" ? parameters["width"] : "max-w-xl"}`}>{Story()}</div>],
-  parameters: { docs: { description: { component: `### Use it when
+  decorators: [
+    (Story, { parameters }) => <div className={`@container ${typeof parameters["width"] === "string" ? parameters["width"] : "max-w-xl"}`}>{Story()}</div>,
+  ],
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 the head of a page of one thing (an artist, an album, a film, a person): its main picture and its name together. It is the page's \`<h1>\`, so the page leaves out its own \`PageHeader\`.
 
@@ -56,7 +61,10 @@ A figure may have a \`trend\`: a \`Sparkline\` of how the number moved, beside i
 
 ### Related
 
-\`PageHeader\`, \`Picture\` (\`size="hero"\`), \`LightSource\`, «Foundations / Light and shadow»` } }, },
+\`PageHeader\`, \`Picture\` (\`size="hero"\`), \`LightSource\`, «Foundations / Light and shadow»`,
+      },
+    },
+  },
 } satisfies Meta<typeof DetailHeader>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -66,27 +74,56 @@ export const Artist: Story = { args: { children: <Text role="quiet">Fra Spotify<
 /** A film: a poster beside the name, the kind with its year. */
 export const Poster: Story = { args: { kind: "film", label: "Film · 1995", title: "Heat", picture: poster(150, "H") } }
 /** A long name and a line under it: the name wraps beside the picture and never leaves its column. */
-export const LongName: Story = { args: { kind: "album", label: "Album", title: "Hyperdimensional Rhapsody of the Unfathomably Extended Edition", picture: poster(300, "R"), children: <Text role="quiet">Shygirl</Text> } }
+export const LongName: Story = {
+  args: {
+    kind: "album",
+    label: "Album",
+    title: "Hyperdimensional Rhapsody of the Unfathomably Extended Edition",
+    picture: poster(300, "R"),
+    children: <Text role="quiet">Shygirl</Text>,
+  },
+}
 /** An album: with `sleeve` its cover is a sleeve in 3D with a record half out, tilting with the light, on a stage of the cover's colours. For Last.fm's covers, never Spotify's. */
-export const Album: Story = { args: { kind: "album", label: "Album", title: "Rated R", sleeve: true, picture: albumCover("#1a0b2e", "#5b1a8f", "#e0245e", "#f5c542"), children: <Text role="quiet">av Rihanna</Text> } }
+export const Album: Story = {
+  args: {
+    kind: "album",
+    label: "Album",
+    title: "Rated R",
+    sleeve: true,
+    picture: albumCover("#1a0b2e", "#5b1a8f", "#e0245e", "#f5c542"),
+    children: <Text role="quiet">av Rihanna</Text>,
+  },
+}
 /** Figures: the two or three numbers that say most, large under the name. */
-export const WithFigures: Story = { args: { label: "Din nest mest spilte artist", figures: [{ value: "10 903", label: "avspillinger" }, { value: "22 %", label: "av alt du har hørt" }] } }
+export const WithFigures: Story = {
+  args: {
+    label: "Din nest mest spilte artist",
+    figures: [
+      { value: "10 903", label: "avspillinger" },
+      { value: "22 %", label: "av alt du har hørt" },
+    ],
+  },
+}
 /** An artist's page is large: the portrait is the page's face. On a phone the name first and the picture beside the figures; on a wide head the picture beside the name, the rest centred on it. */
 export const Large: Story = {
   args: {
     label: "Din nest mest spilte artist",
     title: "Röyksopp",
-    figures: [{ value: "10 903", label: "avspillinger" }, { value: "22 %", label: "av alt du har hørt" }],
-    children: (
-      <Inline label="Sjangere" items={[<Badge key="electronic">Electronic</Badge>, <Badge key="norwegian">norwegian</Badge>]} />
-    ),
+    figures: [
+      { value: "10 903", label: "avspillinger" },
+      { value: "22 %", label: "av alt du har hørt" },
+    ],
+    children: <Inline label="Sjangere" items={[<Badge key="electronic">Electronic</Badge>, <Badge key="norwegian">norwegian</Badge>]} />,
   },
   parameters: { width: "max-w-4xl" },
 }
 /** An artist's head on a phone: the name the width of the head, the portrait under it beside the figures. */
 export const LargeOnPhone: Story = { args: { ...Large.args }, parameters: { width: "max-w-[22rem]" } }
 /** An artist without figures: the portrait under the name, larger than half the head, on a phone. */
-export const LargeWithoutFigures: Story = { args: { label: "Artist", title: "Kings of Convenience", picture: poster(60, "K") }, parameters: { width: "max-w-[22rem]" } }
+export const LargeWithoutFigures: Story = {
+  args: { label: "Artist", title: "Kings of Convenience", picture: poster(60, "K") },
+  parameters: { width: "max-w-[22rem]" },
+}
 /** With `sleeve` (large): an album's page, its cover as large as a portrait and the record beside it; a figure with its `trend`, a sparkline beside the number. */
 export const LargeAlbum: Story = {
   args: {
@@ -96,7 +133,11 @@ export const LargeAlbum: Story = {
     sleeve: true,
     picture: albumCover("#0b1e2e", "#1a5b8f", "#24c0e0", "#f5c542"),
     figures: [
-      { value: "1 204", label: "avspillinger", trend: <Sparkline data={[12, 40, 88, 61, 30, 22, 45, 70]} ariaLabel="Avspillinger per kvartal: økte, så falt" /> },
+      {
+        value: "1 204",
+        label: "avspillinger",
+        trend: <Sparkline data={[12, 40, 88, 61, 30, 22, 45, 70]} ariaLabel="Avspillinger per kvartal: økte, så falt" />,
+      },
       { value: "71 t", label: "lyttetid, omtrent" },
       { value: "38 %", label: "av det du har spilt av Röyksopp" },
     ],
@@ -112,12 +153,37 @@ export const LargeFilm: Story = {
   parameters: { width: "max-w-4xl" },
 }
 /** A game played most on a handheld, `kind="game"` and `disc="cartridge"`: the box picture in a slim case with its game card half out, in place of the DVD. */
-export const LargeGameCartridge: Story = { args: { ...LargeFilm.args, kind: "game", label: "Spill · 2020", title: "Hades", disc: "cartridge", children: <Text role="quiet">Supergiant Games</Text> }, parameters: { width: "max-w-4xl" } }
+export const LargeGameCartridge: Story = {
+  args: { ...LargeFilm.args, kind: "game", label: "Spill · 2020", title: "Hades", disc: "cartridge", children: <Text role="quiet">Supergiant Games</Text> },
+  parameters: { width: "max-w-4xl" },
+}
 /** A film's DVD case on a phone. */
 /** A Game Boy Advance game (`disc="gba"`): its square box with the cartridge half out. */
-export const LargeGameGba: Story = { args: { ...LargeFilm.args, kind: "game", label: "Game Boy Advance · 2002", title: "Metroid Fusion", disc: "gba", picture: boxArt(200, 200, 270, "A"), children: <Text role="quiet">Nintendo</Text> }, parameters: { width: "max-w-4xl" } }
+export const LargeGameGba: Story = {
+  args: {
+    ...LargeFilm.args,
+    kind: "game",
+    label: "Game Boy Advance · 2002",
+    title: "Metroid Fusion",
+    disc: "gba",
+    picture: boxArt(200, 200, 270, "A"),
+    children: <Text role="quiet">Nintendo</Text>,
+  },
+  parameters: { width: "max-w-4xl" },
+}
 /** An old console's game, `kind="game"` and `disc="snes"`: its box of cardboard with the Super Nintendo's cartridge half out (and so for `nes`, `n64`, `gameboy`, `gba`, `genesis` and `psx`). */
-export const LargeGameSnes: Story = { args: { ...LargeFilm.args, kind: "game", label: "SNES · 1990", title: "Super Mario World", disc: "snes", picture: boxArt(276, 200, 220, "S"), children: <Text role="quiet">Nintendo</Text> }, parameters: { width: "max-w-4xl" } }
+export const LargeGameSnes: Story = {
+  args: {
+    ...LargeFilm.args,
+    kind: "game",
+    label: "SNES · 1990",
+    title: "Super Mario World",
+    disc: "snes",
+    picture: boxArt(276, 200, 220, "S"),
+    children: <Text role="quiet">Nintendo</Text>,
+  },
+  parameters: { width: "max-w-4xl" },
+}
 
 export const LargeFilmOnPhone: Story = { args: { ...LargeFilm.args }, parameters: { width: "max-w-[22rem]" } }
 /** With `sleeve` on a phone: the name, the sleeve the width of the head, and the figures across under it. */
@@ -127,10 +193,27 @@ export const WithoutPicture: Story = { args: { picture: null, title: "Ukjent art
 /** A person (`kind="person"`): a round portrait in the ordinary head, the department above the name. */
 export const Person: Story = { args: { kind: "person", label: "Regi", title: "Kelly Reichardt", picture: poster(200, "K") } }
 /** A white cover: the head's hairline frame and, in the light theme, a darker stage (the `--muted` ground and a stronger backdrop), so the cover's edge and the head's both show. */
-export const WhiteCover: Story = { args: { kind: "album", label: "Album", title: "The Beatles", picture: albumCover("#ffffff", "#fafafa", "#f4f4f4", "#ffffff"), children: <Text role="quiet">av The Beatles</Text> } }
+export const WhiteCover: Story = {
+  args: {
+    kind: "album",
+    label: "Album",
+    title: "The Beatles",
+    picture: albumCover("#ffffff", "#fafafa", "#f4f4f4", "#ffffff"),
+    children: <Text role="quiet">av The Beatles</Text>,
+  },
+}
 
 /** An episode's page: «S2 E14» after the label (whole words to a screen reader), and «Bonus» beside it for an episode that is not an ordinary one. */
-export const Episode: Story = { args: { kind: "episode", label: "Episode", episode: { season: 2, number: 14, type: "bonus" }, title: "Ekstra: Hele intervjuet med statsministeren om strømprisen, nettleien og hva som egentlig skjer med Norgespris neste vinter", picture: poster(260, "E"), children: <Text role="quiet">Ekko · 12. november</Text> } }
+export const Episode: Story = {
+  args: {
+    kind: "episode",
+    label: "Episode",
+    episode: { season: 2, number: 14, type: "bonus" },
+    title: "Ekstra: Hele intervjuet med statsministeren om strømprisen, nettleien og hva som egentlig skjer med Norgespris neste vinter",
+    picture: poster(260, "E"),
+    children: <Text role="quiet">Ekko · 12. november</Text>,
+  },
+}
 
 /** A game's page (Steam): the hero art across the top as `backdrop`, faded into the stage; the poster, a long name and the figures under it. */
 export const Game: Story = {
@@ -140,7 +223,10 @@ export const Game: Story = {
     title: "Warhammer 40,000: Rogue Trader – Void Shadows-utvidelsen (Deluxe Edition)",
     picture: poster(20, "W"),
     backdrop: { src: banner(20, "Rogue Trader") },
-    figures: [{ value: "86 t", label: "spilt" }, { value: "31 av 58", label: "prestasjoner" }],
+    figures: [
+      { value: "86 t", label: "spilt" },
+      { value: "31 av 58", label: "prestasjoner" },
+    ],
     children: <Text role="quiet">Owlcat Games · Rollespill, strategi</Text>,
   },
   parameters: { width: "max-w-4xl" },
@@ -157,9 +243,15 @@ export const Profile: Story = {
     title: "lmfaole",
     picture: poster(290, "L"),
     presence: { state: "in-game", game: "Hades II", href: "#hades-ii" },
-    figures: [{ value: "42", label: "nivå" }, { value: "318", label: "spill" }, { value: "57", label: "merker" }],
+    figures: [
+      { value: "42", label: "nivå" },
+      { value: "318", label: "spill" },
+      { value: "57", label: "merker" },
+    ],
   },
 }
 
 /** Offline: a hollow dot, and when they were last online. */
-export const ProfileOffline: Story = { args: { ...Profile.args, presence: { state: "offline", lastOnline: { at: "2026-11-20T09:30:00Z", now: "2026-11-20T12:00:00Z" } } } }
+export const ProfileOffline: Story = {
+  args: { ...Profile.args, presence: { state: "offline", lastOnline: { at: "2026-11-20T09:30:00Z", now: "2026-11-20T12:00:00Z" } } },
+}

@@ -33,7 +33,11 @@ export interface MeteogramSun {
  * inside it: a span's end inside the hours is a sunrise, its start a sunset. The entries are `step` hours apart: one, as Yr gives the next two days
  * (the axis is then in hours), or three for the Kp index (the axis is in entries).
  */
-export function placeDark(hours: readonly Pick<MeteogramHour, "time">[], dark: readonly MeteogramDark[], step = 1): { spans: { from: number; to: number }[]; sun: MeteogramSun[] } {
+export function placeDark(
+  hours: readonly Pick<MeteogramHour, "time">[],
+  dark: readonly MeteogramDark[],
+  step = 1,
+): { spans: { from: number; to: number }[]; sun: MeteogramSun[] } {
   const first = hours[0]
   if (first === undefined) return { spans: [], sun: [] }
   const start = new Date(first.time).getTime()
@@ -78,7 +82,8 @@ const MILLIMETRES = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 1 })
 /** The hour on the axis, «14», in Oslo's time. */
 export const formatHour = (time: string): string => HOUR.format(new Date(time))
 /** The time in the table, «14:00», with the day («fre. 14:00») when the forecast runs over more than one. */
-export const formatClock = (time: string, withDay = false): string => (withDay ? `${DAY.format(new Date(time))} ${CLOCK.format(new Date(time))}` : CLOCK.format(new Date(time)))
+export const formatClock = (time: string, withDay = false): string =>
+  withDay ? `${DAY.format(new Date(time))} ${CLOCK.format(new Date(time))}` : CLOCK.format(new Date(time))
 /** The short name of the day of a time, «fre.», in Oslo. */
 export const formatDay = (time: string): string => DAY.format(new Date(time))
 /** The day of a time in Oslo, to tell when a new day starts. */
@@ -191,6 +196,7 @@ export function summariseMeteogram(hours: readonly MeteogramHour[]): string | nu
     formatTemperature(coldest.temperature) === formatTemperature(warmest.temperature)
       ? `${formatTemperature(coldest.temperature)} hele perioden.`
       : `Fra ${formatTemperature(coldest.temperature)} ${at(coldest)} til ${formatTemperature(warmest.temperature)} ${at(warmest)}.`
-  const precipitation = total > 0 ? `${formatPrecipitation(total)} nedbør i alt, mest ${at(wettest)} (${formatPrecipitation(wettest.precipitation)}).` : "Ingen nedbør."
+  const precipitation =
+    total > 0 ? `${formatPrecipitation(total)} nedbør i alt, mest ${at(wettest)} (${formatPrecipitation(wettest.precipitation)}).` : "Ingen nedbør."
   return `${temperature} ${precipitation}`
 }

@@ -9,7 +9,7 @@ const files = readdirSync(components).filter((name) => name.endsWith(".tsx"))
 
 test("the page's main picture is lit, and carries the light's source with it (Foundations / Light and shadow, «Where the light goes»)", () => {
   const picture = source("internal/picture-frame.tsx")
-  assert.match(picture, /lit && 'lit-frame'/)
+  assert.match(picture, /lit && ["']lit-frame["']/)
   assert.match(picture, /const lit = LIT_SIZES\.includes\(size\)/)
   assert.match(picture, /<LightSource \/>/)
 })
@@ -63,14 +63,30 @@ test("the backdrop's strength in the component is the one the contrast test meas
 
 test("the sleeve in 3D is only drawn when the light changes (and once as the record slides out), has a slot in the WebGL budget, and falls back to the cover alone", () => {
   const sleeve = source("album-sleeve.tsx")
-  assert.equal(sleeve.match(/requestAnimationFrame\(/g)?.length, 1, "the one frame it asks for is the draw the light asked for, and the slide out goes on through it")
-  assert.match(sleeve, /if \(out < 1 \|\| spin\.moving\(\)\) schedule\(\)/, "the record slides out once and a hand's spin settles, and the frames stop when both are still")
+  assert.equal(
+    sleeve.match(/requestAnimationFrame\(/g)?.length,
+    1,
+    "the one frame it asks for is the draw the light asked for, and the slide out goes on through it",
+  )
+  assert.match(
+    sleeve,
+    /if \(out < 1 \|\| spin\.moving\(\)\) schedule\(\)/,
+    "the record slides out once and a hand's spin settles, and the frames stop when both are still",
+  )
   assert.match(sleeve, /acquireGlSlot\(\)/)
   assert.match(sleeve, /lightStore\.listeners\.add/)
-  assert.match(sleeve, /<PictureFrame ratio=\{dvd \? "poster" : "square"\} size=\{cased && size === "hero" \? "fill" : size\} corners="sharp"/, "the cover (or the poster) alone is the lit main picture, at the sleeve's size")
-  assert.match(sleeve, /size\?: "hero" \| "feature"/, "only the lit sizes")
+  assert.match(
+    sleeve,
+    /<PictureFrame\s+ratio=\{dvd \? "poster" : "square"\}\s+size=\{cased && size === "hero" \? "fill" : size\}\s+corners="sharp"/,
+    "the cover (or the poster) alone is the lit main picture, at the sleeve's size",
+  )
+  assert.match(sleeve, /size\?:\s+(?:\|\s+)?"hero"\s+\|\s+"feature"/, "only the lit sizes")
   assert.match(sleeve, /prefers-reduced-motion/)
-  assert.match(source("detail-header.tsx"), /const held = ratio === "poster" \? \(isGameCase\(disc\) \? disc : "dvd"\) : disc === "cd" \? "cd" : "record"/, "a poster's sleeve is a DVD case (or a game's case), a square's a record's (or a CD's)")
+  assert.match(
+    source("detail-header.tsx"),
+    /const held = ratio === "poster" \? \(isGameCase\(disc\) \? disc : "dvd"\) : disc === "cd" \? "cd" : "record"/,
+    "a poster's sleeve is a DVD case (or a game's case), a square's a record's (or a CD's)",
+  )
   assert.match(source("detail-header.tsx"), /disc = "record"/, "a square's sleeve is a record's unless the page says it is a CD")
 })
 

@@ -6,7 +6,12 @@ import { TIME_ZONE } from "./format.ts"
 
 export type AirLevel = "low" | "moderate" | "high" | "very-high"
 
-export const AIR_LEVEL_NAMES: Record<AirLevel, string> = { low: "Lite forurenset", moderate: "Moderat forurenset", high: "Høy forurensning", "very-high": "Svært høy forurensning" }
+export const AIR_LEVEL_NAMES: Record<AirLevel, string> = {
+  low: "Lite forurenset",
+  moderate: "Moderat forurenset",
+  high: "Høy forurensning",
+  "very-high": "Svært høy forurensning",
+}
 
 const POLLUTANTS = { AQI_pm10: "svevestøv (PM10)", AQI_pm25: "fint svevestøv (PM2,5)", AQI_no2: "nitrogendioksid (NO₂)", AQI_o3: "ozon (O₃)" } as const
 
@@ -36,7 +41,9 @@ const DATE = new Intl.DateTimeFormat("sv-SE", { timeZone: TIME_ZONE })
 export function parseAir(body: unknown, now: Date): Air | null {
   const answer = body as Answer | null
   const today = DATE.format(now)
-  const hours = (answer?.data?.time ?? []).filter((hour) => typeof hour.from === "string" && Date.parse(hour.from) > now.getTime() - 3_600_000 && DATE.format(new Date(hour.from)) === today)
+  const hours = (answer?.data?.time ?? []).filter(
+    (hour) => typeof hour.from === "string" && Date.parse(hour.from) > now.getTime() - 3_600_000 && DATE.format(new Date(hour.from)) === today,
+  )
   let worst: { time: string; aqi: number; variables: Record<string, { value?: number }> } | undefined
   for (const hour of hours) {
     const aqi = hour.variables?.AQI?.value
@@ -44,7 +51,9 @@ export function parseAir(body: unknown, now: Date): Air | null {
   }
   if (worst === undefined) return null
   const variables = worst.variables
-  const cause = (Object.keys(POLLUTANTS) as (keyof typeof POLLUTANTS)[]).map((key) => [key, variables[key]?.value ?? 0] as const).toSorted((a, b) => b[1] - a[1])[0]
+  const cause = (Object.keys(POLLUTANTS) as (keyof typeof POLLUTANTS)[])
+    .map((key) => [key, variables[key]?.value ?? 0] as const)
+    .toSorted((a, b) => b[1] - a[1])[0]
   return {
     level: airLevel(worst.aqi),
     aqi: worst.aqi,

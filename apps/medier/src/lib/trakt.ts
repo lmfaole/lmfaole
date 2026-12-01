@@ -1,12 +1,12 @@
 /** What the site keeps of Trakt's public history (`/users/<user>/history`), and how it is read from the answer. Pure, so a test pins it. */
 
-import type { TitleInfo } from "./tmdb.ts"
+import type { TitleInfo } from './tmdb.ts'
 
 export interface Watch {
   /** Trakt's id of the history entry: the same viewing keeps it. */
   id: number
   watchedAt: string
-  kind: "film" | "episode"
+  kind: 'film' | 'episode'
   /** The film's title, or the show's. */
   title: string
   year: number | null
@@ -28,32 +28,58 @@ export interface Watched {
 }
 
 type Json = Record<string, unknown>
-const object = (value: unknown): Json => (typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Json) : {})
-const text = (value: unknown): string => (typeof value === "string" ? value : "")
-const whole = (value: unknown): number | null => (typeof value === "number" && Number.isInteger(value) ? value : null)
+const object = (value: unknown): Json => (typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Json) : {})
+const text = (value: unknown): string => (typeof value === 'string' ? value : '')
+const whole = (value: unknown): number | null => (typeof value === 'number' && Number.isInteger(value) ? value : null)
 
 export function parseHistory(answer: unknown): Watch[] {
   if (!Array.isArray(answer)) return []
   return answer.flatMap((value): Watch[] => {
     const item = object(value)
-    const id = whole(item["id"])
-    const watchedAt = text(item["watched_at"])
-    if (id === null || watchedAt === "") return []
-    if (item["type"] === "movie") {
-      const movie = object(item["movie"])
-      const ids = object(movie["ids"])
-      const slug = text(ids["slug"])
-      return [{ id, watchedAt, kind: "film", title: text(movie["title"]), year: whole(movie["year"]), episode: null, url: slug === "" ? "https://trakt.tv" : `https://trakt.tv/movies/${slug}`, tmdbId: whole(ids["tmdb"]), poster: null, info: null }]
+    const id = whole(item['id'])
+    const watchedAt = text(item['watched_at'])
+    if (id === null || watchedAt === '') return []
+    if (item['type'] === 'movie') {
+      const movie = object(item['movie'])
+      const ids = object(movie['ids'])
+      const slug = text(ids['slug'])
+      return [
+        {
+          id,
+          watchedAt,
+          kind: 'film',
+          title: text(movie['title']),
+          year: whole(movie['year']),
+          episode: null,
+          url: slug === '' ? 'https://trakt.tv' : `https://trakt.tv/movies/${slug}`,
+          tmdbId: whole(ids['tmdb']),
+          poster: null,
+          info: null,
+        },
+      ]
     }
-    if (item["type"] === "episode") {
-      const show = object(item["show"])
-      const episode = object(item["episode"])
-      const season = whole(episode["season"]) ?? 0
-      const number = whole(episode["number"]) ?? 0
-      const ids = object(show["ids"])
-      const slug = text(ids["slug"])
-      const url = slug === "" ? "https://trakt.tv" : `https://trakt.tv/shows/${slug}/seasons/${season}/episodes/${number}`
-      return [{ id, watchedAt, kind: "episode", title: text(show["title"]), year: whole(show["year"]), episode: { title: text(episode["title"]), season, number }, url, tmdbId: whole(ids["tmdb"]), poster: null, info: null }]
+    if (item['type'] === 'episode') {
+      const show = object(item['show'])
+      const episode = object(item['episode'])
+      const season = whole(episode['season']) ?? 0
+      const number = whole(episode['number']) ?? 0
+      const ids = object(show['ids'])
+      const slug = text(ids['slug'])
+      const url = slug === '' ? 'https://trakt.tv' : `https://trakt.tv/shows/${slug}/seasons/${season}/episodes/${number}`
+      return [
+        {
+          id,
+          watchedAt,
+          kind: 'episode',
+          title: text(show['title']),
+          year: whole(show['year']),
+          episode: { title: text(episode['title']), season, number },
+          url,
+          tmdbId: whole(ids['tmdb']),
+          poster: null,
+          info: null,
+        },
+      ]
     }
     return []
   })
@@ -72,7 +98,7 @@ export const episodeCode = (episode: { season: number; number: number }): string
 /** One row of the list: a film, or the episodes of one show watched in a row on one day (a binge is one row, not nine). */
 export interface Viewing {
   key: string
-  kind: "film" | "episode"
+  kind: 'film' | 'episode'
   title: string
   year: number | null
   url: string
@@ -83,19 +109,34 @@ export interface Viewing {
   episodes: { title: string; season: number; number: number }[]
 }
 
-const osloDay = (iso: string): string => new Date(iso).toLocaleDateString("sv-SE", { timeZone: "Europe/Oslo" })
+const osloDay = (iso: string): string => new Date(iso).toLocaleDateString('sv-SE', { timeZone: 'Europe/Oslo' })
 
 /** The history (newest first) as rows: episodes of the same show that follow each other on the same day in Oslo are one row. */
 export function groupViewings(items: readonly Watch[]): Viewing[] {
   const rows: Viewing[] = []
   for (const watch of items) {
     const last = rows.at(-1)
-    if (watch.episode !== null && last !== undefined && last.kind === "episode" && last.title === watch.title && osloDay(last.watchedAt) === osloDay(watch.watchedAt)) {
+    if (
+      watch.episode !== null &&
+      last !== undefined &&
+      last.kind === 'episode' &&
+      last.title === watch.title &&
+      osloDay(last.watchedAt) === osloDay(watch.watchedAt)
+    ) {
       last.episodes.unshift(watch.episode)
       last.poster ??= watch.poster
       continue
     }
-    rows.push({ key: String(watch.id), kind: watch.kind, title: watch.title, year: watch.year, url: watch.url, poster: watch.poster, watchedAt: watch.watchedAt, episodes: watch.episode === null ? [] : [watch.episode] })
+    rows.push({
+      key: String(watch.id),
+      kind: watch.kind,
+      title: watch.title,
+      year: watch.year,
+      url: watch.url,
+      poster: watch.poster,
+      watchedAt: watch.watchedAt,
+      episodes: watch.episode === null ? [] : [watch.episode],
+    })
   }
   return rows
 }
@@ -104,7 +145,7 @@ export function groupViewings(items: readonly Watch[]): Viewing[] {
 export function episodesCode(episodes: readonly { season: number; number: number }[]): string {
   const first = episodes[0]
   const last = episodes.at(-1)
-  if (first === undefined || last === undefined) return ""
+  if (first === undefined || last === undefined) return ''
   if (episodes.length === 1) return episodeCode(first)
   if (first.season !== last.season) return `${episodeCode(first)}–${episodeCode(last)}`
   const inOrder = episodes.every((episode, index) => episode.season === first.season && episode.number === first.number + index)

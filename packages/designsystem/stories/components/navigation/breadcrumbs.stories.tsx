@@ -7,8 +7,17 @@ const meta = {
   title: "Components/Navigation/Breadcrumbs",
   component: Breadcrumbs,
   tags: ["autodocs"],
-  args: { items: [{ label: "Hjem", href: "#" }, { label: "AdGuard", href: "#adguard" }, { label: "Enheter", href: "#enheter" }] },
-  parameters: { docs: { description: { component: `### Use it when
+  args: {
+    items: [
+      { label: "Hjem", href: "#" },
+      { label: "AdGuard", href: "#adguard" },
+      { label: "Enheter", href: "#enheter" },
+    ],
+  },
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 every page below a place in the \`NavBar\` (a subpage, a detail): the trail from the app (or its group) to the page.
 
@@ -39,7 +48,10 @@ Labels are the pages' names; the title says what, the crumbs say where.
 
 ### Related
 
-\`NavBar\`, \`SubPages\`, \`PageHeader\`` } }, },
+\`NavBar\`, \`SubPages\`, \`PageHeader\``,
+      },
+    },
+  },
 } satisfies Meta<typeof Breadcrumbs>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -58,4 +70,11 @@ export const WithTitle: Story = {
 }
 
 /** One level down: the group and the page. */
-export const TwoLevels: Story = { args: { items: [{ label: "Medier", href: "#" }, { label: "Musikk", href: "#musikk" }] } }
+export const TwoLevels: Story = {
+  args: {
+    items: [
+      { label: "Medier", href: "#" },
+      { label: "Musikk", href: "#musikk" },
+    ],
+  },
+}

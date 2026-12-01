@@ -13,7 +13,10 @@ const meta = {
     values: ["withastro/astro", "vercel/next.js"],
     placeholder: "eier/navn",
   },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a short list is typed: repositories to follow, places, tags. One per line; the server reads it with \`parseListField\` (\`lib/list-field\`), which also takes commas and drops blanks and repeats.
 
@@ -39,7 +42,10 @@ the values are known beforehand (use \`CheckboxList\`), or it is one value (use 
 
 ### Related
 
-\`TextField\`, \`CheckboxList\`, \`SettingsSection\`, \`FirstRun\`` } } },
+\`TextField\`, \`CheckboxList\`, \`SettingsSection\`, \`FirstRun\``,
+      },
+    },
+  },
 } satisfies Meta<typeof ListField>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -51,4 +57,6 @@ export const Default: Story = {}
 export const Empty: Story = { args: { values: [], optional: true } }
 
 /** One line the server could not find. */
-export const WithError: Story = { args: { values: ["withastro/astro", "ikke/finnes"], error: "Fant ikke ikke/finnes. Sjekk stavingen, eller om repoet er privat." } }
+export const WithError: Story = {
+  args: { values: ["withastro/astro", "ikke/finnes"], error: "Fant ikke ikke/finnes. Sjekk stavingen, eller om repoet er privat." },
+}

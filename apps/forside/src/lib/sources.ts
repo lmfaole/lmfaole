@@ -54,8 +54,22 @@ export const SOURCES: readonly { app: AppId; sources: readonly Source[] }[] = [
     app: 'music',
     sources: [
       { label: 'ListenBrainz', href: 'https://listenbrainz.org', kind: 'api', note: 'hele lyttehistorikken, lagret i D1', when: STORED, schedule: ACTIVITY },
-      { label: 'Last.fm', href: 'https://www.last.fm', kind: 'api', note: 'det som spilles nå, topplister og låter jeg har elsket', when: `${SHOWN}, og ${STORED}`, schedule: ACTIVITY },
-      { label: 'Spotify', href: 'https://www.spotify.com', kind: 'api', note: 'bilder av artister, og nye likte låter, som blir elsket på Last.fm', when: `${SHOWN}, og ukentlig`, schedule: weekly(1, 5, 0) },
+      {
+        label: 'Last.fm',
+        href: 'https://www.last.fm',
+        kind: 'api',
+        note: 'det som spilles nå, topplister og låter jeg har elsket',
+        when: `${SHOWN}, og ${STORED}`,
+        schedule: ACTIVITY,
+      },
+      {
+        label: 'Spotify',
+        href: 'https://www.spotify.com',
+        kind: 'api',
+        note: 'bilder av artister, og nye likte låter, som blir elsket på Last.fm',
+        when: `${SHOWN}, og ukentlig`,
+        schedule: weekly(1, 5, 0),
+      },
       { label: 'MusicBrainz', href: 'https://musicbrainz.org', kind: 'register', note: 'fakta om artister, album og spor', when: SHOWN, schedule: null },
       { label: 'setlist.fm', href: 'https://www.setlist.fm', kind: 'register', note: 'konserter og settlister', when: SHOWN, schedule: null },
     ],
@@ -71,15 +85,36 @@ export const SOURCES: readonly { app: AppId; sources: readonly Source[] }[] = [
   {
     app: 'tv',
     sources: [
-      { label: 'Trakt', href: 'https://trakt.tv', kind: 'api', note: 'episoder og serier jeg har sett, lagret i D1', when: `${SHOWN}, og ${STORED}`, schedule: ACTIVITY },
+      {
+        label: 'Trakt',
+        href: 'https://trakt.tv',
+        kind: 'api',
+        note: 'episoder og serier jeg har sett, lagret i D1',
+        when: `${SHOWN}, og ${STORED}`,
+        schedule: ACTIVITY,
+      },
       { label: 'TMDB', href: 'https://www.themoviedb.org', kind: 'register', note: 'fakta om serier, sesonger og episoder', when: SHOWN, schedule: null },
     ],
   },
   {
     app: 'games',
     sources: [
-      { label: 'Steam', href: 'https://store.steampowered.com', kind: 'api', note: 'biblioteket, spilletid og achievements, lagret i D1', when: `${SHOWN}, og ${STORED}`, schedule: ACTIVITY },
-      { label: 'RetroAchievements', href: 'https://retroachievements.org', kind: 'api', note: 'spill i emulator og achievements for dem, lagret i D1', when: `${SHOWN}, og ${STORED}`, schedule: ACTIVITY },
+      {
+        label: 'Steam',
+        href: 'https://store.steampowered.com',
+        kind: 'api',
+        note: 'biblioteket, spilletid og achievements, lagret i D1',
+        when: `${SHOWN}, og ${STORED}`,
+        schedule: ACTIVITY,
+      },
+      {
+        label: 'RetroAchievements',
+        href: 'https://retroachievements.org',
+        kind: 'api',
+        note: 'spill i emulator og achievements for dem, lagret i D1',
+        when: `${SHOWN}, og ${STORED}`,
+        schedule: ACTIVITY,
+      },
     ],
   },
 ]

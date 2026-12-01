@@ -6,7 +6,10 @@ const meta = {
   title: "Components/Status/LiveDot",
   component: LiveDot,
   tags: ["autodocs"],
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 something is live and updates by itself (a feed, a status).
 
@@ -32,7 +35,10 @@ Always say «Live» in text next to it.
 
 ### Related
 
-\`Time\`, \`Banner\`` } }, },
+\`Time\`, \`Banner\``,
+      },
+    },
+  },
 } satisfies Meta<typeof LiveDot>
 export default meta
 type Story = StoryObj<typeof meta>

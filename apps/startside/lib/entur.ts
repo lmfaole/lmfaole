@@ -25,7 +25,9 @@ interface Call {
 }
 
 interface NearestResult {
-  nearest: { edges: { node: { distance: number; place: { id?: string; name?: string; latitude?: number | null; longitude?: number | null; estimatedCalls?: Call[] } } }[] }
+  nearest: {
+    edges: { node: { distance: number; place: { id?: string; name?: string; latitude?: number | null; longitude?: number | null; estimatedCalls?: Call[] } } }[]
+  }
 }
 
 function departureOf(call: Call, stop: string, distance: number): Departure {
@@ -46,7 +48,8 @@ function departureOf(call: Call, stop: string, distance: number): Departure {
   }
 }
 
-const CALL_FIELDS = "expectedDepartureTime aimedDepartureTime cancellation realtime quay{publicCode} situations{ summary{value language} } destinationDisplay{frontText} serviceJourney{ id line{publicCode transportMode} }"
+const CALL_FIELDS =
+  "expectedDepartureTime aimedDepartureTime cancellation realtime quay{publicCode} situations{ summary{value language} } destinationDisplay{frontText} serviceJourney{ id line{publicCode transportMode} }"
 
 /** How far ahead a stop's own page looks, in seconds, and how many departures it asks for at most. */
 const STOP_RANGE = 3 * 3600
@@ -58,11 +61,20 @@ interface StopPlaceResult {
 
 /** One stop with every departure of the next three hours (Entur's Journey Planner), for its own page; null when Entur has no such stop. `id` is checked by `stopIdOf`. */
 export async function getStop(id: string): Promise<Stop | null> {
-  const data = await ask<StopPlaceResult>(`{ stopPlace(id:"${id}"){ id name latitude longitude estimatedCalls(numberOfDepartures:${STOP_DEPARTURES},timeRange:${STOP_RANGE}){ ${CALL_FIELDS} } } }`, 30)
+  const data = await ask<StopPlaceResult>(
+    `{ stopPlace(id:"${id}"){ id name latitude longitude estimatedCalls(numberOfDepartures:${STOP_DEPARTURES},timeRange:${STOP_RANGE}){ ${CALL_FIELDS} } } }`,
+    30,
+  )
   const place = data.stopPlace
   if (place === null) return null
   const { latitude, longitude } = place
-  return { id: place.id, name: place.name, distance: 0, at: typeof latitude === "number" && typeof longitude === "number" ? { lat: latitude, lon: longitude } : null, departures: place.estimatedCalls.map((call) => departureOf(call, place.name, 0)) }
+  return {
+    id: place.id,
+    name: place.name,
+    distance: 0,
+    at: typeof latitude === "number" && typeof longitude === "number" ? { lat: latitude, lon: longitude } : null,
+    departures: place.estimatedCalls.map((call) => departureOf(call, place.name, 0)),
+  }
 }
 
 /** The stops around a position with their next departures (Entur's Journey Planner), the nearest first. Stops with nothing leaving are left out. */
@@ -102,6 +114,14 @@ export async function getTrip(id: string): Promise<TripStop[] | null> {
     const place = call.quay?.stopPlace
     if (place === null || place === undefined) return []
     const last = index === calls.length - 1
-    return [{ id: place.id, name: place.name, expected: last ? call.expectedArrivalTime : call.expectedDepartureTime, aimed: last ? call.aimedArrivalTime : call.aimedDepartureTime, cancelled: call.cancellation }]
+    return [
+      {
+        id: place.id,
+        name: place.name,
+        expected: last ? call.expectedArrivalTime : call.expectedDepartureTime,
+        aimed: last ? call.aimedArrivalTime : call.aimedDepartureTime,
+        cancelled: call.cancellation,
+      },
+    ]
   })
 }

@@ -9,7 +9,17 @@ const icons: ManifestInput["icons"] = [
   { src: "/i/m192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
   { src: "/i/m512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
 ]
-const base: ManifestInput = { name: "Startside", shortName: "Start", description: "En startside", id: "/start/", scope: "/start/", startUrl: "/start/", icons, background: "#0a0a0a", theme: "#0a0a0a" }
+const base: ManifestInput = {
+  name: "Startside",
+  shortName: "Start",
+  description: "En startside",
+  id: "/start/",
+  scope: "/start/",
+  startUrl: "/start/",
+  icons,
+  background: "#0a0a0a",
+  theme: "#0a0a0a",
+}
 
 test("a valid manifest is standalone, Norwegian and dark", () => {
   const manifest = webManifest(base)

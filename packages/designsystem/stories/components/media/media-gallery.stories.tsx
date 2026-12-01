@@ -4,7 +4,12 @@ import { MediaGallery, type MediaItem } from "../../../src/components/media-gall
 import { screenshot } from "../../sample"
 
 const shots = (count: number): MediaItem[] =>
-  Array.from({ length: count }, (_, index) => ({ kind: "picture", key: `s${index}`, src: screenshot(20 + index * 37, String(index + 1)), label: `Skjermbilde ${index + 1} av Warhammer 40,000: Rogue Trader` }))
+  Array.from({ length: count }, (_, index) => ({
+    kind: "picture",
+    key: `s${index}`,
+    src: screenshot(20 + index * 37, String(index + 1)),
+    label: `Skjermbilde ${index + 1} av Warhammer 40,000: Rogue Trader`,
+  }))
 
 const trailer: MediaItem = { kind: "video", key: "t1", src: "trailer.mp4", poster: screenshot(250, "T"), label: "Lanseringstrailer – Void Shadows-utvidelsen" }
 
@@ -14,7 +19,10 @@ const meta = {
   tags: ["autodocs"],
   args: { items: [trailer, ...shots(11)] },
   decorators: [(Story) => <div className="max-w-3xl">{Story()}</div>],
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a set of pictures and videos of one thing, to be looked through: a game's screenshots and trailers (Steam's \`screenshots\` and \`movies\`), in a \`PageSection\` «Bilder og videoer» on the game's page.
 
@@ -47,7 +55,10 @@ Trailers first, then the screenshots, in the store's order. No caption under the
 
 ### Related
 
-\`ImageLightbox\`, \`Tiles\`, \`Overlay\`, \`PageSection\`, «Patterns / Pages and navigation»` } } },
+\`ImageLightbox\`, \`Tiles\`, \`Overlay\`, \`PageSection\`, «Patterns / Pages and navigation»`,
+      },
+    },
+  },
 } satisfies Meta<typeof MediaGallery>
 export default meta
 type Story = StoryObj<typeof meta>

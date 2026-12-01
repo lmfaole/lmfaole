@@ -53,7 +53,8 @@ async function accessToken(env: Env, store: Store, options: Options): Promise<st
   const request = refreshRequest(env.SPOTIFY_CLIENT_ID, env.SPOTIFY_CLIENT_SECRET, refreshToken)
   const answer = await options.fetch(request.url, { method: request.method, headers: request.headers, body: request.body })
   const token = parseToken(await answer.json().catch(() => null))
-  if (!answer.ok || token === null) throw new Error(`Spotify gave no access token (${answer.status}); the refresh token may have run out: run npm run auth again`)
+  if (!answer.ok || token === null)
+    throw new Error(`Spotify gave no access token (${answer.status}); the refresh token may have run out: run npm run auth again`)
   if (token.refreshToken !== null && token.refreshToken !== refreshToken) await store.put(REFRESH_TOKEN, token.refreshToken)
   return token.accessToken
 }

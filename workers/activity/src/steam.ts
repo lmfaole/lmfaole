@@ -23,14 +23,20 @@ export interface Unlock {
   description?: string
 }
 
-const PLATFORMS = [["playtime_windows_forever", "Windows"], ["playtime_mac_forever", "Mac"], ["playtime_linux_forever", "Linux"], ["playtime_deck_forever", "Steam Deck"]] as const
+const PLATFORMS = [
+  ["playtime_windows_forever", "Windows"],
+  ["playtime_mac_forever", "Mac"],
+  ["playtime_linux_forever", "Linux"],
+  ["playtime_deck_forever", "Steam Deck"],
+] as const
 
 /** The machine a game is played on most: «Windows», «Mac», «Linux» or «Steam Deck»; the first of those on a tie, and null where Steam counts no time on any. */
 export function mainPlatform(game: OwnedGame): string | null {
   const minutes = (value: number | undefined) => (typeof value === "number" && value > 0 ? value : 0)
   // Steam counts a Deck's time under Linux too: Linux is only what was not on the Deck.
   const deck = minutes(game.playtime_deck_forever)
-  let best: string | null = null, most = 0
+  let best: string | null = null,
+    most = 0
   for (const [field, label] of PLATFORMS) {
     const time = field === "playtime_linux_forever" ? minutes(game[field]) - deck : minutes(game[field])
     if (time > most) [best, most] = [label, time]
@@ -39,7 +45,9 @@ export function mainPlatform(game: OwnedGame): string | null {
 }
 
 export async function ownedGames(key: string, steamId: string, fetch: Fetch): Promise<OwnedGame[]> {
-  const response = await fetch(`${API}/IPlayerService/GetOwnedGames/v1/?key=${key}&steamid=${steamId}&include_appinfo=1&include_played_free_games=1&format=json`)
+  const response = await fetch(
+    `${API}/IPlayerService/GetOwnedGames/v1/?key=${key}&steamid=${steamId}&include_appinfo=1&include_played_free_games=1&format=json`,
+  )
   if (!response.ok) throw new Error(`Steam GetOwnedGames ${response.status}`)
   return ((await response.json()) as { response: { games?: OwnedGame[] } }).response.games ?? []
 }

@@ -32,7 +32,12 @@ interface SearchResult {
 
 async function search(token: string | undefined, query: string, perPage = 15): Promise<Item[]> {
   const response = await upstream(`https://api.github.com/search/issues?per_page=${perPage}&sort=updated&q=${encodeURIComponent(publicSearch(query))}`, {
-    headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), Accept: "application/vnd.github+json", "User-Agent": "startside", "X-GitHub-Api-Version": "2022-11-28" },
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      Accept: "application/vnd.github+json",
+      "User-Agent": "startside",
+      "X-GitHub-Api-Version": "2022-11-28",
+    },
     revalidate: 60,
   })
   if (!response.ok) throw new Error(response.status === 500 ? await response.text() : `GitHub svarte ${response.status}`)
@@ -82,7 +87,8 @@ async function graphql(token: string | undefined, query: string): Promise<Status
   type Body = Parameters<typeof readStatuses>[0] & { data?: { search?: { nodes?: ({ repository?: unknown } | null)[] } } }
   const body = (await response.json()) as Body
   const nodes = body.data?.search?.nodes
-  if (nodes !== undefined) body.data!.search!.nodes = nodes.filter((node) => node !== null && isPublicRepository(node.repository as Parameters<typeof isPublicRepository>[0]))
+  if (nodes !== undefined)
+    body.data!.search!.nodes = nodes.filter((node) => node !== null && isPublicRepository(node.repository as Parameters<typeof isPublicRepository>[0]))
   return readStatuses(body)
 }
 
@@ -117,19 +123,37 @@ interface RepoIssue {
  */
 async function repoIssues(token: string | undefined, repo: string): Promise<Item[]> {
   const about = await upstream(repoUrl(repo), {
-    headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), Accept: "application/vnd.github+json", "User-Agent": "startside", "X-GitHub-Api-Version": "2022-11-28" },
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      Accept: "application/vnd.github+json",
+      "User-Agent": "startside",
+      "X-GitHub-Api-Version": "2022-11-28",
+    },
     revalidate: 3600,
   })
   if (!about.ok) throw new Error(about.status === 500 ? await about.text() : `GitHub svarte ${about.status}`)
   if (!isPublicRepository((await about.json()) as { private?: unknown; visibility?: unknown })) return []
   const response = await upstream(repoIssuesUrl(repo), {
-    headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), Accept: "application/vnd.github+json", "User-Agent": "startside", "X-GitHub-Api-Version": "2022-11-28" },
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      Accept: "application/vnd.github+json",
+      "User-Agent": "startside",
+      "X-GitHub-Api-Version": "2022-11-28",
+    },
     revalidate: 60,
   })
   if (!response.ok) throw new Error(response.status === 500 ? await response.text() : `GitHub svarte ${response.status}`)
   return ((await response.json()) as RepoIssue[])
     .filter((issue) => issue.pull_request === undefined)
-    .map((issue) => ({ key: String(issue.id), href: issue.html_url, title: issue.title, repo, created: issue.created_at, updated: issue.updated_at, assignees: (issue.assignees ?? []).map((assignee) => assignee.login) }))
+    .map((issue) => ({
+      key: String(issue.id),
+      href: issue.html_url,
+      title: issue.title,
+      repo,
+      created: issue.created_at,
+      updated: issue.updated_at,
+      assignees: (issue.assignees ?? []).map((assignee) => assignee.login),
+    }))
 }
 
 /**
@@ -174,19 +198,26 @@ export async function getDiscussions(user: string): Promise<{ involved: Discussi
   })
   const response = await upstream("https://api.github.com/graphql", {
     headers: { ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}), "User-Agent": "startside" },
-    json: { query: `query Discussions($q: String!) { involved: search(query: $q, type: DISCUSSION, first: 30) { nodes { ...D } } ${perRepo.join(" ")} } ${DISCUSSION}`, variables: { q: publicSearch(userQueries(user, env("GITHUB_EXCLUDE_ORGS")).discussions) } },
+    json: {
+      query: `query Discussions($q: String!) { involved: search(query: $q, type: DISCUSSION, first: 30) { nodes { ...D } } ${perRepo.join(" ")} } ${DISCUSSION}`,
+      variables: { q: publicSearch(userQueries(user, env("GITHUB_EXCLUDE_ORGS")).discussions) },
+    },
     revalidate: 60,
   })
   if (!response.ok) throw new Error(response.status === 500 ? await response.text() : `GitHub (GraphQL) svarte ${response.status}`)
   type Nodes = Parameters<typeof discussionNodes>[0]
-  const body = (await response.json()) as { data?: Record<string, { nodes: Nodes } | { isPrivate?: boolean; discussions: { nodes: Nodes } } | null>; errors?: { message: string }[] }
+  const body = (await response.json()) as {
+    data?: Record<string, { nodes: Nodes } | { isPrivate?: boolean; discussions: { nodes: Nodes } } | null>
+    errors?: { message: string }[]
+  }
   if (body.data === undefined) throw new Error(body.errors?.[0]?.message ?? "GitHub svarte uten data")
   const involved = (body.data.involved as { nodes: Nodes } | null)?.nodes ?? []
   const recent = repos.flatMap((_, index) => {
     const repo = body.data?.[`r${index}`] as { isPrivate?: boolean; discussions: { nodes: Nodes } } | null
     return repo === null || repo === undefined || repo.isPrivate !== false ? [] : repo.discussions.nodes
   })
-  const open = (nodes: Nodes) => nodes.filter((node) => node !== null && isPublicRepository((node as { repository?: Parameters<typeof isPublicRepository>[0] }).repository))
+  const open = (nodes: Nodes) =>
+    nodes.filter((node) => node !== null && isPublicRepository((node as { repository?: Parameters<typeof isPublicRepository>[0] }).repository))
   return { involved: discussionNodes(open(involved)).filter((item) => isWatched(item.repo, watchedRepos)), recent: discussionNodes(open(recent)) }
 }
 
@@ -206,7 +237,9 @@ const REPO = `fragment R on Repository { nameWithOwner isArchived isPrivate visi
 
 /** An aliased `repository(...)` of the answer, as a repository, or nothing where it is not one or is not public. */
 function asRepo(value: unknown): RepoNode | null {
-  return typeof value === "object" && value !== null && "nameWithOwner" in value && isPublicRepository(value as { isPrivate?: unknown; visibility?: unknown }) ? (value as RepoNode) : null
+  return typeof value === "object" && value !== null && "nameWithOwner" in value && isPublicRepository(value as { isPrivate?: unknown; visibility?: unknown })
+    ? (value as RepoNode)
+    : null
 }
 
 /** The repositories whose default branch is red: the user's own public ones that moved last, and the watched public ones (`GITHUB_WATCH_REPOS`). */
@@ -245,5 +278,10 @@ export async function getReplies(user: string, instant: Date): Promise<Reply[]> 
     } } }`,
     { q: publicSearch(repliesQuery(user, since, env("GITHUB_EXCLUDE_ORGS"))) },
   )
-  return fromOthers(data.search.nodes.filter((node) => node !== null && isPublicRepository(node.repository as Parameters<typeof isPublicRepository>[0])), user, instant, 3)
+  return fromOthers(
+    data.search.nodes.filter((node) => node !== null && isPublicRepository(node.repository as Parameters<typeof isPublicRepository>[0])),
+    user,
+    instant,
+    3,
+  )
 }

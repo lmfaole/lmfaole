@@ -27,9 +27,16 @@ async function get(url, init = {}) {
 }
 const TOKEN = process.env.GITHUB_TOKEN
 const auth = TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {}
-const github = async (path) => (await get(`https://api.github.com${path}`, { headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ...auth } })).json()
+const github = async (path) =>
+  (await get(`https://api.github.com${path}`, { headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ...auth } })).json()
 async function graphql(query, variables) {
-  const body = await (await get("https://api.github.com/graphql", { method: "POST", headers: { "Content-Type": "application/json", ...auth }, body: JSON.stringify({ query, variables }) })).json()
+  const body = await (
+    await get("https://api.github.com/graphql", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...auth },
+      body: JSON.stringify({ query, variables }),
+    })
+  ).json()
   if (body.errors) throw new Error(body.errors[0].message)
   return body.data
 }
@@ -39,7 +46,11 @@ const names = (list) => (list ?? []).map((item) => item.login ?? item.name)
 function checksOf(runs) {
   if (runs.length === 0) return { state: null, runs }
   const conclusions = runs.map((run) => run.conclusion)
-  const state = conclusions.some((c) => ["failure", "timed_out", "cancelled", "startup_failure", "action_required"].includes(c)) ? "FAILURE" : runs.some((run) => run.status !== "completed") ? "PENDING" : "SUCCESS"
+  const state = conclusions.some((c) => ["failure", "timed_out", "cancelled", "startup_failure", "action_required"].includes(c))
+    ? "FAILURE"
+    : runs.some((run) => run.status !== "completed")
+      ? "PENDING"
+      : "SUCCESS"
   return { state, runs }
 }
 const runsOf = async (repo, ref) => {
@@ -54,25 +65,80 @@ function timelineOf(events, { url, base, logins = new Map() }) {
     const id = event.node_id ?? `${event.event}-${index}`
     const at = event.created_at
     switch (event.event) {
-      case "commented": return [{ type: "IssueComment", id, at, actor, url: event.html_url, body: clip(event.body, 1200) }]
-      case "reviewed": return event.state === "pending" ? [] : [{ type: "PullRequestReview", id, at: event.submitted_at, actor, url: event.html_url, state: event.state.toUpperCase(), body: clip(event.body, 1200) }]
-      case "committed": return [{ type: "PullRequestCommit", id, at: event.committer?.date ?? event.author?.date, actor: logins.get(event.sha) ?? null, name: event.author?.name ?? null, sha: event.sha, headline: (event.message ?? "").split("\n")[0], url: event.html_url }]
-      case "review_requested": return [{ type: "ReviewRequestedEvent", id, at, actor, subject: event.requested_reviewer?.login ?? event.requested_team?.name ?? null }]
-      case "ready_for_review": return [{ type: "ReadyForReviewEvent", id, at, actor, url }]
-      case "convert_to_draft": return [{ type: "ConvertToDraftEvent", id, at, actor, url }]
-      case "merged": return [{ type: "MergedEvent", id, at, actor, url, merge: base ?? null }]
-      case "closed": return [{ type: "ClosedEvent", id, at, actor, url, reason: event.state_reason?.toUpperCase() ?? null }]
-      case "reopened": return [{ type: "ReopenedEvent", id, at, actor }]
-      case "labeled": return [{ type: "LabeledEvent", id, at, actor, label: event.label.name, color: event.label.color }]
-      case "unlabeled": return [{ type: "UnlabeledEvent", id, at, actor, label: event.label.name, color: event.label.color }]
-      case "head_ref_force_pushed": return [{ type: "HeadRefForcePushedEvent", id, at, actor }]
-      case "assigned": return [{ type: "AssignedEvent", id, at, actor, subject: event.assignee?.login ?? null }]
-      case "review_dismissed": return [{ type: "ReviewDismissedEvent", id, at, actor, url }]
+      case "commented":
+        return [{ type: "IssueComment", id, at, actor, url: event.html_url, body: clip(event.body, 1200) }]
+      case "reviewed":
+        return event.state === "pending"
+          ? []
+          : [
+              {
+                type: "PullRequestReview",
+                id,
+                at: event.submitted_at,
+                actor,
+                url: event.html_url,
+                state: event.state.toUpperCase(),
+                body: clip(event.body, 1200),
+              },
+            ]
+      case "committed":
+        return [
+          {
+            type: "PullRequestCommit",
+            id,
+            at: event.committer?.date ?? event.author?.date,
+            actor: logins.get(event.sha) ?? null,
+            name: event.author?.name ?? null,
+            sha: event.sha,
+            headline: (event.message ?? "").split("\n")[0],
+            url: event.html_url,
+          },
+        ]
+      case "review_requested":
+        return [{ type: "ReviewRequestedEvent", id, at, actor, subject: event.requested_reviewer?.login ?? event.requested_team?.name ?? null }]
+      case "ready_for_review":
+        return [{ type: "ReadyForReviewEvent", id, at, actor, url }]
+      case "convert_to_draft":
+        return [{ type: "ConvertToDraftEvent", id, at, actor, url }]
+      case "merged":
+        return [{ type: "MergedEvent", id, at, actor, url, merge: base ?? null }]
+      case "closed":
+        return [{ type: "ClosedEvent", id, at, actor, url, reason: event.state_reason?.toUpperCase() ?? null }]
+      case "reopened":
+        return [{ type: "ReopenedEvent", id, at, actor }]
+      case "labeled":
+        return [{ type: "LabeledEvent", id, at, actor, label: event.label.name, color: event.label.color }]
+      case "unlabeled":
+        return [{ type: "UnlabeledEvent", id, at, actor, label: event.label.name, color: event.label.color }]
+      case "head_ref_force_pushed":
+        return [{ type: "HeadRefForcePushedEvent", id, at, actor }]
+      case "assigned":
+        return [{ type: "AssignedEvent", id, at, actor, subject: event.assignee?.login ?? null }]
+      case "review_dismissed":
+        return [{ type: "ReviewDismissedEvent", id, at, actor, url }]
       case "cross-referenced": {
         const source = event.source?.issue
-        return source === undefined ? [] : [{ type: "CrossReferencedEvent", id, at, actor, url, source: { kind: source.pull_request ? "PullRequest" : "Issue", number: source.number, title: source.title, url: source.html_url, state: source.state.toUpperCase() } }]
+        return source === undefined
+          ? []
+          : [
+              {
+                type: "CrossReferencedEvent",
+                id,
+                at,
+                actor,
+                url,
+                source: {
+                  kind: source.pull_request ? "PullRequest" : "Issue",
+                  number: source.number,
+                  title: source.title,
+                  url: source.html_url,
+                  state: source.state.toUpperCase(),
+                },
+              },
+            ]
       }
-      default: return []
+      default:
+        return []
     }
   })
 }
@@ -96,30 +162,142 @@ async function pullTimeline(repo, pr) {
 // A discussion's last 50 comments, its answer and when it was closed (GraphQL, with a token only).
 async function threadOf(repo, number) {
   const [owner, name] = repo.split("/")
-  const { repository } = await graphql(`query ($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { discussion(number: $number) {
-    answerChosenAt answerChosenBy { login } closedAt answer { id url createdAt body isAnswer upvoteCount replies { totalCount } replyTo { id } author { login } }
-    comments(last: 50) { nodes { id url createdAt body isAnswer upvoteCount replies { totalCount } author { login } } }
-  } } }`, { owner, name, number })
+  const { repository } = await graphql(
+    `
+      query ($owner: String!, $name: String!, $number: Int!) {
+        repository(owner: $owner, name: $name) {
+          discussion(number: $number) {
+            answerChosenAt
+            answerChosenBy {
+              login
+            }
+            closedAt
+            answer {
+              id
+              url
+              createdAt
+              body
+              isAnswer
+              upvoteCount
+              replies {
+                totalCount
+              }
+              replyTo {
+                id
+              }
+              author {
+                login
+              }
+            }
+            comments(last: 50) {
+              nodes {
+                id
+                url
+                createdAt
+                body
+                isAnswer
+                upvoteCount
+                replies {
+                  totalCount
+                }
+                author {
+                  login
+                }
+              }
+            }
+          }
+        }
+      }
+    `,
+    { owner, name, number },
+  )
   const d = repository.discussion
-  const comment = (c) => ({ id: c.id, url: c.url, created: c.createdAt, author: c.author?.login ?? null, body: clip(c.body, 1200), isAnswer: c.isAnswer, replies: c.replies.totalCount, upvotes: c.upvoteCount })
-  const answer = d.answer === null || d.comments.nodes.some((c) => c.id === d.answer.id) ? [] : [{ ...comment(d.answer), ...(d.answer.replyTo ? { replyTo: d.answer.replyTo.id } : {}) }]
+  const comment = (c) => ({
+    id: c.id,
+    url: c.url,
+    created: c.createdAt,
+    author: c.author?.login ?? null,
+    body: clip(c.body, 1200),
+    isAnswer: c.isAnswer,
+    replies: c.replies.totalCount,
+    upvotes: c.upvoteCount,
+  })
+  const answer =
+    d.answer === null || d.comments.nodes.some((c) => c.id === d.answer.id)
+      ? []
+      : [{ ...comment(d.answer), ...(d.answer.replyTo ? { replyTo: d.answer.replyTo.id } : {}) }]
   return {
-    answerChosen: d.answerChosenAt, answerChosenBy: d.answerChosenBy?.login ?? null, closed: d.closedAt,
+    answerChosen: d.answerChosenAt,
+    answerChosenBy: d.answerChosenBy?.login ?? null,
+    closed: d.closedAt,
     // The answer where it is a reply (and so not one of the comments) comes last, with what it replies to.
     thread: [...d.comments.nodes.map(comment), ...answer],
   }
 }
 async function answeredOf(repo) {
   const [owner, name] = repo.split("/")
-  const { repository } = await graphql(`query ($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { discussions(first: 1, answered: true, orderBy: { field: UPDATED_AT, direction: DESC }) {
-    nodes { number title url body createdAt updatedAt author { login } category { name } comments { totalCount } }
-  } } }`, { owner, name })
+  const { repository } = await graphql(
+    `
+      query ($owner: String!, $name: String!) {
+        repository(owner: $owner, name: $name) {
+          discussions(first: 1, answered: true, orderBy: { field: UPDATED_AT, direction: DESC }) {
+            nodes {
+              number
+              title
+              url
+              body
+              createdAt
+              updatedAt
+              author {
+                login
+              }
+              category {
+                name
+              }
+              comments {
+                totalCount
+              }
+            }
+          }
+        }
+      }
+    `,
+    { owner, name },
+  )
   const d = repository.discussions.nodes[0]
-  return d === undefined ? null : { number: d.number, title: d.title, url: d.url, author: d.author?.login ?? "ukjent", created: d.createdAt, updated: d.updatedAt, category: d.category.name, comments: d.comments.totalCount, answered: true, body: clip(d.body, 1500) }
+  return d === undefined
+    ? null
+    : {
+        number: d.number,
+        title: d.title,
+        url: d.url,
+        author: d.author?.login ?? "ukjent",
+        created: d.createdAt,
+        updated: d.updatedAt,
+        category: d.category.name,
+        comments: d.comments.totalCount,
+        answered: true,
+        body: clip(d.body, 1500),
+      }
 }
 
-const decode = (html) => html.replace(/<[^>]+>/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim()
-const decodeEntities = (text) => text.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&")
+const decode = (html) =>
+  html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim()
+const decodeEntities = (text) =>
+  text
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&")
 
 async function discussionsOf(repo) {
   const atom = await (await get(`https://github.com/${repo}/discussions.atom`)).text()
@@ -128,19 +306,37 @@ async function discussionsOf(repo) {
   for (const entry of atom.split("<entry>").slice(1)) {
     const number = /discussions\/(\d+)"/.exec(entry)?.[1]
     if (number === undefined) continue
-    updated.set(number, { updated: /<updated>([^<]+)</.exec(entry)?.[1], body: clip(decode(decodeEntities(/<content[^>]*>([\s\S]*?)<\/content>/.exec(entry)?.[1] ?? "")), 1500) })
+    updated.set(number, {
+      updated: /<updated>([^<]+)</.exec(entry)?.[1],
+      body: clip(decode(decodeEntities(/<content[^>]*>([\s\S]*?)<\/content>/.exec(entry)?.[1] ?? "")), 1500),
+    })
   }
   const rows = page.split('class="markdown-title').slice(1)
-  return rows.flatMap((row) => {
-    const number = /href="\/[^"]+\/discussions\/(\d+)"/.exec(row)?.[1]
-    const title = />([^<]+)<\/a><\/h3>/.exec(row)?.[1]
-    if (number === undefined || title === undefined) return []
-    const next = updated.get(number)
-    const created = /datetime="([^"]+)"/.exec(row)?.[1]
-    const comments = /(\d+) comments?/.exec(row)?.[1]
-    const category = /aria-label="([^"]+) \(category\)"/.exec(row)?.[1] ?? ""
-    return [{ number: Number(number), title: decodeEntities(title), url: `https://github.com/${repo}/discussions/${number}`, author: /aria-label="([^"]+) \(author\)"/.exec(row)?.[1] ?? "ukjent", created, updated: next?.updated ?? created, category: decodeEntities(category), comments: Number(comments ?? 0), answered: /Answered/.test(row) ? true : /Question|Spørsmål|Q&amp;A|Q&A/.test(category) ? false : null, body: next?.body ?? "" }]
-  }).slice(0, 12)
+  return rows
+    .flatMap((row) => {
+      const number = /href="\/[^"]+\/discussions\/(\d+)"/.exec(row)?.[1]
+      const title = />([^<]+)<\/a><\/h3>/.exec(row)?.[1]
+      if (number === undefined || title === undefined) return []
+      const next = updated.get(number)
+      const created = /datetime="([^"]+)"/.exec(row)?.[1]
+      const comments = /(\d+) comments?/.exec(row)?.[1]
+      const category = /aria-label="([^"]+) \(category\)"/.exec(row)?.[1] ?? ""
+      return [
+        {
+          number: Number(number),
+          title: decodeEntities(title),
+          url: `https://github.com/${repo}/discussions/${number}`,
+          author: /aria-label="([^"]+) \(author\)"/.exec(row)?.[1] ?? "ukjent",
+          created,
+          updated: next?.updated ?? created,
+          category: decodeEntities(category),
+          comments: Number(comments ?? 0),
+          answered: /Answered/.test(row) ? true : /Question|Spørsmål|Q&amp;A|Q&A/.test(category) ? false : null,
+          body: next?.body ?? "",
+        },
+      ]
+    })
+    .slice(0, 12)
 }
 
 async function captureGithub() {
@@ -159,8 +355,26 @@ async function captureGithub() {
     const info = await github(`/repos/${repo}`)
     result.repos[repo] = {
       branch: info.default_branch,
-      commit: { sha: commit.sha, url: commit.html_url, headline: commit.commit.message.split("\n")[0], date: commit.commit.committer.date, checks: checksOf(await runsOf(repo, commit.sha)) },
-      issues: issues.map((issue) => ({ id: issue.id, number: issue.number, url: issue.html_url, title: issue.title, author: issue.user?.login ?? null, created: issue.created_at, updated: issue.updated_at, assignees: names(issue.assignees), labels: names(issue.labels), comments: issue.comments, body: clip(issue.body, 3000) })),
+      commit: {
+        sha: commit.sha,
+        url: commit.html_url,
+        headline: commit.commit.message.split("\n")[0],
+        date: commit.commit.committer.date,
+        checks: checksOf(await runsOf(repo, commit.sha)),
+      },
+      issues: issues.map((issue) => ({
+        id: issue.id,
+        number: issue.number,
+        url: issue.html_url,
+        title: issue.title,
+        author: issue.user?.login ?? null,
+        created: issue.created_at,
+        updated: issue.updated_at,
+        assignees: names(issue.assignees),
+        labels: names(issue.labels),
+        comments: issue.comments,
+        body: clip(issue.body, 3000),
+      })),
       pulls: [],
       issueComments: {},
       discussions: await discussionsOf(repo),
@@ -170,22 +384,48 @@ async function captureGithub() {
   result.me = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? ""
   for (const repo of REPOS) {
     const entry = result.repos[repo]
-    const ordered = [...entry.listed.filter((pr) => pr.user?.login === result.me).slice(0, 1), ...entry.listed.filter((pr) => pr.user?.login !== result.me && !pr.user?.login.includes("[bot]")).slice(0, 2), ...entry.listed.filter((pr) => pr.user?.login.includes("[bot]")).slice(0, 1)]
+    const ordered = [
+      ...entry.listed.filter((pr) => pr.user?.login === result.me).slice(0, 1),
+      ...entry.listed.filter((pr) => pr.user?.login !== result.me && !pr.user?.login.includes("[bot]")).slice(0, 2),
+      ...entry.listed.filter((pr) => pr.user?.login.includes("[bot]")).slice(0, 1),
+    ]
     for (const item of ordered) {
       const pr = await github(`/repos/${repo}/pulls/${item.number}`)
       const reviews = await github(`/repos/${repo}/pulls/${item.number}/reviews?per_page=20`)
       entry.pulls.push({
         timeline: await pullTimeline(repo, pr),
-        id: pr.id, number: pr.number, url: pr.html_url, title: pr.title, author: pr.user?.login ?? null, created: pr.created_at, updated: pr.updated_at, draft: pr.draft, mergeableState: pr.mergeable_state,
-        additions: pr.additions, deletions: pr.deletions, files: pr.changed_files, head: pr.head.ref, base: pr.base.ref, labels: names(pr.labels), body: clip(pr.body, 3000), requested: names(pr.requested_reviewers), comments: pr.comments + pr.review_comments,
-        reviews: reviews.filter((review) => review.state !== "PENDING").map((review) => ({ author: review.user?.login ?? "ukjent", state: review.state, submitted: review.submitted_at, body: clip(review.body, 600) })),
+        id: pr.id,
+        number: pr.number,
+        url: pr.html_url,
+        title: pr.title,
+        author: pr.user?.login ?? null,
+        created: pr.created_at,
+        updated: pr.updated_at,
+        draft: pr.draft,
+        mergeableState: pr.mergeable_state,
+        additions: pr.additions,
+        deletions: pr.deletions,
+        files: pr.changed_files,
+        head: pr.head.ref,
+        base: pr.base.ref,
+        labels: names(pr.labels),
+        body: clip(pr.body, 3000),
+        requested: names(pr.requested_reviewers),
+        comments: pr.comments + pr.review_comments,
+        reviews: reviews
+          .filter((review) => review.state !== "PENDING")
+          .map((review) => ({ author: review.user?.login ?? "ukjent", state: review.state, submitted: review.submitted_at, body: clip(review.body, 600) })),
         checks: checksOf(await runsOf(repo, pr.head.sha)),
       })
     }
     delete entry.listed
     for (const issue of entry.issues.filter((candidate) => candidate.comments > 0).slice(0, 3)) {
       const last = await github(`/repos/${repo}/issues/${issue.number}/comments?per_page=3&page=${Math.ceil(issue.comments / 3)}`)
-      entry.issueComments[issue.number] = last.map((comment) => ({ author: comment.user?.login ?? "ukjent", created: comment.created_at, body: clip(comment.body, 1200) }))
+      entry.issueComments[issue.number] = last.map((comment) => ({
+        author: comment.user?.login ?? "ukjent",
+        created: comment.created_at,
+        body: clip(comment.body, 1200),
+      }))
     }
     for (const issue of entry.issues) issue.timeline = await issueTimeline(repo, issue)
     // A merged pull request (with changes requested on the way if there is one) and a closed issue, for their detail pages.
@@ -194,20 +434,60 @@ async function captureGithub() {
     if (done !== undefined) {
       const pr = await github(`/repos/${repo}/pulls/${done.number}`)
       const reviews = await github(`/repos/${repo}/pulls/${done.number}/reviews?per_page=50`)
-      entry.closedPulls = [{
-        id: pr.id, number: pr.number, url: pr.html_url, title: pr.title, author: pr.user?.login ?? null, created: pr.created_at, updated: pr.updated_at, draft: pr.draft, mergeableState: null,
-        additions: pr.additions, deletions: pr.deletions, files: pr.changed_files, head: pr.head.ref, base: pr.base.ref, labels: names(pr.labels), body: clip(pr.body, 3000), requested: names(pr.requested_reviewers), comments: pr.comments + pr.review_comments,
-        reviews: reviews.filter((review) => review.state !== "PENDING").map((review) => ({ author: review.user?.login ?? "ukjent", state: review.state, submitted: review.submitted_at, body: clip(review.body, 600) })),
-        checks: { state: null, runs: [] }, state: pr.merged_at ? "MERGED" : "CLOSED", merged: pr.merged_at, closed: pr.closed_at,
-        timeline: await pullTimeline(repo, pr),
-      }]
+      entry.closedPulls = [
+        {
+          id: pr.id,
+          number: pr.number,
+          url: pr.html_url,
+          title: pr.title,
+          author: pr.user?.login ?? null,
+          created: pr.created_at,
+          updated: pr.updated_at,
+          draft: pr.draft,
+          mergeableState: null,
+          additions: pr.additions,
+          deletions: pr.deletions,
+          files: pr.changed_files,
+          head: pr.head.ref,
+          base: pr.base.ref,
+          labels: names(pr.labels),
+          body: clip(pr.body, 3000),
+          requested: names(pr.requested_reviewers),
+          comments: pr.comments + pr.review_comments,
+          reviews: reviews
+            .filter((review) => review.state !== "PENDING")
+            .map((review) => ({ author: review.user?.login ?? "ukjent", state: review.state, submitted: review.submitted_at, body: clip(review.body, 600) })),
+          checks: { state: null, runs: [] },
+          state: pr.merged_at ? "MERGED" : "CLOSED",
+          merged: pr.merged_at,
+          closed: pr.closed_at,
+          timeline: await pullTimeline(repo, pr),
+        },
+      ]
     }
     const closedIssue = await search("is:issue is:closed reason:completed")
-    entry.closedIssues = closedIssue === undefined ? [] : [{
-      id: closedIssue.id, number: closedIssue.number, url: closedIssue.html_url, title: closedIssue.title, author: closedIssue.user?.login ?? null, created: closedIssue.created_at, updated: closedIssue.updated_at,
-      assignees: names(closedIssue.assignees), labels: names(closedIssue.labels), comments: closedIssue.comments, body: clip(closedIssue.body, 3000),
-      state: "CLOSED", stateReason: closedIssue.state_reason?.toUpperCase() ?? null, closed: closedIssue.closed_at, timeline: await issueTimeline(repo, closedIssue),
-    }]
+    entry.closedIssues =
+      closedIssue === undefined
+        ? []
+        : [
+            {
+              id: closedIssue.id,
+              number: closedIssue.number,
+              url: closedIssue.html_url,
+              title: closedIssue.title,
+              author: closedIssue.user?.login ?? null,
+              created: closedIssue.created_at,
+              updated: closedIssue.updated_at,
+              assignees: names(closedIssue.assignees),
+              labels: names(closedIssue.labels),
+              comments: closedIssue.comments,
+              body: clip(closedIssue.body, 3000),
+              state: "CLOSED",
+              stateReason: closedIssue.state_reason?.toUpperCase() ?? null,
+              closed: closedIssue.closed_at,
+              timeline: await issueTimeline(repo, closedIssue),
+            },
+          ]
     if (TOKEN) {
       const answered = await answeredOf(repo)
       if (answered !== null && !entry.discussions.some((d) => d.number === answered.number)) entry.discussions.push(answered)
@@ -218,21 +498,39 @@ async function captureGithub() {
 }
 
 async function captureYr() {
-  const body = await (await get(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${GRUNERLOKKA.lat.toFixed(2)}&lon=${GRUNERLOKKA.lon.toFixed(2)}`)).json()
+  const body = await (
+    await get(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${GRUNERLOKKA.lat.toFixed(2)}&lon=${GRUNERLOKKA.lon.toFixed(2)}`)
+  ).json()
   save("yr", { capturedAt: body.properties.meta.updated_at, answer: body })
 }
 
 async function entur(query) {
-  const response = await get("https://api.entur.io/journey-planner/v3/graphql", { method: "POST", headers: { "Content-Type": "application/json", "ET-Client-Name": "lmfaole-startside" }, body: JSON.stringify({ query }) })
+  const response = await get("https://api.entur.io/journey-planner/v3/graphql", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "ET-Client-Name": "lmfaole-startside" },
+    body: JSON.stringify({ query }),
+  })
   return (await response.json()).data
 }
 async function captureEntur() {
-  const nearest = (spot) => entur(`{ nearest(latitude:${spot.lat},longitude:${spot.lon},maximumDistance:1000,maximumResults:8,filterByPlaceTypes:[stopPlace]){ edges{ node{ distance place{ ... on StopPlace{ id name latitude longitude estimatedCalls(numberOfDepartures:20,timeRange:3600){ expectedDepartureTime aimedDepartureTime cancellation realtime quay{publicCode} situations{ summary{value language} } destinationDisplay{frontText} serviceJourney{ line{publicCode transportMode} } } } } } } } }`)
-  save("entur", { capturedAt: new Date().toISOString(), spots: { grunerlokka: GRUNERLOKKA, sentrum: SENTRUM }, nearest: { grunerlokka: await nearest(GRUNERLOKKA), sentrum: await nearest(SENTRUM) } })
+  const nearest = (spot) =>
+    entur(
+      `{ nearest(latitude:${spot.lat},longitude:${spot.lon},maximumDistance:1000,maximumResults:8,filterByPlaceTypes:[stopPlace]){ edges{ node{ distance place{ ... on StopPlace{ id name latitude longitude estimatedCalls(numberOfDepartures:20,timeRange:3600){ expectedDepartureTime aimedDepartureTime cancellation realtime quay{publicCode} situations{ summary{value language} } destinationDisplay{frontText} serviceJourney{ line{publicCode transportMode} } } } } } } } }`,
+    )
+  save("entur", {
+    capturedAt: new Date().toISOString(),
+    spots: { grunerlokka: GRUNERLOKKA, sentrum: SENTRUM },
+    nearest: { grunerlokka: await nearest(GRUNERLOKKA), sentrum: await nearest(SENTRUM) },
+  })
 }
 
 async function captureNominatim() {
-  save("nominatim", await (await get(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=nb&lat=${GRUNERLOKKA.lat}&lon=${GRUNERLOKKA.lon}`)).json())
+  save(
+    "nominatim",
+    await (
+      await get(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=nb&lat=${GRUNERLOKKA.lat}&lon=${GRUNERLOKKA.lon}`)
+    ).json(),
+  )
 }
 
 const steps = { github: captureGithub, yr: captureYr, entur: captureEntur, nominatim: captureNominatim }

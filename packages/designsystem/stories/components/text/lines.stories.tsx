@@ -7,7 +7,10 @@ const meta = {
   component: Lines,
   tags: ["autodocs"],
   args: { items: [] },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 several short facts about one thing stand on lines of their own: a year and a maker.
 
@@ -33,7 +36,10 @@ Short fragments.
 
 ### Related
 
-\`FactList\`, \`Text\`` } }, },
+\`FactList\`, \`Text\``,
+      },
+    },
+  },
 } satisfies Meta<typeof Lines>
 export default meta
 type Story = StoryObj<typeof meta>

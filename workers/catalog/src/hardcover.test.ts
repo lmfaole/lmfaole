@@ -46,7 +46,10 @@ test("Hardcover wins over the log, a started book leaves the want list, and a se
   await syncHardcover(db, { token: "Bearer secret", fetch, log: (m) => logs.push(m) })
 
   assert.deepEqual(
-    sqlite.prepare("SELECT list, id, title, year, status, on_date, rating, format, source FROM books ORDER BY list, id").all().map((r) => Object.values(r)),
+    sqlite
+      .prepare("SELECT list, id, title, year, status, on_date, rating, format, source FROM books ORDER BY list, id")
+      .all()
+      .map((r) => Object.values(r)),
     [
       ["collection", 2, "Ulysses", 1922, "want", null, null, null, "hardcover:9"],
       ["collection", 3, "Owned", null, "owned", null, null, null, null],
@@ -66,5 +69,8 @@ test("Hardcover wins over the log, a started book leaves the want list, and a se
 
 test("Hardcover is asked in the 06:15 run only", () => {
   assert.equal(isHardcoverRun(new Date("2026-11-25T06:15:00Z")), true)
-  assert.deepEqual(["00:15", "12:15", "18:15"].map((t) => isHardcoverRun(new Date(`2026-11-25T${t}:00Z`))), [false, false, false])
+  assert.deepEqual(
+    ["00:15", "12:15", "18:15"].map((t) => isHardcoverRun(new Date(`2026-11-25T${t}:00Z`))),
+    [false, false, false],
+  )
 })

@@ -7,7 +7,10 @@ const meta = {
   component: PendingButton,
   tags: ["autodocs"],
   args: { children: "Lagre", pendingLabel: "Lagrer …" },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a native form is sent to a server that may take a moment (a name checked with a service, settings saved): the button that sends it shows that it works until the next page comes. Put \`listenForPendingForms()\` (\`lib/pending-forms\`) once in the layout, or \`<PendingForms />\` in React; without it the form is sent as before.
 
@@ -35,7 +38,10 @@ The verb in the present with « …»: «Lagrer …», «Sjekker brukernavnet �
 
 ### Related
 
-\`Button\`, \`UsernameForm\`, \`FirstRun\` (its «Neste» while a step is checked), pattern **Forms**` } } },
+\`Button\`, \`UsernameForm\`, \`FirstRun\` (its «Neste» while a step is checked), pattern **Forms**`,
+      },
+    },
+  },
 } satisfies Meta<typeof PendingButton>
 export default meta
 type Story = StoryObj<typeof meta>

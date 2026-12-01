@@ -25,7 +25,25 @@ const focusPage = (): void => {
  * a changed intro again. One sentence or two in `description`, and at most one `action` that goes somewhere. Both buttons' targets reach 0.25rem above and
  * below them (2.5rem).
  */
-export function IntroCallout({ id, version = 1, seen, title, description, icon = "idea", action, cookiePath }: { /** The name its dismissal is recorded under in the `seen` cookie. */ id: string; /** Which intro this is: raise it to show a changed one again to those who dismissed the old. */ version?: number; /** Whether the reader has dismissed it before, read on the server with `isSeen`; nothing is shown when it is. */ seen: boolean; /** What the page is, in a few words, first. */ title: string; /** What the page is for, in a sentence or two. */ description: string; /** The symbol before it; a lightbulb unless the page has a better one. */ icon?: IconName; /** The one place to go from it, drawn as the filled action beside «Skjønner». */ action?: LinkTo; /** The path the `seen` cookie is written under, the app's own. */ cookiePath: string }) {
+export function IntroCallout({
+  id,
+  version = 1,
+  seen,
+  title,
+  description,
+  icon = "idea",
+  action,
+  cookiePath,
+}: {
+  /** The name its dismissal is recorded under in the `seen` cookie. */ id: string
+  /** Which intro this is: raise it to show a changed one again to those who dismissed the old. */ version?: number
+  /** Whether the reader has dismissed it before, read on the server with `isSeen`; nothing is shown when it is. */ seen: boolean
+  /** What the page is, in a few words, first. */ title: string
+  /** What the page is for, in a sentence or two. */ description: string
+  /** The symbol before it; a lightbulb unless the page has a better one. */ icon?: IconName
+  /** The one place to go from it, drawn as the filled action beside «Skjønner». */ action?: LinkTo
+  /** The path the `seen` cookie is written under, the app's own. */ cookiePath: string
+}) {
   const [dismissed, setDismissed] = useState(false)
   const titleId = useId()
   if (seen || dismissed) return null
@@ -39,9 +57,7 @@ export function IntroCallout({ id, version = 1, seen, title, description, icon =
           <p id={titleId} className="min-w-0 font-medium [overflow-wrap:anywhere]">
             {title}
           </p>
-          <Text role="quiet">
-            {description}
-          </Text>
+          <Text role="quiet">{description}</Text>
         </div>
         <div className="flex flex-wrap gap-2">
           {action === undefined ? null : (

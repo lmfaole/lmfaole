@@ -7,7 +7,10 @@ const meta = {
   component: Time,
   tags: ["autodocs"],
   args: { value: "2026-11-19T09:00:00Z", now: new Date("2026-11-19T12:00:00Z") },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a moment is shown: when something happened or will happen.
 
@@ -33,7 +36,10 @@ Relative under seven days («for 3 timer siden», «i går»), a date from then 
 
 ### Related
 
-\`DatedEntry\`` } } },
+\`DatedEntry\``,
+      },
+    },
+  },
 } satisfies Meta<typeof Time>
 export default meta
 type Story = StoryObj<typeof meta>

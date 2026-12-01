@@ -42,10 +42,38 @@ async function Counts({ counts, area, label }: { counts: Promise<SummaryEntry[]>
 }
 
 const PARTS = [
-  { area: "alerts", title: "Varsler", icon: "notification", href: "/varsler", page: "Se alle varsler", description: "Feilende CI, nytt fra andre og Dependabot." },
-  { area: "pulls", title: "Pull requests", icon: "pull-request", href: "/pull-requests", page: "Se alle pull requests", description: "Egne og de som venter på review." },
-  { area: "issues", title: "Issues", icon: "issue", href: "/issues", page: "Se alle issues", description: "Det som er tildelt, nytt uten eier og det som har rørt seg." },
-  { area: "discussions", title: "Discussions", icon: "discussion", href: "/discussions", page: "Se alle discussions", description: "Samtaler i repoene som følges, og spørsmål uten svar." },
+  {
+    area: "alerts",
+    title: "Varsler",
+    icon: "notification",
+    href: "/varsler",
+    page: "Se alle varsler",
+    description: "Feilende CI, nytt fra andre og Dependabot.",
+  },
+  {
+    area: "pulls",
+    title: "Pull requests",
+    icon: "pull-request",
+    href: "/pull-requests",
+    page: "Se alle pull requests",
+    description: "Egne og de som venter på review.",
+  },
+  {
+    area: "issues",
+    title: "Issues",
+    icon: "issue",
+    href: "/issues",
+    page: "Se alle issues",
+    description: "Det som er tildelt, nytt uten eier og det som har rørt seg.",
+  },
+  {
+    area: "discussions",
+    title: "Discussions",
+    icon: "discussion",
+    href: "/discussions",
+    page: "Se alle discussions",
+    description: "Samtaler i repoene som følges, og spørsmål uten svar.",
+  },
 ] as const satisfies readonly { area: SummaryArea; title: string; icon: IconName; href: string; page: string; description: string }[]
 
 /** GitHub in one place: a card for each part, with what it holds and its counts, its foot the link to its page. */
@@ -56,7 +84,13 @@ export default function Page() {
     <Shell current="github" title={GITHUB.label} lead={`Det som venter i de offentlige repoene til ${user}.`}>
       <>
         {PARTS.map((part) => (
-          <PageSection key={part.area} id={`github-${part.area}`} title={part.title} icon={part.icon} continues={{ href: withBase(part.href), label: part.page, icon: part.icon }}>
+          <PageSection
+            key={part.area}
+            id={`github-${part.area}`}
+            title={part.title}
+            icon={part.icon}
+            continues={{ href: withBase(part.href), label: part.page, icon: part.icon }}
+          >
             <Text role="quiet">{part.description}</Text>
             <StreamedSection title={`${part.title} i tall`} icon={part.icon} lines={1}>
               <Counts counts={counts} area={part.area} label={`${part.title} i tall`} />

@@ -14,18 +14,34 @@ import { SettingsSection } from "./settings-section"
  */
 
 const THEME_OPTIONS: readonly ChoiceOption[] = [
-  { value: "system", label: "Som enheten", description: "Lyst om dagen og mørkt om kvelden, som enheten er stilt inn.", icon: "settings", preview: <ThemeSample theme="system" /> },
+  {
+    value: "system",
+    label: "Som enheten",
+    description: "Lyst om dagen og mørkt om kvelden, som enheten er stilt inn.",
+    icon: "settings",
+    preview: <ThemeSample theme="system" />,
+  },
   { value: "light", label: "Lyst", icon: "sun", preview: <ThemeSample theme="light" /> },
   { value: "dark", label: "Mørkt", icon: "moon", preview: <ThemeSample theme="dark" /> },
 ]
 
 const EFFECTS_OPTIONS: readonly ChoiceOption[] = [
   { value: "on", label: "Med effekter", description: "Bakgrunnen og bildene tegnes i 3D og følger lyset.", preview: <EffectsPreview mode="on" /> },
-  { value: "off", label: "Uten effekter", description: "Flatt og stille. Bruker mindre strøm og passer om bevegelse er ubehagelig.", preview: <EffectsPreview mode="off" /> },
+  {
+    value: "off",
+    label: "Uten effekter",
+    description: "Flatt og stille. Bruker mindre strøm og passer om bevegelse er ubehagelig.",
+    preview: <EffectsPreview mode="off" />,
+  },
 ]
 
 const TILT_OPTIONS: readonly ChoiceOption[] = [
-  { value: "on", label: "Følg telefonen", description: "Vipp telefonen, så flytter lyset og skyggene seg. Telefonen kan spørre om lov først.", preview: <TiltPreview mode="follow" /> },
+  {
+    value: "on",
+    label: "Følg telefonen",
+    description: "Vipp telefonen, så flytter lyset og skyggene seg. Telefonen kan spørre om lov først.",
+    preview: <TiltPreview mode="follow" />,
+  },
   { value: "off", label: "Fast lys", description: "Lyset følger pekeren, eller står stille.", preview: <TiltPreview mode="still" /> },
 ]
 
@@ -51,7 +67,15 @@ export function TiltChoice({ value }: { /** Whether the light follows the phone 
  * vibration is kept in the browser and sends nothing. Works without JavaScript; the live pictures and the tilt's question to the
  * phone need it (in Astro: `client:visible`).
  */
-export function AppearanceSettings({ prefs, action, back }: { /** What is chosen now (the `prefs` cookie, `parsePrefs`): the choices ticked when the page is drawn. */ prefs: Pick<Prefs, "theme" | "effects" | "tilt">; /** The app's settings endpoint the form posts to. */ action: string; /** The page to come back to after «Lagre», sent as the `back` field. */ back: string }) {
+export function AppearanceSettings({
+  prefs,
+  action,
+  back,
+}: {
+  /** What is chosen now (the `prefs` cookie, `parsePrefs`): the choices ticked when the page is drawn. */ prefs: Pick<Prefs, "theme" | "effects" | "tilt">
+  /** The app's settings endpoint the form posts to. */ action: string
+  /** The page to come back to after «Lagre», sent as the `back` field. */ back: string
+}) {
   return (
     <form method="post" action={action} className="grid gap-8">
       <input type="hidden" name="back" value={back} />

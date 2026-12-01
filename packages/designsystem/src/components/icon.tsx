@@ -16,7 +16,19 @@ const SIZES = { sm: 14, md: 16, lg: 20 } as const
  * It is an inline `<svg>` that the server renders as plain HTML: no icon component and no script, the shapes are data, and
  * the look (size, stroke, colour, mirroring in right-to-left text, forced colours) is CSS in `icon.css`.
  */
-export function Icon({ name, size = "md", tone = "default", label, slot }: { /** What it means, a key of `ICONS`: the shape follows from it. */ name: IconName; /** `sm` beside small text, `md` (the default) beside body text, `lg` beside a heading. */ size?: keyof typeof SIZES; /** Its colour: the text's beside it by default, `primary` for the one thing to look at. */ tone?: Tone | "primary"; /** What it means to a screen reader; none, and it is hidden. */ label?: string; /** Where it stands in a `Button`'s text, which spaces it to fit. */ slot?: "start" | "end" }) {
+export function Icon({
+  name,
+  size = "md",
+  tone = "default",
+  label,
+  slot,
+}: {
+  /** What it means, a key of `ICONS`: the shape follows from it. */ name: IconName
+  /** `sm` beside small text, `md` (the default) beside body text, `lg` beside a heading. */ size?: keyof typeof SIZES
+  /** Its colour: the text's beside it by default, `primary` for the one thing to look at. */ tone?: Tone | "primary"
+  /** What it means to a screen reader; none, and it is hidden. */ label?: string
+  /** Where it stands in a `Button`'s text, which spaces it to fit. */ slot?: "start" | "end"
+}) {
   const pixels = SIZES[size]
   return (
     <svg

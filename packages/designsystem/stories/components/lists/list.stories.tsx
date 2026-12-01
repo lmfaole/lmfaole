@@ -15,12 +15,29 @@ const meta = {
   args: {
     kind: "podcast",
     rows: [
-      { key: "1", href: "#ekko", title: "Ekko", picture: { src: square(10, "E") }, meta: ["NRK", "412 episoder"], value: <Time value="2025-11-11T08:00:00Z" now={NOW} /> },
-      { key: "2", href: "#loerdagsrevyen", title: "Lørdagsrevyen", picture: { src: square(120, "L") }, meta: ["NRK", "88 episoder"], value: <Time value="2025-11-08T18:00:00Z" now={NOW} /> },
+      {
+        key: "1",
+        href: "#ekko",
+        title: "Ekko",
+        picture: { src: square(10, "E") },
+        meta: ["NRK", "412 episoder"],
+        value: <Time value="2025-11-11T08:00:00Z" now={NOW} />,
+      },
+      {
+        key: "2",
+        href: "#loerdagsrevyen",
+        title: "Lørdagsrevyen",
+        picture: { src: square(120, "L") },
+        meta: ["NRK", "88 episoder"],
+        value: <Time value="2025-11-08T18:00:00Z" now={NOW} />,
+      },
       { key: "3", href: "#uten-bilde", title: "En podkast uten bilde ennå", meta: ["Uavhengig"], value: <Time value="2025-10-30T07:00:00Z" now={NOW} /> },
     ],
   },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 many things of one kind, each a row that leads to its own page: podcasts, episodes, albums, games, a top list, pull requests, the hours of a day. One component for every list of things to open, so a podcast row in one app is the same as in another.
 
@@ -76,7 +93,10 @@ The name first, a short line under it, one value at the end.
 
 ### Related
 
-\`Tiles\`, \`FactList\`, \`StatusLine\`, \`DetailLayout\`, \`Picture\`` } } },
+\`Tiles\`, \`FactList\`, \`StatusLine\`, \`DetailLayout\`, \`Picture\``,
+      },
+    },
+  },
 } satisfies Meta<typeof List>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -137,8 +157,25 @@ export const Icons: Story = {
   args: {
     kind: undefined,
     rows: [
-      { key: "1", href: "#pr-12", title: "Fiks tidssone i værmeldingen", icon: "pull-request", iconLabel: "Pull request", meta: ["lmfaole/startside"], status: [{ text: "Sjekker feilet", tone: "destructive", icon: "failure" }, { text: "2 dager" }] },
-      { key: "2", href: "#pr-14", title: "Tidslinje for avspillinger", icon: "pull-request", iconLabel: "Pull request", badge: { label: "Utkast" }, meta: ["lmfaole/medier"], status: [{ text: "Sjekker ok", icon: "success" }] },
+      {
+        key: "1",
+        href: "#pr-12",
+        title: "Fiks tidssone i værmeldingen",
+        icon: "pull-request",
+        iconLabel: "Pull request",
+        meta: ["lmfaole/startside"],
+        status: [{ text: "Sjekker feilet", tone: "destructive", icon: "failure" }, { text: "2 dager" }],
+      },
+      {
+        key: "2",
+        href: "#pr-14",
+        title: "Tidslinje for avspillinger",
+        icon: "pull-request",
+        iconLabel: "Pull request",
+        badge: { label: "Utkast" },
+        meta: ["lmfaole/medier"],
+        status: [{ text: "Sjekker ok", icon: "success" }],
+      },
       { key: "3", href: "#issue-9", title: "TextArea får scroll", icon: "issue", iconLabel: "Issue", iconTone: "destructive", meta: ["lmfaole/designsystem"] },
     ],
   },
@@ -150,7 +187,15 @@ export const Live: Story = {
     kind: "track",
     rows: [
       { key: "1", title: "Running Up That Hill", picture: { src: square(320, "K") }, meta: ["Kate Bush", "Hounds of Love"], live: true },
-      { key: "2", href: "#dancing", title: "Dancing On My Own", picture: { src: square(200, "R") }, meta: ["Robyn"], value: "11:58", isNew: { until: "2025-12-01", now: "2025-11-12" } },
+      {
+        key: "2",
+        href: "#dancing",
+        title: "Dancing On My Own",
+        picture: { src: square(200, "R") },
+        meta: ["Robyn"],
+        value: "11:58",
+        isNew: { until: "2025-12-01", now: "2025-11-12" },
+      },
       { key: "3", href: "#delirious", title: "Delirious", picture: { src: square(40, "S") }, meta: ["Susanne Sundfør"], value: "11:53" },
     ],
   },
@@ -161,8 +206,20 @@ export const Places: Story = {
   args: {
     kind: undefined,
     rows: [
-      { key: "a", title: "Carl Berners plass", map: { at: { lat: 59.9265, lon: 10.7779 }, label: "Kart over Carl Berners plass" }, meta: ["7 sykler", "12 låser"], value: "200 m" },
-      { key: "b", title: "Birkelunden", map: { at: { lat: 59.9229, lon: 10.7612 }, label: "Kart over Birkelunden" }, meta: ["2 sykler", "18 låser"], value: "450 m" },
+      {
+        key: "a",
+        title: "Carl Berners plass",
+        map: { at: { lat: 59.9265, lon: 10.7779 }, label: "Kart over Carl Berners plass" },
+        meta: ["7 sykler", "12 låser"],
+        value: "200 m",
+      },
+      {
+        key: "b",
+        title: "Birkelunden",
+        map: { at: { lat: 59.9229, lon: 10.7612 }, label: "Kart over Birkelunden" },
+        meta: ["2 sykler", "18 låser"],
+        value: "450 m",
+      },
     ],
   },
 }
@@ -172,8 +229,23 @@ export const Action: Story = {
   args: {
     kind: "episode",
     rows: [
-      { key: "1", href: "#ep-1", title: "Hva skjer med strømprisen?", picture: { src: square(60, "1") }, meta: ["Ekko", "32 min igjen"], progress: 0.4, action: <PlayButton episode={episode({ id: "ep-1", title: "Hva skjer med strømprisen?" })} /> },
-      { key: "2", href: "#ep-2", title: "Lørdagsrevyen 8. november", picture: { src: square(160, "2") }, meta: ["Lørdagsrevyen", "44 min"], action: <PlayButton episode={episode({ id: "ep-2", title: "Lørdagsrevyen 8. november" })} /> },
+      {
+        key: "1",
+        href: "#ep-1",
+        title: "Hva skjer med strømprisen?",
+        picture: { src: square(60, "1") },
+        meta: ["Ekko", "32 min igjen"],
+        progress: 0.4,
+        action: <PlayButton episode={episode({ id: "ep-1", title: "Hva skjer med strømprisen?" })} />,
+      },
+      {
+        key: "2",
+        href: "#ep-2",
+        title: "Lørdagsrevyen 8. november",
+        picture: { src: square(160, "2") },
+        meta: ["Lørdagsrevyen", "44 min"],
+        action: <PlayButton episode={episode({ id: "ep-2", title: "Lørdagsrevyen 8. november" })} />,
+      },
     ],
     columns: { action: "Spill av" },
   },
@@ -184,7 +256,13 @@ export const Links: Story = {
   args: {
     kind: "album",
     rows: [
-      { key: "1", href: "#melody", title: "Melody A.M.", picture: { src: square(100, "M") }, meta: [{ label: "Röyksopp", href: "#royksopp" }, 2001, { label: "Åpne i Spotify", href: "https://open.spotify.com", external: true }] },
+      {
+        key: "1",
+        href: "#melody",
+        title: "Melody A.M.",
+        picture: { src: square(100, "M") },
+        meta: [{ label: "Röyksopp", href: "#royksopp" }, 2001, { label: "Åpne i Spotify", href: "https://open.spotify.com", external: true }],
+      },
       { key: "2", href: "https://www.discogs.com", external: true, title: "Junior (Discogs)", picture: { src: square(140, "J") }, meta: ["Röyksopp", 2009] },
     ],
   },
@@ -195,9 +273,30 @@ export const Episodes: Story = {
   args: {
     kind: "episode",
     rows: [
-      { key: "14", href: "#e14", title: "Hva skjer med strømprisen, nettleien og Norgespris når vinteren kommer, og hvem betaler egentlig regningen til slutt?", picture: { src: square(60, "14") }, episode: { season: 2, number: 14 }, meta: [<Time key="t" value="2025-11-11T08:00:00Z" now={NOW} />, "44 min"] },
-      { key: "b", href: "#bonus", title: "Hele intervjuet", picture: { src: square(90, "B") }, episode: { season: 2, type: "bonus" }, meta: [<Time key="t" value="2025-11-08T08:00:00Z" now={NOW} />, "1 t 12 min"] },
-      { key: "13", href: "#e13", title: "Lørdagsrevyen 8. november", picture: { src: square(160, "13") }, episode: { season: 2, number: 13 }, meta: [<Time key="t" value="2025-11-04T08:00:00Z" now={NOW} />, "38 min"] },
+      {
+        key: "14",
+        href: "#e14",
+        title: "Hva skjer med strømprisen, nettleien og Norgespris når vinteren kommer, og hvem betaler egentlig regningen til slutt?",
+        picture: { src: square(60, "14") },
+        episode: { season: 2, number: 14 },
+        meta: [<Time key="t" value="2025-11-11T08:00:00Z" now={NOW} />, "44 min"],
+      },
+      {
+        key: "b",
+        href: "#bonus",
+        title: "Hele intervjuet",
+        picture: { src: square(90, "B") },
+        episode: { season: 2, type: "bonus" },
+        meta: [<Time key="t" value="2025-11-08T08:00:00Z" now={NOW} />, "1 t 12 min"],
+      },
+      {
+        key: "13",
+        href: "#e13",
+        title: "Lørdagsrevyen 8. november",
+        picture: { src: square(160, "13") },
+        episode: { season: 2, number: 13 },
+        meta: [<Time key="t" value="2025-11-04T08:00:00Z" now={NOW} />, "38 min"],
+      },
       { key: "t", href: "#trailer", title: "Snart: sesong 2", picture: { src: square(200, "T") }, episode: { type: "trailer" }, meta: ["2 min"] },
     ],
   },
@@ -230,8 +329,22 @@ export const Recommendations: Story = {
     kind: "podcast",
     rows: [
       { key: "1", href: "#hjernekraft", title: "Hjernekraft", picture: { src: square(30, "H") }, meta: ["NRK", "120 episoder"], reason: { by: "Ekko" } },
-      { key: "2", href: "#loerdagsrevyen", title: "Lørdagsrevyen", picture: { src: square(120, "L") }, meta: ["NRK"], reason: { follows: "Ekko – et aktuelt samfunnsprogram" } },
-      { key: "3", href: "#lang", title: "Den aller lengste podkasttittelen i verden, med undertittel, sesongnavn og en forklaring på hva den handler om", picture: { src: square(220, "D") }, meta: ["Uavhengig"], reason: { with: ["Anne Lindmo", "Per Sandvik", "Kari Nordmann"] } },
+      {
+        key: "2",
+        href: "#loerdagsrevyen",
+        title: "Lørdagsrevyen",
+        picture: { src: square(120, "L") },
+        meta: ["NRK"],
+        reason: { follows: "Ekko – et aktuelt samfunnsprogram" },
+      },
+      {
+        key: "3",
+        href: "#lang",
+        title: "Den aller lengste podkasttittelen i verden, med undertittel, sesongnavn og en forklaring på hva den handler om",
+        picture: { src: square(220, "D") },
+        meta: ["Uavhengig"],
+        reason: { with: ["Anne Lindmo", "Per Sandvik", "Kari Nordmann"] },
+      },
     ],
   },
 }
@@ -246,11 +359,50 @@ export const Wishlist: Story = {
     label: "Ønskelisten",
     columns: { value: "Pris" },
     rows: [
-      { key: "2183900", href: "#rogue-trader", title: "Warhammer 40,000: Rogue Trader – Void Shadows-utvidelsen (Deluxe Edition)", picture: { src: wide(20, "W") }, meta: ["Owlcat Games", "Lagt til 3. mars"], price: { final: 29_940, initial: 49_900, newSale: true }, status: [deckStatus("playable")] },
-      { key: "1145350", href: "#hades-ii", title: "Hades II", picture: { src: wide(10, "H") }, meta: ["Supergiant Games"], price: { final: 21_225, initial: 28_300 }, status: [deckStatus("verified")] },
-      { key: "1086940", href: "#baldurs-gate-3", title: "Baldur's Gate 3", picture: { src: wide(260, "B") }, meta: ["Larian Studios"], price: { final: 59_900 }, status: [deckStatus("verified")] },
-      { key: "1172470", href: "#apex", title: "Apex Legends", picture: { src: wide(140, "A") }, meta: ["Respawn"], price: { final: 0, free: true }, status: [deckStatus("unsupported")] },
-      { key: "2", href: "#kommer", title: "Et spill som ikke er ute ennå", picture: { src: wide(320, "K") }, meta: ["Kommer i 2027"], status: [deckStatus("unknown")] },
+      {
+        key: "2183900",
+        href: "#rogue-trader",
+        title: "Warhammer 40,000: Rogue Trader – Void Shadows-utvidelsen (Deluxe Edition)",
+        picture: { src: wide(20, "W") },
+        meta: ["Owlcat Games", "Lagt til 3. mars"],
+        price: { final: 29_940, initial: 49_900, newSale: true },
+        status: [deckStatus("playable")],
+      },
+      {
+        key: "1145350",
+        href: "#hades-ii",
+        title: "Hades II",
+        picture: { src: wide(10, "H") },
+        meta: ["Supergiant Games"],
+        price: { final: 21_225, initial: 28_300 },
+        status: [deckStatus("verified")],
+      },
+      {
+        key: "1086940",
+        href: "#baldurs-gate-3",
+        title: "Baldur's Gate 3",
+        picture: { src: wide(260, "B") },
+        meta: ["Larian Studios"],
+        price: { final: 59_900 },
+        status: [deckStatus("verified")],
+      },
+      {
+        key: "1172470",
+        href: "#apex",
+        title: "Apex Legends",
+        picture: { src: wide(140, "A") },
+        meta: ["Respawn"],
+        price: { final: 0, free: true },
+        status: [deckStatus("unsupported")],
+      },
+      {
+        key: "2",
+        href: "#kommer",
+        title: "Et spill som ikke er ute ennå",
+        picture: { src: wide(320, "K") },
+        meta: ["Kommer i 2027"],
+        status: [deckStatus("unknown")],
+      },
     ],
   },
 }
@@ -262,9 +414,30 @@ export const Dlc: Story = {
     label: "Tilleggsinnhold",
     columns: { value: "Pris" },
     rows: [
-      { key: "1", href: "https://store.steampowered.com/app/2", external: true, title: "Void Shadows", picture: { src: wide(30, "V") }, price: { final: 14_900, initial: 19_900 } },
-      { key: "2", href: "https://store.steampowered.com/app/3", external: true, title: "Lex Imperialis – en svært lang tittel på en kosmetisk pakke med drakter og våpen", picture: { src: wide(60, "L") }, price: { final: 9_900 } },
-      { key: "3", href: "https://store.steampowered.com/app/4", external: true, title: "Lydsporet", picture: { src: wide(90, "O") }, price: { final: 0, free: true } },
+      {
+        key: "1",
+        href: "https://store.steampowered.com/app/2",
+        external: true,
+        title: "Void Shadows",
+        picture: { src: wide(30, "V") },
+        price: { final: 14_900, initial: 19_900 },
+      },
+      {
+        key: "2",
+        href: "https://store.steampowered.com/app/3",
+        external: true,
+        title: "Lex Imperialis – en svært lang tittel på en kosmetisk pakke med drakter og våpen",
+        picture: { src: wide(60, "L") },
+        price: { final: 9_900 },
+      },
+      {
+        key: "3",
+        href: "https://store.steampowered.com/app/4",
+        external: true,
+        title: "Lydsporet",
+        picture: { src: wide(90, "O") },
+        price: { final: 0, free: true },
+      },
     ],
   },
 }
@@ -275,9 +448,32 @@ export const News: Story = {
     kind: undefined,
     label: "Nyheter",
     rows: [
-      { key: "1", href: "https://store.steampowered.com/news/1", external: true, title: "Oppdatering 1.3.2: retting av lagringsfeil i Void Shadows og bedre ytelse på Steam Deck", icon: "article", news: "patch-notes", meta: [<Time key="t" value="2025-11-11T08:00:00Z" now={NOW} />, "Owlcat Games"] },
-      { key: "2", href: "https://store.steampowered.com/news/2", external: true, title: "Høstsalg: halv pris hele uken", icon: "article", news: "event", meta: [<Time key="t" value="2025-11-08T08:00:00Z" now={NOW} />, "Steam"] },
-      { key: "3", href: "https://store.steampowered.com/news/3", external: true, title: "Utviklerdagbok #12: kampsystemet", icon: "article", meta: [<Time key="t" value="2025-10-30T08:00:00Z" now={NOW} />, "PC Gamer"] },
+      {
+        key: "1",
+        href: "https://store.steampowered.com/news/1",
+        external: true,
+        title: "Oppdatering 1.3.2: retting av lagringsfeil i Void Shadows og bedre ytelse på Steam Deck",
+        icon: "article",
+        news: "patch-notes",
+        meta: [<Time key="t" value="2025-11-11T08:00:00Z" now={NOW} />, "Owlcat Games"],
+      },
+      {
+        key: "2",
+        href: "https://store.steampowered.com/news/2",
+        external: true,
+        title: "Høstsalg: halv pris hele uken",
+        icon: "article",
+        news: "event",
+        meta: [<Time key="t" value="2025-11-08T08:00:00Z" now={NOW} />, "Steam"],
+      },
+      {
+        key: "3",
+        href: "https://store.steampowered.com/news/3",
+        external: true,
+        title: "Utviklerdagbok #12: kampsystemet",
+        icon: "article",
+        meta: [<Time key="t" value="2025-10-30T08:00:00Z" now={NOW} />, "PC Gamer"],
+      },
     ],
   },
 }
@@ -291,7 +487,13 @@ export const Badges: Story = {
     rows: [
       { key: "13", title: "Mange spill", icon: "award", meta: ["Nivå 7", <Time key="t" value="2025-11-02T08:00:00Z" now={NOW} />], value: "700 XP" },
       { key: "1", title: "Års tjeneste", icon: "award", meta: ["Nivå 12", <Time key="t" value="2025-09-14T08:00:00Z" now={NOW} />], value: "600 XP" },
-      { key: "2", title: "Samlemerke: Warhammer 40,000: Rogue Trader – Void Shadows", icon: "award", meta: ["Nivå 1", <Time key="t" value="2025-06-01T08:00:00Z" now={NOW} />], value: "100 XP" },
+      {
+        key: "2",
+        title: "Samlemerke: Warhammer 40,000: Rogue Trader – Void Shadows",
+        icon: "award",
+        meta: ["Nivå 1", <Time key="t" value="2025-06-01T08:00:00Z" now={NOW} />],
+        value: "100 XP",
+      },
     ],
   },
 }

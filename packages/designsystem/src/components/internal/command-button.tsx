@@ -30,7 +30,21 @@ const LOOKS = {
  * (Safari before 26.2, Firefox before 144) gets the same from a click handler. `look` is `close` for the overlay's own
  * close button (styled in `overlay.css`), `zoom` for a picture that opens larger and `menu` for the button that opens `SideNav`'s tree; `label` names it for a screen reader.
  */
-export function CommandButton({ command, commandFor, label, look, onInvoke, children }: { command: Command; commandFor: string; label: string; look: keyof typeof LOOKS; /** What else a tap does, before the command (`MediaGallery`: which item the dialog shows). */ onInvoke?: () => void; children: ReactNode }) {
+export function CommandButton({
+  command,
+  commandFor,
+  label,
+  look,
+  onInvoke,
+  children,
+}: {
+  command: Command
+  commandFor: string
+  label: string
+  look: keyof typeof LOOKS
+  /** What else a tap does, before the command (`MediaGallery`: which item the dialog shows). */ onInvoke?: () => void
+  children: ReactNode
+}) {
   return (
     <button
       type="button"

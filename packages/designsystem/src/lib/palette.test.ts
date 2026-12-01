@@ -1,7 +1,19 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { BACKDROP_HIGHLIGHT, BACKDROP_OPACITY, coverTraits, easeOut, isLightArt, LIGHT_ART, lively, mixPalette, paletteOf, quarterMean, type Rgb } from "./palette.ts"
+import {
+  BACKDROP_HIGHLIGHT,
+  BACKDROP_OPACITY,
+  coverTraits,
+  easeOut,
+  isLightArt,
+  LIGHT_ART,
+  lively,
+  mixPalette,
+  paletteOf,
+  quarterMean,
+  type Rgb,
+} from "./palette.ts"
 
 const square = (size: number, colour: (x: number, y: number) => [number, number, number, number]): number[] => {
   const pixels: number[] = []
@@ -24,7 +36,12 @@ test("transparent pixels are not counted, and a quarter with nothing is a neutra
 })
 
 test("a backdrop colour is lifted to a coloured middle band, never white or black, and a grey stays grey", () => {
-  for (const colour of [[255, 255, 255], [0, 0, 0], [10, 10, 12], [250, 250, 245]] as const) {
+  for (const colour of [
+    [255, 255, 255],
+    [0, 0, 0],
+    [10, 10, 12],
+    [250, 250, 245],
+  ] as const) {
     const [r, g, b] = lively([...colour])
     const lightness = (Math.max(r, g, b) + Math.min(r, g, b)) / 2 / 255
     assert.ok(lightness >= 0.33 && lightness <= 0.63, `${colour} gave lightness ${lightness}`)
@@ -37,7 +54,10 @@ test("a backdrop colour is lifted to a coloured middle band, never white or blac
 })
 
 test("the palette has four colours, one per quarter", () => {
-  const palette = paletteOf(square(8, () => [200, 80, 60, 255]), 8)
+  const palette = paletteOf(
+    square(8, () => [200, 80, 60, 255]),
+    8,
+  )
   assert.equal(palette.length, 4)
   for (const colour of palette) assert.equal(colour.length, 3)
 })
@@ -54,11 +74,14 @@ const ratio = (a: number[], b: number[]): number => {
 
 test("the head's text keeps 4.5:1 on the backdrop, on the worst colour a picture can give, with the light's highlight on it, in both themes", () => {
   const hueToRgb = (hue: number): Rgb => {
-    const channel = (n: number): number => Math.round(255 * Math.max(0, Math.min(1, Math.abs((((hue / 60 + n) % 6) - 3)) - 1)))
+    const channel = (n: number): number => Math.round(255 * Math.max(0, Math.min(1, Math.abs(((hue / 60 + n) % 6) - 3) - 1)))
     return [channel(4), channel(0), channel(2)]
   }
   const dim = ([r, g, b]: Rgb): Rgb => [128 + (r - 128) * 0.3, 128 + (g - 128) * 0.3, 128 + (b - 128) * 0.3]
-  for (const [bg, text, opacity] of [[[10, 10, 10], [250, 250, 250], BACKDROP_OPACITY.dark], [[255, 255, 255], [10, 10, 10], BACKDROP_OPACITY.light]] as const) {
+  for (const [bg, text, opacity] of [
+    [[10, 10, 10], [250, 250, 250], BACKDROP_OPACITY.dark],
+    [[255, 255, 255], [10, 10, 10], BACKDROP_OPACITY.light],
+  ] as const) {
     for (let hue = 0; hue < 360; hue += 5) {
       for (const dull of [false, true]) {
         const base = hueToRgb(hue)
@@ -73,10 +96,22 @@ test("the head's text keeps 4.5:1 on the backdrop, on the worst colour a picture
 })
 
 test("a picture has a main hue, a saturation and a lightness, and covers that differ give traits that differ", () => {
-  const red = coverTraits(square(8, () => [200, 20, 20, 255]), 8)
-  const blue = coverTraits(square(8, () => [20, 40, 200, 255]), 8)
-  const grey = coverTraits(square(8, () => [128, 128, 128, 255]), 8)
-  const dark = coverTraits(square(8, () => [20, 20, 25, 255]), 8)
+  const red = coverTraits(
+    square(8, () => [200, 20, 20, 255]),
+    8,
+  )
+  const blue = coverTraits(
+    square(8, () => [20, 40, 200, 255]),
+    8,
+  )
+  const grey = coverTraits(
+    square(8, () => [128, 128, 128, 255]),
+    8,
+  )
+  const dark = coverTraits(
+    square(8, () => [20, 20, 25, 255]),
+    8,
+  )
   assert.ok(red.hue < 0.05 || red.hue > 0.95)
   assert.ok(Math.abs(blue.hue - 0.64) < 0.05)
   assert.ok(red.saturation > 0.7 && grey.saturation < 0.01)
@@ -85,8 +120,18 @@ test("a picture has a main hue, a saturation and a lightness, and covers that di
 })
 
 test("a palette changes colour by shares of the way, and the move settles", () => {
-  const a: [Rgb, Rgb, Rgb, Rgb] = [[0, 0, 0], [100, 0, 0], [0, 100, 0], [0, 0, 100]]
-  const b: [Rgb, Rgb, Rgb, Rgb] = [[200, 200, 200], [100, 100, 0], [0, 0, 0], [50, 50, 50]]
+  const a: [Rgb, Rgb, Rgb, Rgb] = [
+    [0, 0, 0],
+    [100, 0, 0],
+    [0, 100, 0],
+    [0, 0, 100],
+  ]
+  const b: [Rgb, Rgb, Rgb, Rgb] = [
+    [200, 200, 200],
+    [100, 100, 0],
+    [0, 0, 0],
+    [50, 50, 50],
+  ]
   assert.deepEqual(mixPalette(a, b, 0), a)
   assert.deepEqual(mixPalette(a, b, 1), b)
   assert.deepEqual(mixPalette(a, b, 0.5)[0], [100, 100, 100])

@@ -40,11 +40,21 @@ export default async function Page({ params }: { params: Promise<{ owner: string
   ]
 
   return (
-    <Shell current="github" width="pane" trail={trail} crumb={`#${ref.number}`} title={issue.title} lead={<Byline at={ref} author={issue.author} created={issue.created} />}>
+    <Shell
+      current="github"
+      width="pane"
+      trail={trail}
+      crumb={`#${ref.number}`}
+      title={issue.title}
+      lead={<Byline at={ref} author={issue.author} created={issue.created} />}
+    >
       <DetailLayout
         status={status}
         steps={{ label: `Status for issue #${ref.number}`, steps: issueSteps(issue, at), now: at }}
-        facts={[["Etiketter", issue.labels], ["Tildelt", issue.assignees.map((login) => <GitHubPerson key={login} login={login} />)]]}
+        facts={[
+          ["Etiketter", issue.labels],
+          ["Tildelt", issue.assignees.map((login) => <GitHubPerson key={login} login={login} />)],
+        ]}
         links={[{ href: issue.url, label: "Åpne på GitHub" }]}
         updated={{ at: issue.updated, now: at }}
       >

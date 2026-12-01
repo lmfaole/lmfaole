@@ -103,7 +103,8 @@ export function plan(shelves: Shelved[], lines: Line[]): Change[] {
     if (book.status === "want") {
       if (wanted.length === 0) changes.push({ op: "insert", list: "collection", book })
       for (const line of wanted) {
-        if (line.rating !== book.rating) changes.push({ op: "update", list: "collection", id: line.id, status: line.status, rating: book.rating, onDate: line.on_date })
+        if (line.rating !== book.rating)
+          changes.push({ op: "update", list: "collection", id: line.id, status: line.status, rating: book.rating, onDate: line.on_date })
       }
       continue
     }

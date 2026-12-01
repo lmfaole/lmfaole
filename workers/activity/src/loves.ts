@@ -27,7 +27,14 @@ interface Page {
 }
 
 async function page(n: number, options: LovesOptions): Promise<Page> {
-  const query = new URLSearchParams({ method: "user.getlovedtracks", user: options.user, api_key: options.key, format: "json", limit: String(options.pageSize), page: String(n) })
+  const query = new URLSearchParams({
+    method: "user.getlovedtracks",
+    user: options.user,
+    api_key: options.key,
+    format: "json",
+    limit: String(options.pageSize),
+    page: String(n),
+  })
   const response = await options.fetch(`https://ws.audioscrobbler.com/2.0/?${query}`, { headers: { "User-Agent": "activity (lmfaole.party)" } })
   if (!response.ok) throw new Error(`Last.fm getlovedtracks ${response.status}`)
   const body = (await response.json()) as { lovedtracks: { track: Loved[] | Loved; "@attr": { totalPages: string } } }
@@ -62,7 +69,8 @@ export async function syncLoves(db: Database, options: LovesOptions): Promise<nu
     writes.push(db.prepare(STATE).bind("loves_backfill_page", String(n === -1 ? 0 : n)))
   }
   const love = db.prepare(LOVE)
-  for (const l of seen) if (l.date !== undefined) writes.push(love.bind(l.artist.name, l.name, Number(l.date.uts), l.mbid || null, l.artist.mbid || null, l.url ?? null))
+  for (const l of seen)
+    if (l.date !== undefined) writes.push(love.bind(l.artist.name, l.name, Number(l.date.uts), l.mbid || null, l.artist.mbid || null, l.url ?? null))
   await db.batch(writes)
   options.log?.(`loves: ${seen.length} seen${next > 0 ? `, backfill ${state === null ? "started" : "page " + next}` : ""}`)
   return seen.length

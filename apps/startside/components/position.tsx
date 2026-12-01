@@ -128,11 +128,7 @@ export function PositionControl({ current }: { current: Position | null }) {
   if (!supported) return current === null ? null : <ResetButton busy={false} onClick={reset} />
   return (
     <Inline>
-      {failure === null ? null : (
-        <Text role="note">
-          {failure === "denied" ? "Posisjon er ikke tillatt i nettleseren." : "Fant ikke posisjonen."}
-        </Text>
-      )}
+      {failure === null ? null : <Text role="note">{failure === "denied" ? "Posisjon er ikke tillatt i nettleseren." : "Fant ikke posisjonen."}</Text>}
       {current === null ? <UseButton busy={busy} onClick={use} /> : null}
       {current === null ? null : <ResetButton busy={busy} onClick={reset} />}
     </Inline>
@@ -145,10 +141,28 @@ export function PositionControl({ current }: { current: Position | null }) {
  * browser still allowing it, there is nothing to ask: the card is gone and the compact `PositionControl` in the header is enough.
  * When the browser has said no, a position kept from before still counts: the card says so, and `fallback` says what is shown without one.
  */
-export function PositionPermission({ current, title, description, fallback }: { current: Position | null; title: string; description: string; fallback?: ReactNode }) {
+export function PositionPermission({
+  current,
+  title,
+  description,
+  fallback,
+}: {
+  current: Position | null
+  title: string
+  description: string
+  fallback?: ReactNode
+}) {
   const permission = usePermissionState("geolocation")
   const { busy, failure, use } = useLocate(current)
-  const state: PermissionCardState = busy ? "pending" : failure === "denied" ? "denied" : failure === "failed" ? "error" : permission === "granted" && current === null ? "prompt" : permission
+  const state: PermissionCardState = busy
+    ? "pending"
+    : failure === "denied"
+      ? "denied"
+      : failure === "failed"
+        ? "error"
+        : permission === "granted" && current === null
+          ? "prompt"
+          : permission
   if (current !== null && state !== "denied" && state !== "error") return null
   return (
     <PermissionCard

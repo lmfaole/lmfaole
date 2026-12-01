@@ -1,7 +1,25 @@
 import { strict as assert } from "node:assert"
 import { test } from "node:test"
 
-import { bodyKey, CRON_SECONDS, forecastUrl, INDEX_KEY, isFresh, KP_URL, MAX_REPOS, MAX_WRITES, readIndex, readSnapshot, refreshSnapshot, repoIssuesUrl, repoUrl, requestKey, sharedJobs, type Job, type Store } from "./snapshot.ts"
+import {
+  bodyKey,
+  CRON_SECONDS,
+  forecastUrl,
+  INDEX_KEY,
+  isFresh,
+  KP_URL,
+  MAX_REPOS,
+  MAX_WRITES,
+  readIndex,
+  readSnapshot,
+  refreshSnapshot,
+  repoIssuesUrl,
+  repoUrl,
+  requestKey,
+  sharedJobs,
+  type Job,
+  type Store,
+} from "./snapshot.ts"
 
 function memory(): Store & { data: Map<string, string>; writes: string[] } {
   const data = new Map<string, string>()
@@ -113,12 +131,23 @@ test("the key is the page's: the address and the body", async () => {
 test("a private repository, and its issues, are never kept", async () => {
   const store = memory()
   const list = sharedJobs({ GITHUB_WATCH_REPOS: "me/secret" }).slice(2)
-  const ask = async (job: Job) => new Response(job.url.endsWith("/issues?state=open&sort=updated&direction=desc&per_page=50") ? "[]" : JSON.stringify({ private: true }))
+  const ask = async (job: Job) =>
+    new Response(job.url.endsWith("/issues?state=open&sort=updated&direction=desc&per_page=50") ? "[]" : JSON.stringify({ private: true }))
   const report = await refreshSnapshot(store, list, ask, Date.UTC(2026, 10, 22, 12))
   assert.equal(report.written, 0)
   assert.deepEqual(store.writes, [])
-  const open = await refreshSnapshot(store, sharedJobs({ GITHUB_WATCH_REPOS: "me/open" }).slice(2), async (job) => new Response(job.url.includes("/issues") ? "[]" : JSON.stringify({ private: false })), Date.UTC(2026, 10, 22, 12))
+  const open = await refreshSnapshot(
+    store,
+    sharedJobs({ GITHUB_WATCH_REPOS: "me/open" }).slice(2),
+    async (job) => new Response(job.url.includes("/issues") ? "[]" : JSON.stringify({ private: false })),
+    Date.UTC(2026, 10, 22, 12),
+  )
   assert.equal(open.written, 2)
-  const internal = await refreshSnapshot(memory(), list, async (job) => new Response(job.url.includes("/issues") ? "[]" : JSON.stringify({ private: false, visibility: "internal" })), Date.UTC(2026, 10, 22, 12))
+  const internal = await refreshSnapshot(
+    memory(),
+    list,
+    async (job) => new Response(job.url.includes("/issues") ? "[]" : JSON.stringify({ private: false, visibility: "internal" })),
+    Date.UTC(2026, 10, 22, 12),
+  )
   assert.equal(internal.written, 0)
 })

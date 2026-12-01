@@ -27,7 +27,9 @@ async function json(url: string, init: Parameters<typeof upstream>[1]): Promise<
 
 /** The municipality number at a position (Kartverket), for NVE's warnings by municipality. Borders seldom move, so it is kept a week. */
 async function municipality({ lat, lon }: Position): Promise<string | null> {
-  const body = (await json(`https://ws.geonorge.no/kommuneinfo/v1/punkt?nord=${lat}&ost=${lon}&koordsys=4258`, { revalidate: 7 * 86_400 })) as { kommunenummer?: string } | null
+  const body = (await json(`https://ws.geonorge.no/kommuneinfo/v1/punkt?nord=${lat}&ost=${lon}&koordsys=4258`, { revalidate: 7 * 86_400 })) as {
+    kommunenummer?: string
+  } | null
   return body?.kommunenummer ?? null
 }
 
@@ -46,8 +48,20 @@ export async function getWarnings(device: Position | null, now: Date): Promise<W
     municipality(position),
     json(`https://api01.nve.no/hydrology/forecast/avalanche/v6.3.0/api/AvalancheWarningByCoordinates/Simple/${lat}/${lon}/1/${today}/${end}`, nve),
   ])
-  const [flood, landslide] = number === null ? [null, null] : await Promise.all(["flood/v1.0.10", "landslide/v1.0.6"].map((service) => json(`https://api01.nve.no/hydrology/forecast/${service}/api/Warning/Municipality/${number}/1/${today}/${end}`, nve)))
-  return [...parseMetAlerts(met, now), ...parseNveWarnings(flood, "flood", now), ...parseNveWarnings(landslide, "landslide", now), ...parseAvalanche(avalanche, now)].toSorted(byUrgency)
+  const [flood, landslide] =
+    number === null
+      ? [null, null]
+      : await Promise.all(
+          ["flood/v1.0.10", "landslide/v1.0.6"].map((service) =>
+            json(`https://api01.nve.no/hydrology/forecast/${service}/api/Warning/Municipality/${number}/1/${today}/${end}`, nve),
+          ),
+        )
+  return [
+    ...parseMetAlerts(met, now),
+    ...parseNveWarnings(flood, "flood", now),
+    ...parseNveWarnings(landslide, "landslide", now),
+    ...parseAvalanche(avalanche, now),
+  ].toSorted(byUrgency)
 }
 
 /** The radar's next ninety minutes (MET Nowcast), asked every five minutes: it is about now. `null` outside the Nordic radar. */
@@ -93,6 +107,9 @@ export async function getBikes(device: Position | null): Promise<BikeStation[]> 
   // Oslo Bysykkel is in Oslo: no need to ask from elsewhere.
   if (device === null || metresBetween(device, OSLO) > 25_000) return []
   const headers = { "Client-Identifier": "lmfaole-startside" }
-  const [information, status] = await Promise.all([json(BIKE_FEEDS.information, { headers, revalidate: 3600 }), json(BIKE_FEEDS.status, { headers, revalidate: 60, staleFor: 60 })])
+  const [information, status] = await Promise.all([
+    json(BIKE_FEEDS.information, { headers, revalidate: 3600 }),
+    json(BIKE_FEEDS.status, { headers, revalidate: 60, staleFor: 60 }),
+  ])
   return nearbyBikes(information, status, device)
 }

@@ -23,7 +23,10 @@ function env(fail: string[] = []) {
       if (fail.includes(name)) throw new Error(`${name} broke`)
     },
   })
-  return { calls, env: { ACTIVITY: binding("ACTIVITY"), LIKES_SYNC: binding("LIKES_SYNC"), STARTSIDE: binding("STARTSIDE"), CATALOG: binding("CATALOG") } satisfies Env }
+  return {
+    calls,
+    env: { ACTIVITY: binding("ACTIVITY"), LIKES_SYNC: binding("LIKES_SYNC"), STARTSIDE: binding("STARTSIDE"), CATALOG: binding("CATALOG") } satisfies Env,
+  }
 }
 
 test("a tick calls the due Workers with their own cron and the tick's time", async () => {
@@ -39,14 +42,23 @@ test("a tick calls the due Workers with their own cron and the tick's time", asy
 test("the catalog runs a quarter past every sixth hour", async () => {
   const { calls, env: bindings } = env()
   await tick(bindings, at("2026-11-25T06:15").getTime(), () => {})
-  assert.deepEqual(calls.map((c) => [c.binding, c.cron]), [
-    ["STARTSIDE", "*/15 * * * *"],
-    ["CATALOG", "15 */6 * * *"],
-  ])
+  assert.deepEqual(
+    calls.map((c) => [c.binding, c.cron]),
+    [
+      ["STARTSIDE", "*/15 * * * *"],
+      ["CATALOG", "15 */6 * * *"],
+    ],
+  )
 })
 
 test("one failing job does not stop the others, but fails the run", async () => {
   const { calls, env: bindings } = env(["ACTIVITY"])
-  await assert.rejects(tick(bindings, at("2026-11-25T09:00").getTime(), () => {}), /failed: ACTIVITY/)
-  assert.deepEqual(calls.map((c) => c.binding), ["ACTIVITY", "STARTSIDE"])
+  await assert.rejects(
+    tick(bindings, at("2026-11-25T09:00").getTime(), () => {}),
+    /failed: ACTIVITY/,
+  )
+  assert.deepEqual(
+    calls.map((c) => c.binding),
+    ["ACTIVITY", "STARTSIDE"],
+  )
 })

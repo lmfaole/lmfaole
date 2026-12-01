@@ -52,19 +52,47 @@ export function WarningsSection({ warnings, instant, compact = false }: { warnin
   )
 }
 
-const line = (strong: string, rest: string, ...meta: ListMeta[]): Pick<ListRow, "title" | "meta"> => ({ title: rest === "" ? strong : `${strong} ${rest}`, meta })
+const line = (strong: string, rest: string, ...meta: ListMeta[]): Pick<ListRow, "title" | "meta"> => ({
+  title: rest === "" ? strong : `${strong} ${rest}`,
+  meta,
+})
 
 /** The rows the front page's weather adds above the hours: rain on the way, a strong sun, poor air and the price of power now. */
-export function conditionRows({ nowcast, timeseries, air, prices, instant, window }: { nowcast: Nowcast | null; timeseries: readonly Timeseries[]; air: Air | null; prices: Prices | null; instant: Date; window: "today" | "tomorrow" }): ListRow[] {
+export function conditionRows({
+  nowcast,
+  timeseries,
+  air,
+  prices,
+  instant,
+  window,
+}: {
+  nowcast: Nowcast | null
+  timeseries: readonly Timeseries[]
+  air: Air | null
+  prices: Prices | null
+  instant: Date
+  window: "today" | "tomorrow"
+}): ListRow[] {
   const rows: ListRow[] = []
   const rain = window === "today" ? rainSummary(nowcast, instant) : null
-  if (rain !== null && rain.kind !== "dry") rows.push({ key: "nowcast", icon: "rain-drop", iconTone: "primary", ...line(rain.text, "", "Fra radaren, de neste 90 minuttene") })
+  if (rain !== null && rain.kind !== "dry")
+    rows.push({ key: "nowcast", icon: "rain-drop", iconTone: "primary", ...line(rain.text, "", "Fra radaren, de neste 90 minuttene") })
   const uv = uvPeak(timeseries, window === "today" ? osloTime(instant).date : osloTime(new Date(instant.getTime() + 86_400_000)).date)
   if (uv !== null && Math.round(uv.uv) >= 3 && (window === "tomorrow" || Date.parse(uv.time) + 3 * 3_600_000 > instant.getTime())) {
     const level = uvLevel(uv.uv)
-    rows.push({ key: "uv", icon: "sun", ...line(`UV ${Math.round(uv.uv)}`, `${level.name.toLowerCase()} rundt ${clock.format(new Date(uv.time))}`, level.advice) })
+    rows.push({
+      key: "uv",
+      icon: "sun",
+      ...line(`UV ${Math.round(uv.uv)}`, `${level.name.toLowerCase()} rundt ${clock.format(new Date(uv.time))}`, level.advice),
+    })
   }
-  if (window === "today" && air !== null && air.level !== "low") rows.push({ key: "air", icon: "wind", ...(air.level === "moderate" ? {} : { iconTone: "destructive" as const }), ...line(AIR_LEVEL_NAMES[air.level], `luft rundt ${clock.format(new Date(air.time))}`, air.cause === null ? null : `Mest ${air.cause}`) })
+  if (window === "today" && air !== null && air.level !== "low")
+    rows.push({
+      key: "air",
+      icon: "wind",
+      ...(air.level === "moderate" ? {} : { iconTone: "destructive" as const }),
+      ...line(AIR_LEVEL_NAMES[air.level], `luft rundt ${clock.format(new Date(air.time))}`, air.cause === null ? null : `Mest ${air.cause}`),
+    })
   const price = window === "today" && prices !== null ? priceNow(prices.hours, instant) : undefined
   if (prices !== null && price !== undefined) {
     const cheap = cheapestSpan(prices.hours, instant)
@@ -72,7 +100,13 @@ export function conditionRows({ nowcast, timeseries, air, prices, instant, windo
       key: "power",
       icon: "bolt",
       href: withBase("/strom"),
-      ...line(formatPrice(price.price), "strøm nå", cheap === undefined ? null : `Billigst ${span(cheap.start, cheap.end)} (${formatPrice(cheap.price)})`, "uten mva og nettleie", { label: PRICE_CREDIT.text, href: PRICE_CREDIT.href, external: true }),
+      ...line(
+        formatPrice(price.price),
+        "strøm nå",
+        cheap === undefined ? null : `Billigst ${span(cheap.start, cheap.end)} (${formatPrice(cheap.price)})`,
+        "uten mva og nettleie",
+        { label: PRICE_CREDIT.text, href: PRICE_CREDIT.href, external: true },
+      ),
     })
   }
   return rows
@@ -86,14 +120,16 @@ export function NowcastSection({ nowcast, instant }: { nowcast: Nowcast | null; 
   return (
     <PageSection id="nowcast" title="Nedbør neste 90 minutter" icon="rain-drop">
       {summary === null ? (
-        <Text role="quiet">
-          {nowcast.coverage === "no coverage" ? "Radaren dekker ikke stedet ditt." : "Radaren er utilgjengelig akkurat nå."}
-        </Text>
+        <Text role="quiet">{nowcast.coverage === "no coverage" ? "Radaren dekker ikke stedet ditt." : "Radaren er utilgjengelig akkurat nå."}</Text>
       ) : summary.kind === "dry" ? (
         <KeyFigures figures={[{ value: "Opphold", label: "de neste 90 minuttene" }]} />
       ) : (
         <ChartCard title={summary.text}>
-          <ColumnChart data={points.map((point) => ({ label: clock.format(new Date(point.time)), value: Math.round(point.rate * 10) / 10 }))} ariaLabel="Nedbør hvert femte minutt de neste 90 minuttene" valueLabel="mm/t" />
+          <ColumnChart
+            data={points.map((point) => ({ label: clock.format(new Date(point.time)), value: Math.round(point.rate * 10) / 10 }))}
+            ariaLabel="Nedbør hvert femte minutt de neste 90 minuttene"
+            valueLabel="mm/t"
+          />
         </ChartCard>
       )}
     </PageSection>
@@ -113,7 +149,11 @@ export function AirSection({ air }: { air: Air | null }) {
         <KeyFigures figures={figures} />
         {air.hours.length < 2 ? null : (
           <ChartCard title={air.place === null ? "Resten av dagen" : `Resten av dagen, ${air.place}`}>
-            <ColumnChart data={air.hours.map((hour) => ({ label: hourOf(hour.time), value: Math.round(hour.aqi * 10) / 10 }))} ariaLabel="Luftkvalitetsindeksen time for time resten av dagen: under 2 er lite forurenset, 2–3 moderat, 3–4 høy, over 4 svært høy" valueLabel="indeks" />
+            <ColumnChart
+              data={air.hours.map((hour) => ({ label: hourOf(hour.time), value: Math.round(hour.aqi * 10) / 10 }))}
+              ariaLabel="Luftkvalitetsindeksen time for time resten av dagen: under 2 er lite forurenset, 2–3 moderat, 3–4 høy, over 4 svært høy"
+              valueLabel="indeks"
+            />
           </ChartCard>
         )}
       </Stack>
@@ -122,11 +162,26 @@ export function AirSection({ air }: { air: Air | null }) {
 }
 
 /** A day's spot price by the hour, the hour now picked out when it is today. */
-export function PriceChart({ title, when, prices, instant }: { title: string; /** «i dag», «i morgen»: the chart's name to a screen reader, and its id. */ when: string; prices: Prices; instant: Date }) {
+export function PriceChart({
+  title,
+  when,
+  prices,
+  instant,
+}: {
+  title: string
+  /** «i dag», «i morgen»: the chart's name to a screen reader, and its id. */ when: string
+  prices: Prices
+  instant: Date
+}) {
   const current = priceNow(prices.hours, instant)
   return (
     <ChartCard title={title}>
-      <ColumnChart data={prices.hours.map((hour) => ({ label: hourOf(hour.start), value: Math.round(hour.price * 100) / 100 }))} ariaLabel={`Strømpris time for time ${when} i ${prices.area} (${PRICE_AREA_NAMES[prices.area]})`} valueLabel="kr/kWh" {...(current === undefined ? {} : { highlight: hourOf(current.start) })} />
+      <ColumnChart
+        data={prices.hours.map((hour) => ({ label: hourOf(hour.start), value: Math.round(hour.price * 100) / 100 }))}
+        ariaLabel={`Strømpris time for time ${when} i ${prices.area} (${PRICE_AREA_NAMES[prices.area]})`}
+        valueLabel="kr/kWh"
+        {...(current === undefined ? {} : { highlight: hourOf(current.start) })}
+      />
     </ChartCard>
   )
 }
@@ -149,7 +204,12 @@ export function priceDayFigures(prices: Prices): { value: string; label: string 
   const extremes = priceExtremes(prices.hours)
   return [
     ...(mean === undefined ? [] : [{ value: formatPrice(mean), label: "snitt" }]),
-    ...(extremes === undefined ? [] : [{ value: formatPrice(extremes.lowest.price), label: `lavest, kl. ${span(extremes.lowest.start, extremes.lowest.end)}` }, { value: formatPrice(extremes.highest.price), label: `høyest, kl. ${span(extremes.highest.start, extremes.highest.end)}` }]),
+    ...(extremes === undefined
+      ? []
+      : [
+          { value: formatPrice(extremes.lowest.price), label: `lavest, kl. ${span(extremes.lowest.start, extremes.lowest.end)}` },
+          { value: formatPrice(extremes.highest.price), label: `høyest, kl. ${span(extremes.highest.start, extremes.highest.end)}` },
+        ]),
   ]
 }
 
@@ -168,7 +228,9 @@ export function BikesSection({ stations, from = null }: { stations: readonly Bik
       <Stack>
         <List rows={stations.map((station) => bikeRow(station, from))} columns={{ name: "Stasjon og avstand", value: "Sykler og ledige plasser" }} />
         <Text role="note">
-          <TextLink external href={BIKE_CREDIT.href}>{BIKE_CREDIT.text}</TextLink>
+          <TextLink external href={BIKE_CREDIT.href}>
+            {BIKE_CREDIT.text}
+          </TextLink>
         </Text>
       </Stack>
     </PageSection>

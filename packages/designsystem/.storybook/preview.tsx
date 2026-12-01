@@ -26,7 +26,12 @@ const withTheme: Decorator = (Story, context) => {
     return (
       <div className="grid gap-4 md:grid-cols-2">
         {(["light", "dark"] as const).map((one) => (
-          <section key={one} data-theme={one} aria-label={one === "light" ? "Lys" : "Mørk"} className="bg-background text-foreground min-w-0 rounded-lg border p-4">
+          <section
+            key={one}
+            data-theme={one}
+            aria-label={one === "light" ? "Lys" : "Mørk"}
+            className="bg-background text-foreground min-w-0 rounded-lg border p-4"
+          >
             <Story />
           </section>
         ))}
@@ -47,15 +52,45 @@ const preview: Preview = {
   globalTypes: {
     theme: {
       description: "Lys, mørk eller som enheten",
-      toolbar: { title: "Tema", icon: "contrast", items: [{ value: "system", title: "Som enheten" }, { value: "light", title: "Lys" }, { value: "dark", title: "Mørk" }, { value: "both", title: "Begge" }], dynamicTitle: true },
+      toolbar: {
+        title: "Tema",
+        icon: "contrast",
+        items: [
+          { value: "system", title: "Som enheten" },
+          { value: "light", title: "Lys" },
+          { value: "dark", title: "Mørk" },
+          { value: "both", title: "Begge" },
+        ],
+        dynamicTitle: true,
+      },
     },
     srText: {
       description: "Vis tekst som bare skjermlesere hører (sr-only), for å lese den under gjennomgang",
-      toolbar: { title: "Skjermlesertekst", icon: "accessibility", items: [{ value: "hidden", title: "Skjult" }, { value: "visible", title: "Synlig" }], dynamicTitle: true },
+      toolbar: {
+        title: "Skjermlesertekst",
+        icon: "accessibility",
+        items: [
+          { value: "hidden", title: "Skjult" },
+          { value: "visible", title: "Synlig" },
+        ],
+        dynamicTitle: true,
+      },
     },
     brand: {
       description: "Appens merkevare: fargetonen fra data-brand på <html>",
-      toolbar: { title: "Merkevare", icon: "paintbrush", items: [{ value: "none", title: "Ingen" }, { value: "rose", title: "Rose" }, { value: "amber", title: "Amber" }, { value: "teal", title: "Teal" }, { value: "blue", title: "Blå" }, { value: "violet", title: "Fiolett" }], dynamicTitle: true },
+      toolbar: {
+        title: "Merkevare",
+        icon: "paintbrush",
+        items: [
+          { value: "none", title: "Ingen" },
+          { value: "rose", title: "Rose" },
+          { value: "amber", title: "Amber" },
+          { value: "teal", title: "Teal" },
+          { value: "blue", title: "Blå" },
+          { value: "violet", title: "Fiolett" },
+        ],
+        dynamicTitle: true,
+      },
     },
   },
   initialGlobals: { theme: "system", srText: "hidden", brand: "none" },
@@ -89,7 +124,104 @@ const preview: Preview = {
     // The sidebar: the stories only, by what they are of (the tokens and icons, components by purpose, the pages a pattern is drawn on); the
     // guides are the documentation portal's (`apps/design`). In a group the most used first, not the alphabet. Inline JSON, because Storybook reads it without running
     // this file; every title has a place here (`src/stories.test.ts`), so a new component gets one on purpose.
-    options: { storySort: { order: ["Foundations", ["Tokens", ["Colours", "Series colours", "Chart colours", "Brand colours", "Fonts", "Radius", "Motion"], "Icons", ["Catalogue", "Icon", "BrandIcon"]], "Components", ["Overview", "Layout", ["PageLayout", "PageColumn", "PageHeader", "DetailHeader", "DetailLayout", "WeatherStage", "PageSection", "Stack", "Inline", "Grid"], "Text", ["Heading", "Text", "Lines", "Markdown", "Time"], "Links", ["TextLink"], "Actions", ["Button", "PendingButton", "ButtonGroup", "LinkButton"], "Navigation", ["Breadcrumbs", "SubPages", "NavBar", "SideNav", "PageContents", "Pager", "FilterChips", "SummaryBar"], "Lists", ["List", "Tiles", "FactList", "StatusLine", "DepartureBoard", "DepartureList", "StopSequence", "HazardList", "Timeline"], "Tables", ["Table", "SrTableHead"], "Charts", ["KeyFigures", "ChartCard", "AreaChart", "ColumnChart", "Sparkline", "CalendarHeatmap", "DumbbellChart", "Meteogram", "AuroraChart", "DurationBars"], "Media", ["Picture", "AlbumSleeve", "NowPlayingCard", "PodcastPlayer", "PlayButton", "ChapterList", "Transcript", "LightSource", "TiltButton", "ImageLightbox", "MediaGallery", "Logo", "Logos", "LogoList", "Wordmark", "Person"], "Forms", ["TextField", "TimeField", "SearchField", "NativeSelect", "ChoiceCards", "CheckboxList", "ToggleMatrix", "ReorderList", "ListField", "FormErrorSummary"], "Status", ["Badge", "LineBadge", "LiveDot", "LiveRegion", "Freshness", "Progress", "StateSteps", "Banner", "ConnectionBanner"], "States", ["EmptyState", "ErrorMessage", "Skeleton", "SectionSkeleton", "StreamedSection"], "Onboarding", ["UsernameForm", "UserChip", "IntroCallout", "PermissionCard", "NewBadge", "InstallPrompt", "FirstRun", "SettingsSection", "AppearanceSettings", "InstallSettings", "IntroSettings", "SourcesSettings"], "Overlays", ["Overlay", "Disclosure"], "Motion", ["Reveal", "Stagger"], "Documentation", ["Playground", "PropsTable", "CodeExample"]], "Patterns", ["Long titles", "Error pages", ["ErrorPage", "NotFoundPage", "ServerErrorPage"]]] } },
+    options: {
+      storySort: {
+        order: [
+          "Foundations",
+          ["Tokens", ["Colours", "Series colours", "Chart colours", "Brand colours", "Fonts", "Radius", "Motion"], "Icons", ["Catalogue", "Icon", "BrandIcon"]],
+          "Components",
+          [
+            "Overview",
+            "Layout",
+            ["PageLayout", "PageColumn", "PageHeader", "DetailHeader", "DetailLayout", "WeatherStage", "PageSection", "Stack", "Inline", "Grid"],
+            "Text",
+            ["Heading", "Text", "Lines", "Markdown", "Time"],
+            "Links",
+            ["TextLink"],
+            "Actions",
+            ["Button", "PendingButton", "ButtonGroup", "LinkButton"],
+            "Navigation",
+            ["Breadcrumbs", "SubPages", "NavBar", "SideNav", "PageContents", "Pager", "FilterChips", "SummaryBar"],
+            "Lists",
+            ["List", "Tiles", "FactList", "StatusLine", "DepartureBoard", "DepartureList", "StopSequence", "HazardList", "Timeline"],
+            "Tables",
+            ["Table", "SrTableHead"],
+            "Charts",
+            [
+              "KeyFigures",
+              "ChartCard",
+              "AreaChart",
+              "ColumnChart",
+              "Sparkline",
+              "CalendarHeatmap",
+              "DumbbellChart",
+              "Meteogram",
+              "AuroraChart",
+              "DurationBars",
+            ],
+            "Media",
+            [
+              "Picture",
+              "AlbumSleeve",
+              "NowPlayingCard",
+              "PodcastPlayer",
+              "PlayButton",
+              "ChapterList",
+              "Transcript",
+              "LightSource",
+              "TiltButton",
+              "ImageLightbox",
+              "MediaGallery",
+              "Logo",
+              "Logos",
+              "LogoList",
+              "Wordmark",
+              "Person",
+            ],
+            "Forms",
+            [
+              "TextField",
+              "TimeField",
+              "SearchField",
+              "NativeSelect",
+              "ChoiceCards",
+              "CheckboxList",
+              "ToggleMatrix",
+              "ReorderList",
+              "ListField",
+              "FormErrorSummary",
+            ],
+            "Status",
+            ["Badge", "LineBadge", "LiveDot", "LiveRegion", "Freshness", "Progress", "StateSteps", "Banner", "ConnectionBanner"],
+            "States",
+            ["EmptyState", "ErrorMessage", "Skeleton", "SectionSkeleton", "StreamedSection"],
+            "Onboarding",
+            [
+              "UsernameForm",
+              "UserChip",
+              "IntroCallout",
+              "PermissionCard",
+              "NewBadge",
+              "InstallPrompt",
+              "FirstRun",
+              "SettingsSection",
+              "AppearanceSettings",
+              "InstallSettings",
+              "IntroSettings",
+              "SourcesSettings",
+            ],
+            "Overlays",
+            ["Overlay", "Disclosure"],
+            "Motion",
+            ["Reveal", "Stagger"],
+            "Documentation",
+            ["Playground", "PropsTable", "CodeExample"],
+          ],
+          "Patterns",
+          ["Long titles", "Error pages", ["ErrorPage", "NotFoundPage", "ServerErrorPage"]],
+        ],
+      },
+    },
   },
 }
 

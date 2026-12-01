@@ -17,7 +17,10 @@ const meta = {
       { value: "calendar", label: "Kalender" },
     ],
   },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 any number of a short list may be chosen: the sections of a front page, the kinds to follow.
 
@@ -42,7 +45,10 @@ The legend asks the question; each label is the thing in a word or two, and a de
 
 ### Related
 
-\`ChoiceCards\`, \`SettingsSection\`, \`FirstRun\`` } } },
+\`ChoiceCards\`, \`SettingsSection\`, \`FirstRun\``,
+      },
+    },
+  },
 } satisfies Meta<typeof CheckboxList>
 export default meta
 type Story = StoryObj<typeof meta>

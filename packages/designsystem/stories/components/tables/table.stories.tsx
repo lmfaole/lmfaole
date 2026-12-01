@@ -7,7 +7,10 @@ const meta = {
   component: Table,
   tags: ["autodocs"],
   subcomponents: { TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, TableCaption },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 several figures are compared down a column.
 
@@ -34,7 +37,10 @@ Headers are one or two words in sentence case.
 
 ### Related
 
-\`SrTableHead\`, \`VirtualTbody\`` } }, },
+\`SrTableHead\`, \`VirtualTbody\``,
+      },
+    },
+  },
 } satisfies Meta<typeof Table>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -44,12 +50,28 @@ export const Default: Story = {
   render: () => (
     <Table>
       <TableCaption>A table</TableCaption>
-      <TableHeader><TableRow><TableHead>Navn</TableHead><TableHead className="text-right">Antall</TableHead></TableRow></TableHeader>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Navn</TableHead>
+          <TableHead className="text-right">Antall</TableHead>
+        </TableRow>
+      </TableHeader>
       <TableBody>
-        <TableRow><TableCell>Alfa</TableCell><TableCell className="text-right">12</TableCell></TableRow>
-        <TableRow><TableCell>Beta</TableCell><TableCell className="text-right">7</TableCell></TableRow>
+        <TableRow>
+          <TableCell>Alfa</TableCell>
+          <TableCell className="text-right">12</TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell>Beta</TableCell>
+          <TableCell className="text-right">7</TableCell>
+        </TableRow>
       </TableBody>
-      <TableFooter><TableRow><TableCell>Sum</TableCell><TableCell className="text-right">19</TableCell></TableRow></TableFooter>
+      <TableFooter>
+        <TableRow>
+          <TableCell>Sum</TableCell>
+          <TableCell className="text-right">19</TableCell>
+        </TableRow>
+      </TableFooter>
     </Table>
   ),
 }

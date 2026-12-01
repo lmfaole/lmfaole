@@ -39,7 +39,10 @@ const time = (iso: string) => new Date(iso).getTime()
  * nobody owns (made in the last week), then what has moved lately. An issue is in the first group it belongs to, empty
  * groups are left out, and each shows the most recently moved first (the new ones the newest first), at most ten.
  */
-export function groupIssues({ assigned, involved, recent }: { assigned: readonly IssueItem[]; involved: readonly IssueItem[]; recent: readonly IssueItem[] }, instant: Date): IssueGroup[] {
+export function groupIssues(
+  { assigned, involved, recent }: { assigned: readonly IssueItem[]; involved: readonly IssueItem[]; recent: readonly IssueItem[] },
+  instant: Date,
+): IssueGroup[] {
   const placed = new Set<string>()
   const take = (items: readonly IssueItem[], keep: (item: IssueItem) => boolean, order: (a: IssueItem, b: IssueItem) => number): IssueItem[] => {
     const chosen = items.filter((item) => !placed.has(item.href) && keep(item))
@@ -51,7 +54,14 @@ export function groupIssues({ assigned, involved, recent }: { assigned: readonly
   const groups: [IssueGroupId, IssueItem[]][] = [
     ["assigned", take(assigned, () => true, byUpdated)],
     ["involved", take(involved, () => true, byUpdated)],
-    ["new", take(recent, (item) => item.assignees.length === 0 && osloTime(new Date(item.created)).date >= since, (a, b) => time(b.created) - time(a.created))],
+    [
+      "new",
+      take(
+        recent,
+        (item) => item.assignees.length === 0 && osloTime(new Date(item.created)).date >= since,
+        (a, b) => time(b.created) - time(a.created),
+      ),
+    ],
     ["recent", take(recent, () => true, byUpdated)],
   ]
   return groups.filter(([, items]) => items.length > 0).map(([id, items]) => ({ id, title: TITLES[id], items }))

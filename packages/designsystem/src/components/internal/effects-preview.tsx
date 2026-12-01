@@ -14,7 +14,9 @@ function Sample({ choice, cover, visible }: { choice: Choice; cover: string | nu
   return (
     <div data-effects={choice} aria-hidden="true" className="@container">
       <Stage picture={waiting ? null : cover}>
-        <div className="flex justify-center">{waiting ? <div className="bg-muted aspect-[146/100] h-28 rounded-sm sm:h-32" /> : <AlbumSleeve key={cover} src={cover} />}</div>
+        <div className="flex justify-center">
+          {waiting ? <div className="bg-muted aspect-[146/100] h-28 rounded-sm sm:h-32" /> : <AlbumSleeve key={cover} src={cover} />}
+        </div>
       </Stage>
     </div>
   )
@@ -49,7 +51,11 @@ export function EffectsPreview({ mode }: { mode: Choice }) {
   return (
     <div ref={root} className="relative">
       <Sample choice={mode} cover={cover} visible={visible} />
-      {mode === "on" && still ? <span className="bg-background/80 text-muted-foreground absolute start-2 bottom-2 rounded-sm px-1.5 py-0.5 text-xs font-medium">Står stille: enheten ber om mindre bevegelse</span> : null}
+      {mode === "on" && still ? (
+        <span className="bg-background/80 text-muted-foreground absolute start-2 bottom-2 rounded-sm px-1.5 py-0.5 text-xs font-medium">
+          Står stille: enheten ber om mindre bevegelse
+        </span>
+      ) : null}
     </div>
   )
 }

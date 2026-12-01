@@ -66,7 +66,12 @@ export function DurationBars({ ariaLabel, data: spans, now, start, end }: Durati
                   </span>
                 )
               })}
-              {layout.now === null ? null : <span className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-foreground" style={{ left: `clamp(0.0625rem, ${layout.now * 100}%, 100% - 0.0625rem)` }} />}
+              {layout.now === null ? null : (
+                <span
+                  className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-foreground"
+                  style={{ left: `clamp(0.0625rem, ${layout.now * 100}%, 100% - 0.0625rem)` }}
+                />
+              )}
             </span>
           </div>
         ))}
@@ -79,7 +84,10 @@ export function DurationBars({ ariaLabel, data: spans, now, start, end }: Durati
               </span>
             ))}
           {layout.now === null ? null : (
-            <span className={`absolute font-medium text-foreground ${layout.now > 1 - NEAR ? "-translate-x-full" : "-translate-x-1/2"}`} style={{ left: `${layout.now * 100}%` }}>
+            <span
+              className={`absolute font-medium text-foreground ${layout.now > 1 - NEAR ? "-translate-x-full" : "-translate-x-1/2"}`}
+              style={{ left: `${layout.now * 100}%` }}
+            >
               nå
             </span>
           )}

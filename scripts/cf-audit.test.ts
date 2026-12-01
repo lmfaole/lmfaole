@@ -10,8 +10,17 @@ const site = readConfig("apps/site/wrangler.jsonc", {
   kv_namespaces: [{ binding: "STATE" }],
   vars: { ACCESS_AUD: "aud-1", AI_GATEWAY: "default" },
 })
-const scheduler = readConfig("workers/scheduler/wrangler.jsonc", { name: "scheduler", main: "src/worker.ts", workers_dev: false, triggers: { crons: ["*/15 * * * *"] }, services: [{ binding: "SITE", service: "site" }] })
-const db = readConfig("packages/db/wrangler.jsonc", { name: "db", d1_databases: [{ binding: "LIBRARY", database_name: "library", database_id: "library-not-created-yet" }] })
+const scheduler = readConfig("workers/scheduler/wrangler.jsonc", {
+  name: "scheduler",
+  main: "src/worker.ts",
+  workers_dev: false,
+  triggers: { crons: ["*/15 * * * *"] },
+  services: [{ binding: "SITE", service: "site" }],
+})
+const db = readConfig("packages/db/wrangler.jsonc", {
+  name: "db",
+  d1_databases: [{ binding: "LIBRARY", database_name: "library", database_id: "library-not-created-yet" }],
+})
 const configs = [site, scheduler, db]
 
 /** The account as the configs want it. */
@@ -55,14 +64,20 @@ describe("the audit", () => {
     const rows = audit(configs, clean())
     assert.deepEqual(problems(rows), ["d1 missing library"])
     assert.equal(failing(rows), false)
-    assert.deepEqual(rows.find((r) => r.kind === "kv"), { kind: "kv", status: "owned", resource: "site-state", owner: "apps/site/wrangler.jsonc (STATE)" })
+    assert.deepEqual(
+      rows.find((r) => r.kind === "kv"),
+      { kind: "kv", status: "owned", resource: "site-state", owner: "apps/site/wrangler.jsonc (STATE)" },
+    )
   })
 
   it("flags what has no owner, and lets the allow-list keep it with a reason", () => {
     const actual = clean()
     actual.zones!.push({ id: "z2", name: "other.games" })
     actual.workers!.push({ name: "other-api", workersDev: false, crons: ["0 * * * *"] }, { name: "stray", workersDev: true, crons: [] })
-    actual.routes!.push({ zone: "other.games", pattern: "other.games/*", script: "other-api" }, { zone: "lmfaole.party", pattern: "lmfaole.party/old*", script: null })
+    actual.routes!.push(
+      { zone: "other.games", pattern: "other.games/*", script: "other-api" },
+      { zone: "lmfaole.party", pattern: "lmfaole.party/old*", script: null },
+    )
     actual.kv!.push({ id: "kv-2", title: "leftover" })
     const allow = [
       { kind: "zone" as const, name: "other.games", reason: "elsewhere" },
@@ -70,7 +85,13 @@ describe("the audit", () => {
       { kind: "d1" as const, name: "gone", reason: "deleted since" },
     ]
     const rows = audit(configs, actual, allow)
-    assert.deepEqual(problems(rows), ["worker unowned stray", "route unowned lmfaole.party/old* → (no Worker)", "d1 missing gone", "d1 missing library", "kv unowned leftover"])
+    assert.deepEqual(problems(rows), [
+      "worker unowned stray",
+      "route unowned lmfaole.party/old* → (no Worker)",
+      "d1 missing gone",
+      "d1 missing library",
+      "kv unowned leftover",
+    ])
     assert.deepEqual(
       rows.filter((r) => r.status === "external").map((r) => `${r.kind} ${r.resource}`),
       ["zone other.games", "worker other-api", "route other.games/* → other-api", "cron other-api: 0 * * * *"],
@@ -80,7 +101,15 @@ describe("the audit", () => {
 
   it("flags crons outside the scheduler, workers.dev left on, and routes and bindings on one side only", () => {
     const actual = clean()
-    actual.workers![0] = { name: "site", workersDev: true, crons: ["0 3 * * *"], bindings: [{ type: "kv", binding: "STATE", target: "kv-1" }, { type: "r2", binding: "OLD", target: "bucket" }] }
+    actual.workers![0] = {
+      name: "site",
+      workersDev: true,
+      crons: ["0 3 * * *"],
+      bindings: [
+        { type: "kv", binding: "STATE", target: "kv-1" },
+        { type: "r2", binding: "OLD", target: "bucket" },
+      ],
+    }
     actual.workers![1]!.crons = ["*/5 * * * *"]
     actual.routes = [{ zone: "lmfaole.party", pattern: "lmfaole.party/*", script: "scheduler" }]
     assert.deepEqual(problems(audit(configs, actual)), [
@@ -96,7 +125,13 @@ describe("the audit", () => {
 
   it("tells a resource not created yet from one whose id the config lacks", () => {
     const notDeployed = audit(configs, { ...clean(), workers: [clean().workers![1]!], routes: [], kv: [] })
-    assert.deepEqual(problems(notDeployed), ["worker missing site", "route missing lmfaole.party/* → site", "binding missing scheduler.SITE (service)", "d1 missing library", "kv missing site.STATE"])
+    assert.deepEqual(problems(notDeployed), [
+      "worker missing site",
+      "route missing lmfaole.party/* → site",
+      "binding missing scheduler.SITE (service)",
+      "d1 missing library",
+      "kv missing site.STATE",
+    ])
     const created = audit(configs, { ...clean(), d1: [{ id: "11111111-2222-3333-4444-555555555555", name: "library" }] })
     assert.deepEqual(problems(created), ["d1 drift library"])
   })
@@ -105,7 +140,11 @@ describe("the audit", () => {
     const actual = clean()
     actual.access!.push({ name: "Files", aud: "aud-2", domains: ["lmfaole.party/_next"] }, { name: "Old", aud: "aud-3", domains: ["www.lmfaole.party"] })
     assert.deepEqual(problems(audit(configs, actual)), ["d1 missing library", "access unowned Old"])
-    const start = readConfig("apps/start/wrangler.jsonc", { name: "start", main: "w.ts", routes: [{ pattern: "lmfaole.party/start*", zone_name: "lmfaole.party" }] })
+    const start = readConfig("apps/start/wrangler.jsonc", {
+      name: "start",
+      main: "w.ts",
+      routes: [{ pattern: "lmfaole.party/start*", zone_name: "lmfaole.party" }],
+    })
     const icons = { name: "Start icons", aud: "aud-4", domains: ["lmfaole.party/start/icon.png", "lmfaole.party/start/icons"] }
     assert.equal(audit([...configs, start], { ...clean(), access: [icons] }).find((r) => r.resource === "Start icons")?.owner, "apps/start/wrangler.jsonc")
     assert.deepEqual(problems(audit(configs, { ...clean(), access: [] })), ["d1 missing library", "access missing ACCESS_AUD aud-1…"])
@@ -113,7 +152,10 @@ describe("the audit", () => {
 
   it("reports a kind the token may not read as not checked, without failing", () => {
     const rows = audit(configs, { ...clean(), dns: undefined, notChecked: { dns: "no permission" } })
-    assert.deepEqual(rows.find((r) => r.kind === "dns"), { kind: "dns", status: "not_checked", resource: "*", detail: "no permission" })
+    assert.deepEqual(
+      rows.find((r) => r.kind === "dns"),
+      { kind: "dns", status: "not_checked", resource: "*", detail: "no permission" },
+    )
     assert.equal(failing(rows), false)
   })
 })
@@ -184,7 +226,12 @@ describe("reading Cloudflare", () => {
     [`${A}/workers/scripts`]: [{ id: "site", created_on: "2026-01-01T00:00:00Z" }, { id: "scheduler" }],
     [`${A}/workers/scripts/site/schedules`]: { schedules: [] },
     [`${A}/workers/scripts/site/subdomain`]: { enabled: false, previews_enabled: false },
-    [`${A}/workers/scripts/site/settings`]: { bindings: [{ name: "STATE", type: "kv_namespace", namespace_id: "kv-1" }, { name: "AI", type: "ai" }] },
+    [`${A}/workers/scripts/site/settings`]: {
+      bindings: [
+        { name: "STATE", type: "kv_namespace", namespace_id: "kv-1" },
+        { name: "AI", type: "ai" },
+      ],
+    },
     [`${A}/workers/scripts/scheduler/schedules`]: { schedules: [{ cron: "*/15 * * * *", created_on: "2026-01-01T00:00:00Z" }] },
     [`${A}/workers/scripts/scheduler/subdomain`]: { enabled: false, previews_enabled: false },
     [`${A}/workers/scripts/scheduler/settings`]: { bindings: [{ name: "SITE", type: "service", service: "site", environment: "production" }] },
@@ -199,7 +246,18 @@ describe("reading Cloudflare", () => {
     [`${A}/vectorize/v2/indexes`]: [],
     [`${A}/workflows`]: [],
     [`${A}/ai-gateway/gateways`]: [
-      { id: "default", internal_id: "6d7e…", cache_invalidate_on_update: false, cache_ttl: 0, collect_logs: true, rate_limiting_interval: 0, rate_limiting_limit: 0, authentication: true, created_at: "2026-01-01T00:00:00Z", modified_at: "2026-01-01T00:00:00Z" },
+      {
+        id: "default",
+        internal_id: "6d7e…",
+        cache_invalidate_on_update: false,
+        cache_ttl: 0,
+        collect_logs: true,
+        rate_limiting_interval: 0,
+        rate_limiting_limit: 0,
+        authentication: true,
+        created_at: "2026-01-01T00:00:00Z",
+        modified_at: "2026-01-01T00:00:00Z",
+      },
     ],
     [`/zones/${Z}/workers/routes`]: [{ id: "r1", pattern: "lmfaole.party/*", script: "site" }],
     [`/zones/${Z}/dns_records`]: [
@@ -209,7 +267,16 @@ describe("reading Cloudflare", () => {
       { id: "d4", name: "_dmarc.lmfaole.party", type: "TXT", content: '"v=DMARC1; p=quarantine"', proxiable: false, proxied: false, ttl: 1 },
     ],
     [`${A}/access/apps`]: [
-      { id: "a1", uid: "a1", aud: "aud-1", name: "Site", type: "self_hosted", domain: "lmfaole.party/start", self_hosted_domains: ["lmfaole.party/start"], destinations: [{ type: "public", uri: "lmfaole.party/start" }] },
+      {
+        id: "a1",
+        uid: "a1",
+        aud: "aud-1",
+        name: "Site",
+        type: "self_hosted",
+        domain: "lmfaole.party/start",
+        self_hosted_domains: ["lmfaole.party/start"],
+        destinations: [{ type: "public", uri: "lmfaole.party/start" }],
+      },
       { id: "a2", aud: "aud-9", name: "party", type: "self_hosted", domain: "www.lmfaole.party", destinations: [{ type: "public", uri: "www.lmfaole.party" }] },
     ],
   })
@@ -224,7 +291,13 @@ describe("reading Cloudflare", () => {
     const actual = await fetchActual("token", "env", "acc", cloudflare(answers()).get)
     assert.deepEqual(actual.notChecked, {})
     assert.deepEqual(actual.aiGateways, ["default"])
-    assert.deepEqual(actual.dns![2], { zone: "lmfaole.party", name: "lmfaole.party", type: "TXT", content: "v=spf1 include:_spf.protonmail.ch ~all", proxied: undefined })
+    assert.deepEqual(actual.dns![2], {
+      zone: "lmfaole.party",
+      name: "lmfaole.party",
+      type: "TXT",
+      content: "v=spf1 include:_spf.protonmail.ch ~all",
+      proxied: undefined,
+    })
     assert.deepEqual(actual.access![0], { name: "Site", aud: "aud-1", domains: ["lmfaole.party/start"] })
     const rows = audit(configs, actual, allow)
     assert.deepEqual(problems(rows), ["d1 missing library"])
@@ -249,7 +322,10 @@ describe("reading Cloudflare", () => {
     assert.equal(env.notChecked.ai_gateway, "no permission (10000 Authentication error)")
     const rows = audit(configs, env, allow)
     assert.equal(failing(rows), false)
-    assert.deepEqual(rows.filter((r) => r.kind === "dns").map((r) => r.status), ["not_checked"])
+    assert.deepEqual(
+      rows.filter((r) => r.kind === "dns").map((r) => r.status),
+      ["not_checked"],
+    )
 
     const { get, asked } = cloudflare(refused)
     const wrangler = await fetchActual("token", "wrangler", "acc", get)
@@ -258,7 +334,14 @@ describe("reading Cloudflare", () => {
   })
 
   it("follows the pages of a long list", async () => {
-    const records = Array.from({ length: 150 }, (_, i) => ({ id: `d${i}`, name: `h${i}.lmfaole.party`, type: "A", content: "192.0.2.1", proxiable: true, proxied: true }))
+    const records = Array.from({ length: 150 }, (_, i) => ({
+      id: `d${i}`,
+      name: `h${i}.lmfaole.party`,
+      type: "A",
+      content: "192.0.2.1",
+      proxiable: true,
+      proxied: true,
+    }))
     const base = cloudflare(answers()).get
     const get: Get = async (url, init) => {
       const u = new URL(url)
@@ -266,7 +349,13 @@ describe("reading Cloudflare", () => {
       const page = Number(u.searchParams.get("page"))
       const perPage = Number(u.searchParams.get("per_page"))
       const result = records.slice((page - 1) * perPage, page * perPage)
-      return Response.json({ success: true, errors: [], messages: [], result, result_info: { page, per_page: perPage, count: result.length, total_count: records.length, total_pages: Math.ceil(records.length / perPage) } })
+      return Response.json({
+        success: true,
+        errors: [],
+        messages: [],
+        result,
+        result_info: { page, per_page: perPage, count: result.length, total_count: records.length, total_pages: Math.ceil(records.length / perPage) },
+      })
     }
     assert.equal((await fetchActual("token", "env", "acc", get)).dns!.length, 150)
   })

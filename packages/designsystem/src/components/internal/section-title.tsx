@@ -12,4 +12,3 @@ export function SectionTitle({ icon, children }: { icon: IconName; children: str
     </span>
   )
 }
-

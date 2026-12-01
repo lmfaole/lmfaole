@@ -24,6 +24,11 @@ test("the app's Worker and _headers are as the conventions say", () => {
 
 test("the README row goes among the apps, in order", () => {
   const readme = "| Path | What |\n| --- | --- |\n| `packages/x` | x |\n| `apps/cv` | CV |\n| `apps/presentasjoner` | P |\n| `workers/y` | y |\n"
-  assert.deepEqual(withReadmeRow(readme, "notater", "N").split("\n").slice(3, 7), ["| `apps/cv` | CV |", "| `apps/notater` | N (Astro on Workers) | lmfaole.party/notater |", "| `apps/presentasjoner` | P |", "| `workers/y` | y |"])
+  assert.deepEqual(withReadmeRow(readme, "notater", "N").split("\n").slice(3, 7), [
+    "| `apps/cv` | CV |",
+    "| `apps/notater` | N (Astro on Workers) | lmfaole.party/notater |",
+    "| `apps/presentasjoner` | P |",
+    "| `workers/y` | y |",
+  ])
   assert.equal(withReadmeRow(readme, "aaa", "A").split("\n")[3], "| `apps/aaa` | A (Astro on Workers) | lmfaole.party/aaa |")
 })

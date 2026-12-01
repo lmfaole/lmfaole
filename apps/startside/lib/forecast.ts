@@ -40,7 +40,13 @@ export function nextHours(timeseries: readonly Timeseries[], instant: Date, coun
     if (points.length === count) break
     if (new Date(entry.time).getTime() < instant.getTime() - 3_600_000 + 1) continue
     if (entry.data.next_1_hours === undefined) break
-    points.push({ time: entry.time, temperature: entry.data.instant.details.air_temperature, precipitation: entry.data.next_1_hours.details.precipitation_amount, wind: entry.data.instant.details.wind_speed, symbol: entry.data.next_1_hours?.summary.symbol_code ?? entry.data.next_6_hours?.summary.symbol_code })
+    points.push({
+      time: entry.time,
+      temperature: entry.data.instant.details.air_temperature,
+      precipitation: entry.data.next_1_hours.details.precipitation_amount,
+      wind: entry.data.instant.details.wind_speed,
+      symbol: entry.data.next_1_hours?.summary.symbol_code ?? entry.data.next_6_hours?.summary.symbol_code,
+    })
   }
   return points
 }
@@ -97,7 +103,10 @@ export function dayOutlook(timeseries: readonly Timeseries[], target: string): O
   if (entries.length === 0) return null
   const temperatures = entries.map((entry) => entry.data.instant.details.air_temperature)
   const sixHourly = entries.filter((entry) => osloTime(new Date(entry.time)).hour % 6 === 0 && entry.data.next_6_hours !== undefined)
-  const precipitation = sixHourly.length >= 3 ? sixHourly.reduce((sum, entry) => sum + (entry.data.next_6_hours?.details.precipitation_amount ?? 0), 0) : entries.reduce((sum, entry) => sum + (entry.data.next_1_hours?.details.precipitation_amount ?? 0), 0)
+  const precipitation =
+    sixHourly.length >= 3
+      ? sixHourly.reduce((sum, entry) => sum + (entry.data.next_6_hours?.details.precipitation_amount ?? 0), 0)
+      : entries.reduce((sum, entry) => sum + (entry.data.next_1_hours?.details.precipitation_amount ?? 0), 0)
   const midday = entries.find((entry) => osloTime(new Date(entry.time)).hour === 12) ?? entries[0]
   return {
     date: target,
@@ -122,7 +131,15 @@ export function dayHours(timeseries: readonly Timeseries[], date: string, from?:
     if (osloTime(new Date(entry.time)).date !== date) return []
     if (from !== undefined && new Date(entry.time).getTime() < from.getTime() - 3_600_000 + 1) return []
     const next = entry.data.next_1_hours ?? entry.data.next_6_hours
-    return [{ time: entry.time, temperature: entry.data.instant.details.air_temperature, precipitation: next?.details.precipitation_amount ?? 0, wind: entry.data.instant.details.wind_speed, ...(next === undefined ? {} : { symbol: next.summary.symbol_code }) }]
+    return [
+      {
+        time: entry.time,
+        temperature: entry.data.instant.details.air_temperature,
+        precipitation: next?.details.precipitation_amount ?? 0,
+        wind: entry.data.instant.details.wind_speed,
+        ...(next === undefined ? {} : { symbol: next.summary.symbol_code }),
+      },
+    ]
   })
 }
 

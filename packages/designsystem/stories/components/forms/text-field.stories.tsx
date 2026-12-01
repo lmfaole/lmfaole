@@ -7,7 +7,10 @@ const meta = {
   component: TextField,
   tags: ["autodocs"],
   args: { label: "Navn", name: "navn" },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 the reader types one line: a name, an address, a search term, a number.
 
@@ -39,7 +42,10 @@ The label is a noun («E-postadresse»). The hint gives the format. The error sa
 
 ### Related
 
-\`SearchField\`, \`FormErrorSummary\`, \`NativeSelect\`` } } },
+\`SearchField\`, \`FormErrorSummary\`, \`NativeSelect\``,
+      },
+    },
+  },
 } satisfies Meta<typeof TextField>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -51,4 +57,6 @@ export const WithHint: Story = { args: { label: "Telefon", name: "telefon", hint
 /** An optional field, marked «(valgfritt)». */
 export const Optional: Story = { args: { label: "Kallenavn", name: "kallenavn", optional: true } }
 /** An error with its symbol and hidden «Feil:», tied to the input and marked invalid. */
-export const WithError: Story = { args: { label: "E-postadresse", name: "epost", value: "ola", error: "Skriv en e-postadresse med @, for eksempel ola@eksempel.no." } }
+export const WithError: Story = {
+  args: { label: "E-postadresse", name: "epost", value: "ola", error: "Skriv en e-postadresse med @, for eksempel ola@eksempel.no." },
+}

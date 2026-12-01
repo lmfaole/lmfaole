@@ -43,7 +43,14 @@ function Scrubber({ position, length, busy }: { position: number; length: number
 
   // The keys go in the player's steps (a second at a time is too little to hear).
   const keys = (event: KeyboardEvent<HTMLInputElement>): void => {
-    const steps: Record<string, number> = { ArrowLeft: -SKIP_BACK, ArrowDown: -SKIP_BACK, ArrowRight: SKIP_FORWARD, ArrowUp: SKIP_FORWARD, PageDown: -300, PageUp: 300 }
+    const steps: Record<string, number> = {
+      ArrowLeft: -SKIP_BACK,
+      ArrowDown: -SKIP_BACK,
+      ArrowRight: SKIP_FORWARD,
+      ArrowUp: SKIP_FORWARD,
+      PageDown: -300,
+      PageUp: 300,
+    }
     const step = steps[event.key]
     if (event.key === "Home") player.seek(0)
     else if (event.key === "End") player.seek(length)
@@ -84,7 +91,12 @@ function Scrubber({ position, length, busy }: { position: number; length: number
 function SeekButton({ seconds }: { seconds: number }) {
   const back = seconds < 0
   return (
-    <button type="button" onClick={() => player.skip(seconds)} aria-label={back ? `${-seconds} sekunder tilbake` : `${seconds} sekunder fram`} className={`${ROUND} relative size-14 [&_.ds-icon]:size-10 [&_.ds-icon]:stroke-[1.5]`}>
+    <button
+      type="button"
+      onClick={() => player.skip(seconds)}
+      aria-label={back ? `${-seconds} sekunder tilbake` : `${seconds} sekunder fram`}
+      className={`${ROUND} relative size-14 [&_.ds-icon]:size-10 [&_.ds-icon]:stroke-[1.5]`}
+    >
       <span className={back ? "inline-flex -scale-x-100" : "inline-flex"}>
         <Icon name="seek" />
       </span>
@@ -107,7 +119,13 @@ function SeekButton({ seconds }: { seconds: number }) {
 
 /** The episode's title in the dialog is never cut: a step smaller when it is long (`titleStep`). */
 const DIALOG_TITLE_SIZES = ["text-xl", "text-lg", "text-base"] as const
-export function NowPlaying({ open, onClose }: { /** Whether it is open: the dialog opens and closes with it. */ open: boolean; /** Called when the reader closes it (the button, Esc, a drag, a tap outside on a wide screen, a change of page). */ onClose: () => void }) {
+export function NowPlaying({
+  open,
+  onClose,
+}: {
+  /** Whether it is open: the dialog opens and closes with it. */ open: boolean
+  /** Called when the reader closes it (the button, Esc, a drag, a tap outside on a wide screen, a change of page). */ onClose: () => void
+}) {
   const state = usePlayer()
   const dialog = useRef<HTMLDialogElement>(null)
   const body = useRef<HTMLDivElement>(null)
@@ -197,7 +215,10 @@ export function NowPlaying({ open, onClose }: { /** Whether it is open: the dial
       <AmbientBackdrop src={episode.picture ?? null} />
       <div ref={body} className="h-full overflow-y-auto overscroll-contain @3xl:grid @3xl:grid-cols-2 @3xl:overflow-hidden">
         <div className="flex min-h-full flex-col pr-(--safe-right) pb-[calc(var(--safe-bottom)+--spacing(4))] pl-(--safe-left) @3xl:h-full @3xl:min-h-0 @3xl:overflow-y-auto">
-          <header {...dragging} className="grid shrink-0 touch-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-2 pt-[calc(var(--safe-top)+--spacing(2))]">
+          <header
+            {...dragging}
+            className="grid shrink-0 touch-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-2 pt-[calc(var(--safe-top)+--spacing(2))]"
+          >
             <button type="button" onClick={close} className={`${ROUND} size-12 [&_.ds-icon]:size-6`}>
               <Icon name="chevron-down" />
               <span className="sr-only">Lukk</span>
@@ -232,7 +253,11 @@ export function NowPlaying({ open, onClose }: { /** Whether it is open: the dial
                 )}
               </h2>
               {chapter === undefined ? null : (
-                <button type="button" onClick={toChapters} className="focus-visible:ring-ring flex min-h-11 min-w-0 items-center gap-1.5 justify-self-start rounded-md text-left text-sm outline-none hover:underline focus-visible:ring-2">
+                <button
+                  type="button"
+                  onClick={toChapters}
+                  className="focus-visible:ring-ring flex min-h-11 min-w-0 items-center gap-1.5 justify-self-start rounded-md text-left text-sm outline-none hover:underline focus-visible:ring-2"
+                >
                   <Icon name="chapters" size="sm" />
                   <span className="line-clamp-2 min-w-0 [overflow-wrap:anywhere]">{chapter.title}</span>
                   <span className="sr-only">{`, kapittel ${index + 1} av ${chapters.length}. Vis kapitlene`}</span>
@@ -254,14 +279,24 @@ export function NowPlaying({ open, onClose }: { /** Whether it is open: the dial
 
             <div className="flex items-center justify-center gap-1 min-[22rem]:gap-2 sm:gap-4">
               {stepping === undefined ? null : (
-                <button type="button" onClick={() => previous !== undefined && player.seek(previous)} disabled={previous === undefined} className={`${ROUND} size-12 [&_.ds-icon]:size-6 [&_.ds-icon]:fill-current`}>
+                <button
+                  type="button"
+                  onClick={() => previous !== undefined && player.seek(previous)}
+                  disabled={previous === undefined}
+                  className={`${ROUND} size-12 [&_.ds-icon]:size-6 [&_.ds-icon]:fill-current`}
+                >
                   <Icon name="previous" />
                   <span className="sr-only">Forrige kapittel</span>
                 </button>
               )}
               <SeekButton seconds={-SKIP_BACK} />
               {state.error ? (
-                <button type="button" data-start="" onClick={() => player.retry()} className="bg-primary text-primary-foreground hover:bg-primary/85 focus-visible:ring-ring inline-flex size-18 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-offset-2 [&_.ds-icon]:size-8">
+                <button
+                  type="button"
+                  data-start=""
+                  onClick={() => player.retry()}
+                  className="bg-primary text-primary-foreground hover:bg-primary/85 focus-visible:ring-ring inline-flex size-18 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-offset-2 [&_.ds-icon]:size-8"
+                >
                   <Icon name="refresh" />
                   <span className="sr-only">Prøv igjen</span>
                 </button>
@@ -274,7 +309,12 @@ export function NowPlaying({ open, onClose }: { /** Whether it is open: the dial
                   aria-busy={busy ? true : undefined}
                   className="bg-primary text-primary-foreground hover:bg-primary/85 focus-visible:ring-ring relative inline-flex size-18 items-center justify-center rounded-full shadow-lg outline-none transition-[scale] duration-(--motion-duration-instant) focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-95 [&_.ds-icon]:size-8 [&_.ds-icon]:fill-current"
                 >
-                  {busy ? <span aria-hidden="true" className="absolute inset-1 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" /> : null}
+                  {busy ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-1 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none"
+                    />
+                  ) : null}
                   <span className={state.playing ? "inline-flex" : "inline-flex translate-x-0.5"}>
                     <Icon name={state.playing ? "pause" : "play"} />
                   </span>
@@ -283,7 +323,12 @@ export function NowPlaying({ open, onClose }: { /** Whether it is open: the dial
               )}
               <SeekButton seconds={SKIP_FORWARD} />
               {stepping === undefined ? null : (
-                <button type="button" onClick={() => next !== undefined && player.seek(next)} disabled={next === undefined} className={`${ROUND} size-12 [&_.ds-icon]:size-6 [&_.ds-icon]:fill-current`}>
+                <button
+                  type="button"
+                  onClick={() => next !== undefined && player.seek(next)}
+                  disabled={next === undefined}
+                  className={`${ROUND} size-12 [&_.ds-icon]:size-6 [&_.ds-icon]:fill-current`}
+                >
                   <Icon name="next" />
                   <span className="sr-only">Neste kapittel</span>
                 </button>
@@ -309,7 +354,11 @@ export function NowPlaying({ open, onClose }: { /** Whether it is open: the dial
                 </select>
               </label>
               {chapters.length === 0 ? null : (
-                <button type="button" onClick={toChapters} className="bg-foreground/10 hover:bg-foreground/15 focus-visible:ring-ring inline-flex h-11 items-center gap-2 rounded-full border border-transparent px-4 text-sm font-medium outline-none focus-visible:ring-2 @3xl:hidden">
+                <button
+                  type="button"
+                  onClick={toChapters}
+                  className="bg-foreground/10 hover:bg-foreground/15 focus-visible:ring-ring inline-flex h-11 items-center gap-2 rounded-full border border-transparent px-4 text-sm font-medium outline-none focus-visible:ring-2 @3xl:hidden"
+                >
                   <Icon name="chapters" />
                   Kapitler
                 </button>
@@ -319,7 +368,11 @@ export function NowPlaying({ open, onClose }: { /** Whether it is open: the dial
         </div>
 
         {chapters.length === 0 ? null : (
-          <section ref={list} aria-labelledby={listTitle} className="scroll-mt-2 px-4 pr-[calc(var(--safe-right)+--spacing(4))] pb-[calc(var(--safe-bottom)+--spacing(6))] pl-[calc(var(--safe-left)+--spacing(4))] @3xl:overflow-y-auto @3xl:border-l @3xl:pt-[calc(var(--safe-top)+--spacing(4))]">
+          <section
+            ref={list}
+            aria-labelledby={listTitle}
+            className="scroll-mt-2 px-4 pr-[calc(var(--safe-right)+--spacing(4))] pb-[calc(var(--safe-bottom)+--spacing(6))] pl-[calc(var(--safe-left)+--spacing(4))] @3xl:overflow-y-auto @3xl:border-l @3xl:pt-[calc(var(--safe-top)+--spacing(4))]"
+          >
             <h3 id={listTitle} className="px-2 pt-4 pb-2 text-base font-semibold @3xl:pt-2">
               Kapitler
             </h3>

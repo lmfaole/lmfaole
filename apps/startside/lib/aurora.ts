@@ -64,7 +64,14 @@ function withClouds(chance: AuroraChance, clouds: number | null): AuroraChance {
  * The dark three-hour slots of the coming night (the first ones in a row from now, within the next `hours` hours), with the Kp and the clouds of each: a slot counts as dark when the sun is
  * more than 6° under the horizon at its middle.
  */
-export function auroraNight(slots: readonly KpSlot[], clouds: readonly { time: string; clouds: number }[], instant: Date, lat: number, lon: number, hours = 24): AuroraSlot[] {
+export function auroraNight(
+  slots: readonly KpSlot[],
+  clouds: readonly { time: string; clouds: number }[],
+  instant: Date,
+  lat: number,
+  lon: number,
+  hours = 24,
+): AuroraSlot[] {
   const end = instant.getTime() + hours * 3_600_000
   const dark = slots.flatMap((slot) => {
     const from = new Date(slot.time).getTime()
@@ -88,7 +95,11 @@ const RANK: Record<AuroraChance, number> = { liten: 0, mulig: 1, god: 2 }
 
 /** The best slot of the night: the highest chance, then the highest Kp, the earliest first. */
 export function bestSlot(night: readonly AuroraSlot[]): AuroraSlot | undefined {
-  return night.reduce<AuroraSlot | undefined>((best, slot) => (best === undefined || RANK[slot.chance] > RANK[best.chance] || (RANK[slot.chance] === RANK[best.chance] && slot.kp > best.kp) ? slot : best), undefined)
+  return night.reduce<AuroraSlot | undefined>(
+    (best, slot) =>
+      best === undefined || RANK[slot.chance] > RANK[best.chance] || (RANK[slot.chance] === RANK[best.chance] && slot.kp > best.kp) ? slot : best,
+    undefined,
+  )
 }
 
 export const CHANCE_LABEL: Record<AuroraChance, string> = { god: "God sjanse", mulig: "Mulig, lavt i nord", liten: "Liten sjanse" }

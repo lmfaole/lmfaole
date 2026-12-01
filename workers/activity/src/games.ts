@@ -43,9 +43,12 @@ ON CONFLICT (source, achievement_id, hardcore) DO NOTHING`
 export async function syncGames(db: Database, options: GamesOptions): Promise<{ events: number; achievements: number }> {
   const rows = await db.prepare("SELECT source, game_id, minutes, last_played, achievements_checked FROM games").all<Stored>()
   const stored = new Map(rows.results.map((row) => [`${row.source}:${row.game_id}`, row]))
-  const upsertGame = db.prepare(UPSERT_GAME), event = db.prepare(EVENT), achievement = db.prepare(ACHIEVEMENT)
+  const upsertGame = db.prepare(UPSERT_GAME),
+    event = db.prepare(EVENT),
+    achievement = db.prepare(ACHIEVEMENT)
   const writes: Statement[] = []
-  let events = 0, unlocks = 0
+  let events = 0,
+    unlocks = 0
 
   const owned = await ownedGames(options.steam.key, options.steam.id, options.fetch)
   for (const game of owned) {
@@ -72,9 +75,16 @@ export async function syncGames(db: Database, options: GamesOptions): Promise<{ 
     const list = await achievements(options.steam.key, options.steam.id, game.appid, options.fetch)
     const id = String(game.appid)
     const earned = (list ?? []).filter((unlock) => unlock.achieved === 1)
-    for (const unlock of earned) writes.push(achievement.bind("steam", `${id}/${unlock.apiname}`, id, unlock.name ?? unlock.apiname, unlock.description ?? null, null, 0, unlock.unlocktime))
+    for (const unlock of earned)
+      writes.push(
+        achievement.bind("steam", `${id}/${unlock.apiname}`, id, unlock.name ?? unlock.apiname, unlock.description ?? null, null, 0, unlock.unlocktime),
+      )
     unlocks += earned.length
-    writes.push(db.prepare("UPDATE games SET achievements_total = ?, achievements_earned = ?, achievements_checked = ? WHERE source = 'steam' AND game_id = ?").bind(list === null ? null : list.length, list === null ? null : earned.length, game.playtime_forever, id))
+    writes.push(
+      db
+        .prepare("UPDATE games SET achievements_total = ?, achievements_earned = ?, achievements_checked = ? WHERE source = 'steam' AND game_id = ?")
+        .bind(list === null ? null : list.length, list === null ? null : earned.length, game.playtime_forever, id),
+    )
   }
 
   const [recent, me] = await Promise.all([recentGames(options.ra.user, options.ra.key, options.fetch), profile(options.ra.user, options.ra.key, options.fetch)])
@@ -93,12 +103,27 @@ export async function syncGames(db: Database, options: GamesOptions): Promise<{ 
   const cursor = await db.prepare("SELECT value FROM state WHERE key = 'ra_unlocks'").first<{ value: string }>()
   const from = cursor === null ? 0 : Number(cursor.value) - 86400
   for (const unlock of await earnedBetween(options.ra.user, options.ra.key, from, options.now, options.fetch)) {
-    writes.push(achievement.bind("ra", String(unlock.AchievementID), String(unlock.GameID), unlock.Title, unlock.Description || null, unlock.Points, unlock.HardcoreMode, utc(unlock.Date)))
+    writes.push(
+      achievement.bind(
+        "ra",
+        String(unlock.AchievementID),
+        String(unlock.GameID),
+        unlock.Title,
+        unlock.Description || null,
+        unlock.Points,
+        unlock.HardcoreMode,
+        utc(unlock.Date),
+      ),
+    )
     unlocks++
   }
-  writes.push(db.prepare("INSERT INTO state (key, value) VALUES ('ra_unlocks', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value").bind(String(options.now)))
+  writes.push(
+    db.prepare("INSERT INTO state (key, value) VALUES ('ra_unlocks', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value").bind(String(options.now)),
+  )
 
   await db.batch(writes)
-  options.log?.(`games: ${owned.length} on Steam, ${recent.length} on RetroAchievements, ${events} play events, ${unlocks} unlocks seen, achievements of ${due.length} Steam games`)
+  options.log?.(
+    `games: ${owned.length} on Steam, ${recent.length} on RetroAchievements, ${events} play events, ${unlocks} unlocks seen, achievements of ${due.length} Steam games`,
+  )
   return { events, achievements: unlocks }
 }

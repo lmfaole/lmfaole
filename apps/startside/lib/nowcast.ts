@@ -22,7 +22,11 @@ interface Answer {
 export function parseNowcast(body: unknown): Nowcast | null {
   const p = (body as Answer | null)?.properties
   if (p === undefined) return null
-  const points = (p.timeseries ?? []).flatMap((entry) => (typeof entry.time === "string" && typeof entry.data?.instant?.details?.precipitation_rate === "number" ? [{ time: entry.time, rate: entry.data.instant.details.precipitation_rate }] : []))
+  const points = (p.timeseries ?? []).flatMap((entry) =>
+    typeof entry.time === "string" && typeof entry.data?.instant?.details?.precipitation_rate === "number"
+      ? [{ time: entry.time, rate: entry.data.instant.details.precipitation_rate }]
+      : [],
+  )
   return { coverage: p.meta?.radar_coverage ?? "ok", points }
 }
 

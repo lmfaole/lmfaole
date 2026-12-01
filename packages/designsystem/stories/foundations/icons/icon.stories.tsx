@@ -10,7 +10,10 @@ const meta = {
   tags: ["autodocs"],
   args: { name: "pull-request" },
   argTypes: { name: { control: "select" } },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 an icon makes a thing quicker to find or understand: a status beside its words, the kind of a row, a section title, an action.
 
@@ -38,7 +41,10 @@ The words stay; the icon repeats them.
 
 ### Related
 
-\`StatusLine\`, \`Badge\`, guides «Icons / Guide» and «Icons / Catalogue»` } }, },
+\`StatusLine\`, \`Badge\`, guides «Icons / Guide» and «Icons / Catalogue»`,
+      },
+    },
+  },
 } satisfies Meta<typeof Icon>
 export default meta
 type Story = StoryObj<typeof meta>

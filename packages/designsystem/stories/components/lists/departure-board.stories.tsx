@@ -6,7 +6,14 @@ import { mapTile } from "../../sample"
 /** Friday 20 November 2026, 14:00 in Oslo: a fixed now, so the pictures stay the same. */
 const NOW = "2026-11-20T13:00:00.000Z"
 const at = (minutes: number) => new Date(Date.parse(NOW) + minutes * 60_000).toISOString()
-const go = (key: string, line: string, mode: BoardDeparture["mode"], destination: string, minutes: number, extra: Partial<BoardDeparture> = {}): BoardDeparture => ({ key, line, mode, destination, expected: at(minutes), realtime: true, ...extra })
+const go = (
+  key: string,
+  line: string,
+  mode: BoardDeparture["mode"],
+  destination: string,
+  minutes: number,
+  extra: Partial<BoardDeparture> = {},
+): BoardDeparture => ({ key, line, mode, destination, expected: at(minutes), realtime: true, ...extra })
 
 const CARL_BERNER: BoardDeparture[] = [
   go("31-1", "31", "bus", "Tonsenhagen", 2, { quay: "B" }),
@@ -56,7 +63,10 @@ const meta = {
   tags: ["autodocs"],
   args: { stop: "Carl Berners plass", now: NOW, departures: CARL_BERNER, walkMinutes: 4, distance: 250 },
   decorators: [(Story) => <div className="max-w-xl">{Story()}</div>],
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 the next departures from a stop are shown as the signs at the stop show them: a card per stop, a row per line and destination, the next departure large and the next two smaller, with a strip of the next hour, how long until you must walk, delays and cancellations. The data is Entur's journey planner, read on the server.
 
@@ -88,7 +98,10 @@ Times are Oslo's: «nå» under a minute, «3 min» up to 20 minutes, then the c
 
 ### Related
 
-\`LineBadge\`, \`Freshness\`, \`LiveDot\`, \`StatusLine\`, \`List\`, \`DetailLayout\`` } } },
+\`LineBadge\`, \`Freshness\`, \`LiveDot\`, \`StatusLine\`, \`List\`, \`DetailLayout\``,
+      },
+    },
+  },
 } satisfies Meta<typeof DepartureBoard>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -109,10 +122,15 @@ export const WithoutWalk: Story = { args: { stop: "Bislett", departures: WALK, w
 export const Empty: Story = { args: { stop: "Ormøya brygge", departures: [], walkMinutes: 12, distance: 900 } }
 
 /** On a phone's width: long destinations wrap and the strips take the room there is. */
-export const Narrow: Story = { args: { stop: "Nationaltheatret", departures: DEVIATIONS, walkMinutes: 6, distance: 480 }, decorators: [(Story) => <div className="max-w-[22rem]">{Story()}</div>] }
+export const Narrow: Story = {
+  args: { stop: "Nationaltheatret", departures: DEVIATIONS, walkMinutes: 6, distance: 480 },
+  decorators: [(Story) => <div className="max-w-[22rem]">{Story()}</div>],
+}
 
 /** With \`at\` and \`from\`: a map of the stop's streets across the top, the reader's dot near the pin, the credit in the corner (made-up tiles here; OpenStreetMap's in an app). */
 export const WithMap: Story = { args: { at: { lat: 59.9255, lon: 10.7774 }, from: { lat: 59.9251, lon: 10.7752 }, tiles: mapTile, limit: 3 } }
 
 /** Each line links to its page from the stop (`lineHref`), the whole row its target, and the card ends in a link under all the rows to the stop's own page (`continues`), where `DepartureList` shows every departure. */
-export const Linked: Story = { args: { lineHref: (line) => `#linje-${line.line}`, continues: { href: "#carl-berners-plass", label: "Se alle avganger fra Carl Berners plass" }, limit: 3 } }
+export const Linked: Story = {
+  args: { lineHref: (line) => `#linje-${line.line}`, continues: { href: "#carl-berners-plass", label: "Se alle avganger fra Carl Berners plass" }, limit: 3 },
+}

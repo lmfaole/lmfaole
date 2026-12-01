@@ -1,7 +1,17 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { describeSymbol, everyNth, placeDark, summariseSun, precipitationScale, summariseMeteogram, symbolIcon, temperatureScale, zeroLine } from "./meteogram.ts"
+import {
+  describeSymbol,
+  everyNth,
+  placeDark,
+  summariseSun,
+  precipitationScale,
+  summariseMeteogram,
+  symbolIcon,
+  temperatureScale,
+  zeroLine,
+} from "./meteogram.ts"
 
 const hour = (time: string, temperature: number, precipitation = 0) => ({ time, temperature, precipitation })
 
@@ -57,8 +67,17 @@ test("the dark spans are cut to the hours, and their ends inside them are the su
     { from: "2026-11-20T14:30:00Z", to: "2026-11-21T07:30:00Z" },
     { from: "2026-11-21T14:30:00Z", to: "2026-11-22T07:30:00Z" },
   ])
-  assert.deepEqual(spans, [{ from: 0, to: 2.5 }, { from: 9.5, to: 24 }])
-  assert.deepEqual(sun.map((one) => [one.kind, one.at]), [["rise", 2.5], ["set", 9.5]])
+  assert.deepEqual(spans, [
+    { from: 0, to: 2.5 },
+    { from: 9.5, to: 24 },
+  ])
+  assert.deepEqual(
+    sun.map((one) => [one.kind, one.at]),
+    [
+      ["rise", 2.5],
+      ["set", 9.5],
+    ],
+  )
   assert.equal(summariseSun(sun, false), "Sola står opp kl. 08:30 og går ned kl. 15:30.")
 })
 

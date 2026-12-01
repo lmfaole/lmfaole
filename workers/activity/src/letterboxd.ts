@@ -86,7 +86,9 @@ export interface LetterboxdOptions {
 
 /** Two subrequests: the feed and one batch. */
 export async function syncLetterboxd(db: Database, { user, fetch, log = () => {} }: LetterboxdOptions): Promise<void> {
-  const response = await fetch(`https://letterboxd.com/${encodeURIComponent(user)}/rss/`, { headers: { "User-Agent": "activity/1.0 (+https://activity.olejorgenbakken.workers.dev)" } })
+  const response = await fetch(`https://letterboxd.com/${encodeURIComponent(user)}/rss/`, {
+    headers: { "User-Agent": "activity/1.0 (+https://activity.olejorgenbakken.workers.dev)" },
+  })
   if (!response.ok) throw new Error(`letterboxd: ${response.status}`)
   const entries = parseFeed(await response.text())
   if (entries.length === 0) return log("letterboxd: no diary entries in the feed")
@@ -96,6 +98,25 @@ export async function syncLetterboxd(db: Database, { user, fetch, log = () => {}
     ON CONFLICT (id) DO UPDATE SET kind = excluded.kind, watched_on = excluded.watched_on, rating = excluded.rating, rewatch = excluded.rewatch,
       liked = excluded.liked, review = excluded.review, poster = excluded.poster, raw = excluded.raw
     WHERE letterboxd.raw IS NOT excluded.raw`)
-  await db.batch(entries.map((e) => upsert.bind(e.id, e.kind, e.watchedOn, e.title, e.year, e.rating, e.rewatch ? 1 : 0, e.liked ? 1 : 0, e.tmdbId, e.review, e.link, e.poster, e.publishedAt, e.raw)))
+  await db.batch(
+    entries.map((e) =>
+      upsert.bind(
+        e.id,
+        e.kind,
+        e.watchedOn,
+        e.title,
+        e.year,
+        e.rating,
+        e.rewatch ? 1 : 0,
+        e.liked ? 1 : 0,
+        e.tmdbId,
+        e.review,
+        e.link,
+        e.poster,
+        e.publishedAt,
+        e.raw,
+      ),
+    ),
+  )
   log(`letterboxd: ${entries.length} diary entries in the feed`)
 }

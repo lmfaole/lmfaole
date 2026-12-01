@@ -45,7 +45,15 @@ export const PROSE = {
   p: ({ children }: Words) => <Text>{children}</Text>,
   // A link out is marked and read as external; a link inside the site or to an anchor on the page is a plain link.
   a: ({ href, children }: Words & { href?: string }) =>
-    href !== undefined && /^https?:\/\//i.test(href) ? <TextLink href={href} external>{children}</TextLink> : <a href={href} className={ENTITY_LINK}>{children}</a>,
+    href !== undefined && /^https?:\/\//i.test(href) ? (
+      <TextLink href={href} external>
+        {children}
+      </TextLink>
+    ) : (
+      <a href={href} className={ENTITY_LINK}>
+        {children}
+      </a>
+    ),
   ul: ({ children }: Words) => <ul className="list-disc space-y-1 pl-5">{children}</ul>,
   ol: ({ children }: Words) => <ol className="list-decimal space-y-1 pl-5">{children}</ol>,
   li: ({ children }: Words) => <li className="[overflow-wrap:anywhere]">{children}</li>,

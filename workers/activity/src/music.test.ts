@@ -8,16 +8,24 @@ import { database as open } from "./testing.ts"
 
 const database = () => open("music")
 
-const listen = (at: number, track = `t${at}`, extra: Partial<Listen["track_metadata"]> = {}): Listen => ({ listened_at: at, track_metadata: { artist_name: "A", track_name: track, ...extra } })
+const listen = (at: number, track = `t${at}`, extra: Partial<Listen["track_metadata"]> = {}): Listen => ({
+  listened_at: at,
+  track_metadata: { artist_name: "A", track_name: track, ...extra },
+})
 
 /** A fake ListenBrainz: the `count` oldest after min_ts, newest first. */
 function lb(listens: Listen[]) {
   const calls: number[] = []
   const fetch = async (input: string) => {
     const url = new URL(input)
-    const min = Number(url.searchParams.get("min_ts")), count = Number(url.searchParams.get("count"))
+    const min = Number(url.searchParams.get("min_ts")),
+      count = Number(url.searchParams.get("count"))
     calls.push(min)
-    const page = listens.filter((l) => l.listened_at > min).toSorted((a, b) => a.listened_at - b.listened_at).slice(0, count).toReversed()
+    const page = listens
+      .filter((l) => l.listened_at > min)
+      .toSorted((a, b) => a.listened_at - b.listened_at)
+      .slice(0, count)
+      .toReversed()
     return Response.json({ payload: { listens: page } })
   }
   return { fetch, calls }
@@ -57,7 +65,14 @@ test("the same play twice, or in other case, is one row", async () => {
 test("a late MusicBrainz match updates the stored play", async () => {
   const { db, sqlite } = database()
   await sync(db, { user: "u", fetch: lb([listen(50)]).fetch, pageSize: 10, maxPages: 1, overlap: 0, now: NOW })
-  await sync(db, { user: "u", fetch: lb([listen(50, "t50", { mbid_mapping: { recording_mbid: "r" } }), listen(60)]).fetch, pageSize: 10, maxPages: 1, overlap: 100, now: 100 })
+  await sync(db, {
+    user: "u",
+    fetch: lb([listen(50, "t50", { mbid_mapping: { recording_mbid: "r" } }), listen(60)]).fetch,
+    pageSize: 10,
+    maxPages: 1,
+    overlap: 100,
+    now: 100,
+  })
   assert.equal((sqlite.prepare("SELECT recording_mbid FROM listens WHERE listened_at = 50").get() as { recording_mbid: string }).recording_mbid, "r")
 })
 
@@ -92,7 +107,21 @@ test("times: periods, ends and raw seconds", () => {
 test("top counts plays in the period", async () => {
   const { db } = database()
   const at = Date.UTC(2020, 5, 1) / 1000
-  await sync(db, { user: "u", fetch: lb([listen(at, "x"), listen(at + 1, "x"), listen(at + 2, "y"), listen(Date.UTC(2021, 0, 2) / 1000, "y")]).fetch, pageSize: 10, maxPages: 1, overlap: 0, now: NOW })
-  const response = await handle(new Request("https://x/music/top?by=track&from=2020&to=2020"), { music: db, games: open("gameplay").db, watching: open("watching").db })
-  assert.deepEqual(await response.json(), [{ artist: "A", track: "x", plays: 2 }, { artist: "A", track: "y", plays: 1 }])
+  await sync(db, {
+    user: "u",
+    fetch: lb([listen(at, "x"), listen(at + 1, "x"), listen(at + 2, "y"), listen(Date.UTC(2021, 0, 2) / 1000, "y")]).fetch,
+    pageSize: 10,
+    maxPages: 1,
+    overlap: 0,
+    now: NOW,
+  })
+  const response = await handle(new Request("https://x/music/top?by=track&from=2020&to=2020"), {
+    music: db,
+    games: open("gameplay").db,
+    watching: open("watching").db,
+  })
+  assert.deepEqual(await response.json(), [
+    { artist: "A", track: "x", plays: 2 },
+    { artist: "A", track: "y", plays: 1 },
+  ])
 })

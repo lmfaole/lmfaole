@@ -43,8 +43,27 @@ export function ColumnChart({ data, ariaLabel, valueLabel, summary, highlight }:
   const picked = highlight === undefined ? undefined : data.find((datum) => datum.label === highlight)
   const definition = defineChart({
     marks: [
-      barY(data, { x: "label", y: "value", inset: 1, radius: 3, ...(picked === undefined ? {} : { fill: (datum: ChartDatum) => (datum === picked ? "var(--ts-chart-1)" : REST) }) }),
-      ...(picked === undefined ? [] : [text([picked], { x: "label", y: "value", text: (datum: ChartDatum) => formatChartValue(datum.value), anchor: "middle", dy: -8, fontSize: 12, fontWeight: 600, fill: "var(--foreground)" })]),
+      barY(data, {
+        x: "label",
+        y: "value",
+        inset: 1,
+        radius: 3,
+        ...(picked === undefined ? {} : { fill: (datum: ChartDatum) => (datum === picked ? "var(--ts-chart-1)" : REST) }),
+      }),
+      ...(picked === undefined
+        ? []
+        : [
+            text([picked], {
+              x: "label",
+              y: "value",
+              text: (datum: ChartDatum) => formatChartValue(datum.value),
+              anchor: "middle",
+              dy: -8,
+              fontSize: 12,
+              fontWeight: 600,
+              fill: "var(--foreground)",
+            }),
+          ]),
     ],
     scales: {
       x: {
@@ -54,11 +73,18 @@ export function ColumnChart({ data, ariaLabel, valueLabel, summary, highlight }:
             size: 0,
             values: labels.filter((_, index) => index % labelEvery === 0),
           },
-          ...(picked === undefined ? {} : { tickLabels: { fontWeight: ({ value }: { value: string }) => (value === picked.label ? 700 : 400), thin: { keep: [picked.label] } } }),
+          ...(picked === undefined
+            ? {}
+            : { tickLabels: { fontWeight: ({ value }: { value: string }) => (value === picked.label ? 700 : 400), thin: { keep: [picked.label] } } }),
         },
       },
       // Room over the tallest column for the picked-out one's value.
-      y: { scale: picked === undefined ? scaleLinear : () => scaleLinear().domain([0, Math.max(...data.map((datum) => datum.value), 1) * 1.15]), nice: true, grid: true, axis: false },
+      y: {
+        scale: picked === undefined ? scaleLinear : () => scaleLinear().domain([0, Math.max(...data.map((datum) => datum.value), 1) * 1.15]),
+        nice: true,
+        grid: true,
+        axis: false,
+      },
     },
     tooltip: datumTooltip(valueLabel),
   })

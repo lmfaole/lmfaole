@@ -3,15 +3,15 @@
  * artists like it that they hear too. Pure, so a test pins it; `sources.ts` asks Last.fm for what it is read from.
  */
 
-import type { ChartArtist, Play, SimilarArtist, TopArtist, TopTrack } from "./lastfm.ts"
-import { plain } from "./spotify.ts"
-import { dateAt, osloMidnight } from "./weeks.ts"
+import type { ChartArtist, Play, SimilarArtist, TopArtist, TopTrack } from './lastfm.ts'
+import { plain } from './spotify.ts'
+import { dateAt, osloMidnight } from './weeks.ts'
 
 /** Names are the same artist whatever their case («AURORA» and «Aurora»). */
-const same = (a: string, b: string): boolean => a.localeCompare(b, "nb", { sensitivity: "accent" }) === 0
+const same = (a: string, b: string): boolean => a.localeCompare(b, 'nb', { sensitivity: 'accent' }) === 0
 
 /** How long one point of the chart of an artist's plays is: the finest that keeps the chart to `MAX_PERIODS` points. */
-export type PeriodUnit = "month" | "quarter" | "half" | "year"
+export type PeriodUnit = 'month' | 'quarter' | 'half' | 'year'
 
 /** A stretch of the calendar in Oslo time, as a half-open range of unix seconds, named short (on the axis) and in full (in a sentence). */
 export interface Period {
@@ -24,17 +24,22 @@ export interface Period {
 /** The most points the chart of an artist's plays has: one weekly chart from Last.fm each, shared by every artist's page, so a first visit asks at most this many. */
 export const MAX_PERIODS = 24
 
-const UNITS: readonly (readonly [PeriodUnit, number])[] = [["month", 1], ["quarter", 3], ["half", 6], ["year", 12]]
-const MONTHS = ["januar", "februar", "mars", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "desember"] as const
-const SHORT_MONTHS = ["jan.", "feb.", "mars", "april", "mai", "juni", "juli", "aug.", "sep.", "okt.", "nov.", "des."] as const
+const UNITS: readonly (readonly [PeriodUnit, number])[] = [
+  ['month', 1],
+  ['quarter', 3],
+  ['half', 6],
+  ['year', 12],
+]
+const MONTHS = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'] as const
+const SHORT_MONTHS = ['jan.', 'feb.', 'mars', 'april', 'mai', 'juni', 'juli', 'aug.', 'sep.', 'okt.', 'nov.', 'des.'] as const
 
 function named(unit: PeriodUnit, year: number, month: number): { label: string; long: string } {
-  if (unit === "month") return { label: `${SHORT_MONTHS[month - 1] ?? ""} ${year}`, long: `${MONTHS[month - 1] ?? ""} ${year}` }
-  if (unit === "quarter") {
+  if (unit === 'month') return { label: `${SHORT_MONTHS[month - 1] ?? ''} ${year}`, long: `${MONTHS[month - 1] ?? ''} ${year}` }
+  if (unit === 'quarter') {
     const quarter = Math.floor((month - 1) / 3) + 1
     return { label: `${quarter}. kv. ${year}`, long: `${quarter}. kvartal ${year}` }
   }
-  if (unit === "half") {
+  if (unit === 'half') {
     const half = month <= 6 ? 1 : 2
     return { label: `${half}. halvår ${year}`, long: `${half}. halvår ${year}` }
   }
@@ -50,7 +55,7 @@ export function listeningPeriods(registered: number, nowMs: number, most = MAX_P
   const to = dateAt(nowMs)
   const first = from.year * 12 + from.month - 1
   const last = to.year * 12 + to.month - 1
-  const [unit, step] = UNITS.find(([, months]) => Math.floor(last / months) - Math.floor(first / months) + 1 <= most) ?? ["year", 12]
+  const [unit, step] = UNITS.find(([, months]) => Math.floor(last / months) - Math.floor(first / months) + 1 <= most) ?? ['year', 12]
   const periods: Period[] = []
   for (let at = Math.max(Math.floor(first / step), Math.floor(last / step) - most + 1) * step; at <= last; at += step) {
     const year = Math.floor(at / 12)
@@ -75,11 +80,12 @@ export function placeAmong(top: readonly TopArtist[], name: string, total: numbe
 /** «3,1 %»; a share under a tenth of a percent is «under 0,1 %». */
 export function shareText(share: number): string {
   const percent = share * 100
-  return percent < 0.1 ? "under 0,1 %" : `${percent.toLocaleString("nb-NO", { maximumFractionDigits: percent < 10 ? 1 : 0 })} %`
+  return percent < 0.1 ? 'under 0,1 %' : `${percent.toLocaleString('nb-NO', { maximumFractionDigits: percent < 10 ? 1 : 0 })} %`
 }
 
 /** The user's most played songs by the artist, most first, at most `limit`. */
-export const tracksBy = (tracks: readonly TopTrack[], name: string, limit = 10): TopTrack[] => tracks.filter((track) => same(track.artist, name)).slice(0, limit)
+export const tracksBy = (tracks: readonly TopTrack[], name: string, limit = 10): TopTrack[] =>
+  tracks.filter((track) => same(track.artist, name)).slice(0, limit)
 
 /**
  * The covers of songs by an artist that the recent plays show, by title as given: a play carries its album's cover, so a song played lately needs no question for it. A title is matched whatever its
@@ -88,41 +94,52 @@ export const tracksBy = (tracks: readonly TopTrack[], name: string, limit = 10):
 export function coversFromPlays(plays: readonly Play[], name: string, titles: readonly string[]): Map<string, string> {
   const found = new Map<string, string>()
   for (const play of plays) if (play.image !== null && same(play.artist, name) && !found.has(plain(play.track))) found.set(plain(play.track), play.image)
-  return new Map(titles.flatMap((title) => {
-    const cover = found.get(plain(title))
-    return cover === undefined ? [] : [[title, cover] as const]
-  }))
+  return new Map(
+    titles.flatMap((title) => {
+      const cover = found.get(plain(title))
+      return cover === undefined ? [] : [[title, cover] as const]
+    }),
+  )
 }
 
 /** Of the artists Last.fm finds like this one, those the user has played too, the most alike first, with their plays; at most `limit`. */
-export function similarHeard(similar: readonly SimilarArtist[], top: readonly TopArtist[], name: string, limit = 6): { name: string; plays: number; url: string }[] {
-  return similar.flatMap((one) => {
-    if (same(one.name, name)) return []
-    const heard = top.find((artist) => same(artist.name, one.name))
-    return heard === undefined ? [] : [{ name: heard.name, plays: heard.plays, url: heard.url || one.url }]
-  }).slice(0, limit)
+export function similarHeard(
+  similar: readonly SimilarArtist[],
+  top: readonly TopArtist[],
+  name: string,
+  limit = 6,
+): { name: string; plays: number; url: string }[] {
+  return similar
+    .flatMap((one) => {
+      if (same(one.name, name)) return []
+      const heard = top.find((artist) => same(artist.name, one.name))
+      return heard === undefined ? [] : [{ name: heard.name, plays: heard.plays, url: heard.url || one.url }]
+    })
+    .slice(0, limit)
 }
 
-const ORDINALS = ["", "nest", "tredje", "fjerde", "femte", "sjette", "sjuende", "åttende", "niende", "tiende"] as const
+const ORDINALS = ['', 'nest', 'tredje', 'fjerde', 'femte', 'sjette', 'sjuende', 'åttende', 'niende', 'tiende'] as const
 
 /** «Mest spilte artist», «Fjerde mest spilte artist» up to the tenth, then «Nr. 42 av de mest spilte artistene»; «Artist» where its place is not known. */
 export function artistKind(rank: number | null): string {
-  if (rank === null) return "Artist"
-  if (rank === 1) return "Mest spilte artist"
+  if (rank === null) return 'Artist'
+  if (rank === 1) return 'Mest spilte artist'
   const word = ORDINALS[rank - 1]
-  return word === undefined ? `Nr. ${rank.toLocaleString("nb-NO")} av de mest spilte artistene` : `${word.charAt(0).toUpperCase()}${word.slice(1)} mest spilte artist`
+  return word === undefined
+    ? `Nr. ${rank.toLocaleString('nb-NO')} av de mest spilte artistene`
+    : `${word.charAt(0).toUpperCase()}${word.slice(1)} mest spilte artist`
 }
 
-const PER: Readonly<Record<PeriodUnit, string>> = { month: "måned", quarter: "kvartal", half: "halvår", year: "år" }
+const PER: Readonly<Record<PeriodUnit, string>> = { month: 'måned', quarter: 'kvartal', half: 'halvår', year: 'år' }
 
-const plural = (n: number, one: string, many: string): string => `${n.toLocaleString("nb-NO")} ${n === 1 ? one : many}`
+const plural = (n: number, one: string, many: string): string => `${n.toLocaleString('nb-NO')} ${n === 1 ? one : many}`
 
 /** The figures in the artist's head: how much the user has played it, what share of all they have played that is, and how much they played it the last month. */
 export function artistFigures(plays: number | null, share: number | null, lastMonth: number | null): { value: string; label: string }[] {
   return [
-    plays === null ? null : { value: plays.toLocaleString("nb-NO"), label: plays === 1 ? "avspilling" : "avspillinger" },
-    share === null ? null : { value: shareText(share), label: "av alle avspillinger" },
-    lastMonth === null ? null : { value: lastMonth.toLocaleString("nb-NO"), label: "siste måned" },
+    plays === null ? null : { value: plays.toLocaleString('nb-NO'), label: plays === 1 ? 'avspilling' : 'avspillinger' },
+    share === null ? null : { value: shareText(share), label: 'av alle avspillinger' },
+    lastMonth === null ? null : { value: lastMonth.toLocaleString('nb-NO'), label: 'siste måned' },
   ].filter((one) => one !== null)
 }
 
@@ -130,17 +147,23 @@ export function artistFigures(plays: number | null, share: number | null, lastMo
  * What the chart of the plays over time says: its title (the message: when it was played most), its subtitle (what is counted, per what, from when to when) and its summary, which says when it was first played,
  * when most and how much so far in the stretch now. `null` with fewer than two stretches (the number says it better than a chart). The first stretch with plays is only «first» if there is one before it without.
  */
-export function listeningChartText(unit: PeriodUnit, series: readonly { long: string; plays: number }[]): { title: string; description: string; summary: string } | null {
+export function listeningChartText(
+  unit: PeriodUnit,
+  series: readonly { long: string; plays: number }[],
+): { title: string; description: string; summary: string } | null {
   const first = series[0]
   const last = series.at(-1)
   if (series.length < 2 || first === undefined || last === undefined) return null
   const description = `Avspillinger per ${PER[unit]}, ${first.long} til ${last.long}.`
   const start = series.findIndex((one) => one.plays > 0)
   const heard = series[start]
-  if (heard === undefined) return { title: "Ikke spilt i perioden", description, summary: "Arealdiagram. Ingen avspillinger i perioden." }
+  if (heard === undefined) return { title: 'Ikke spilt i perioden', description, summary: 'Arealdiagram. Ingen avspillinger i perioden.' }
   const peak = series.reduce((best, one) => (one.plays > best.plays ? one : best), heard)
   const since = start === 0 ? `Spilt alt i ${heard.long}, da historikken på Last.fm begynner` : `Først spilt i ${heard.long}`
-  const most = `${plural(peak.plays, "avspilling", "avspillinger")}`
-  const now = peak === last ? `mest hittil i ${last.long} (${most})` : `mest i ${peak.long} (${most}), ${plural(last.plays, "avspilling", "avspillinger")} hittil i ${last.long}`
+  const most = `${plural(peak.plays, 'avspilling', 'avspillinger')}`
+  const now =
+    peak === last
+      ? `mest hittil i ${last.long} (${most})`
+      : `mest i ${peak.long} (${most}), ${plural(last.plays, 'avspilling', 'avspillinger')} hittil i ${last.long}`
   return { title: `Mest spilt i ${peak.long}`, description, summary: `Arealdiagram. ${since}, ${now}.` }
 }

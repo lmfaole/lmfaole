@@ -1,7 +1,18 @@
 import { strict as assert } from "node:assert"
 import { test } from "node:test"
 
-import { axisTicks, collapseRuns, dayLabel, durationsBetween, formatDuration, groupByDay, groupNounOf, layoutDurations, sortEvents, spanText } from "./timeline.ts"
+import {
+  axisTicks,
+  collapseRuns,
+  dayLabel,
+  durationsBetween,
+  formatDuration,
+  groupByDay,
+  groupNounOf,
+  layoutDurations,
+  sortEvents,
+  spanText,
+} from "./timeline.ts"
 
 const NOW = "2026-11-20T13:00:00.000Z"
 const MIN = 60_000
@@ -30,17 +41,33 @@ test("a day is named in Oslo: today, yesterday, then the weekday and date, with 
 
 test("events are grouped by day in the order given, with the full date beside «I dag»", () => {
   const days = groupByDay([{ at: "2026-11-20T10:00:00Z" }, { at: "2026-11-20T09:00:00Z" }, { at: "2026-11-18T09:00:00Z" }], NOW)
-  assert.deepEqual(days.map((day) => [day.key, day.label, day.date, day.events.length]), [["2026-11-20", "I dag", "fredag 20. november", 2], ["2026-11-18", "Onsdag 18. november", "", 1]])
+  assert.deepEqual(
+    days.map((day) => [day.key, day.label, day.date, day.events.length]),
+    [
+      ["2026-11-20", "I dag", "fredag 20. november", 2],
+      ["2026-11-18", "Onsdag 18. november", "", 1],
+    ],
+  )
 })
 
 test("events are newest first by default, oldest first on asking, and an unreadable time goes last", () => {
   const events = [{ at: "2026-11-19T10:00:00Z" }, { at: "x" }, { at: "2026-11-20T10:00:00Z" }]
-  assert.deepEqual(sortEvents(events).map((event) => event.at), ["2026-11-20T10:00:00Z", "2026-11-19T10:00:00Z", "x"])
-  assert.deepEqual(sortEvents(events, "asc").map((event) => event.at), ["2026-11-19T10:00:00Z", "2026-11-20T10:00:00Z", "x"])
+  assert.deepEqual(
+    sortEvents(events).map((event) => event.at),
+    ["2026-11-20T10:00:00Z", "2026-11-19T10:00:00Z", "x"],
+  )
+  assert.deepEqual(
+    sortEvents(events, "asc").map((event) => event.at),
+    ["2026-11-19T10:00:00Z", "2026-11-20T10:00:00Z", "x"],
+  )
 })
 
 test("a run of more than collapseAfter events of one group folds all but the first; shorter runs and ungrouped events stay", () => {
-  const e = (id: string, group?: string, groupNoun?: string) => ({ id, ...(group === undefined ? {} : { group }), ...(groupNoun === undefined ? {} : { groupNoun }) })
+  const e = (id: string, group?: string, groupNoun?: string) => ({
+    id,
+    ...(group === undefined ? {} : { group }),
+    ...(groupNoun === undefined ? {} : { groupNoun }),
+  })
   const events = [e("a"), ...["1", "2", "3", "4", "5"].map((n) => e(`c${n}`, "commit")), e("b"), e("d1", "commit"), e("d2", "commit")]
   const items = collapseRuns(events, 3, { commit: "commits" })
   assert.deepEqual(
@@ -64,7 +91,10 @@ test("the time in each step runs to the next reached step, or to now for the cur
     { state: "upcoming" },
   ] as const
   assert.deepEqual(durationsBetween(steps, NOW), [2 * 60 * MIN, 2 * 60 * MIN, 60 * MIN, null])
-  assert.deepEqual(durationsBetween([{ state: "done", at: "2026-11-20T08:00:00Z" }, { state: "skipped" }, { state: "done", at: "2026-11-20T09:00:00Z" }], NOW), [60 * MIN, null, null])
+  assert.deepEqual(
+    durationsBetween([{ state: "done", at: "2026-11-20T08:00:00Z" }, { state: "skipped" }, { state: "done", at: "2026-11-20T09:00:00Z" }], NOW),
+    [60 * MIN, null, null],
+  )
 })
 
 test("a span reads as its times, the clock alone at the end on the same day", () => {
@@ -81,7 +111,13 @@ test("spans are laid out on one axis to now, with a lane per row and the ongoing
     ],
     NOW,
   )
-  assert.deepEqual(layout.lanes.map((lane) => [lane.label, lane.bars.length]), [["Status", 2], ["Sjekker feiler", 1]])
+  assert.deepEqual(
+    layout.lanes.map((lane) => [lane.label, lane.bars.length]),
+    [
+      ["Status", 2],
+      ["Sjekker feiler", 1],
+    ],
+  )
   const [first, second] = layout.lanes[0]?.bars ?? []
   assert.equal(first?.left, 0)
   assert.equal(first?.width, 0.5)
@@ -93,5 +129,8 @@ test("spans are laid out on one axis to now, with a lane per row and the ongoing
 
 test("axis ticks fall on whole hours in Oslo, and on a midnight the date", () => {
   const ticks = axisTicks(Date.parse("2026-11-19T20:10:00Z"), Date.parse("2026-11-20T08:00:00Z"))
-  assert.deepEqual(ticks.map((tick) => tick.label), ["20. nov.", "03:00", "06:00", "09:00"])
+  assert.deepEqual(
+    ticks.map((tick) => tick.label),
+    ["20. nov.", "03:00", "06:00", "09:00"],
+  )
 })

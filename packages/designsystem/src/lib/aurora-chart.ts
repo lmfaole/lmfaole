@@ -47,6 +47,9 @@ export function summariseAurora(slots: readonly AuroraChartSlot[], needed: numbe
   })
   const top = `Høyest ${formatKp(highest.kp)} ${formatSlot(highest.time)}.`
   if (runs.length === 0) return `${top} Ingen mørke timer når ${formatKp(needed)}, som trengs her.`
-  const when = runs.slice(0, 3).map(({ from, to }) => `${formatSlot(from).split("–")[0]}–${formatSlot(to).split("–")[1]}`).join(", ")
+  const when = runs
+    .slice(0, 3)
+    .map(({ from, to }) => `${formatSlot(from).split("–")[0]}–${formatSlot(to).split("–")[1]}`)
+    .join(", ")
   return `${top} ${formatKp(needed)}, som trengs her, nås i mørket ${when}${runs.length > 3 ? ` og ${runs.length - 3} ${runs.length === 4 ? "gang" : "ganger"} til` : ""}.`
 }

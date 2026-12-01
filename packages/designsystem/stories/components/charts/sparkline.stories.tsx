@@ -8,7 +8,10 @@ const meta = {
   component: Sparkline,
   tags: ["autodocs"],
   args: { data: [4, 6, 5, 9, 12, 10, 14], ariaLabel: "Avspillinger siste sju dager: økte fra 4 til 14" },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a number on a row or a summary needs its shape over time: how it moved, beside how big it is (a count with its trend).
 
@@ -36,7 +39,10 @@ The label names what it counts, the period and the movement. Put the number next
 
 ### Related
 
-\`AreaChart\`, \`SummaryBar\`, \`Time\`` } } },
+\`AreaChart\`, \`SummaryBar\`, \`Time\``,
+      },
+    },
+  },
 } satisfies Meta<typeof Sparkline>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -50,4 +56,10 @@ export const Flat: Story = { args: { data: [5, 5, 5, 5], ariaLabel: "Uendret på
 /** Two values: nothing is drawn. */
 export const TooFew: Story = { args: { data: [3, 4] } }
 /** In use, word-sized beside the number it belongs to. */
-export const BesideANumber: Story = { render: (args) => (<Text role="figure">14 avspillinger <Sparkline {...args} /></Text>) }
+export const BesideANumber: Story = {
+  render: (args) => (
+    <Text role="figure">
+      14 avspillinger <Sparkline {...args} />
+    </Text>
+  ),
+}

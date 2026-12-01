@@ -65,7 +65,9 @@ const list = (x: unknown): Raw[] => (Array.isArray(x) ? x : [])
  *  whose config names no `main` is still a Worker). */
 export function readConfig(file: string, c: Raw, deploys = false): Config {
   const routes: Route[] = [...list(c.routes), ...(c.route ? [c.route] : [])].map((r) =>
-    typeof r === "string" ? { pattern: r, customDomain: false } : { pattern: String(r.pattern), zone: r.zone_name ?? r.zone_id, customDomain: Boolean(r.custom_domain) },
+    typeof r === "string"
+      ? { pattern: r, customDomain: false }
+      : { pattern: String(r.pattern), zone: r.zone_name ?? r.zone_id, customDomain: Boolean(r.custom_domain) },
   )
   const pages = Boolean(c.pages_build_output_dir)
   const name = String(c.name)
@@ -124,8 +126,47 @@ export interface AllowEntry {
 
 // ---------------------------------------------------------------------------------------------------------------- the actual state
 
-export type Kind = "zone" | "worker" | "route" | "custom_domain" | "cron" | "workers_dev" | "binding" | "d1" | "kv" | "r2" | "queue" | "pages" | "durable_object" | "hyperdrive" | "vectorize" | "workflow" | "ai_gateway" | "dns" | "access"
-export const KINDS: Kind[] = ["zone", "worker", "route", "custom_domain", "cron", "workers_dev", "binding", "d1", "kv", "r2", "queue", "pages", "durable_object", "hyperdrive", "vectorize", "workflow", "ai_gateway", "dns", "access"]
+export type Kind =
+  | "zone"
+  | "worker"
+  | "route"
+  | "custom_domain"
+  | "cron"
+  | "workers_dev"
+  | "binding"
+  | "d1"
+  | "kv"
+  | "r2"
+  | "queue"
+  | "pages"
+  | "durable_object"
+  | "hyperdrive"
+  | "vectorize"
+  | "workflow"
+  | "ai_gateway"
+  | "dns"
+  | "access"
+export const KINDS: Kind[] = [
+  "zone",
+  "worker",
+  "route",
+  "custom_domain",
+  "cron",
+  "workers_dev",
+  "binding",
+  "d1",
+  "kv",
+  "r2",
+  "queue",
+  "pages",
+  "durable_object",
+  "hyperdrive",
+  "vectorize",
+  "workflow",
+  "ai_gateway",
+  "dns",
+  "access",
+]
 
 export interface ActualWorker {
   name: string
@@ -225,7 +266,8 @@ export function audit(configs: Config[], actual: Actual, allow: AllowEntry[] = [
     for (const c of workers)
       for (const r of c.routes) {
         const zone = routeZone(r)
-        if (!zone || !zoneNames.includes(zone)) add({ kind: "zone", status: "missing", resource: zone ?? hostOf(r.pattern), owner: c.file, detail: `${r.pattern}: no such zone in the account` })
+        if (!zone || !zoneNames.includes(zone))
+          add({ kind: "zone", status: "missing", resource: zone ?? hostOf(r.pattern), owner: c.file, detail: `${r.pattern}: no such zone in the account` })
       }
   }
 
@@ -250,7 +292,8 @@ export function audit(configs: Config[], actual: Actual, allow: AllowEntry[] = [
       for (const cron of w.crons) {
         const resource = `${w.name}: ${cron}`
         if (!config) orphan("cron", resource, "on a Worker no config owns", allowed("worker", w.name))
-        else if (w.name !== CRON_WORKER) add({ kind: "cron", status: "drift", resource, owner: config.file, detail: `only ${CRON_WORKER} may have a Cron Trigger` })
+        else if (w.name !== CRON_WORKER)
+          add({ kind: "cron", status: "drift", resource, owner: config.file, detail: `only ${CRON_WORKER} may have a Cron Trigger` })
         else if (!config.crons.includes(cron)) add({ kind: "cron", status: "drift", resource, owner: config.file, detail: "in Cloudflare, not in the config" })
         else add({ kind: "cron", status: "owned", resource, owner: config.file })
       }
@@ -260,7 +303,8 @@ export function audit(configs: Config[], actual: Actual, allow: AllowEntry[] = [
       for (const cron of c.crons) {
         const resource = `${c.name}: ${cron}`
         if (c.name !== CRON_WORKER) {
-          if (!w?.crons?.includes(cron)) add({ kind: "cron", status: "drift", resource, owner: c.file, detail: `in the config, but only ${CRON_WORKER} may have a Cron Trigger` })
+          if (!w?.crons?.includes(cron))
+            add({ kind: "cron", status: "drift", resource, owner: c.file, detail: `in the config, but only ${CRON_WORKER} may have a Cron Trigger` })
         } else if (!w) add({ kind: "cron", status: "missing", resource, owner: c.file, detail: "Worker not deployed" })
         else if (w.crons && !w.crons.includes(cron)) add({ kind: "cron", status: "drift", resource, owner: c.file, detail: "in the config, not in Cloudflare" })
       }
@@ -278,15 +322,26 @@ export function audit(configs: Config[], actual: Actual, allow: AllowEntry[] = [
       const onOff = (x: boolean | undefined) => (x ? "on" : "off")
       const problems = [
         w.workersDev !== c.workersDev && `workers.dev is ${onOff(w.workersDev)}, the config says ${onOff(c.workersDev)}`,
-        c.previewUrls !== undefined && w.previews !== undefined && w.previews !== c.previewUrls && `preview URLs are ${onOff(w.previews)}, the config says ${onOff(c.previewUrls)}`,
+        c.previewUrls !== undefined &&
+          w.previews !== undefined &&
+          w.previews !== c.previewUrls &&
+          `preview URLs are ${onOff(w.previews)}, the config says ${onOff(c.previewUrls)}`,
       ].filter(Boolean)
       if (problems.length) add({ kind: "workers_dev", status: "drift", resource: c.name, owner: c.file, detail: problems.join("; ") })
-      else add({ kind: "workers_dev", status: "owned", resource: c.name, owner: c.file, detail: `workers.dev ${onOff(w.workersDev)}${w.previews === undefined ? "" : `, previews ${onOff(w.previews)}`}` })
+      else
+        add({
+          kind: "workers_dev",
+          status: "owned",
+          resource: c.name,
+          owner: c.file,
+          detail: `workers.dev ${onOff(w.workersDev)}${w.previews === undefined ? "" : `, previews ${onOff(w.previews)}`}`,
+        })
     }
   }
 
   // A binding's target as deployed, for the ones the config leaves to wrangler to provision (a KV or D1 binding without an id).
-  const resolved = (c: Config, b: Binding): string | undefined => b.target ?? deployed.get(c.name)?.bindings?.find((d) => d.type === b.type && d.binding === b.binding)?.target
+  const resolved = (c: Config, b: Binding): string | undefined =>
+    b.target ?? deployed.get(c.name)?.bindings?.find((d) => d.type === b.type && d.binding === b.binding)?.target
   if (!skip("binding") && actual.workers) {
     for (const c of workers) {
       const w = deployed.get(c.name)
@@ -295,12 +350,21 @@ export function audit(configs: Config[], actual: Actual, allow: AllowEntry[] = [
         const d = w.bindings.find((x) => x.type === b.type && x.binding === b.binding)
         const resource = `${c.name}.${b.binding} (${b.type})`
         if (!d) add({ kind: "binding", status: "drift", resource, owner: c.file, detail: "in the config, not on the deployed Worker" })
-        else if (b.target && d.target && b.target !== d.target) add({ kind: "binding", status: "drift", resource, owner: c.file, detail: `deployed → ${d.target}, the config → ${b.target}` })
-        else if (b.type === "service" && !deployed.has(d.target!)) add({ kind: "binding", status: "missing", resource, owner: c.file, detail: `→ ${d.target}, a Worker that is not deployed` })
+        else if (b.target && d.target && b.target !== d.target)
+          add({ kind: "binding", status: "drift", resource, owner: c.file, detail: `deployed → ${d.target}, the config → ${b.target}` })
+        else if (b.type === "service" && !deployed.has(d.target!))
+          add({ kind: "binding", status: "missing", resource, owner: c.file, detail: `→ ${d.target}, a Worker that is not deployed` })
         else add({ kind: "binding", status: "owned", resource, owner: c.file, detail: `→ ${d.target}` })
       }
       for (const d of w.bindings)
-        if (!c.bindings.some((b) => b.type === d.type && b.binding === d.binding)) add({ kind: "binding", status: "drift", resource: `${c.name}.${d.binding} (${d.type})`, owner: c.file, detail: `deployed → ${d.target}, not in the config` })
+        if (!c.bindings.some((b) => b.type === d.type && b.binding === d.binding))
+          add({
+            kind: "binding",
+            status: "drift",
+            resource: `${c.name}.${d.binding} (${d.type})`,
+            owner: c.file,
+            detail: `deployed → ${d.target}, not in the config`,
+          })
     }
   }
 
@@ -312,14 +376,40 @@ export function audit(configs: Config[], actual: Actual, allow: AllowEntry[] = [
       const mine = declared.filter((d) => !d.r.customDomain && d.r.pattern === route.pattern && (!d.zone || d.zone === route.zone))
       const owner = mine.find((d) => d.c.name === route.script)
       if (owner) add({ kind: "route", status: "owned", resource, owner: owner.c.file })
-      else if (mine.length) add({ kind: "route", status: "drift", resource, owner: files(mine.map((d) => d.c)), detail: `the config sends it to ${mine.map((d) => d.c.name).join(", ")}` })
-      else if (workers.some((c) => c.name === route.script)) add({ kind: "route", status: "drift", resource, owner: files(workers.filter((c) => c.name === route.script)), detail: "in Cloudflare, not in the config" })
-      else orphan("route", resource, route.script ? "its Worker has no config" : "a route with no Worker", allowed("route", route.pattern) ?? allowed("zone", route.zone) ?? allowed("worker", route.script))
+      else if (mine.length)
+        add({
+          kind: "route",
+          status: "drift",
+          resource,
+          owner: files(mine.map((d) => d.c)),
+          detail: `the config sends it to ${mine.map((d) => d.c.name).join(", ")}`,
+        })
+      else if (workers.some((c) => c.name === route.script))
+        add({
+          kind: "route",
+          status: "drift",
+          resource,
+          owner: files(workers.filter((c) => c.name === route.script)),
+          detail: "in Cloudflare, not in the config",
+        })
+      else
+        orphan(
+          "route",
+          resource,
+          route.script ? "its Worker has no config" : "a route with no Worker",
+          allowed("route", route.pattern) ?? allowed("zone", route.zone) ?? allowed("worker", route.script),
+        )
     }
     for (const d of declared.filter((decl) => !decl.r.customDomain)) {
       if (actual.routes.some((r) => r.pattern === d.r.pattern && (!d.zone || r.zone === d.zone))) continue
       const live = deployed.has(d.c.name)
-      add({ kind: "route", status: live ? "drift" : "missing", resource: `${d.r.pattern} → ${d.c.name}`, owner: d.c.file, detail: live ? "in the config, not in Cloudflare" : "Worker not deployed" })
+      add({
+        kind: "route",
+        status: live ? "drift" : "missing",
+        resource: `${d.r.pattern} → ${d.c.name}`,
+        owner: d.c.file,
+        detail: live ? "in the config, not in Cloudflare" : "Worker not deployed",
+      })
     }
   }
 
@@ -329,14 +419,40 @@ export function audit(configs: Config[], actual: Actual, allow: AllowEntry[] = [
       const mine = declared.filter((d) => d.r.customDomain && hostOf(d.r.pattern) === domain.hostname)
       const owner = mine.find((d) => d.c.name === domain.service)
       if (owner) add({ kind: "custom_domain", status: "owned", resource, owner: owner.c.file })
-      else if (mine.length) add({ kind: "custom_domain", status: "drift", resource, owner: files(mine.map((d) => d.c)), detail: `the config sends it to ${mine.map((d) => d.c.name).join(", ")}` })
-      else if (workers.some((c) => c.name === domain.service)) add({ kind: "custom_domain", status: "drift", resource, owner: files(workers.filter((c) => c.name === domain.service)), detail: "in Cloudflare, not in the config" })
-      else orphan("custom_domain", resource, "no config declares it", allowed("custom_domain", domain.hostname) ?? allowed("zone", domain.zone) ?? allowed("worker", domain.service))
+      else if (mine.length)
+        add({
+          kind: "custom_domain",
+          status: "drift",
+          resource,
+          owner: files(mine.map((d) => d.c)),
+          detail: `the config sends it to ${mine.map((d) => d.c.name).join(", ")}`,
+        })
+      else if (workers.some((c) => c.name === domain.service))
+        add({
+          kind: "custom_domain",
+          status: "drift",
+          resource,
+          owner: files(workers.filter((c) => c.name === domain.service)),
+          detail: "in Cloudflare, not in the config",
+        })
+      else
+        orphan(
+          "custom_domain",
+          resource,
+          "no config declares it",
+          allowed("custom_domain", domain.hostname) ?? allowed("zone", domain.zone) ?? allowed("worker", domain.service),
+        )
     }
     for (const d of declared.filter((decl) => decl.r.customDomain)) {
       if (actual.customDomains.some((x) => x.hostname === hostOf(d.r.pattern))) continue
       const live = deployed.has(d.c.name)
-      add({ kind: "custom_domain", status: live ? "drift" : "missing", resource: `${hostOf(d.r.pattern)} → ${d.c.name}`, owner: d.c.file, detail: live ? "in the config, not in Cloudflare" : "Worker not deployed" })
+      add({
+        kind: "custom_domain",
+        status: live ? "drift" : "missing",
+        resource: `${hostOf(d.r.pattern)} → ${d.c.name}`,
+        owner: d.c.file,
+        detail: live ? "in the config, not in Cloudflare" : "Worker not deployed",
+      })
     }
   }
 
@@ -349,7 +465,14 @@ export function audit(configs: Config[], actual: Actual, allow: AllowEntry[] = [
       const byId = decl.filter((d) => d.target === db.id)
       const byName = decl.filter((d) => d.b.name === db.name)
       if (byId.length) add({ kind: "d1", status: "owned", resource: db.name, owner: files(byId.map((d) => d.c)) })
-      else if (byName.length) add({ kind: "d1", status: "drift", resource: db.name, owner: files(byName.map((d) => d.c)), detail: `the config's database_id is ${byName[0]!.target ?? "unset"}, Cloudflare's is ${db.id}` })
+      else if (byName.length)
+        add({
+          kind: "d1",
+          status: "drift",
+          resource: db.name,
+          owner: files(byName.map((d) => d.c)),
+          detail: `the config's database_id is ${byName[0]!.target ?? "unset"}, Cloudflare's is ${db.id}`,
+        })
       else orphan("d1", db.name, `id ${db.id}`, allowed("d1", db.name, db.id))
     }
     const missing = decl.filter((d) => !actual.d1!.some((db) => db.id === d.target || db.name === d.b.name))
@@ -370,12 +493,24 @@ export function audit(configs: Config[], actual: Actual, allow: AllowEntry[] = [
     }
     for (const d of decl) {
       if (d.target && actual.kv.some((ns) => ns.id === d.target)) continue
-      add({ kind: "kv", status: "missing", resource: `${d.c.name}.${d.b.binding}`, owner: d.c.file, detail: d.target ? `id ${d.target} not in Cloudflare` : "not provisioned yet (no id, and the deployed Worker has no such binding)" })
+      add({
+        kind: "kv",
+        status: "missing",
+        resource: `${d.c.name}.${d.b.binding}`,
+        owner: d.c.file,
+        detail: d.target ? `id ${d.target} not in Cloudflare` : "not provisioned yet (no id, and the deployed Worker has no such binding)",
+      })
     }
   }
 
   // Resources known by name (or id) alone: owned by a binding that points at them (or `owners`), missing when a config's binding points at nothing.
-  const byName = (kind: Kind, names: string[] | undefined, type: Binding["type"] | null, owners: (name: string) => string | undefined = () => undefined, extra: { name: string; owner: string }[] = []): void => {
+  const byName = (
+    kind: Kind,
+    names: string[] | undefined,
+    type: Binding["type"] | null,
+    owners: (name: string) => string | undefined = () => undefined,
+    extra: { name: string; owner: string }[] = [],
+  ): void => {
     if (skip(kind) || !names) return
     const decl = type ? bound(type).filter((d) => d.target) : []
     for (const name of names) {
@@ -384,17 +519,37 @@ export function audit(configs: Config[], actual: Actual, allow: AllowEntry[] = [
       else orphan(kind, name, undefined, allowed(kind, name))
     }
     const wanted = [...decl.map((d) => ({ name: d.target!, owner: d.c.file })), ...extra]
-    for (const [i, d] of wanted.entries()) if (!names.includes(d.name) && wanted.findIndex((x) => x.name === d.name) === i) add({ kind, status: "missing", resource: d.name, owner: d.owner, detail: "not in Cloudflare" })
+    for (const [i, d] of wanted.entries())
+      if (!names.includes(d.name) && wanted.findIndex((x) => x.name === d.name) === i)
+        add({ kind, status: "missing", resource: d.name, owner: d.owner, detail: "not in Cloudflare" })
   }
   byName("r2", actual.r2, "r2")
-  byName("queue", actual.queues, "queue", (q) => files(configs.filter((c) => c.consumes.includes(q))), configs.flatMap((c) => c.consumes.map((name) => ({ name, owner: c.file }))))
-  byName("pages", actual.pages, null, (p) => files(configs.filter((c) => c.pages && c.name === p)), configs.filter((c) => c.pages).map((c) => ({ name: c.name, owner: c.file })))
+  byName(
+    "queue",
+    actual.queues,
+    "queue",
+    (q) => files(configs.filter((c) => c.consumes.includes(q))),
+    configs.flatMap((c) => c.consumes.map((name) => ({ name, owner: c.file }))),
+  )
+  byName(
+    "pages",
+    actual.pages,
+    null,
+    (p) => files(configs.filter((c) => c.pages && c.name === p)),
+    configs.filter((c) => c.pages).map((c) => ({ name: c.name, owner: c.file })),
+  )
   byName("durable_object", actual.durableObjects, "durable_object")
   byName("hyperdrive", actual.hyperdrive, "hyperdrive")
   byName("vectorize", actual.vectorize, "vectorize")
   byName("workflow", actual.workflows, "workflow")
   const gateway = (c: Config): string | undefined => (typeof c.vars.AI_GATEWAY === "string" && c.vars.AI_GATEWAY) || undefined
-  byName("ai_gateway", actual.aiGateways, null, (g) => files(configs.filter((c) => gateway(c) === g)), configs.filter(gateway).map((c) => ({ name: gateway(c)!, owner: c.file })))
+  byName(
+    "ai_gateway",
+    actual.aiGateways,
+    null,
+    (g) => files(configs.filter((c) => gateway(c) === g)),
+    configs.filter(gateway).map((c) => ({ name: gateway(c)!, owner: c.file })),
+  )
 
   // DNS records: the proxied A, AAAA and CNAME records a route or custom domain of a config runs on are owned by it. Anything else (mail,
   // verification, a host no route reaches) needs an allow-list entry: `name`, `name type`, or `name type content` where content is a prefix.
@@ -407,7 +562,9 @@ export function audit(configs: Config[], actual: Actual, allow: AllowEntry[] = [
       if (owner && record.proxied === false) add({ kind: "dns", status: "drift", resource, owner, detail: "not proxied, so the Worker route on it never runs" })
       else if (owner) add({ kind: "dns", status: "owned", resource, owner })
       else {
-        const entry = allowedIf("dns", (n) => n === record.name || n === head || (n.startsWith(`${head} `) && record.content.startsWith(n.slice(head.length + 1)))) ?? allowed("zone", record.zone)
+        const entry =
+          allowedIf("dns", (n) => n === record.name || n === head || (n.startsWith(`${head} `) && record.content.startsWith(n.slice(head.length + 1)))) ??
+          allowed("zone", record.zone)
         orphan("dns", resource, web ? "no route or custom domain reaches it" : `no Worker needs a ${record.type} record`, entry)
       }
     }
@@ -416,7 +573,9 @@ export function audit(configs: Config[], actual: Actual, allow: AllowEntry[] = [
   // Access applications: owned by the config whose ACCESS_AUD is theirs, or else by the Worker that serves one of their domains (the most
   // specific route reaching it, as Cloudflare picks it: lmfaole.party/start* over lmfaole.party/*).
   const servedBy = (target: string): Config[] => {
-    const hits = workers.flatMap((c) => c.routes.map((r) => ({ c, pattern: r.customDomain ? `${hostOf(r.pattern)}/*` : r.pattern })).filter((h) => reaches(h.pattern, target)))
+    const hits = workers.flatMap((c) =>
+      c.routes.map((r) => ({ c, pattern: r.customDomain ? `${hostOf(r.pattern)}/*` : r.pattern })).filter((h) => reaches(h.pattern, target)),
+    )
     const best = Math.max(0, ...hits.map((h) => bare(h.pattern).length))
     return hits.filter((h) => bare(h.pattern).length === best).map((h) => h.c)
   }
@@ -425,11 +584,24 @@ export function audit(configs: Config[], actual: Actual, allow: AllowEntry[] = [
       const owner = files(configs.filter((c) => c.vars.ACCESS_AUD === app.aud)) ?? files(app.domains.flatMap(servedBy))
       const domains = app.domains.join(" ")
       if (owner) add({ kind: "access", status: "owned", resource: app.name, owner, detail: domains })
-      else orphan("access", app.name, `${domains || "no domain"}: no route reaches it`, allowed("access", app.name, app.aud) ?? app.domains.map((d) => allowed("zone", zoneOf(hostOf(d), zoneNames))).find(Boolean))
+      else
+        orphan(
+          "access",
+          app.name,
+          `${domains || "no domain"}: no route reaches it`,
+          allowed("access", app.name, app.aud) ?? app.domains.map((d) => allowed("zone", zoneOf(hostOf(d), zoneNames))).find(Boolean),
+        )
     }
     for (const c of configs) {
       const aud = c.vars.ACCESS_AUD
-      if (typeof aud === "string" && aud && !actual.access.some((a) => a.aud === aud)) add({ kind: "access", status: "missing", resource: `ACCESS_AUD ${aud.slice(0, 12)}…`, owner: c.file, detail: "no Access application has this audience" })
+      if (typeof aud === "string" && aud && !actual.access.some((a) => a.aud === aud))
+        add({
+          kind: "access",
+          status: "missing",
+          resource: `ACCESS_AUD ${aud.slice(0, 12)}…`,
+          owner: c.file,
+          detail: "no Access application has this audience",
+        })
     }
   }
 
@@ -440,7 +612,9 @@ export function audit(configs: Config[], actual: Actual, allow: AllowEntry[] = [
   }
 
   const order: Status[] = ["unowned", "drift", "missing", "not_checked", "external", "owned"]
-  return rows.toSorted((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || order.indexOf(a.status) - order.indexOf(b.status) || a.resource.localeCompare(b.resource))
+  return rows.toSorted(
+    (a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || order.indexOf(a.status) - order.indexOf(b.status) || a.resource.localeCompare(b.resource),
+  )
 }
 
 /** True when the audit should fail: something in Cloudflare has no owner, or differs from its config. */
@@ -455,7 +629,11 @@ export type Get = (url: string, init: { headers: Record<string, string> }) => Pr
 function token(): { token: string; source: "env" | "wrangler" } {
   if (process.env.CLOUDFLARE_API_TOKEN) return { token: process.env.CLOUDFLARE_API_TOKEN, source: "env" }
   if (process.env.CI) throw new Error("CLOUDFLARE_API_TOKEN is not set (in CI there is no wrangler login to fall back on)")
-  const out = execFileSync(join(ROOT, "node_modules/.bin/wrangler"), ["auth", "token", "--json"], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] })
+  const out = execFileSync(join(ROOT, "node_modules/.bin/wrangler"), ["auth", "token", "--json"], {
+    cwd: ROOT,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  })
   return { token: (JSON.parse(out) as { token: string }).token, source: "wrangler" }
 }
 
@@ -463,7 +641,10 @@ async function api(get: Get, auth: string, path: string): Promise<Answer> {
   const response = await get(`https://api.cloudflare.com/client/v4${path}`, { headers: { authorization: `Bearer ${auth}` } })
   const json = (await response.json().catch(() => ({}))) as Raw
   if (!response.ok || json.success === false) {
-    const message = list(json.errors).map((e) => `${e.code} ${e.message}`).join("; ") || response.statusText
+    const message =
+      list(json.errors)
+        .map((e) => `${e.code} ${e.message}`)
+        .join("; ") || response.statusText
     return { ok: false, status: response.status, message }
   }
   return { ok: true, result: json.result, info: json.result_info }
@@ -517,7 +698,9 @@ export async function fetchActual(auth: string, source: "env" | "wrangler", acco
   const actual: Actual = {
     notChecked,
     zones: take(["zone", "route", "dns"], zones, (r) => r.map((z) => ({ id: String(z.id), name: String(z.name) }))),
-    customDomains: take(["custom_domain"], domains, (r) => r.map((d) => ({ hostname: String(d.hostname), zone: String(d.zone_name), service: String(d.service) }))),
+    customDomains: take(["custom_domain"], domains, (r) =>
+      r.map((d) => ({ hostname: String(d.hostname), zone: String(d.zone_name), service: String(d.service) })),
+    ),
     d1: take(["d1"], d1, (r) => r.map((d) => ({ id: String(d.uuid), name: String(d.name) }))),
     kv: take(["kv"], kv, (r) => r.map((k) => ({ id: String(k.id), title: String(k.title) }))),
     r2: take(["r2"], r2, (r) => r.map((b) => String(b.name))),
@@ -547,11 +730,16 @@ export async function fetchActual(auth: string, source: "env" | "wrangler", acco
     )
 
   if (actual.zones) {
-    const perZone = await Promise.all(actual.zones.map(async (z) => ({ z, routes: await one(`/zones/${z.id}/workers/routes`), dns: await many(`/zones/${z.id}/dns_records`, 100) })))
+    const perZone = await Promise.all(
+      actual.zones.map(async (z) => ({ z, routes: await one(`/zones/${z.id}/workers/routes`), dns: await many(`/zones/${z.id}/dns_records`, 100) })),
+    )
     const failed = (key: "routes" | "dns") => perZone.map((p) => p[key]).find((a): a is Extract<Answer, { ok: false }> => !a.ok)
     const routeError = failed("routes")
     if (routeError) notChecked.route = why(routeError)
-    else actual.routes = perZone.flatMap((p) => list(p.routes.ok && p.routes.result).map((r) => ({ zone: p.z.name, pattern: String(r.pattern), script: r.script ? String(r.script) : null })))
+    else
+      actual.routes = perZone.flatMap((p) =>
+        list(p.routes.ok && p.routes.result).map((r) => ({ zone: p.z.name, pattern: String(r.pattern), script: r.script ? String(r.script) : null })),
+      )
     const dnsError = failed("dns")
     if (dnsError) notChecked.dns = why(dnsError)
     else actual.dns = perZone.flatMap((p) => list(p.dns.ok && p.dns.result).map((r) => dnsRecord(p.z.name, r)))
@@ -564,7 +752,13 @@ export async function fetchActual(auth: string, source: "env" | "wrangler", acco
       r.map((a) => ({
         name: String(a.name),
         aud: String(a.aud ?? ""),
-        domains: [...new Set([a.domain, ...list(a.self_hosted_domains), ...list(a.destinations).map((d) => d.uri)].filter((d): d is string => typeof d === "string" && d.length > 0))],
+        domains: [
+          ...new Set(
+            [a.domain, ...list(a.self_hosted_domains), ...list(a.destinations).map((d) => d.uri)].filter(
+              (d): d is string => typeof d === "string" && d.length > 0,
+            ),
+          ),
+        ],
       })),
     )
   return actual
@@ -582,7 +776,17 @@ export function dnsRecord(zone: string, r: Raw): NonNullable<Actual["dns"]>[numb
   }
 }
 
-const BINDING_TYPES: Record<string, Binding["type"]> = { d1: "d1", kv_namespace: "kv", r2_bucket: "r2", queue: "queue", service: "service", durable_object_namespace: "durable_object", hyperdrive: "hyperdrive", vectorize: "vectorize", workflow: "workflow" }
+const BINDING_TYPES: Record<string, Binding["type"]> = {
+  d1: "d1",
+  kv_namespace: "kv",
+  r2_bucket: "r2",
+  queue: "queue",
+  service: "service",
+  durable_object_namespace: "durable_object",
+  hyperdrive: "hyperdrive",
+  vectorize: "vectorize",
+  workflow: "workflow",
+}
 
 /** The resource bindings of a deployed Worker, in the config's terms (variables, secrets, assets, AI and rate limits are no account resource). */
 export function deployedBindings(bindings: Raw[], script: string): Binding[] {
@@ -590,15 +794,23 @@ export function deployedBindings(bindings: Raw[], script: string): Binding[] {
     const type = BINDING_TYPES[b.type]
     if (!type) return []
     const target =
-      type === "d1" ? (b.database_id ?? b.id)
-      : type === "kv" ? b.namespace_id
-      : type === "r2" ? b.bucket_name
-      : type === "queue" ? (b.queue_name ?? b.queue)
-      : type === "service" ? b.service
-      : type === "durable_object" ? `${b.script_name ?? script}.${b.class_name}`
-      : type === "hyperdrive" ? b.id
-      : type === "vectorize" ? b.index_name
-      : b.workflow_name
+      type === "d1"
+        ? (b.database_id ?? b.id)
+        : type === "kv"
+          ? b.namespace_id
+          : type === "r2"
+            ? b.bucket_name
+            : type === "queue"
+              ? (b.queue_name ?? b.queue)
+              : type === "service"
+                ? b.service
+                : type === "durable_object"
+                  ? `${b.script_name ?? script}.${b.class_name}`
+                  : type === "hyperdrive"
+                    ? b.id
+                    : type === "vectorize"
+                      ? b.index_name
+                      : b.workflow_name
     return [{ type, binding: String(b.name), target: target === undefined ? undefined : String(target) }]
   })
 }
@@ -635,10 +847,15 @@ export function render(rows: Row[]): string {
     out.push(`\n${TITLE[kind]}`)
     if (!these.length) out.push("  (none)")
     const width = Math.min(44, Math.max(0, ...these.map((r) => r.resource.length)))
-    for (const r of these) out.push(`  ${MARK[r.status]} ${r.resource.padEnd(width)}  ${r.status.replace("_", " ").padEnd(12)}${[r.owner, r.detail].filter(Boolean).join(" — ")}`.trimEnd())
+    for (const r of these)
+      out.push(
+        `  ${MARK[r.status]} ${r.resource.padEnd(width)}  ${r.status.replace("_", " ").padEnd(12)}${[r.owner, r.detail].filter(Boolean).join(" — ")}`.trimEnd(),
+      )
   }
   const count = (s: Status) => rows.filter((r) => r.status === s).length
-  out.push(`\n${count("owned")} owned, ${count("external")} external, ${count("unowned")} unowned, ${count("drift")} drift, ${count("missing")} missing, ${count("not_checked")} not checked`)
+  out.push(
+    `\n${count("owned")} owned, ${count("external")} external, ${count("unowned")} unowned, ${count("drift")} drift, ${count("missing")} missing, ${count("not_checked")} not checked`,
+  )
   return out.join("\n")
 }
 
@@ -660,7 +877,9 @@ if (import.meta.main) {
   const rows = audit(configs, await fetchActual(auth, source), allow)
   if (values.json) console.log(JSON.stringify({ account: ACCOUNT, token: source, configs: configs.map((c) => c.file), failing: failing(rows), rows }, null, 2))
   else {
-    console.log(`Cloudflare account ${ACCOUNT} (token: ${source === "env" ? "CLOUDFLARE_API_TOKEN" : "wrangler login"}), ${configs.length} wrangler.jsonc files`)
+    console.log(
+      `Cloudflare account ${ACCOUNT} (token: ${source === "env" ? "CLOUDFLARE_API_TOKEN" : "wrangler login"}), ${configs.length} wrangler.jsonc files`,
+    )
     console.log(render(rows))
   }
   process.exitCode = failing(rows) ? 1 : 0

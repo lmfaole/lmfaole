@@ -160,8 +160,7 @@ export interface Viewing {
 }
 
 const sameFilm = (f: LoggedFilm, v: Viewing): boolean =>
-  (f.tmdb_id !== null && f.tmdb_id === v.tmdb_id) ||
-  (norm(f.title) === norm(v.title) && (f.year === null || v.year === null || Math.abs(f.year - v.year) <= 1))
+  (f.tmdb_id !== null && f.tmdb_id === v.tmdb_id) || (norm(f.title) === norm(v.title) && (f.year === null || v.year === null || Math.abs(f.year - v.year) <= 1))
 
 /** Pairs each logged film with at most one viewing in D1, and each viewing with at most one logged film:
  *  1. a dated line and a viewing on that day of the same film (TMDB id, or title and a year at most one apart);
@@ -183,7 +182,8 @@ export function matchFilms(log: LoggedFilm[], seen: Viewing[]): Map<number, stri
   for (const day of new Set(dated.filter((f) => !out.has(f.id)).map((f) => f.watched_on!))) {
     const films = dated.filter((f) => !out.has(f.id) && f.watched_on === day)
     const views = seen.filter((v) => !used.has(v.ref) && v.days.includes(day))
-    const [f] = films, [v] = views
+    const [f] = films,
+      [v] = views
     const one = new Set(views.map((view) => view.tmdb_id ?? norm(view.title))).size === 1
     if (films.length === 1 && one && f && v && (f.year === null || v.year === null || Math.abs(f.year - v.year) <= 1)) take(f, v)
   }
@@ -233,7 +233,8 @@ export function matchEpisodes(log: LoggedEpisode[], seen: SeenEpisode[]): Set<nu
 }
 
 /** TMDB's stand-in name for an episode it has no title for, which says nothing the number doesn't. */
-export const genericEpisode = (name: unknown): boolean => /^(episode|episodio|épisode|folge|afl\.?|avsnitt|episod|jakso)\s*\d+$/i.test(String(name ?? "").trim())
+export const genericEpisode = (name: unknown): boolean =>
+  /^(episode|episodio|épisode|folge|afl\.?|avsnitt|episod|jakso)\s*\d+$/i.test(String(name ?? "").trim())
 
 // ---------------------------------------------------------------------------------------------------------------- the tables
 
@@ -244,8 +245,17 @@ function copy(db: Db, table: string, source: string, columns: (string | [string,
   return { db, table, columns: names, prepare: (ctx) => ctx.read(source).map((r) => (keep(r, ctx) ? from.map((c) => value(r[c])) : null)) }
 }
 
-const privateRepos = (ctx: Context): Set<string> => new Set(ctx.read("github/github_repos").filter((r) => r.private).map((r) => String(r.full_name)))
-const notOn = (...prefixes: string[]) => (r: Rec) => !prefixes.some((p) => String(r.source ?? "").startsWith(p))
+const privateRepos = (ctx: Context): Set<string> =>
+  new Set(
+    ctx
+      .read("github/github_repos")
+      .filter((r) => r.private)
+      .map((r) => String(r.full_name)),
+  )
+const notOn =
+  (...prefixes: string[]) =>
+  (r: Rec) =>
+    !prefixes.some((p) => String(r.source ?? "").startsWith(p))
 const LIST = ["log", "collection"] as const
 
 export const SPECS: Spec[] = [
@@ -266,7 +276,20 @@ export const SPECS: Spec[] = [
     prepare: (ctx) =>
       ctx
         .read("github/github_repos")
-        .map((r) => (r.private ? null : [text(r.full_name), text(r.description), text(r.language), num(r.stars) ?? 0, num(r.fork) ?? 0, num(r.archived) ?? 0, epoch(r.created_at), epoch(r.pushed_at)])),
+        .map((r) =>
+          r.private
+            ? null
+            : [
+                text(r.full_name),
+                text(r.description),
+                text(r.language),
+                num(r.stars) ?? 0,
+                num(r.fork) ?? 0,
+                num(r.archived) ?? 0,
+                epoch(r.created_at),
+                epoch(r.pushed_at),
+              ],
+        ),
   },
   {
     db: "site",
@@ -276,7 +299,11 @@ export const SPECS: Spec[] = [
       const hidden = privateRepos(ctx)
       return ctx
         .read("github/github_items")
-        .map((r) => (hidden.has(String(r.repo)) ? null : [num(r.id), text(r.kind), text(r.repo), num(r.number), text(r.title), text(r.state), num(r.merged) ?? 0, epoch(r.created_at), epoch(r.closed_at)]))
+        .map((r) =>
+          hidden.has(String(r.repo))
+            ? null
+            : [num(r.id), text(r.kind), text(r.repo), num(r.number), text(r.title), text(r.state), num(r.merged) ?? 0, epoch(r.created_at), epoch(r.closed_at)],
+        )
     },
   },
   copy("site", "github_days", "github/github_days", ["day", "contributions"]),
@@ -286,7 +313,9 @@ export const SPECS: Spec[] = [
     columns: ["repo", "sha", "message", "committed_at"],
     prepare: (ctx) => {
       const hidden = privateRepos(ctx)
-      return ctx.read("github/github_project_commits").map((r) => (hidden.has(String(r.repo)) ? null : [text(r.repo), text(r.sha), text(r.message), epoch(r.committed_at)]))
+      return ctx
+        .read("github/github_project_commits")
+        .map((r) => (hidden.has(String(r.repo)) ? null : [text(r.repo), text(r.sha), text(r.message), epoch(r.committed_at)]))
     },
   },
 
@@ -297,7 +326,20 @@ export const SPECS: Spec[] = [
     columns: ["list", "id", "title", "year", "status", "on_date", "rating", "format", "source", "openlibrary_id"],
     prepare: (ctx) =>
       LIST.flatMap((list) =>
-        ctx.read(list === "log" ? "books/book_entry" : "books/book_collection").map((r) => [list, num(r.id), text(r.title), num(r.year), text(r.status), text(r.on_date), num(r.rating), text(r.format), text(r.source), text(r.ext_id)]),
+        ctx
+          .read(list === "log" ? "books/book_entry" : "books/book_collection")
+          .map((r) => [
+            list,
+            num(r.id),
+            text(r.title),
+            num(r.year),
+            text(r.status),
+            text(r.on_date),
+            num(r.rating),
+            text(r.format),
+            text(r.source),
+            text(r.ext_id),
+          ]),
       ),
   },
   {
@@ -305,7 +347,11 @@ export const SPECS: Spec[] = [
     table: "boardgames",
     columns: ["list", "id", "title", "status", "format"],
     prepare: (ctx) =>
-      LIST.flatMap((list) => ctx.read(list === "log" ? "boardgames/boardgame_entry" : "boardgames/boardgame_collection").map((r) => [list, num(r.id), text(r.title), text(r.status), text(r.format)])),
+      LIST.flatMap((list) =>
+        ctx
+          .read(list === "log" ? "boardgames/boardgame_entry" : "boardgames/boardgame_collection")
+          .map((r) => [list, num(r.id), text(r.title), text(r.status), text(r.format)]),
+      ),
   },
 
   // gameplay: what the worker (Steam, RetroAchievements) doesn't have.
@@ -314,14 +360,24 @@ export const SPECS: Spec[] = [
     table: "game_log",
     columns: ["id", "on_date", "title", "status", "hours", "platform", "source", "igdb_id", "note"],
     prepare: (ctx) =>
-      ctx.read("games/game_entry").map((r) => (notOn("steam:", "ra:")(r) ? [num(r.id), text(r.on_date), text(r.title), text(r.status), num(r.amount), text(r.format), text(r.source), num(r.ext_id), text(r.note)] : null)),
+      ctx
+        .read("games/game_entry")
+        .map((r) =>
+          notOn("steam:", "ra:")(r)
+            ? [num(r.id), text(r.on_date), text(r.title), text(r.status), num(r.amount), text(r.format), text(r.source), num(r.ext_id), text(r.note)]
+            : null,
+        ),
   },
   {
     db: "gameplay",
     table: "game_collection",
     columns: ["id", "title", "year", "status", "platform", "added_on", "source", "igdb_id"],
     prepare: (ctx) =>
-      ctx.read("games/game_collection").map((r) => (notOn("steam:")(r) ? [num(r.id), text(r.title), num(r.year), text(r.status), text(r.format), text(r.on_date), text(r.source), num(r.ext_id)] : null)),
+      ctx
+        .read("games/game_collection")
+        .map((r) =>
+          notOn("steam:")(r) ? [num(r.id), text(r.title), num(r.year), text(r.status), text(r.format), text(r.on_date), text(r.source), num(r.ext_id)] : null,
+        ),
   },
   copy("gameplay", "profile", "games/game_profile", ["source", "key", "day", "value"]),
   {
@@ -337,7 +393,16 @@ export const SPECS: Spec[] = [
           .read("games/game_achievement")
           .map((r): Row | null =>
             ["xbox", "pokemongo", "applegc"].includes(String(r.source)) && r.unlocked_at !== null && r.unlocked_at !== undefined
-              ? [text(r.source), [r.game, r.id, r.tier].filter((p) => p !== null && p !== undefined).join("/"), text(r.game), text(r.title) ?? String(r.id), text(r.description), num(r.points), 0, num(r.unlocked_at)]
+              ? [
+                  text(r.source),
+                  [r.game, r.id, r.tier].filter((p) => p !== null && p !== undefined).join("/"),
+                  text(r.game),
+                  text(r.title) ?? String(r.id),
+                  text(r.description),
+                  num(r.points),
+                  0,
+                  num(r.unlocked_at),
+                ]
               : null,
           ),
         (row) => `${row[0]}|${row[1]}`,
@@ -354,10 +419,27 @@ export const SPECS: Spec[] = [
       letterboxd: "SELECT id, watched_on, title, year, tmdb_id FROM letterboxd ORDER BY watched_on, id",
     },
     prepare: (ctx) => {
-      const log = ctx.read("film/film_watch").map((r) => ({ id: Number(r.id), watched_on: text(r.watched_on), title: String(r.title), year: num(r.year), tmdb_id: num(r.tmdb_id), cinema: text(r.cinema), seat: text(r.seat), note: text(r.note) }))
+      const log = ctx.read("film/film_watch").map((r) => ({
+        id: Number(r.id),
+        watched_on: text(r.watched_on),
+        title: String(r.title),
+        year: num(r.year),
+        tmdb_id: num(r.tmdb_id),
+        cinema: text(r.cinema),
+        seat: text(r.seat),
+        note: text(r.note),
+      }))
       const seen: Viewing[] = [
-        ...ctx.lookup("trakt").map((v) => ({ ref: `trakt:${v.id}`, days: [osloDay(Number(v.watched_at)), utcDay(Number(v.watched_at))], title: String(v.title), year: num(v.year), tmdb_id: num(v.tmdb_id) })),
-        ...ctx.lookup("letterboxd").map((v) => ({ ref: `letterboxd:${v.id}`, days: [String(v.watched_on)], title: String(v.title), year: num(v.year), tmdb_id: num(v.tmdb_id) })),
+        ...ctx.lookup("trakt").map((v) => ({
+          ref: `trakt:${v.id}`,
+          days: [osloDay(Number(v.watched_at)), utcDay(Number(v.watched_at))],
+          title: String(v.title),
+          year: num(v.year),
+          tmdb_id: num(v.tmdb_id),
+        })),
+        ...ctx
+          .lookup("letterboxd")
+          .map((v) => ({ ref: `letterboxd:${v.id}`, days: [String(v.watched_on)], title: String(v.title), year: num(v.year), tmdb_id: num(v.tmdb_id) })),
       ]
       const same = matchFilms(log, seen)
       return log.map((f) => {
@@ -372,7 +454,14 @@ export const SPECS: Spec[] = [
     columns: ["id", "watched_on", "show", "tmdb_id", "season", "episode", "episode_title"],
     lookups: { trakt: "SELECT watched_at, show, season, episode FROM watches WHERE type = 'episode' ORDER BY watched_at, id" },
     prepare: (ctx) => {
-      const log = ctx.read("tv/tv_watch").map((r) => ({ id: Number(r.id), watched_on: text(r.watched_on), series: String(r.series), season: num(r.season), episode: num(r.episode), tmdb_id: num(r.tmdb_id) }))
+      const log = ctx.read("tv/tv_watch").map((r) => ({
+        id: Number(r.id),
+        watched_on: text(r.watched_on),
+        series: String(r.series),
+        season: num(r.season),
+        episode: num(r.episode),
+        tmdb_id: num(r.tmdb_id),
+      }))
       const titles = new Map(ctx.read("tv/tv_episode").map((e) => [`${e.tmdb_id}|${e.season}|${e.episode}`, e.name]))
       const trakt = matchEpisodes(
         log,
@@ -393,20 +482,27 @@ export const SPECS: Spec[] = [
     db: "music",
     table: "spotify_saved",
     columns: ["spotify_id", "saved_at", "artist", "track", "album"],
-    prepare: (ctx) => ctx.read("music/spotify_saved").map((r) => [text(r.spotify_id), num(r.added_at), String(r.artist_name).replaceAll("\u001f", ", "), text(r.track_name), text(r.album_name)]),
+    prepare: (ctx) =>
+      ctx
+        .read("music/spotify_saved")
+        .map((r) => [text(r.spotify_id), num(r.added_at), String(r.artist_name).replaceAll("\u001f", ", "), text(r.track_name), text(r.album_name)]),
   },
   {
     db: "music",
     table: "spotify_saved_albums",
     columns: ["spotify_id", "saved_at", "artist", "album"],
-    prepare: (ctx) => ctx.read("music/spotify_album_saved").map((r) => [text(r.spotify_id), num(r.added_at), String(r.artist_name).replaceAll("\u001f", ", "), text(r.album_name)]),
+    prepare: (ctx) =>
+      ctx
+        .read("music/spotify_album_saved")
+        .map((r) => [text(r.spotify_id), num(r.added_at), String(r.artist_name).replaceAll("\u001f", ", "), text(r.album_name)]),
   },
   copy("music", "spotify_followed", "music/spotify_followed_artist", ["spotify_id", ["artist", "artist_name"]]),
   {
     db: "music",
     table: "apple_favorites",
     columns: ["kind", "item_ref", "preference", "description", "modified_at"],
-    prepare: (ctx) => ctx.read("music/apple_favorite").map((r) => [text(r.kind), text(r.item_ref), text(r.preference), text(r.description), num(r.modified_at)]),
+    prepare: (ctx) =>
+      ctx.read("music/apple_favorite").map((r) => [text(r.kind), text(r.item_ref), text(r.preference), text(r.description), num(r.modified_at)]),
   },
   {
     // Discogs first, for its release id; the hand-kept list adds what Discogs doesn't have.
@@ -416,8 +512,12 @@ export const SPECS: Spec[] = [
     prepare: (ctx) =>
       firstOf(
         [
-          ...ctx.read("music/discogs_item").map((r) => [text(r.artist), text(r.title), text(r.format) ?? "", "album", text(r.status), num(r.year), text(r.added_on), num(r.release_id)]),
-          ...ctx.read("music/music_collection").map((r) => [text(r.artist), text(r.title), text(r.format) ?? "", text(r.kind), text(r.status), num(r.year), text(r.added_on), null]),
+          ...ctx
+            .read("music/discogs_item")
+            .map((r) => [text(r.artist), text(r.title), text(r.format) ?? "", "album", text(r.status), num(r.year), text(r.added_on), num(r.release_id)]),
+          ...ctx
+            .read("music/music_collection")
+            .map((r) => [text(r.artist), text(r.title), text(r.format) ?? "", text(r.kind), text(r.status), num(r.year), text(r.added_on), null]),
         ],
         (row) => `${fold(row[0])}|${fold(row[1])}|${row[2]}`,
       ),
@@ -448,7 +548,15 @@ export const SPECS: Spec[] = [
         if (s.url && !setlists.has(key)) setlists.set(key, String(s.url))
       }
       return firstOf(
-        ctx.read("music/music_concert_act").map((r) => [text(r.watched_on), text(r.title), text(r.artist), text(r.billing), setlists.get(`${r.watched_on}|${r.title}|${fold(r.artist)}`) ?? null]),
+        ctx
+          .read("music/music_concert_act")
+          .map((r) => [
+            text(r.watched_on),
+            text(r.title),
+            text(r.artist),
+            text(r.billing),
+            setlists.get(`${r.watched_on}|${r.title}|${fold(r.artist)}`) ?? null,
+          ]),
         (row) => `${row[0]}|${row[1]}|${row[2]}`,
       )
     },
@@ -493,14 +601,28 @@ export function listenRows(listens: Rec[], estimates: Rec[], inD1: Map<string, n
   const key = (at: unknown, artist: unknown, track: unknown) => `${at}\u0000${fold(artist)}\u0000${fold(track)}`
   const guessed = new Set(estimates.map((e) => key(e.listened_at, e.artist_name, e.track_name)))
   const sorted = [...listens].toSorted(
-    (a, b) => Number(a.listened_at) - Number(b.listened_at) || fold(a.artist_name).localeCompare(fold(b.artist_name)) || fold(a.track_name).localeCompare(fold(b.track_name)),
+    (a, b) =>
+      Number(a.listened_at) - Number(b.listened_at) ||
+      fold(a.artist_name).localeCompare(fold(b.artist_name)) ||
+      fold(a.track_name).localeCompare(fold(b.track_name)),
   )
   return firstOf(
     sorted.map((r): Row | null => {
       const at = Number(r.listened_at)
       if (guessed.has(key(at, r.artist_name, r.track_name)) || nearListen(inD1, at, r.artist_name, r.track_name)) return null
       const mbid = text(r.artist_mbid)
-      return [at, text(r.artist_name), text(r.track_name), text(r.release_name), num(r.duration_ms), text(r.recording_mbid), text(r.release_mbid), mbid && JSON.stringify([mbid]), CLIENT, now]
+      return [
+        at,
+        text(r.artist_name),
+        text(r.track_name),
+        text(r.release_name),
+        num(r.duration_ms),
+        text(r.recording_mbid),
+        text(r.release_mbid),
+        mbid && JSON.stringify([mbid]),
+        CLIENT,
+        now,
+      ]
     }),
     (row) => key(row[0], row[1], row[2]),
   )
@@ -547,7 +669,8 @@ export function statements(spec: Pick<Spec, "table" | "columns" | "guard">, rows
 export const billable = (spec: Spec, rows: number): number => rows * (1 + (spec.indexes ?? 0))
 /** Roughly what a row adds to the database: its values, a little per row, once more for each index. */
 export const rowBytes = (spec: Spec, row: Row): number =>
-  (row.reduce<number>((sum, v) => sum + (v === null ? 1 : typeof v === "number" ? (Number.isInteger(v) ? 4 : 8) : Buffer.byteLength(v)), 0) + 8) * (1 + (spec.indexes ?? 0))
+  (row.reduce<number>((sum, v) => sum + (v === null ? 1 : typeof v === "number" ? (Number.isInteger(v) ? 4 : 8) : Buffer.byteLength(v)), 0) + 8) *
+  (1 + (spec.indexes ?? 0))
 
 // ---------------------------------------------------------------------------------------------------------------- R2
 
@@ -561,7 +684,8 @@ export const R2_EXPORTS: [string, string][] = [
   ["music/spotify_playlist_track", "raw/spotify/playlist_tracks"],
 ]
 
-export const ndjson = (rows: Rec[]): string => rows.map((r) => JSON.stringify(r, (_, v: unknown) => (Buffer.isBuffer(v) ? v.toString("base64") : v)) + "\n").join("")
+export const ndjson = (rows: Rec[]): string =>
+  rows.map((r) => JSON.stringify(r, (_, v: unknown) => (Buffer.isBuffer(v) ? v.toString("base64") : v)) + "\n").join("")
 
 // ---------------------------------------------------------------------------------------------------------------- running it
 
@@ -628,8 +752,15 @@ export async function rowsWrittenToday(day: string): Promise<number> {
   const body = JSON.stringify({
     query: `{ viewer { accounts(filter: {accountTag: "${ACCOUNT}"}) { d1AnalyticsAdaptiveGroups(limit: 10000, filter: {date_geq: "${day}"}) { sum { rowsWritten } } } } }`,
   })
-  const response = await fetch("https://api.cloudflare.com/client/v4/graphql", { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body })
-  const json = (await response.json()) as { data?: { viewer: { accounts: { d1AnalyticsAdaptiveGroups: { sum: { rowsWritten: number } }[] }[] } }; errors?: unknown[] }
+  const response = await fetch("https://api.cloudflare.com/client/v4/graphql", {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body,
+  })
+  const json = (await response.json()) as {
+    data?: { viewer: { accounts: { d1AnalyticsAdaptiveGroups: { sum: { rowsWritten: number } }[] }[] } }
+    errors?: unknown[]
+  }
   if (!response.ok || json.errors?.length || !json.data) throw new Error(`analytics: ${response.status} ${JSON.stringify(json.errors ?? json)}`)
   return json.data.viewer.accounts.flatMap((a) => a.d1AnalyticsAdaptiveGroups).reduce((sum, g) => sum + g.sum.rowsWritten, 0)
 }
@@ -695,11 +826,15 @@ async function run(o: Options): Promise<void> {
 
   if (o.dryRun) {
     const totals = new Map<Db, { rows: number; billable: number; bytes: number }>()
-    console.log(`\n${"table".padEnd(32)}${"source".padStart(9)}${"kept".padStart(9)}${"done".padStart(9)}${"to write".padStart(10)}${"later".padStart(9)}${"rows billed".padStart(13)}${"~bytes".padStart(12)}`)
+    console.log(
+      `\n${"table".padEnd(32)}${"source".padStart(9)}${"kept".padStart(9)}${"done".padStart(9)}${"to write".padStart(10)}${"later".padStart(9)}${"rows billed".padStart(13)}${"~bytes".padStart(12)}`,
+    )
     for (const spec of specs) {
       const p = prepare(spec)
       const kept = p.items.filter((r) => r !== null) as Row[]
-      let todo = 0, later = 0, bytes = 0
+      let todo = 0,
+        later = 0,
+        bytes = 0
       let paused = false
       for (const row of p.items.slice(p.cursor)) {
         if (row === null) continue
@@ -712,8 +847,11 @@ async function run(o: Options): Promise<void> {
       }
       const t = totals.get(spec.db) ?? { rows: 0, billable: 0, bytes: 0 }
       totals.set(spec.db, { rows: t.rows + todo, billable: t.billable + billable(spec, todo), bytes: t.bytes + bytes })
-      console.log(`${p.name.padEnd(32)}${n(p.items.length).padStart(9)}${n(kept.length).padStart(9)}${n(Math.min(p.cursor, p.items.length)).padStart(9)}${n(todo).padStart(10)}${n(later).padStart(9)}${n(billable(spec, todo)).padStart(13)}${n(bytes).padStart(12)}`)
-      if (spec.pause && !o.listensAhead) console.log(`${"".padEnd(32)}(up to the worker's cursor ${new Date(horizon(p.ctx) * 1000).toISOString()}; "later" waits for it)`)
+      console.log(
+        `${p.name.padEnd(32)}${n(p.items.length).padStart(9)}${n(kept.length).padStart(9)}${n(Math.min(p.cursor, p.items.length)).padStart(9)}${n(todo).padStart(10)}${n(later).padStart(9)}${n(billable(spec, todo)).padStart(13)}${n(bytes).padStart(12)}`,
+      )
+      if (spec.pause && !o.listensAhead)
+        console.log(`${"".padEnd(32)}(up to the worker's cursor ${new Date(horizon(p.ctx) * 1000).toISOString()}; "later" waits for it)`)
     }
     console.log("\nper database:")
     let all = 0
@@ -721,7 +859,9 @@ async function run(o: Options): Promise<void> {
       all += t.billable
       console.log(`  ${db.padEnd(10)} ${n(t.rows).padStart(8)} rows, ${n(t.billable).padStart(8)} rows billed, ~${(t.bytes / 1e6).toFixed(2)} MB`)
     }
-    console.log(`  ${"all".padEnd(10)} ${n(all).padStart(8)} rows billed: ${Math.ceil(all / o.maxDay)} day(s) at --max-day ${n(o.maxDay)} (less what the crons write)`)
+    console.log(
+      `  ${"all".padEnd(10)} ${n(all).padStart(8)} rows billed: ${Math.ceil(all / o.maxDay)} day(s) at --max-day ${n(o.maxDay)} (less what the crons write)`,
+    )
     return
   }
 
@@ -758,7 +898,8 @@ async function run(o: Options): Promise<void> {
       }
       // A batch: rows from the tables of one database, in order, until the allowance, 4.5 MB or a pause.
       const parts: { p: Prepared; to: number; rows: Row[] }[] = []
-      let cost = 0, bytes = 0
+      let cost = 0,
+        bytes = 0
       let stop = false
       for (const p of queue) {
         if (stop || p.cursor >= p.items.length) continue
@@ -804,7 +945,9 @@ async function run(o: Options): Promise<void> {
         return next !== null && next !== undefined && p.spec.pause?.(next, p.ctx)
       })
       if (paused) {
-        console.log(`${paused.p.name}: waiting at ${new Date(Number(paused.p.items[paused.to]![0]) * 1000).toISOString()}, past the worker's cursor; the rest comes on a later run`)
+        console.log(
+          `${paused.p.name}: waiting at ${new Date(Number(paused.p.items[paused.to]![0]) * 1000).toISOString()}, past the worker's cursor; the rest comes on a later run`,
+        )
         queue.splice(queue.indexOf(paused.p), 1)
       } else if (parts.every(({ rows }) => rows.length === 0) && parts.some(({ p, to }) => to < p.items.length && p.items[to] !== null)) {
         console.log(`\nstopped: no room left today (--max-day ${n(o.maxDay)}); run again after 00:00 UTC.`)
@@ -826,7 +969,9 @@ function exportR2(dump: string): void {
   }
   console.log("\nupload with:")
   for (const [, key] of R2_EXPORTS)
-    console.log(`npx wrangler r2 object put listens-archive/${key}.ndjson.gz --file scripts/.import-dump/r2/${key}.ndjson.gz --content-type application/x-ndjson --remote`)
+    console.log(
+      `npx wrangler r2 object put listens-archive/${key}.ndjson.gz --file scripts/.import-dump/r2/${key}.ndjson.gz --content-type application/x-ndjson --remote`,
+    )
 }
 
 if (import.meta.main) {

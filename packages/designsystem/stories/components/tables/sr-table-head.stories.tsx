@@ -7,7 +7,10 @@ const meta = {
   component: SrTableHead,
   tags: ["autodocs"],
   args: { columns: ["Navn", "Antall"] },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a table has no header the page shows, but a screen reader needs one.
 
@@ -32,10 +35,21 @@ The header names each column.
 
 ### Related
 
-\`Table\`, \`ChartTable\`` } }, },
+\`Table\`, \`ChartTable\``,
+      },
+    },
+  },
 } satisfies Meta<typeof SrTableHead>
 export default meta
 type Story = StoryObj<typeof meta>
 
 /** Nothing shows: the header is there only for a screen reader. */
-export const Default: Story = { decorators: [(Story) => <table><Story /></table>] }
+export const Default: Story = {
+  decorators: [
+    (Story) => (
+      <table>
+        <Story />
+      </table>
+    ),
+  ],
+}

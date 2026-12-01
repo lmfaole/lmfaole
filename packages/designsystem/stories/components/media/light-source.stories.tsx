@@ -11,7 +11,10 @@ const meta = {
   title: "Components/Media/LightSource",
   component: LightSource,
   tags: ["autodocs"],
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a page has something lit: a record playing now (\`NowPlayingCard\`), a shadow of \`elevation-1\` to \`-3\`. It moves the page's one light (\`--light-x\`, \`--light-y\`, \`lib/light.ts\`) with the pointer and, on a phone, with how it is held, so every reflection and every shadow on the page moves together.
 
@@ -39,7 +42,10 @@ None: it draws nothing.
 
 ### Related
 
-\`NowPlayingCard\`, \`Picture\`, «Foundations / Light and shadow»` } }, },
+\`NowPlayingCard\`, \`Picture\`, «Foundations / Light and shadow»`,
+      },
+    },
+  },
 } satisfies Meta<typeof LightSource>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -53,9 +59,7 @@ export const Playground: Story = {
         <PictureFrame ratio="square" size="hero" disc src={poster(10, "A")} />
         {[1, 2, 3].map((level) => (
           <div key={level} className={`elevation-${level} bg-card grid size-24 place-items-center rounded-xl`}>
-            <Text role="quiet">
-              {level}
-            </Text>
+            <Text role="quiet">{level}</Text>
           </div>
         ))}
       </Inline>

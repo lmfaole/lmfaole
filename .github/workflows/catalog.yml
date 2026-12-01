@@ -5,9 +5,31 @@ name: catalog
 # the Worker `catalog`). The steps are `worker.yml`'s.
 on:
   push:
-    paths: [workers/catalog/**, packages/worker/**, packages/db/site/**, packages/db/library/**, tsconfig.base.json, oxlintrc.json, package-lock.json, .github/workflows/catalog.yml, .github/workflows/worker.yml]
+    paths:
+      [
+        workers/catalog/**,
+        packages/worker/**,
+        packages/db/site/**,
+        packages/db/library/**,
+        tsconfig.base.json,
+        oxlintrc.json,
+        package-lock.json,
+        .github/workflows/catalog.yml,
+        .github/workflows/worker.yml,
+      ]
   pull_request:
-    paths: [workers/catalog/**, packages/worker/**, packages/db/site/**, packages/db/library/**, tsconfig.base.json, oxlintrc.json, package-lock.json, .github/workflows/catalog.yml, .github/workflows/worker.yml]
+    paths:
+      [
+        workers/catalog/**,
+        packages/worker/**,
+        packages/db/site/**,
+        packages/db/library/**,
+        tsconfig.base.json,
+        oxlintrc.json,
+        package-lock.json,
+        .github/workflows/catalog.yml,
+        .github/workflows/worker.yml,
+      ]
   workflow_dispatch:
 
 # A deploy (with its D1 migrations) is never cancelled halfway; a pull request's check is, by the next push.

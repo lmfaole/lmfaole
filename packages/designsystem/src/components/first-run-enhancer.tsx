@@ -7,7 +7,8 @@ import { haptic } from "../lib/haptics"
 
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 
-const isControl = (element: Element): element is Control => element instanceof HTMLInputElement || element instanceof HTMLSelectElement || element instanceof HTMLTextAreaElement
+const isControl = (element: Element): element is Control =>
+  element instanceof HTMLInputElement || element instanceof HTMLSelectElement || element instanceof HTMLTextAreaElement
 
 /** The server's answer to a step: `{ "errors": { "field": "Norsk melding" } }`, anything else is no errors. */
 const errorsOf = (data: unknown): [string, string][] => {
@@ -46,7 +47,10 @@ function enhance(id: string, modal: boolean): () => void {
   for (const step of steps) {
     const questions = stepQuestions(step)
     // One question to a step is the rule of the introduction: a step that asks more is split, not filled.
-    if (questions.length > 1) console.warn(`FirstRun: the step «${step.dataset["step"] ?? ""}» asks ${questions.length} things (${questions.join(", ")}). Ask one thing per step: give each its own step.`)
+    if (questions.length > 1)
+      console.warn(
+        `FirstRun: the step «${step.dataset["step"] ?? ""}» asks ${questions.length} things (${questions.join(", ")}). Ask one thing per step: give each its own step.`,
+      )
   }
   let busy = false
   let checked = false
@@ -90,7 +94,9 @@ function enhance(id: string, modal: boolean): () => void {
     if (!(model instanceof HTMLElement)) return null
     model.querySelector("[data-error-message]")?.replaceChildren(message)
     const found = form.elements.namedItem(name)
-    const controls = (found instanceof RadioNodeList ? [...found] : found === null ? [] : [found]).filter((element): element is Control => element instanceof Element && isControl(element) && step.contains(element))
+    const controls = (found instanceof RadioNodeList ? [...found] : found === null ? [] : [found]).filter(
+      (element): element is Control => element instanceof Element && isControl(element) && step.contains(element),
+    )
     const first = controls[0]
     if (first === undefined) {
       model.id = `${id}-${step.dataset["step"] ?? ""}-${name}-error`
@@ -171,7 +177,9 @@ function enhance(id: string, modal: boolean): () => void {
   const onSubmit = (event: SubmitEvent) => {
     if (checked || (event.submitter instanceof HTMLButtonElement && event.submitter.name === "skip")) return
     event.preventDefault()
-    const failing = steps.findIndex((step) => [...step.querySelectorAll("input, select, textarea")].filter(isControl).some((control) => !control.checkValidity()))
+    const failing = steps.findIndex((step) =>
+      [...step.querySelectorAll("input, select, textarea")].filter(isControl).some((control) => !control.checkValidity()),
+    )
     if (failing !== -1 && failing !== index) {
       show(failing, failing < index ? "back" : "forward", false)
     }

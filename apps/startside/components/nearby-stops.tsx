@@ -23,12 +23,29 @@ export function NearbyStops({ stops, instant, from }: { stops: Settled<Stop[]>; 
 function Boards({ stops, instant, from }: { stops: Stop[]; instant: Date; from: Position }) {
   const shown = stops.filter((stop) => stop.departures.length > 0).toSorted((a, b) => a.distance - b.distance)
   if (shown.length === 0) {
-    return <EmptyState reason="all-done" what="avganger" description="Ingenting går fra stasjonene innen en kilometer fra deg den nærmeste tiden. Om natten kan det være stille en stund." />
+    return (
+      <EmptyState
+        reason="all-done"
+        what="avganger"
+        description="Ingenting går fra stasjonene innen en kilometer fra deg den nærmeste tiden. Om natten kan det være stille en stund."
+      />
+    )
   }
   return (
     <Grid columns="charts">
       {shown.map((stop) => (
-        <DepartureBoard key={stop.id} stop={stop.name} now={instant.toISOString()} departures={stop.departures.map((departure) => toBoard(departure))} walkMinutes={walkMinutesOver(stop.distance)} distance={stop.distance} limit={LIMIT} continues={{ href: withBase(stopPath(stop.id)) + positionQuery(from), label: `Se alle avganger fra ${stop.name}` }} lineHref={(line) => withBase(linePath(stop.id, line.line)) + positionQuery(from)} {...(stop.at === null ? {} : { at: stop.at, from })} />
+        <DepartureBoard
+          key={stop.id}
+          stop={stop.name}
+          now={instant.toISOString()}
+          departures={stop.departures.map((departure) => toBoard(departure))}
+          walkMinutes={walkMinutesOver(stop.distance)}
+          distance={stop.distance}
+          limit={LIMIT}
+          continues={{ href: withBase(stopPath(stop.id)) + positionQuery(from), label: `Se alle avganger fra ${stop.name}` }}
+          lineHref={(line) => withBase(linePath(stop.id, line.line)) + positionQuery(from)}
+          {...(stop.at === null ? {} : { at: stop.at, from })}
+        />
       ))}
     </Grid>
   )

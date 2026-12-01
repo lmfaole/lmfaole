@@ -20,7 +20,10 @@ const meta = {
   component: NavBar,
   tags: ["autodocs"],
   args: { label: "Hovedmeny", title: "Startside", items },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 the way between an app's top-level places: a bar at the foot on a phone, a rail from tablet width. Three to five places is best; with more (an app's «Innstillinger» is the last, with the \`settings\` icon) the bar scrolls sideways on a phone, and the rail shows them all.
 
@@ -53,7 +56,11 @@ One word each, the same order on every page. «Innstillinger» is the last place
 
 ### Related
 
-\`Breadcrumbs\`, \`SubPages\`, \`PageLayout\`` } }, layout: "fullscreen" },
+\`Breadcrumbs\`, \`SubPages\`, \`PageLayout\``,
+      },
+    },
+    layout: "fullscreen",
+  },
 } satisfies Meta<typeof NavBar>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -73,7 +80,9 @@ export const Default: Story = {
 
 /** A place that is new carries a `NewBadge` as its `badge`: over the icon on a phone, after the label on the rail. */
 export const WithNewBadge: Story = {
-  args: { items: items.map((item) => (item.key === "weather" ? { ...item, badge: <NewBadge until="2027-01-01T00:00:00Z" now="2026-11-20T12:00:00Z" /> } : item)) },
+  args: {
+    items: items.map((item) => (item.key === "weather" ? { ...item, badge: <NewBadge until="2027-01-01T00:00:00Z" now="2026-11-20T12:00:00Z" /> } : item)),
+  },
   render: (args) => (
     <PageLayout nav={<NavBar {...args} />}>
       <PageHeader title="Forside" description="onsdag 18. november" />
@@ -84,7 +93,11 @@ export const WithNewBadge: Story = {
 
 /** A place with new things waiting (`count`): games on the wishlist that came on sale since the last visit. A number in a pill, its words to a screen reader. */
 export const WithCount: Story = {
-  args: { items: items.map((item, index) => (index === 1 ? { ...item, key: "games", label: "Spill", icon: "game" as const, count: { value: 2, label: "2 nye tilbud" } } : item)) },
+  args: {
+    items: items.map((item, index) =>
+      index === 1 ? { ...item, key: "games", label: "Spill", icon: "game" as const, count: { value: 2, label: "2 nye tilbud" } } : item,
+    ),
+  },
   render: (args) => (
     <PageLayout nav={<NavBar {...args} />}>
       <PageHeader title="Forside" description="onsdag 18. november" />

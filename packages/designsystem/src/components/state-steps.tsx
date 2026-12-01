@@ -56,9 +56,13 @@ export function StateSteps({ label, steps, now }: StateStepsProps) {
               {...(step.state === "current" ? { "aria-current": "step" as const } : {})}
               className={`grid min-w-0 content-start gap-1 border-l-2 pb-4 pl-4 last:pb-0 @xl:border-t-2 @xl:border-l-0 @xl:pt-3 @xl:pr-4 @xl:pb-0 @xl:pl-0 ${LINE[step.state]}`}
             >
-              <span className={`flex min-w-0 items-center gap-2 text-sm ${step.state === "upcoming" || step.state === "skipped" ? "text-muted-foreground" : "font-medium"}`}>
+              <span
+                className={`flex min-w-0 items-center gap-2 text-sm ${step.state === "upcoming" || step.state === "skipped" ? "text-muted-foreground" : "font-medium"}`}
+              >
                 <Marker state={step.state} />
-                {step.icon === undefined ? null : <Icon name={step.icon} size="sm" tone={step.state === "upcoming" || step.state === "skipped" ? "muted" : "default"} />}
+                {step.icon === undefined ? null : (
+                  <Icon name={step.icon} size="sm" tone={step.state === "upcoming" || step.state === "skipped" ? "muted" : "default"} />
+                )}
                 <span className="min-w-0 [overflow-wrap:anywhere]">{step.label}</span>
                 <span className="sr-only">, {SAID[step.state]}</span>
               </span>
@@ -68,7 +72,9 @@ export function StateSteps({ label, steps, now }: StateStepsProps) {
                     Feilet
                   </span>
                 ) : null}
-                {step.state === "skipped" || step.state === "upcoming" ? <span aria-hidden="true">{step.state === "skipped" ? "Hoppet over" : "Ikke ennå"}</span> : null}
+                {step.state === "skipped" || step.state === "upcoming" ? (
+                  <span aria-hidden="true">{step.state === "skipped" ? "Hoppet over" : "Ikke ennå"}</span>
+                ) : null}
                 {step.at === undefined ? null : <Time value={step.at} now={clock} />}
                 {duration === null ? null : (
                   <span className={`inline-flex items-center gap-1 tabular-nums ${step.state === "current" ? "font-medium text-foreground" : ""}`}>

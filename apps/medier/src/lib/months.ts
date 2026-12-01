@@ -3,7 +3,7 @@
  * pins it; the weeks are `weeks.ts`.
  */
 
-import { dateAt, osloMidnight } from "./weeks.ts"
+import { dateAt, osloMidnight } from './weeks.ts'
 
 export interface Month {
   /** `2026-11`, in the address. */
@@ -22,13 +22,22 @@ export interface Month {
   days: number
 }
 
-const two = (n: number): string => String(n).padStart(2, "0")
+const two = (n: number): string => String(n).padStart(2, '0')
 
 function build(year: number, number: number): Month {
   const nextYear = number === 12 ? year + 1 : year
   const nextNumber = number === 12 ? 1 : number + 1
   const days = new Date(Date.UTC(year, number, 0)).getUTCDate()
-  return { id: `${year}-${two(number)}`, year, number, start: osloMidnight(year, number, 1), end: osloMidnight(nextYear, nextNumber, 1), first: `${year}-${two(number)}-01`, last: `${year}-${two(number)}-${two(days)}`, days }
+  return {
+    id: `${year}-${two(number)}`,
+    year,
+    number,
+    start: osloMidnight(year, number, 1),
+    end: osloMidnight(nextYear, nextNumber, 1),
+    first: `${year}-${two(number)}-01`,
+    last: `${year}-${two(number)}-${two(days)}`,
+    days,
+  }
 }
 
 /** The month with an id like `2026-11`, or `null` for anything that is no month (month 13, month 0, a year that is not four digits). */
@@ -58,14 +67,15 @@ export function recentMonths(ms: number, count: number): Month[] {
   return months
 }
 
-const NAME = new Intl.DateTimeFormat("nb-NO", { month: "long", timeZone: "UTC" })
+const NAME = new Intl.DateTimeFormat('nb-NO', { month: 'long', timeZone: 'UTC' })
 const monthName = (number: number): string => NAME.format(new Date(Date.UTC(2000, number - 1, 15)))
 
 /** «november 2026». */
 export const monthText = (month: Month): string => `${monthName(month.number)} ${month.year}`
 
 /** «okt.»: the month's short name, for under a column (twelve months in a row never repeat one). */
-export const monthShort = (month: Month): string => new Intl.DateTimeFormat("nb-NO", { month: "short", timeZone: "UTC" }).format(new Date(Date.UTC(2000, month.number - 1, 15)))
+export const monthShort = (month: Month): string =>
+  new Intl.DateTimeFormat('nb-NO', { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, month.number - 1, 15)))
 
 /** «November 2026», for a title. */
 export const monthTitle = (month: Month): string => monthText(month).replace(/^./, (letter) => letter.toUpperCase())

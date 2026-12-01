@@ -24,7 +24,10 @@ const FLAT = 0.02
  * it moved from the first to the last. It does not repeat the title or list every point (the table does that). Nothing for no data. An author
  * can write a better one; this is what a chart says when nobody has (W3C WAI, complex images: a short description and the data).
  */
-export function summariseSeries(data: readonly SummaryDatum[], { kind, valueLabel, formatLabel = (label) => label, ordered = false }: SummaryOptions): string | null {
+export function summariseSeries(
+  data: readonly SummaryDatum[],
+  { kind, valueLabel, formatLabel = (label) => label, ordered = false }: SummaryOptions,
+): string | null {
   const first = data[0]
   const last = data.at(-1)
   if (first === undefined || last === undefined) return null
@@ -37,14 +40,22 @@ export function summariseSeries(data: readonly SummaryDatum[], { kind, valueLabe
   const count = data.length === 1 ? "én verdi" : `${data.length} verdier`
   const parts = [`${kind}. ${valueLabel}, ${count}.`]
   if (data.length > 1) {
-    parts.push(max.value === min.value ? `Alle er ${formatChartValue(max.value)}.` : `Høyest ${formatLabel(max.label)} (${formatChartValue(max.value)}), lavest ${formatLabel(min.label)} (${formatChartValue(min.value)}).`)
+    parts.push(
+      max.value === min.value
+        ? `Alle er ${formatChartValue(max.value)}.`
+        : `Høyest ${formatLabel(max.label)} (${formatChartValue(max.value)}), lavest ${formatLabel(min.label)} (${formatChartValue(min.value)}).`,
+    )
   } else {
     parts.push(`${formatLabel(first.label)}: ${formatChartValue(first.value)}.`)
   }
   if (ordered && data.length > 1) {
     const range = max.value - min.value
     const change = last.value - first.value
-    parts.push(range === 0 || Math.abs(change) <= range * FLAT ? "Omtrent uendret." : `${change > 0 ? "Økte" : "Falt"} fra ${formatChartValue(first.value)} til ${formatChartValue(last.value)}.`)
+    parts.push(
+      range === 0 || Math.abs(change) <= range * FLAT
+        ? "Omtrent uendret."
+        : `${change > 0 ? "Økte" : "Falt"} fra ${formatChartValue(first.value)} til ${formatChartValue(last.value)}.`,
+    )
   }
   return parts.join(" ")
 }

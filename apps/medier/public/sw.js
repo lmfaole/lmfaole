@@ -4,32 +4,32 @@
 // (the covers and pictures are other sites' own, Spotify's among them, and are not kept). A new worker waits until the app is closed: no `skipWaiting`, so an old page is never
 // served by a new worker. Change `VERSION` and the old caches are deleted when it takes over. Every page is the same for every visitor, so a copy kept is simply the page as it last was.
 
-const VERSION = "v7"
+const VERSION = 'v7'
 const STATIC = `medier-static-${VERSION}`
 const PAGES = `medier-pages-${VERSION}`
 /** The site's base, where this file is: `/medier/`. */
-const BASE = new URL("./", self.location.href).pathname
+const BASE = new URL('./', self.location.href).pathname
 const OFFLINE = `${BASE}offline/`
 /** How many pages are kept: the last visited, so the cache stays small and nothing in it is old for long. */
 const MAX_PAGES = 40
 
-self.addEventListener("install", (event) => {
+self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(PAGES)
       .then(async (cache) => {
-        const response = await fetch(OFFLINE, { credentials: "same-origin" })
+        const response = await fetch(OFFLINE, { credentials: 'same-origin' })
         if (response.ok) await cache.put(OFFLINE, response)
       })
       .catch(() => {}),
   )
 })
 
-self.addEventListener("activate", (event) => {
+self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key.startsWith("medier-") && key !== STATIC && key !== PAGES).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith('medier-') && key !== STATIC && key !== PAGES).map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   )
 })
@@ -40,10 +40,10 @@ async function trim(cache) {
   await Promise.all(keys.slice(0, Math.max(0, keys.length - MAX_PAGES)).map((request) => cache.delete(request)))
 }
 
-self.addEventListener("fetch", (event) => {
+self.addEventListener('fetch', (event) => {
   const request = event.request
   const url = new URL(request.url)
-  if (request.method !== "GET" || url.origin !== self.location.origin || !url.pathname.startsWith(BASE)) return
+  if (request.method !== 'GET' || url.origin !== self.location.origin || !url.pathname.startsWith(BASE)) return
 
   if (url.pathname.startsWith(`${BASE}_astro/`) || url.pathname.startsWith(`${BASE}icons/`)) {
     event.respondWith(
@@ -58,18 +58,20 @@ self.addEventListener("fetch", (event) => {
     return
   }
 
-  if (request.mode === "navigate") {
+  if (request.mode === 'navigate') {
     const key = url.pathname + url.search
     event.respondWith(
       fetch(request)
         .then((response) => {
           // Only a page that came back ok, from here, and not a redirect: a copy of an error or of somewhere else would be shown as the page.
-          if (response.ok && response.type === "basic" && !response.redirected && url.pathname !== OFFLINE) {
+          if (response.ok && response.type === 'basic' && !response.redirected && url.pathname !== OFFLINE) {
             const copy = response.clone()
-            event.waitUntil(caches.open(PAGES).then(async (cache) => {
-              await cache.put(key, copy)
-              await trim(cache)
-            }))
+            event.waitUntil(
+              caches.open(PAGES).then(async (cache) => {
+                await cache.put(key, copy)
+                await trim(cache)
+              }),
+            )
           }
           return response
         })

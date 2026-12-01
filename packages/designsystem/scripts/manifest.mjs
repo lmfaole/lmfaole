@@ -230,11 +230,21 @@ export function namedTypes(checker, sourceFile, written, inSource) {
       if (isObject(type, checker) || (type.flags & ts.TypeFlags.Intersection) !== 0) {
         const fields = fieldsOf(checker, type)
         opened.set(name, { name, ...about, fields })
-        if (depth > 0) open(fields.flatMap((field) => typeNames(field.type)), declaration.getSourceFile(), depth - 1)
+        if (depth > 0)
+          open(
+            fields.flatMap((field) => typeNames(field.type)),
+            declaration.getSourceFile(),
+            depth - 1,
+          )
       } else if (type.isUnion() && type.types.every((member) => isObject(member, checker))) {
         const shapes = type.types.map((member) => fieldsOf(checker, member))
         opened.set(name, { name, ...about, shapes })
-        if (depth > 0) open(shapes.flat().flatMap((field) => typeNames(field.type)), declaration.getSourceFile(), depth - 1)
+        if (depth > 0)
+          open(
+            shapes.flat().flatMap((field) => typeNames(field.type)),
+            declaration.getSourceFile(),
+            depth - 1,
+          )
       } else if (type.isUnion() && type.types.length > LONGEST_UNION) {
         // `IconName` is 180 names: a list that long is the guide's to show (Icons), and here only how many there are.
         opened.set(name, { name, ...about, values: type.types.length })

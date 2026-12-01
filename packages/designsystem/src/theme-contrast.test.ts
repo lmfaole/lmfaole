@@ -10,14 +10,16 @@ import { CVD, contrast, distance, inGamut, onto, parseOklch, simulate, toLinear,
 const css = readFileSync(join(import.meta.dirname, "theme.css"), "utf8")
 // The tokens' dark block (the custom variant `dark` above it has a media query of the same words).
 const DARK_AT = "@media (prefers-color-scheme: dark) {\n  :root"
-const lightBlock = css.slice(css.indexOf(':root,\n[data-theme="light"] {\n    color-scheme: light'), css.indexOf(DARK_AT))
+const lightBlock = css.slice(/:root,\s*\[data-theme="light"\] \{\s*color-scheme: light/u.exec(css)?.index ?? -1, css.indexOf(DARK_AT))
 const FORCED_AT = '[data-theme="dark"] {'
 const darkBlock = css.slice(css.indexOf(DARK_AT), css.indexOf(FORCED_AT))
 const forcedBlock = css.slice(css.indexOf(FORCED_AT), css.indexOf("@layer base"))
 
 const read = (block: string): Record<string, Oklch> =>
   // A token that a brand can take over (`--ring: var(--brand-ring, oklch(…))`) is read by its own value.
-  Object.fromEntries([...block.matchAll(/--([a-z0-9-]+):\s*(?:var\(--[a-z0-9-]+,\s*)?(oklch\([^)]*\))/g)].map((match) => [match[1] ?? "", parseOklch(match[2] ?? "")]))
+  Object.fromEntries(
+    [...block.matchAll(/--([a-z0-9-]+):\s*(?:var\(--[a-z0-9-]+,\s*)?(oklch\([^)]*\))/g)].map((match) => [match[1] ?? "", parseOklch(match[2] ?? "")]),
+  )
 
 const light = read(lightBlock)
 // Dark redefines most tokens and inherits the rest (the chart ramp, the radius).
@@ -36,7 +38,8 @@ const token = (tokens: Record<string, Oklch>, name: string): Oklch => {
 }
 const surface = (tokens: Record<string, Oklch>, name: string): Rgb => toLinear(token(tokens, name))
 /** The contrast of a token laid over a surface (a token with alpha is blended with it). */
-const ratio = (tokens: Record<string, Oklch>, foreground: string, background: string): number => contrast(onto(token(tokens, foreground), surface(tokens, background)), surface(tokens, background))
+const ratio = (tokens: Record<string, Oklch>, foreground: string, background: string): number =>
+  contrast(onto(token(tokens, foreground), surface(tokens, background)), surface(tokens, background))
 
 /** Text: 4.5:1 (WCAG 1.4.3). Each is a pair a component really sets. */
 const TEXT: readonly (readonly [string, string])[] = [
@@ -73,31 +76,47 @@ const MARKS: readonly (readonly [string, string])[] = [
   ["muted-foreground", "background"],
   ["muted-foreground", "card"],
   ["destructive", "background"],
-  ...[1, 2, 3, 4, 5, 6].flatMap((n): [string, string][] => [[`series-${n}`, "background"], [`series-${n}`, "card"]]),
-  ...["temperature-warm", "temperature-cold", "precipitation"].flatMap((name): [string, string][] => [[name, "background"], [name, "card"]]),
+  ...[1, 2, 3, 4, 5, 6].flatMap((n): [string, string][] => [
+    [`series-${n}`, "background"],
+    [`series-${n}`, "card"],
+  ]),
+  ...["temperature-warm", "temperature-cold", "precipitation"].flatMap((name): [string, string][] => [
+    [name, "background"],
+    [name, "card"],
+  ]),
 ]
 
 for (const [mode, tokens] of Object.entries(MODES)) {
   test(`${mode}: every text pair has 4.5:1`, () => {
-    const low = TEXT.filter(([foreground, background]) => ratio(tokens, foreground, background) < 4.5).map(([foreground, background]) => `${foreground} on ${background}: ${ratio(tokens, foreground, background).toFixed(2)}`)
+    const low = TEXT.filter(([foreground, background]) => ratio(tokens, foreground, background) < 4.5).map(
+      ([foreground, background]) => `${foreground} on ${background}: ${ratio(tokens, foreground, background).toFixed(2)}`,
+    )
     assert.deepEqual(low, [], "darken or lighten the token in theme.css, and update the table in Tokens / Overview")
   })
 
   test(`${mode}: every mark that carries meaning has 3:1`, () => {
-    const low = MARKS.filter(([foreground, background]) => ratio(tokens, foreground, background) < 3).map(([foreground, background]) => `${foreground} on ${background}: ${ratio(tokens, foreground, background).toFixed(2)}`)
+    const low = MARKS.filter(([foreground, background]) => ratio(tokens, foreground, background) < 3).map(
+      ([foreground, background]) => `${foreground} on ${background}: ${ratio(tokens, foreground, background).toFixed(2)}`,
+    )
     assert.deepEqual(low, [], "a series, a ring or an edge that is too weak to see")
   })
 
   test(`${mode}: the lines between parts are decorative and never the only edge of something`, () => {
     // If one of these ever reaches 3:1 the guide can say so; until then a control takes its edge from `muted-foreground`.
-    for (const name of ["border", "input"]) assert.ok(ratio(tokens, name, "background") < 3, `--${name} reaches 3:1: update the guide «Colour and state» and let it be a control's edge`)
+    for (const name of ["border", "input"])
+      assert.ok(ratio(tokens, name, "background") < 3, `--${name} reaches 3:1: update the guide «Colour and state» and let it be a control's edge`)
   })
 
   test(`${mode}: the chart series are told apart in normal vision and in each kind of colour-vision deficiency`, () => {
     const series = [1, 2, 3, 4, 5, 6].map((n) => surface(tokens, `series-${n}`))
     const weak: string[] = []
     const none: Rgb = [0, 0, 0]
-    for (const [kind, matrix] of [["normal", null], ["protan", CVD.protan], ["deutan", CVD.deutan], ["tritan", CVD.tritan]] as const) {
+    for (const [kind, matrix] of [
+      ["normal", null],
+      ["protan", CVD.protan],
+      ["deutan", CVD.deutan],
+      ["tritan", CVD.tritan],
+    ] as const) {
       for (let i = 0; i < series.length; i++) {
         for (let j = i + 1; j < series.length; j++) {
           const a = series[i] ?? none
@@ -111,7 +130,10 @@ for (const [mode, tokens] of Object.entries(MODES)) {
   })
 
   test(`${mode}: the series are inside the sRGB gamut, so a browser shows them as written`, () => {
-    assert.deepEqual([1, 2, 3, 4, 5, 6].filter((n) => !inGamut(token(tokens, `series-${n}`))), [])
+    assert.deepEqual(
+      [1, 2, 3, 4, 5, 6].filter((n) => !inGamut(token(tokens, `series-${n}`))),
+      [],
+    )
   })
 }
 
@@ -194,7 +216,9 @@ test("the lightest steps that used to be defaults, and the chart ramp, are known
 
 /** The brand's tokens on `:root` (none chosen) and for each `data-brand`: the light value and the dark one of each `light-dark()`. */
 const brandBlock = (selector: string): Record<"light" | "dark", Record<string, Oklch>> => {
-  const start = css.indexOf(`${selector} {\n    --brand:`)
+  // Whatever the indentation: theme.css has more than one `:root`, and the brand's is the one that starts with `--brand`.
+  const starts = [...css.matchAll(/(?<selector>:root|\[data-brand="[a-z]+"\]) \{\s*--brand:/gu)]
+  const start = starts.find((match) => match.groups?.["selector"] === selector)?.index ?? -1
   assert.ok(start !== -1, `${selector} has no brand block in theme.css`)
   const block = css.slice(start, css.indexOf("}", start))
   const pairs = [...block.matchAll(/--(brand[a-z-]*):\s*light-dark\((oklch\([^)]*\)),\s*(oklch\([^)]*\))\)/g)]

@@ -18,7 +18,10 @@ const meta = {
       return {}
     },
   ],
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 an episode can be played from where it is shown: on its page, in a row of a list. It says what a press does: «Spill av» from the start, «Fortsett» where the reader left off (\`position\`, saved by the app from \`PodcastPlayer\`'s \`onProgress\`, with what is left in words, «23 min igjen», and a thin bar of how far they came), and «Pause» while it is the one playing. It follows the player: every \`PlayButton\` of an episode changes when it starts or stops, wherever it was pressed.
 
@@ -47,7 +50,10 @@ the player's own controls are meant (they are in \`PodcastPlayer\`), or for a ch
 
 ### Related
 
-\`PodcastPlayer\`, \`ChapterList\`, \`Button\`` } } },
+\`PodcastPlayer\`, \`ChapterList\`, \`Button\``,
+      },
+    },
+  },
 } satisfies Meta<typeof PlayButton>
 export default meta
 type Story = StoryObj<typeof meta>

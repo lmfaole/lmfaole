@@ -51,7 +51,15 @@ export function HazardLevelBadge({ level }: { /** The awareness level the badge 
  * The link is the one link of its card, but the whole card is its target: a tap anywhere on the warning opens it in full.
  * `compact` leaves out the description, for a digest. Nothing is drawn for an empty list: no warning is no news.
  */
-export function HazardList({ hazards, compact = false, footer }: { /** The warnings, in any order: the most serious come first; none, and nothing is drawn. */ hazards: readonly Hazard[]; /** Leave out each warning's description, for a digest. */ compact?: boolean; /** A line under the list, as the sources ask for their credit. */ footer?: string }) {
+export function HazardList({
+  hazards,
+  compact = false,
+  footer,
+}: {
+  /** The warnings, in any order: the most serious come first; none, and nothing is drawn. */ hazards: readonly Hazard[]
+  /** Leave out each warning's description, for a digest. */ compact?: boolean
+  /** A line under the list, as the sources ask for their credit. */ footer?: string
+}) {
   if (hazards.length === 0) return null
   const sorted = hazards.toSorted((a, b) => RANK[a.level] - RANK[b.level])
   return (
@@ -65,14 +73,10 @@ export function HazardList({ hazards, compact = false, footer }: { /** The warni
             <div className="grid min-w-0 gap-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <HazardLevelBadge level={hazard.level} />
-                <span className="font-medium">
-                  {hazard.title}
-                </span>
+                <span className="font-medium">{hazard.title}</span>
               </div>
               {hazard.area === undefined && hazard.when === undefined ? null : (
-                <Text role="note">
-                  {[hazard.area, hazard.when].filter((part) => part !== undefined && part !== "").join(" · ")}
-                </Text>
+                <Text role="note">{[hazard.area, hazard.when].filter((part) => part !== undefined && part !== "").join(" · ")}</Text>
               )}
               {compact || hazard.description === undefined ? null : <Text role="quiet">{hazard.description}</Text>}
               <Text role="quiet">
@@ -85,11 +89,7 @@ export function HazardList({ hazards, compact = false, footer }: { /** The warni
           </li>
         ))}
       </ul>
-      {footer === undefined ? null : (
-        <Text role="note">
-          {footer}
-        </Text>
-      )}
+      {footer === undefined ? null : <Text role="note">{footer}</Text>}
     </div>
   )
 }

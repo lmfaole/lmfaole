@@ -26,7 +26,10 @@ const meta = {
     ],
     values: { morgen: ["vaer", "transport", "kalender"], arbeidsdag: ["github", "kalender"], kveld: ["vaer", "nyheter"], natt: [] },
   },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 the same short list is switched on or off in each of a few groups: the sections shown in each part of the day.
 
@@ -53,7 +56,10 @@ The legend asks the question; the rows and the columns are names of a word or tw
 
 ### Related
 
-\`CheckboxList\`, \`ReorderList\`, \`SettingsSection\`` } } },
+\`CheckboxList\`, \`ReorderList\`, \`SettingsSection\``,
+      },
+    },
+  },
 } satisfies Meta<typeof ToggleMatrix>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -68,7 +74,11 @@ export const Default: Story = {
     await expect(weather).toBeChecked()
     await expect(weather.getAttribute("name")).toBe("show.morgen")
     await expect(weather.getAttribute("value")).toBe("vaer")
-    await expect(within(canvas.getByRole("group", { name: "Natt" })).getAllByRole("checkbox").filter((box) => box instanceof HTMLInputElement && box.checked)).toHaveLength(0)
+    await expect(
+      within(canvas.getByRole("group", { name: "Natt" }))
+        .getAllByRole("checkbox")
+        .filter((box) => box instanceof HTMLInputElement && box.checked),
+    ).toHaveLength(0)
   },
 }
 

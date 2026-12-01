@@ -24,14 +24,7 @@ export function History({ label, events, note, url, now }: { label: string; even
       ? event
       : {
           ...event,
-          body:
-            markdown.trim() === "" ? (
-              <Text role="quiet">
-                (uten tekst)
-              </Text>
-            ) : (
-              <Markdown source={markdown} size="sm" from="h4" />
-            ),
+          body: markdown.trim() === "" ? <Text role="quiet">(uten tekst)</Text> : <Markdown source={markdown} size="sm" from="h4" />,
         },
   )
   return (
@@ -39,7 +32,10 @@ export function History({ label, events, note, url, now }: { label: string; even
       <Timeline label={label} events={items} now={now} groupNouns={{ commit: "commits", label: "etikettendringer" }} />
       {note === null ? null : (
         <Text role="note">
-          {note} <TextLink external href={url}>Se resten på GitHub</TextLink>
+          {note}{" "}
+          <TextLink external href={url}>
+            Se resten på GitHub
+          </TextLink>
         </Text>
       )}
     </PageSection>
@@ -52,11 +48,7 @@ export function About({ body }: { body: Body }) {
   return (
     <PageSection id="about" title="Beskrivelse" icon="info">
       <Markdown source={body.text} />
-      {body.cut ? (
-        <Text role="note">
-          Beskrivelsen er kortet ned. Resten er på GitHub.
-        </Text>
-      ) : null}
+      {body.cut ? <Text role="note">Beskrivelsen er kortet ned. Resten er på GitHub.</Text> : null}
     </PageSection>
   )
 }

@@ -19,9 +19,19 @@ export function oklchToHex(value) {
   const l_ = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3
   const m_ = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3
   const s_ = (l - 0.0894841775 * a - 1.291485548 * b) ** 3
-  const linear = [4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_, -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_, -0.0041960863 * l_ - 0.7034186147 * m_ + 1.707614701 * s_]
+  const linear = [
+    4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_,
+    -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_,
+    -0.0041960863 * l_ - 0.7034186147 * m_ + 1.707614701 * s_,
+  ]
   const gamma = (x) => (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055)
-  return `#${linear.map((x) => Math.round(Math.min(1, Math.max(0, gamma(x))) * 255).toString(16).padStart(2, "0")).join("")}`
+  return `#${linear
+    .map((x) =>
+      Math.round(Math.min(1, Math.max(0, gamma(x))) * 255)
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`
 }
 
 /** The hues theme.css offers. */
@@ -29,8 +39,9 @@ export const HUES = [...new Set([...THEME_CSS.matchAll(/\[data-brand="([a-z]+)"\
 
 /** A hue's colours as hex, light and dark: `brand`, `foreground` (the glyph on it) and `subtle`. Without a hue (`none`), the ink and the page. */
 export function brandColours(hue) {
-  const selector = hue === "none" ? ":root {\n    --brand:" : `[data-brand="${hue}"] {`
-  const start = THEME_CSS.indexOf(selector)
+  const selector = hue === "none" ? ":root {" : `[data-brand="${hue}"] {`
+  // Without a hue, the `:root` block that holds `--brand` (theme.css has more than one `:root`), whatever its indentation.
+  const start = hue === "none" ? (/:root \{\s*--brand:/.exec(THEME_CSS)?.index ?? -1) : THEME_CSS.indexOf(selector)
   if (start === -1) throw new Error(`No brand hue "${hue}". Choose one of: ${HUES.join(", ")}, or none.`)
   const block = THEME_CSS.slice(start, THEME_CSS.indexOf("}", start))
   const pair = (name) => {
@@ -62,7 +73,12 @@ export function appIconSvg({ hue, glyph, purpose = "any" }) {
   if (scale === undefined) throw new Error(`No purpose "${purpose}"`)
   const colour = (value) => (value === "currentColor" ? foreground.light : value)
   const shapes = paths
-    .map((path) => `<path ${Object.entries(path).map(([name, value]) => `${SVG_NAMES[name] ?? name}="${colour(value)}"`).join(" ")}/>`)
+    .map(
+      (path) =>
+        `<path ${Object.entries(path)
+          .map(([name, value]) => `${SVG_NAMES[name] ?? name}="${colour(value)}"`)
+          .join(" ")}/>`,
+    )
     .join("")
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><rect width="100" height="100" rx="${purpose === "favicon" ? 22 : 0}" fill="${brand.light}"/><g transform="translate(50 50) scale(${scale}) translate(-50 -50)">${shapes}</g></svg>\n`
 }

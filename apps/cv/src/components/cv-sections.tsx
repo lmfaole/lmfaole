@@ -17,7 +17,9 @@ function projectRow(project: Project): ListRow {
     meta: [
       periodLabel(project.fra, project.til, project.aar),
       project.beskrivelse,
-      project.github === null ? null : { label: `Siste commit i ${project.github.repo}: ${project.github.commit.message}`, href: project.github.commit.url, external: true },
+      project.github === null
+        ? null
+        : { label: `Siste commit i ${project.github.repo}: ${project.github.commit.message}`, href: project.github.commit.url, external: true },
       project.github === null ? null : formatDate(project.github.commit.at),
     ],
   }
@@ -42,7 +44,9 @@ export function CvSections({ cv }: { cv: Cv }) {
         {cv.employers.map((employer) => (
           <Stack key={employer.navn}>
             <Stack gap="tight">
-              <Heading level={3} look="section">{employer.navn}</Heading>
+              <Heading level={3} look="section">
+                {employer.navn}
+              </Heading>
               {employer.sted === null ? null : <Text role="quiet">{employer.sted}</Text>}
             </Stack>
             {employer.roles.map((role) => (
@@ -54,8 +58,12 @@ export function CvSections({ cv }: { cv: Cv }) {
       <PageSection id="utdanning" title="Utdanning" icon="book">
         {cv.education.map((education) => (
           <Stack key={`${education.fra}-${education.grad}`} gap="tight">
-            <Heading level={3} look="section">{education.grad}</Heading>
-            <Text role="quiet">{[education.institusjon, periodLabel(education.fra, education.til, education.aar)].filter((part) => part !== null).join(' · ')}</Text>
+            <Heading level={3} look="section">
+              {education.grad}
+            </Heading>
+            <Text role="quiet">
+              {[education.institusjon, periodLabel(education.fra, education.til, education.aar)].filter((part) => part !== null).join(' · ')}
+            </Text>
             {education.beskrivelse === null ? null : <Text>{education.beskrivelse}</Text>}
           </Stack>
         ))}

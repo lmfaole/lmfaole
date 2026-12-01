@@ -2,4 +2,11 @@
 
 export { need, parseEnvFile, readEnvFiles } from "@lmfaole/worker/env"
 
-export const SECRETS = ["SPOTIFY_CLIENT_ID", "SPOTIFY_CLIENT_SECRET", "SPOTIFY_REFRESH_TOKEN", "LASTFM_API_KEY", "LASTFM_API_SECRET", "LASTFM_SESSION_KEY"] as const
+export const SECRETS = [
+  "SPOTIFY_CLIENT_ID",
+  "SPOTIFY_CLIENT_SECRET",
+  "SPOTIFY_REFRESH_TOKEN",
+  "LASTFM_API_KEY",
+  "LASTFM_API_SECRET",
+  "LASTFM_SESSION_KEY",
+] as const

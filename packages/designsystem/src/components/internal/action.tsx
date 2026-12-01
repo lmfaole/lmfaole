@@ -44,7 +44,21 @@ function Inside({ icon, external, children }: { icon: IconName | undefined; exte
 }
 
 /** An action that goes somewhere: a real `<a>`, so it works before any script and opens in a new tab like any link. A link out is `rel="noopener noreferrer"`. */
-export function ActionLink({ href, external = false, icon, look, central = false, children }: { href: string; external?: boolean; icon?: IconName | undefined; look: ActionLook; central?: boolean; children: ReactNode }) {
+export function ActionLink({
+  href,
+  external = false,
+  icon,
+  look,
+  central = false,
+  children,
+}: {
+  href: string
+  external?: boolean
+  icon?: IconName | undefined
+  look: ActionLook
+  central?: boolean
+  children: ReactNode
+}) {
   return (
     <a href={href} data-slot="button" className={classes(look, central)} {...(external ? { rel: EXTERNAL_REL } : {})}>
       <Inside icon={icon} external={external}>
@@ -55,7 +69,29 @@ export function ActionLink({ href, external = false, icon, look, central = false
 }
 
 /** An action that does something here: a native `<button>`. */
-export function ActionButton({ type = "button", name, value, disabled = false, ariaLabel, onSelect, icon, look, central = false, children }: { type?: "button" | "submit"; name?: string | undefined; value?: string | undefined; disabled?: boolean; ariaLabel?: string | undefined; /** What it does when pressed (a client component's handler). */ onSelect?: (() => void) | undefined; icon?: IconName | undefined; look: ActionLook; central?: boolean; children: ReactNode }) {
+export function ActionButton({
+  type = "button",
+  name,
+  value,
+  disabled = false,
+  ariaLabel,
+  onSelect,
+  icon,
+  look,
+  central = false,
+  children,
+}: {
+  type?: "button" | "submit"
+  name?: string | undefined
+  value?: string | undefined
+  disabled?: boolean
+  ariaLabel?: string | undefined
+  /** What it does when pressed (a client component's handler). */ onSelect?: (() => void) | undefined
+  icon?: IconName | undefined
+  look: ActionLook
+  central?: boolean
+  children: ReactNode
+}) {
   return (
     <button
       type={type}

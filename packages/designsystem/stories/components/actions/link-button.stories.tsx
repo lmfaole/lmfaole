@@ -8,7 +8,10 @@ const meta = {
   component: LinkButton,
   tags: ["autodocs"],
   args: { href: "#", children: "Se alle" },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 an action that goes somewhere: «Åpne på GitHub». \`external\` is the last action on a page.
 
@@ -38,7 +41,10 @@ A verb that names the place: «Åpne på GitHub», never «Les mer».
 
 ### Related
 
-\`TextLink\`, \`Button\`` } }, },
+\`TextLink\`, \`Button\``,
+      },
+    },
+  },
 } satisfies Meta<typeof LinkButton>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -53,8 +59,12 @@ export const External: Story = { args: { href: "https://github.com", external: t
 export const WithIcon: Story = {
   render: () => (
     <Inline>
-      <LinkButton href="#" icon="pull-request">Pull requests</LinkButton>
-      <LinkButton href="https://github.com" external>Åpne på GitHub</LinkButton>
+      <LinkButton href="#" icon="pull-request">
+        Pull requests
+      </LinkButton>
+      <LinkButton href="https://github.com" external>
+        Åpne på GitHub
+      </LinkButton>
     </Inline>
   ),
 }

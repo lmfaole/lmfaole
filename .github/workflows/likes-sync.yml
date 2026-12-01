@@ -4,9 +4,27 @@ name: likes-sync
 # (the Worker `likes-sync`). The steps are `worker.yml`'s.
 on:
   push:
-    paths: [workers/likes-sync/**, packages/worker/**, tsconfig.base.json, oxlintrc.json, package-lock.json, .github/workflows/likes-sync.yml, .github/workflows/worker.yml]
+    paths:
+      [
+        workers/likes-sync/**,
+        packages/worker/**,
+        tsconfig.base.json,
+        oxlintrc.json,
+        package-lock.json,
+        .github/workflows/likes-sync.yml,
+        .github/workflows/worker.yml,
+      ]
   pull_request:
-    paths: [workers/likes-sync/**, packages/worker/**, tsconfig.base.json, oxlintrc.json, package-lock.json, .github/workflows/likes-sync.yml, .github/workflows/worker.yml]
+    paths:
+      [
+        workers/likes-sync/**,
+        packages/worker/**,
+        tsconfig.base.json,
+        oxlintrc.json,
+        package-lock.json,
+        .github/workflows/likes-sync.yml,
+        .github/workflows/worker.yml,
+      ]
   workflow_dispatch:
 
 # A deploy (with its D1 migrations) is never cancelled halfway; a pull request's check is, by the next push.

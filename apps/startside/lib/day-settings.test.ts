@@ -32,14 +32,29 @@ test("the part of the day and the date follow the starts and the weekend days", 
 })
 
 test("the plan: sections, weather and pulls per part; weekends only when on; off is one page all day; the greeting can go", () => {
-  const custom = with_({ greeting: "off", show: { ...DEFAULT_DAY_SETTINGS.show, kveld: ["issues", "weather"] }, weather: { ...DEFAULT_DAY_SETTINGS.weather, kveld: "today" }, pulls: { ...DEFAULT_DAY_SETTINGS.pulls, arbeidsdag: "mine" } })
-  assert.deepEqual(planFor({ part: "kveld", weekend: false }, custom), { greeting: null, sections: ["issues", "weather"], weatherWindow: "today", pulls: "mine" })
+  const custom = with_({
+    greeting: "off",
+    show: { ...DEFAULT_DAY_SETTINGS.show, kveld: ["issues", "weather"] },
+    weather: { ...DEFAULT_DAY_SETTINGS.weather, kveld: "today" },
+    pulls: { ...DEFAULT_DAY_SETTINGS.pulls, arbeidsdag: "mine" },
+  })
+  assert.deepEqual(planFor({ part: "kveld", weekend: false }, custom), {
+    greeting: null,
+    sections: ["issues", "weather"],
+    weatherWindow: "today",
+    pulls: "mine",
+  })
   assert.equal(planFor({ part: "arbeidsdag", weekend: false }, custom).pulls, "mine")
   assert.deepEqual(planFor({ part: "kveld", weekend: true }, custom).sections, ["weather"])
   assert.deepEqual(planFor({ part: "morgen", weekend: true }, with_({ weekend: "off" })), planFor({ part: "morgen", weekend: false }))
   for (const part of PARTS) {
     for (const weekend of [false, true]) {
-      assert.deepEqual(planFor({ part, weekend }, with_({ mode: "off" })), { greeting: planFor({ part, weekend }).greeting, sections: ["alerts", "pulls", "issues", "discussions", "weather"], weatherWindow: "today", pulls: "all" })
+      assert.deepEqual(planFor({ part, weekend }, with_({ mode: "off" })), {
+        greeting: planFor({ part, weekend }).greeting,
+        sections: ["alerts", "pulls", "issues", "discussions", "weather"],
+        weatherWindow: "today",
+        pulls: "all",
+      })
     }
   }
 })

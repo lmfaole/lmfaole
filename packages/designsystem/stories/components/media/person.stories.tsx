@@ -8,7 +8,10 @@ const meta = {
   component: Person,
   tags: ["autodocs"],
   args: { name: "Kari Nordmann", src: square(7) },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a person is named: reviewers, authors, who answered.
 
@@ -34,7 +37,10 @@ The name as the source gives it.
 
 ### Related
 
-\`FactList\`, \`List\`, \`Picture\`` } }, },
+\`FactList\`, \`List\`, \`Picture\``,
+      },
+    },
+  },
 } satisfies Meta<typeof Person>
 export default meta
 type Story = StoryObj<typeof meta>

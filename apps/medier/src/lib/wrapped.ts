@@ -3,9 +3,9 @@
  * the week compares with the one before. Pure, so a test pins it; `sources.ts` fetches what it is given.
  */
 
-import type { ChartArtist, Play } from "./lastfm.ts"
-import { groupViewings, type Viewing, type Watch } from "./trakt.ts"
-import { dateAt, slotOf } from "./weeks.ts"
+import type { ChartArtist, Play } from './lastfm.ts'
+import { groupViewings, type Viewing, type Watch } from './trakt.ts'
+import { dateAt, slotOf } from './weeks.ts'
 
 /** How many of each the wrapped lists. */
 export const TOP = 5
@@ -23,7 +23,7 @@ export const watchMinutes = (watch: Watch): number => (watch.episode === null ? 
 export const trackKey = (artist: string, track: string): string => `${artist}\u0000${track}`
 
 /** How an artist's place compares with the week before: it moved up or down some places, did not move, or was not on that week's chart at all. */
-export type Change = { kind: "up" | "down"; by: number } | { kind: "same" } | { kind: "entered" }
+export type Change = { kind: 'up' | 'down'; by: number } | { kind: 'same' } | { kind: 'entered' }
 
 export interface TopArtist {
   name: string
@@ -67,7 +67,8 @@ export interface WeekStats {
   listening: { seconds: number; knownPlays: number }
 }
 
-const byPlays = <T extends { plays: number }>(a: T & { name?: string; title?: string }, b: T & { name?: string; title?: string }): number => b.plays - a.plays || (a.name ?? a.title ?? "").localeCompare(b.name ?? b.title ?? "", "nb")
+const byPlays = <T extends { plays: number }>(a: T & { name?: string; title?: string }, b: T & { name?: string; title?: string }): number =>
+  b.plays - a.plays || (a.name ?? a.title ?? '').localeCompare(b.name ?? b.title ?? '', 'nb')
 
 /** The artists played, most first, with how many plays each had. Ties are by name, so the order is the same every time. */
 export function artistsByPlays(plays: readonly Play[]): { name: string; plays: number }[] {
@@ -92,7 +93,7 @@ export function tracksByPlays(plays: readonly Play[]): TopTrack[] {
 function albumsByPlays(plays: readonly Play[]): TopAlbum[] {
   const found = new Map<string, TopAlbum>()
   for (const play of plays) {
-    if (play.album === "") continue
+    if (play.album === '') continue
     const key = trackKey(play.artist, play.album)
     const album = found.get(key) ?? { title: play.album, artist: play.artist, plays: 0, image: null }
     album.plays += 1
@@ -105,9 +106,9 @@ function albumsByPlays(plays: readonly Play[]): TopAlbum[] {
 /** How an artist's place compares with last week's chart. */
 export function changeOf(rank: number, previous: readonly ChartArtist[], name: string): Change {
   const before = previous.find((artist) => artist.name === name)
-  if (before === undefined || before.rank <= 0) return { kind: "entered" }
-  if (before.rank === rank) return { kind: "same" }
-  return before.rank > rank ? { kind: "up", by: before.rank - rank } : { kind: "down", by: rank - before.rank }
+  if (before === undefined || before.rank <= 0) return { kind: 'entered' }
+  if (before.rank === rank) return { kind: 'same' }
+  return before.rank > rank ? { kind: 'up', by: before.rank - rank } : { kind: 'down', by: rank - before.rank }
 }
 
 /** How long the plays were: the lengths known, and the plays whose length is not known counted at the average of the known ones (or a typical song's where none is). */
@@ -138,7 +139,7 @@ export function weekStats(plays: readonly Play[], previous: readonly ChartArtist
     byDay[slot.day] = (byDay[slot.day] ?? 0) + 1
     byHour[slot.hour] = (byHour[slot.hour] ?? 0) + 1
     const date = dateAt(Date.parse(play.playedAt))
-    const key = `${date.year}-${String(date.month).padStart(2, "0")}-${String(date.day).padStart(2, "0")}`
+    const key = `${date.year}-${String(date.month).padStart(2, '0')}-${String(date.day).padStart(2, '0')}`
     byDate[key] = (byDate[key] ?? 0) + 1
   }
   const peak = (counts: readonly number[]): { index: number; plays: number } | null => {
@@ -157,7 +158,12 @@ export function weekStats(plays: readonly Play[], previous: readonly ChartArtist
     byDate,
     busiestDay: day === null ? null : { day: day.index, plays: day.plays },
     busiestHour: hour === null ? null : { hour: hour.index, plays: hour.plays },
-    topArtists: artists.slice(0, TOP).map((artist, index) => ({ name: artist.name, plays: artist.plays, rank: index + 1, change: previous === null ? null : changeOf(index + 1, previous, artist.name) })),
+    topArtists: artists.slice(0, TOP).map((artist, index) => ({
+      name: artist.name,
+      plays: artist.plays,
+      rank: index + 1,
+      change: previous === null ? null : changeOf(index + 1, previous, artist.name),
+    })),
     topAlbums: albumsByPlays(plays).slice(0, TOP),
     topTracks: tracksByPlays(plays).slice(0, TOP),
     listening: listeningTime(plays, lengths),
@@ -171,7 +177,7 @@ export const playsChange = (total: number, previousTotal: number | null): number
 export function longLength(seconds: number): string {
   const minutes = Math.round(seconds / 60)
   const hours = Math.floor(minutes / 60)
-  return hours === 0 ? `${minutes} min` : `${hours} t${minutes % 60 === 0 ? "" : ` ${minutes % 60} min`}`
+  return hours === 0 ? `${minutes} min` : `${hours} t${minutes % 60 === 0 ? '' : ` ${minutes % 60} min`}`
 }
 
 /** How many episodes of one show on one day make a binge. */
@@ -202,7 +208,7 @@ export interface WatchStats {
 
 /** The most common of some names, most first and then by name, up to the top five. */
 function mostOf<T extends { name: string; films: number }>(counted: Map<string, T>): T[] {
-  return [...counted.values()].sort((a, b) => b.films - a.films || a.name.localeCompare(b.name, "nb")).slice(0, TOP)
+  return [...counted.values()].sort((a, b) => b.films - a.films || a.name.localeCompare(b.name, 'nb')).slice(0, TOP)
 }
 
 /** What was watched in a week, from the history in it (newest first). */
@@ -223,29 +229,31 @@ export function watchStats(items: readonly Watch[]): WatchStats {
     const slot = slotOf(at / 1000)
     byDay[slot.day] = (byDay[slot.day] ?? 0) + 1
     const date = dateAt(at)
-    const key = `${date.year}-${String(date.month).padStart(2, "0")}-${String(date.day).padStart(2, "0")}`
+    const key = `${date.year}-${String(date.month).padStart(2, '0')}-${String(date.day).padStart(2, '0')}`
     byDate[key] = (byDate[key] ?? 0) + 1
   }
   const most = Math.max(0, ...byDay)
-  const films = items.filter((watch) => watch.kind === "film")
+  const films = items.filter((watch) => watch.kind === 'film')
   const genres = new Map<string, { name: string; films: number }>()
   const directors = new Map<string, { id: number; name: string; films: number }>()
   for (const film of films) {
     for (const name of new Set(film.info?.genres ?? [])) genres.set(name, { name, films: (genres.get(name)?.films ?? 0) + 1 })
-    for (const person of new Map((film.info?.crew ?? []).filter((one) => one.role === "Regi").map((one) => [one.id, one])).values()) {
+    for (const person of new Map((film.info?.crew ?? []).filter((one) => one.role === 'Regi').map((one) => [one.id, one])).values()) {
       directors.set(String(person.id), { id: person.id, name: person.name, films: (directors.get(String(person.id))?.films ?? 0) + 1 })
     }
   }
   return {
-    films: items.filter((watch) => watch.kind === "film").length,
+    films: items.filter((watch) => watch.kind === 'film').length,
     showCount: shows.size,
     minutes: items.reduce((sum, watch) => sum + watchMinutes(watch), 0),
     byDay,
     byDate,
     busiestDay: most === 0 ? null : { day: byDay.indexOf(most), viewings: most },
-    filmItems: items.filter((watch) => watch.kind === "film").map((watch) => ({ title: watch.title, year: watch.year, poster: watch.poster, watchedAt: watch.watchedAt })),
-    episodes: items.filter((watch) => watch.kind === "episode").length,
-    shows: [...shows.values()].sort((a, b) => b.episodes - a.episodes || a.title.localeCompare(b.title, "nb")).slice(0, TOP),
+    filmItems: items
+      .filter((watch) => watch.kind === 'film')
+      .map((watch) => ({ title: watch.title, year: watch.year, poster: watch.poster, watchedAt: watch.watchedAt })),
+    episodes: items.filter((watch) => watch.kind === 'episode').length,
+    shows: [...shows.values()].sort((a, b) => b.episodes - a.episodes || a.title.localeCompare(b.title, 'nb')).slice(0, TOP),
     binges: groupViewings(items).filter((viewing) => viewing.episodes.length >= BINGE),
     genres: mostOf(genres),
     directors: mostOf(directors),
@@ -253,12 +261,13 @@ export function watchStats(items: readonly Watch[]): WatchStats {
 }
 
 /** A change in plays as «+12», «−8» (the minus sign, not a hyphen) or «±0». */
-export const signed = (change: number): string => (change > 0 ? `+${change.toLocaleString("nb-NO")}` : change < 0 ? `−${Math.abs(change).toLocaleString("nb-NO")}` : "±0")
+export const signed = (change: number): string =>
+  change > 0 ? `+${change.toLocaleString('nb-NO')}` : change < 0 ? `−${Math.abs(change).toLocaleString('nb-NO')}` : '±0'
 
 /** A place's change as the design system's `RankedRows` takes it (`entered` is `new` there). */
-export function rankChange(change: Change): { kind: "up" | "down"; by: number } | { kind: "same" } | { kind: "new" } {
-  return change.kind === "entered" ? { kind: "new" } : change
+export function rankChange(change: Change): { kind: 'up' | 'down'; by: number } | { kind: 'same' } | { kind: 'new' } {
+  return change.kind === 'entered' ? { kind: 'new' } : change
 }
 
 /** An hour of the day as the hour it is: «kl. 21–22». */
-export const hourText = (hour: number): string => `kl. ${String(hour).padStart(2, "0")}–${String((hour + 1) % 24).padStart(2, "0")}`
+export const hourText = (hour: number): string => `kl. ${String(hour).padStart(2, '0')}–${String((hour + 1) % 24).padStart(2, '0')}`

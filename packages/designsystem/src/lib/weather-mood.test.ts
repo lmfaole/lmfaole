@@ -5,9 +5,32 @@ import { BACKDROP_HIGHLIGHT, BACKDROP_OPACITY, PAGE_BACKDROP_OPACITY } from "./p
 import { readSymbol, weatherAccent, weatherPalette } from "./weather-mood.ts"
 
 const CODES = [
-  "clearsky_day", "clearsky_night", "clearsky_polartwilight", "fair_day", "fair_night", "partlycloudy_day", "partlycloudy_night", "cloudy", "fog",
-  "lightrain", "rain", "heavyrain", "lightrainshowers_day", "heavyrainshowers_night", "lightsleet", "sleet", "heavysleet", "lightsleetshowers_day",
-  "lightsnow", "snow", "heavysnow", "lightsnowshowers_night", "rainandthunder", "heavyrainshowersandthunder_day", "lightssleetshowersandthunder_night", "snowandthunder",
+  "clearsky_day",
+  "clearsky_night",
+  "clearsky_polartwilight",
+  "fair_day",
+  "fair_night",
+  "partlycloudy_day",
+  "partlycloudy_night",
+  "cloudy",
+  "fog",
+  "lightrain",
+  "rain",
+  "heavyrain",
+  "lightrainshowers_day",
+  "heavyrainshowers_night",
+  "lightsleet",
+  "sleet",
+  "heavysleet",
+  "lightsleetshowers_day",
+  "lightsnow",
+  "snow",
+  "heavysnow",
+  "lightsnowshowers_night",
+  "rainandthunder",
+  "heavyrainshowersandthunder_day",
+  "lightssleetshowersandthunder_night",
+  "snowandthunder",
 ]
 
 test("a symbol code is read as a kind of weather and a time of day, with what Yr adds (showers, thunder, light, heavy) not changing the kind", () => {
@@ -45,7 +68,10 @@ const ratio = (a: number[], b: number[]): number => {
 }
 
 test("the text keeps 4.5:1 on every weather's backdrop, with the light's highlight on it, in both themes", () => {
-  for (const [bg, text, opacity] of [[[10, 10, 10], [250, 250, 250], BACKDROP_OPACITY.dark], [[255, 255, 255], [10, 10, 10], BACKDROP_OPACITY.light]] as const) {
+  for (const [bg, text, opacity] of [
+    [[10, 10, 10], [250, 250, 250], BACKDROP_OPACITY.dark],
+    [[255, 255, 255], [10, 10, 10], BACKDROP_OPACITY.light],
+  ] as const) {
     for (const code of CODES) {
       for (const colour of weatherPalette(code)) {
         for (const shown of [colour, colour.map((v) => Math.min(255, v + BACKDROP_HIGHLIGHT * 255))]) {
@@ -59,7 +85,10 @@ test("the text keeps 4.5:1 on every weather's backdrop, with the light's highlig
 
 test("behind a whole page, muted text keeps 4.5:1 on every weather's backdrop too, in both themes", () => {
   // The muted text colours of theme.css (oklch 0.5 and 0.708) on the page backgrounds (oklch 1 and 0.145).
-  for (const [bg, text, opacity] of [[[10, 10, 10], [161, 161, 161], PAGE_BACKDROP_OPACITY.dark], [[255, 255, 255], [99, 99, 99], PAGE_BACKDROP_OPACITY.light]] as const) {
+  for (const [bg, text, opacity] of [
+    [[10, 10, 10], [161, 161, 161], PAGE_BACKDROP_OPACITY.dark],
+    [[255, 255, 255], [99, 99, 99], PAGE_BACKDROP_OPACITY.light],
+  ] as const) {
     for (const code of CODES) {
       for (const colour of weatherPalette(code)) {
         for (const shown of [colour, colour.map((v) => Math.min(255, v + BACKDROP_HIGHLIGHT * 255))]) {

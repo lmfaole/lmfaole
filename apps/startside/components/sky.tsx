@@ -17,7 +17,9 @@ import { ColumnChart } from "./column-chart"
 
 /** The cloud cover of each hour of the forecast, for the aurora. */
 export function cloudsOf(forecast: Forecast): { time: string; clouds: number }[] {
-  return forecast.timeseries.flatMap((entry) => (entry.data.instant.details.cloud_area_fraction === undefined ? [] : [{ time: entry.time, clouds: entry.data.instant.details.cloud_area_fraction }]))
+  return forecast.timeseries.flatMap((entry) =>
+    entry.data.instant.details.cloud_area_fraction === undefined ? [] : [{ time: entry.time, clouds: entry.data.instant.details.cloud_area_fraction }],
+  )
 }
 
 const HOUR = 3_600_000
@@ -46,7 +48,12 @@ export function SunSection({ forecast, instant }: { forecast: Forecast; instant:
   const peak = uvPeak(forecast.timeseries, today)
   const year = daylightByMonth(Number(today.slice(0, 4)), forecast.lat, forecast.lon)
   const month = year.find((one) => one.month === today.slice(0, 7))
-  const figures = [...sunFigures(today, forecast.lat, forecast.lon), ...(peak === null || Math.round(peak.uv) < 3 ? [] : [{ value: `UV ${Math.round(peak.uv)}`, label: `${uvLevel(peak.uv).name.toLowerCase()}, rundt ${formatClock(peak.time)}` }])]
+  const figures = [
+    ...sunFigures(today, forecast.lat, forecast.lon),
+    ...(peak === null || Math.round(peak.uv) < 3
+      ? []
+      : [{ value: `UV ${Math.round(peak.uv)}`, label: `${uvLevel(peak.uv).name.toLowerCase()}, rundt ${formatClock(peak.time)}` }]),
+  ]
   return (
     <PageSection id="sun" title="Sola i dag" icon="sunrise">
       <Stack>
@@ -54,11 +61,20 @@ export function SunSection({ forecast, instant }: { forecast: Forecast; instant:
         <Grid columns="charts">
           {uv.length < 2 ? null : (
             <ChartCard title="UV-indeks i dag">
-              <ColumnChart data={uv.map((hour) => ({ label: hourOf(hour.time), value: hour.uv }))} ariaLabel="UV-indeksen time for time i dag, i klarvær" valueLabel="UV" />
+              <ColumnChart
+                data={uv.map((hour) => ({ label: hourOf(hour.time), value: hour.uv }))}
+                ariaLabel="UV-indeksen time for time i dag, i klarvær"
+                valueLabel="UV"
+              />
             </ChartCard>
           )}
           <ChartCard title="Dagslys gjennom året">
-            <ColumnChart data={year.map((one) => ({ label: one.label, value: one.hours }))} ariaLabel={`Timer med dagslys midt i hver måned i ${forecast.place}`} valueLabel="timer" {...(month === undefined ? {} : { highlight: month.label })} />
+            <ColumnChart
+              data={year.map((one) => ({ label: one.label, value: one.hours }))}
+              ariaLabel={`Timer med dagslys midt i hver måned i ${forecast.place}`}
+              valueLabel="timer"
+              {...(month === undefined ? {} : { highlight: month.label })}
+            />
           </ChartCard>
         </Grid>
       </Stack>
@@ -70,7 +86,17 @@ export function SunSection({ forecast, instant }: { forecast: Forecast; instant:
  * The northern lights through the coming night as figures (the best time and its chance, the Kp it takes here, the moon), and the chart of the Kp, the
  * clouds and the dark from the last half day through the forecast.
  */
-export function AuroraSection({ kp, forecast, instant, moon = null }: { kp: Settled<KpSlot[]>; forecast: Forecast; instant: Date; /** The moon tonight: a bright one hides a weak aurora. */ moon?: Moon | null }) {
+export function AuroraSection({
+  kp,
+  forecast,
+  instant,
+  moon = null,
+}: {
+  kp: Settled<KpSlot[]>
+  forecast: Forecast
+  instant: Date
+  /** The moon tonight: a bright one hides a weak aurora. */ moon?: Moon | null
+}) {
   if (!kp.ok)
     return (
       <PageSection id="aurora" title="Nordlys" icon="aurora" what="nordlysvarselet" error={kp.error}>
@@ -90,7 +116,11 @@ export function AuroraSection({ kp, forecast, instant, moon = null }: { kp: Sett
           <AuroraChart
             data={chart.map((slot) => ({ ...slot, clouds: cloudsIn(slot.time, clouds) }))}
             needed={Math.round(kpNeeded(forecast.lat) * 2) / 2}
-            dark={first === undefined || last === undefined ? [] : darkSpans(new Date(first.time), new Date(new Date(last.time).getTime() + 3 * HOUR), forecast.lat, forecast.lon)}
+            dark={
+              first === undefined || last === undefined
+                ? []
+                : darkSpans(new Date(first.time), new Date(new Date(last.time).getTime() + 3 * HOUR), forecast.lat, forecast.lon)
+            }
             now={instant.toISOString()}
             ariaLabel={`Nordlys i ${forecast.place} de neste dagene`}
           />
@@ -104,7 +134,13 @@ export function AuroraSection({ kp, forecast, instant, moon = null }: { kp: Sett
  * The sun and the aurora as rows among the hours on the front page: each sunrise and sunset between the first and the last hour shown, at its
  * place, and the best time for the aurora tonight when there is a chance, first.
  */
-export function skyRows(forecast: Forecast, from: string | undefined, to: string | undefined, kp: Settled<KpSlot[]> | null, instant: Date): { sun: { time: string; row: ListRow }[]; aurora: ListRow | null } {
+export function skyRows(
+  forecast: Forecast,
+  from: string | undefined,
+  to: string | undefined,
+  kp: Settled<KpSlot[]> | null,
+  instant: Date,
+): { sun: { time: string; row: ListRow }[]; aurora: ListRow | null } {
   const sun: { time: string; row: ListRow }[] = []
   if (from !== undefined && to !== undefined) {
     const start = new Date(from).getTime()
@@ -112,7 +148,10 @@ export function skyRows(forecast: Forecast, from: string | undefined, to: string
     for (const date of new Set([osloTime(new Date(from)).date, osloTime(new Date(to)).date])) {
       const day = sunDay(date, forecast.lat, forecast.lon)
       if (day.kind !== "normal") continue
-      for (const [kind, at] of [["rise", day.rise], ["set", day.set]] as const) {
+      for (const [kind, at] of [
+        ["rise", day.rise],
+        ["set", day.set],
+      ] as const) {
         if (at.getTime() <= start || at.getTime() >= end) continue
         sun.push({
           time: at.toISOString(),

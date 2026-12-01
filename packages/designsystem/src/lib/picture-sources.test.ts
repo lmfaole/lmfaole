@@ -3,7 +3,11 @@ import { test } from "node:test"
 
 import { fallbackOf, srcSetOf } from "./picture-sources.ts"
 
-const sources = [{ src: "w342.jpg", width: 342 }, { src: "w92.jpg", width: 92 }, { src: "w185.jpg", width: 185 }]
+const sources = [
+  { src: "w342.jpg", width: 342 },
+  { src: "w92.jpg", width: 92 },
+  { src: "w185.jpg", width: 185 },
+]
 
 test("srcset lists every width, smallest first, and sizes is the width the picture is drawn at", () => {
   assert.deepEqual(srcSetOf(sources, 40), { srcSet: "w92.jpg 92w, w185.jpg 185w, w342.jpg 342w", sizes: "2.5rem" })

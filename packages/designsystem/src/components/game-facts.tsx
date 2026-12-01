@@ -1,6 +1,16 @@
 import type { ReactNode } from "react"
 
-import { countWords, releaseWords, deckWords, gameFeatures, priceWords, reviewSummary, SENTIMENT_ICONS, type DeckCompatibility, type GamePrice } from "../lib/games"
+import {
+  countWords,
+  releaseWords,
+  deckWords,
+  gameFeatures,
+  priceWords,
+  reviewSummary,
+  SENTIMENT_ICONS,
+  type DeckCompatibility,
+  type GamePrice,
+} from "../lib/games"
 import type { DetailFact } from "./detail-layout"
 import { Icon } from "./icon"
 import { LiveDot } from "./live-dot"
@@ -49,21 +59,52 @@ export function gameFacts(input: GameFactsInput): DetailFact[] {
     [
       "Anmeldelser",
       reviews === null ? null : (
-        <Line key="reviews" icon={<Icon name={SENTIMENT_ICONS[reviews.sentiment]} size="sm" tone={reviews.sentiment === "positive" ? "primary" : reviews.sentiment === "few" ? "muted" : "default"} />} muted={reviews.sentiment === "few"}>
+        <Line
+          key="reviews"
+          icon={
+            <Icon
+              name={SENTIMENT_ICONS[reviews.sentiment]}
+              size="sm"
+              tone={reviews.sentiment === "positive" ? "primary" : reviews.sentiment === "few" ? "muted" : "default"}
+            />
+          }
+          muted={reviews.sentiment === "few"}
+        >
           {reviews.words}
         </Line>
       ),
     ],
-    ["Spiller nå", input.playersNow === undefined || input.playersNow === null || input.playersNow < 0 ? null : <Line key="now" icon={<LiveDot />}>{`${countWords(input.playersNow)} ${input.playersNow === 1 ? "spiller" : "spillere"}`}</Line>],
-    ["Steam Deck", deck === null ? null : <Line key="deck" icon={<Icon name={deck.icon} size="sm" tone={deck.tone} />} muted={deck.tone === "muted"}>{deck.word}</Line>],
+    [
+      "Spiller nå",
+      input.playersNow === undefined || input.playersNow === null || input.playersNow < 0 ? null : (
+        <Line key="now" icon={<LiveDot />}>{`${countWords(input.playersNow)} ${input.playersNow === 1 ? "spiller" : "spillere"}`}</Line>
+      ),
+    ],
+    [
+      "Steam Deck",
+      deck === null ? null : (
+        <Line key="deck" icon={<Icon name={deck.icon} size="sm" tone={deck.tone} />} muted={deck.tone === "muted"}>
+          {deck.word}
+        </Line>
+      ),
+    ],
     ["Spillere", features.players],
-    ["Kontroller", features.controller === null ? null : <Line key="controller" icon={<Icon name="controller" size="sm" />}>{features.controller}</Line>],
+    [
+      "Kontroller",
+      features.controller === null ? null : (
+        <Line key="controller" icon={<Icon name="controller" size="sm" />}>
+          {features.controller}
+        </Line>
+      ),
+    ],
     ["Utvikler", [...(input.developers ?? [])]],
     ["Utgiver", [...(input.publishers ?? [])]],
     ["Utgitt", input.released === undefined || input.released === null ? null : releaseWords(input.released)],
     [
       "Pris",
-      price === null ? null : price.before === null ? price.now : (
+      price === null ? null : price.before === null ? (
+        price.now
+      ) : (
         <span key="price">
           <span className="font-medium">{price.discountWords}</span> {price.now}{" "}
           <s className="text-muted-foreground">

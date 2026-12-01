@@ -7,7 +7,10 @@ const meta = {
   component: Banner,
   tags: ["autodocs"],
   args: { title: "Dataene er fra i går", children: "Synkroniseringen har ikke gått siden 18. november." },
-  parameters: { docs: { description: { component: `\`### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `\`### Use it when
 
 a message is about the whole page or a whole section: old data, a failed source, a snapshot.
 
@@ -36,7 +39,10 @@ A title that says what happened, then what to do, with no «Vennligst», «Bekla
 
 ### Related
 
-\`ErrorMessage\`, \`StatusLine\`, \`EmptyState\`` } } },
+\`ErrorMessage\`, \`StatusLine\`, \`EmptyState\``,
+      },
+    },
+  },
 } satisfies Meta<typeof Banner>
 export default meta
 type Story = StoryObj<typeof meta>

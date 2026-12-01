@@ -3,7 +3,7 @@
  * Monday 00:00 in Oslo to the next Monday 00:00, so the week that has summer time begin or end is an hour short or long and nothing falls in two weeks or none. Pure, so a test pins it.
  */
 
-export const ZONE = "Europe/Oslo"
+export const ZONE = 'Europe/Oslo'
 const DAY = 86_400_000
 
 export interface Week {
@@ -20,8 +20,18 @@ export interface Week {
   sunday: string
 }
 
-const PARTS = new Intl.DateTimeFormat("en-US", { timeZone: ZONE, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", weekday: "short" })
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+const PARTS = new Intl.DateTimeFormat('en-US', {
+  timeZone: ZONE,
+  hourCycle: 'h23',
+  year: 'numeric',
+  month: 'numeric',
+  day: 'numeric',
+  hour: 'numeric',
+  minute: 'numeric',
+  second: 'numeric',
+  weekday: 'short',
+})
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 interface Wall {
   year: number
@@ -35,7 +45,13 @@ interface Wall {
 /** What the clock and the calendar of Oslo say at a moment. */
 function wall(ms: number): Wall {
   const parts = Object.fromEntries(PARTS.formatToParts(new Date(ms)).map((part) => [part.type, part.value]))
-  return { year: Number(parts["year"]), month: Number(parts["month"]), day: Number(parts["day"]), hour: Number(parts["hour"]) % 24, weekday: WEEKDAYS.indexOf(parts["weekday"] ?? "") }
+  return {
+    year: Number(parts['year']),
+    month: Number(parts['month']),
+    day: Number(parts['day']),
+    hour: Number(parts['hour']) % 24,
+    weekday: WEEKDAYS.indexOf(parts['weekday'] ?? ''),
+  }
 }
 
 /** How many milliseconds Oslo is ahead of UTC at a moment (an hour, or two in summer). */
@@ -71,9 +87,19 @@ function weekOfDate(year: number, month: number, day: number): Week {
 
 function build(year: number, number: number): Week {
   const monday = firstMonday(year) + (number - 1) * 7 * DAY
-  const [y, m, d] = iso(monday).split("-").map(Number) as [number, number, number]
-  const [ny, nm, nd] = iso(monday + 7 * DAY).split("-").map(Number) as [number, number, number]
-  return { id: `${year}-${String(number).padStart(2, "0")}`, year, number, start: osloMidnight(y, m, d), end: osloMidnight(ny, nm, nd), monday: iso(monday), sunday: iso(monday + 6 * DAY) }
+  const [y, m, d] = iso(monday).split('-').map(Number) as [number, number, number]
+  const [ny, nm, nd] = iso(monday + 7 * DAY)
+    .split('-')
+    .map(Number) as [number, number, number]
+  return {
+    id: `${year}-${String(number).padStart(2, '0')}`,
+    year,
+    number,
+    start: osloMidnight(y, m, d),
+    end: osloMidnight(ny, nm, nd),
+    monday: iso(monday),
+    sunday: iso(monday + 6 * DAY),
+  }
 }
 
 /** The week with an id like `2026-47`, or `null` for anything that is no week (week 53 in a year that has 52, week 0, a made-up year). */
@@ -81,7 +107,7 @@ export function parseWeek(id: string): Week | null {
   const match = /^(\d{4})-(\d{2})$/.exec(id)
   if (match === null) return null
   const week = build(Number(match[1]), Number(match[2]))
-  return week.number >= 1 && weekOfDate(...(week.monday.split("-").map(Number) as [number, number, number])).id === week.id ? week : null
+  return week.number >= 1 && weekOfDate(...(week.monday.split('-').map(Number) as [number, number, number])).id === week.id ? week : null
 }
 
 /** The calendar date a moment is on in Oslo. */
@@ -118,16 +144,16 @@ export function slotOf(seconds: number): { day: number; hour: number } {
   return { day: w.weekday, hour: w.hour }
 }
 
-const MONTH = new Intl.DateTimeFormat("nb-NO", { month: "long", timeZone: "UTC" })
+const MONTH = new Intl.DateTimeFormat('nb-NO', { month: 'long', timeZone: 'UTC' })
 
 /** «16.–22. november 2026», «30. november – 6. desember 2026», «28. desember 2026 – 3. januar 2027»: the days a week covers. */
 export function rangeText(week: Week): string {
-  const [fy, fm, fd] = week.monday.split("-").map(Number) as [number, number, number]
-  const [ty, tm, td] = week.sunday.split("-").map(Number) as [number, number, number]
+  const [fy, fm, fd] = week.monday.split('-').map(Number) as [number, number, number]
+  const [ty, tm, td] = week.sunday.split('-').map(Number) as [number, number, number]
   const month = (y: number, m: number) => MONTH.format(new Date(Date.UTC(y, m - 1, 15)))
   if (fy !== ty) return `${fd}. ${month(fy, fm)} ${fy} – ${td}. ${month(ty, tm)} ${ty}`
   if (fm !== tm) return `${fd}. ${month(fy, fm)} – ${td}. ${month(ty, tm)} ${ty}`
   return `${fd}.–${td}. ${month(ty, tm)} ${ty}`
 }
 
-export const WEEKDAY_NAMES = ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag"] as const
+export const WEEKDAY_NAMES = ['mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag', 'søndag'] as const

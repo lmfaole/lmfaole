@@ -6,7 +6,10 @@ const meta = {
   title: "Patterns/Error pages/NotFoundPage",
   component: NotFoundPage,
   tags: ["autodocs"],
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 the app has no page for the path (a 404).
 
@@ -35,7 +38,10 @@ Say what was not found and give a way back.
 
 ### Related
 
-\`ErrorPage\`, \`ServerErrorPage\`` } }, },
+\`ErrorPage\`, \`ServerErrorPage\``,
+      },
+    },
+  },
 } satisfies Meta<typeof NotFoundPage>
 export default meta
 type Story = StoryObj<typeof meta>

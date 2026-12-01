@@ -47,7 +47,9 @@ export async function syncHardcover(db: Database, options: HardcoverOptions): Pr
         return db.prepare(INSERT).bind(change.list, b.title, b.year, b.status, b.onDate, b.rating, b.source)
       }
       case "update":
-        return db.prepare("UPDATE books SET status = ?, rating = ?, on_date = ? WHERE list = ? AND id = ?").bind(change.status, change.rating, change.onDate, change.list, change.id)
+        return db
+          .prepare("UPDATE books SET status = ?, rating = ?, on_date = ? WHERE list = ? AND id = ?")
+          .bind(change.status, change.rating, change.onDate, change.list, change.id)
       case "delete":
         return db.prepare("DELETE FROM books WHERE list = ? AND id = ?").bind(change.list, change.id)
     }

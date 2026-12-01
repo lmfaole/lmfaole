@@ -16,7 +16,10 @@ const meta = {
       { value: "dark", label: "Mørk", icon: "moon" },
     ],
   },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a setting has two to five values, each worth a word and a sentence: where to start, what to see first. The whole card is the label, so the target is large.
 
@@ -44,7 +47,10 @@ The label is the value in a word or two («Lys», «Mørk»); the description sa
 
 ### Related
 
-\`CheckboxList\`, \`NativeSelect\`, \`AppearanceSettings\`, \`SettingsSection\`, \`FirstRun\`` } } },
+\`CheckboxList\`, \`NativeSelect\`, \`AppearanceSettings\`, \`SettingsSection\`, \`FirstRun\``,
+      },
+    },
+  },
 } satisfies Meta<typeof ChoiceCards>
 export default meta
 type Story = StoryObj<typeof meta>

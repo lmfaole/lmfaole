@@ -12,7 +12,13 @@ function Credit({ source }: { source: Source }) {
   return (
     <Text role="note">
       {"Tekst fra "}
-      {source.href === undefined ? source.label : <TextLink href={source.href} external>{source.label}</TextLink>}
+      {source.href === undefined ? (
+        source.label
+      ) : (
+        <TextLink href={source.href} external>
+          {source.label}
+        </TextLink>
+      )}
     </Text>
   )
 }
@@ -30,7 +36,25 @@ function Body({ what, error, children }: { what: string | undefined; error: unkn
  * plays), and at its foot, inside the card under a line, one full-width link to the subpage («Se hele historikken»). The rows keep
  * their own links; only the foot goes to the subpage, so the card itself is not one link. It replaces `more` (both would go to the same page).
  */
-export function PageSection({ id, title, icon, more, continues, source, what, error, children }: { /** The heading's `id`, a place to link to and what names the section for a screen reader. */ id: string; /** The section's heading. */ title: string; /** What the section is about, in front of its title: a section is found at a glance. Every section has one. */ icon: IconName; /** Where the words in it come from («Tekst fra Last.fm»), drawn as a note under the content. */ source?: Source; /** What the section shows, in the words of «Kunne ikke hente {what}» («været», «pull requests»). */ what?: string; /** The failure its source returned as a value: given, the section shows an `ErrorMessage` instead of its content. */ error?: unknown; /** The section's content, under its heading. */ children: ReactNode } & (
+export function PageSection({
+  id,
+  title,
+  icon,
+  more,
+  continues,
+  source,
+  what,
+  error,
+  children,
+}: {
+  /** The heading's `id`, a place to link to and what names the section for a screen reader. */ id: string
+  /** The section's heading. */ title: string
+  /** What the section is about, in front of its title: a section is found at a glance. Every section has one. */ icon: IconName
+  /** Where the words in it come from («Tekst fra Last.fm»), drawn as a note under the content. */ source?: Source
+  /** What the section shows, in the words of «Kunne ikke hente {what}» («været», «pull requests»). */ what?: string
+  /** The failure its source returned as a value: given, the section shows an `ErrorMessage` instead of its content. */ error?: unknown
+  /** The section's content, under its heading. */ children: ReactNode
+} & (
   | { /** The page with all of it, when the section shows only the first of a list. */ more?: More; continues?: undefined }
   | { more?: undefined; /** The subpage this section is an excerpt of: the section becomes a card with the link at its foot. */ continues: Continuation }
 )) {
@@ -44,7 +68,9 @@ export function PageSection({ id, title, icon, more, continues, source, what, er
       <section aria-labelledby={id} data-frame="section" className="border-border bg-card text-card-foreground grid min-w-0 content-start rounded-2xl border">
         <div className="grid min-w-0 content-start gap-4 p-4">
           {heading}
-          <Body what={what} error={error}>{children}</Body>
+          <Body what={what} error={error}>
+            {children}
+          </Body>
           {source === undefined ? null : <Credit source={source} />}
         </div>
         <Foot continues={continues} />
@@ -54,7 +80,9 @@ export function PageSection({ id, title, icon, more, continues, source, what, er
   return (
     <section aria-labelledby={id} data-frame="section" className="grid content-start gap-4 lg:gap-5">
       <Head more={more}>{heading}</Head>
-      <Body what={what} error={error}>{children}</Body>
+      <Body what={what} error={error}>
+        {children}
+      </Body>
       {source === undefined ? null : <Credit source={source} />}
     </section>
   )
@@ -80,10 +108,19 @@ function Foot({ continues }: { continues: Continuation }) {
  * underlined and the count and a chevron at the end. `PageSection continues` and `DepartureBoard continues` put it under their rows; `edge`
  * rounds it to its card and draws the line above it.
  */
-export function ContinuationLink({ continues, edge }: { /** The page it goes to: its label, address, icon and count. */ continues: Continuation; /** The card's own corners, and the line above where the card has none of its own. */ edge: "rounded-b-2xl border-t border-border" | "w-full rounded-b-xl" }) {
+export function ContinuationLink({
+  continues,
+  edge,
+}: {
+  /** The page it goes to: its label, address, icon and count. */ continues: Continuation
+  /** The card's own corners, and the line above where the card has none of its own. */ edge: "rounded-b-2xl border-t border-border" | "w-full rounded-b-xl"
+}) {
   const { href, label, icon, count } = continues
   return (
-    <a href={href} className={`group hover:bg-muted/50 grid min-h-12 items-center gap-x-3 px-4 py-3 ${edge} ${icon === undefined ? "grid-cols-[1fr_auto]" : "grid-cols-[1rem_1fr_auto]"}`}>
+    <a
+      href={href}
+      className={`group hover:bg-muted/50 grid min-h-12 items-center gap-x-3 px-4 py-3 ${edge} ${icon === undefined ? "grid-cols-[1fr_auto]" : "grid-cols-[1rem_1fr_auto]"}`}
+    >
       {icon === undefined ? null : <Icon name={icon} tone="muted" />}
       <span className="font-medium underline decoration-dotted underline-offset-4 group-hover:decoration-solid group-active:decoration-2">{label}</span>
       <span className="text-muted-foreground inline-flex items-center gap-1 text-sm">

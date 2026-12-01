@@ -8,7 +8,10 @@ const meta = {
   component: PageHeader,
   tags: ["autodocs"],
   args: { title: "Musikk" },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 every page: its title as the one \`h1\` and one line of \`description\`, with room for the page's controls.
 
@@ -36,7 +39,10 @@ A title that names the page; the description says what is on it, in one line.
 
 ### Related
 
-\`PageSection\`, \`Breadcrumbs\`, \`PageLayout\`` } }, },
+\`PageSection\`, \`Breadcrumbs\`, \`PageLayout\``,
+      },
+    },
+  },
 } satisfies Meta<typeof PageHeader>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -46,4 +52,14 @@ export const Default: Story = { args: { title: "Musikk" } }
 /** A one-line description under the title. */
 export const WithDescription: Story = { args: { title: "Musikk", description: "Det jeg har hørt på den siste tiden." } }
 /** A control beside the title, which wraps under it on a narrow screen. */
-export const WithActions: Story = { args: { title: "Musikk", description: "Med knapper ved siden av.", actions: <Button variant="outline" size="sm">Innstillinger</Button> } }
+export const WithActions: Story = {
+  args: {
+    title: "Musikk",
+    description: "Med knapper ved siden av.",
+    actions: (
+      <Button variant="outline" size="sm">
+        Innstillinger
+      </Button>
+    ),
+  },
+}

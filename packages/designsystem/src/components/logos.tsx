@@ -23,7 +23,13 @@ export function Logos({ logos }: { /** The logos, each its name and address, in 
  * recognised before the name is read, and the name says it to everyone. The logos are a source's own icons (TMDB's of a streaming service),
  * shown whole on a soft tile, never cropped round. A link for the whole list, where there is one, is the page's to put after it.
  */
-export function LogoList({ items, label }: { /** The services, each its name and its logo's address (`null` for an empty tile). */ items: readonly { name: string; src: string | null }[]; /** What the list is of, for a screen reader («Strømming»). */ label: string }) {
+export function LogoList({
+  items,
+  label,
+}: {
+  /** The services, each its name and its logo's address (`null` for an empty tile). */ items: readonly { name: string; src: string | null }[]
+  /** What the list is of, for a screen reader («Strømming»). */ label: string
+}) {
   if (items.length === 0) return null
   return (
     <ul aria-label={label} className="flex flex-wrap gap-x-4 gap-y-2">

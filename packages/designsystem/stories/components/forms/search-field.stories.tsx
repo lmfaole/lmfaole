@@ -7,7 +7,10 @@ const meta = {
   component: SearchField,
   tags: ["autodocs"],
   args: { label: "Søk i pull requests", action: "#" },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a list is long enough that the reader needs to find one thing in it.
 
@@ -37,7 +40,10 @@ The label says what is searched («Søk i pull requests»). Say how many results
 
 ### Related
 
-\`TextField\`, \`FilterChips\`, \`EmptyState\`` } } },
+\`TextField\`, \`FilterChips\`, \`EmptyState\``,
+      },
+    },
+  },
 } satisfies Meta<typeof SearchField>
 export default meta
 type Story = StoryObj<typeof meta>

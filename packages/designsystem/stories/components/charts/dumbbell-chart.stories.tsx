@@ -20,7 +20,10 @@ const meta = {
     toLabel: "2025",
     ariaLabel: "Timer per medium, 2024 mot 2025",
   },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 several things changed between two moments (a year and the next; before and after) and the question is how much each moved.
 
@@ -53,7 +56,10 @@ The two moments named in the legend; units in \`formatValue\`.
 
 ### Related
 
-\`AreaChart\`, \`ColumnChart\`, \`ChartCard\`, \`Progress\`` } } },
+\`AreaChart\`, \`ColumnChart\`, \`ChartCard\`, \`Progress\``,
+      },
+    },
+  },
 } satisfies Meta<typeof DumbbellChart>
 export default meta
 type Story = StoryObj<typeof meta>

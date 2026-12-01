@@ -30,18 +30,26 @@ test("1b. Text takes a role and Stack two gaps: the type rules are still there (
 })
 
 test("4. no Split, SectionGroup or SubSection in the public components: a detail page's two columns are DetailLayout's", () => {
-  const found = publicComponents.filter((file) => /export (?:function|const) (?:Split|SectionGroup|SubSection)\b|export \{[^}]*\b(?:Split|SectionGroup|SubSection)\b/.test(readFileSync(file, "utf8")))
-  assert.deepEqual(found.map((file) => relative(src, file)), [])
+  const found = publicComponents.filter((file) =>
+    /export (?:function|const) (?:Split|SectionGroup|SubSection)\b|export \{[^}]*\b(?:Split|SectionGroup|SubSection)\b/.test(readFileSync(file, "utf8")),
+  )
+  assert.deepEqual(
+    found.map((file) => relative(src, file)),
+    [],
+  )
 })
 
 test("Code, CopyButton are deleted; Card, Separator and the picture frame are internal: not exported to apps", () => {
   const exports: Record<string, string | null> = JSON.parse(readFileSync(join(src, "../package.json"), "utf8")).exports
-  for (const path of ["./components/card", "./components/separator", "./components/internal/*", "./components/ui/*"]) assert.equal(exports[path], null, `${path} is not exported`)
-  for (const file of ["code.tsx", "copy-button.tsx", "card.tsx", "separator.tsx", "picture-frame.tsx"]) assert.ok(!publicComponents.some((path) => path.endsWith(`/components/${file}`)), file)
+  for (const path of ["./components/card", "./components/separator", "./components/internal/*", "./components/ui/*"])
+    assert.equal(exports[path], null, `${path} is not exported`)
+  for (const file of ["code.tsx", "copy-button.tsx", "card.tsx", "separator.tsx", "picture-frame.tsx"])
+    assert.ok(!publicComponents.some((path) => path.endsWith(`/components/${file}`)), file)
 })
 
 test("one component per use case for settings and choices: the previews, the vibration switch, the source list and PeriodPicker are not exported", () => {
-  for (const file of ["period-picker.tsx", "theme-sample.tsx", "effects-preview.tsx", "tilt-preview.tsx", "haptics-setting.tsx", "source-list.tsx"]) assert.ok(!publicComponents.some((path) => path.endsWith(`/components/${file}`)), file)
+  for (const file of ["period-picker.tsx", "theme-sample.tsx", "effects-preview.tsx", "tilt-preview.tsx", "haptics-setting.tsx", "source-list.tsx"])
+    assert.ok(!publicComponents.some((path) => path.endsWith(`/components/${file}`)), file)
 })
 
 test("ChoiceCards is words only: the theme, effects and tilt with pictures are AppearanceSettings and its choices", () => {
@@ -56,11 +64,29 @@ test("Picture takes what the picture is (kind) and where it stands (context), ne
 })
 
 test("B. one List: Rows, PictureRows, RankedRows and the other list components are gone, and List takes data, not a look", () => {
-  const gone = ["rows", "picture-rows", "ranked-rows", "entity-rows", "virtual-rows", "entry-list", "headline-list", "story-list", "fold-list", "dated-link-table", "picture-card", "item-link", "card-link"]
+  const gone = [
+    "rows",
+    "picture-rows",
+    "ranked-rows",
+    "entity-rows",
+    "virtual-rows",
+    "entry-list",
+    "headline-list",
+    "story-list",
+    "fold-list",
+    "dated-link-table",
+    "picture-card",
+    "item-link",
+    "card-link",
+  ]
   for (const file of gone) assert.ok(!publicComponents.some((path) => path.endsWith(`/components/${file}.tsx`)), `${file}.tsx is gone: use List`)
   const types = read("rules/types.tsx")
-  for (const rule of ["List row title is a string", "List has no `lead`", "List has no `ratio`", "Tiles has no `ratio`"]) assert.ok(types.includes(`@ts-expect-error: ${rule}`), rule)
-  for (const [file, name] of [["list", "List"], ["tiles", "Tiles"]] as const) {
+  for (const rule of ["List row title is a string", "List has no `lead`", "List has no `ratio`", "Tiles has no `ratio`"])
+    assert.ok(types.includes(`@ts-expect-error: ${rule}`), rule)
+  for (const [file, name] of [
+    ["list", "List"],
+    ["tiles", "Tiles"],
+  ] as const) {
     const source = read(`components/${file}.tsx`)
     const start = source.indexOf(`export function ${name}(`)
     assert.doesNotMatch(source.slice(start, source.indexOf(") {", start)), /\b(?:lead|ratio|corners|look|stretched|size)\??:/, `${name} takes no look`)
@@ -73,7 +99,9 @@ test("2. EmptyState is never an error: its words, and every description given to
   const failure = /Kunne ikke|Fikk ikke/i
   assert.doesNotMatch(read("components/empty-state.tsx"), failure, "a failure is an ErrorMessage")
   const stories = join(src, "../stories")
-  const files = readdirSync(stories, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile() && /\.(?:tsx|mdx)$/.test(entry.name)).map((entry) => relative(stories, join(entry.parentPath, entry.name)))
+  const files = readdirSync(stories, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && /\.(?:tsx|mdx)$/.test(entry.name))
+    .map((entry) => relative(stories, join(entry.parentPath, entry.name)))
   const found = files.filter((name) => [...readFileSync(join(stories, name), "utf8").matchAll(/<EmptyState\b[^>]*>/g)].some(([tag]) => failure.test(tag)))
   assert.deepEqual(found, [], "a story shows a failure as an EmptyState: use ErrorMessage")
   assert.match(read("components/error-message.tsx"), /`Kunne ikke hente \$\{what\}`/, "ErrorMessage says «Kunne ikke hente {what}»")
@@ -81,13 +109,34 @@ test("2. EmptyState is never an error: its words, and every description given to
 
 test("2b. the action of an EmptyState follows its reason, and links, buttons and banners take no look (src/rules/types.tsx)", () => {
   const types = read("rules/types.tsx")
-  for (const rule of ["first-run requires `action`", "first-run requires `description`", "all-done has no `action`", "EmptyState has no `title`", "EmptyState has no `icon`", "`query` is only for no-results", "ErrorMessage has no children", "LinkButton has no `variant`", "TextLink has no `stretched`", "Button has no `variant`", "Banner has no `warning`"]) {
+  for (const rule of [
+    "first-run requires `action`",
+    "first-run requires `description`",
+    "all-done has no `action`",
+    "EmptyState has no `title`",
+    "EmptyState has no `icon`",
+    "`query` is only for no-results",
+    "ErrorMessage has no children",
+    "LinkButton has no `variant`",
+    "TextLink has no `stretched`",
+    "Button has no `variant`",
+    "Banner has no `warning`",
+  ]) {
     assert.ok(types.includes(`@ts-expect-error: ${rule}`), rule)
   }
 })
 
 test("2c. ExternalLink, SegmentedToggle, CountUp, DataCell, NumberCell, SortHeader and Pagination are deleted; CommandButton is internal", () => {
-  for (const file of ["external-link.tsx", "segmented-toggle.tsx", "count-up.tsx", "data-cell.tsx", "number-cell.tsx", "sort-header.tsx", "pagination.tsx", "command-button.tsx"]) {
+  for (const file of [
+    "external-link.tsx",
+    "segmented-toggle.tsx",
+    "count-up.tsx",
+    "data-cell.tsx",
+    "number-cell.tsx",
+    "sort-header.tsx",
+    "pagination.tsx",
+    "command-button.tsx",
+  ]) {
     assert.ok(!publicComponents.some((path) => path.endsWith(`/components/${file}`)), file)
   }
   const exports: Record<string, string | null> = JSON.parse(readFileSync(join(src, "../package.json"), "utf8")).exports
@@ -112,7 +161,8 @@ test("3. a chart stands only in a ChartCard (a scan of the stories and the compo
     // A story file whose stories are all drawn in a card: the meta's decorator wraps every story, its own render too.
     const decorated = /decorators:\s*\[\(Story\) => <ChartCard\b/.test(text)
     const component = /^\s+component: (\w+),/m.exec(text)?.[1] ?? ""
-    if (IN_CARD.some((chart) => chart === component) && !decorated) astray.push(`${relative(src, file)}: the stories of ${component} need the ChartCard decorator`)
+    if (IN_CARD.some((chart) => chart === component) && !decorated)
+      astray.push(`${relative(src, file)}: the stories of ${component} need the ChartCard decorator`)
     if (decorated) continue
     for (const match of text.matchAll(new RegExp(`<(?:${IN_CARD.join("|")})\\b`, "g"))) {
       const before = text.slice(0, match.index)
@@ -124,15 +174,28 @@ test("3. a chart stands only in a ChartCard (a scan of the stories and the compo
 
 test("D. one detail page: DetailLayout has fixed slots and no position, its facts are untitled, and the map, Split and LinkList are not the app's", () => {
   const types = read("rules/types.tsx")
-  for (const rule of ["DetailHeader has no `ratio`", "DetailHeader has no `size`", "DetailHeader's `kind` is a PictureKind, not words", "DetailLayout has no `position`", "DetailLayout's map is data, not a component"]) assert.ok(types.includes(`@ts-expect-error: ${rule}`), rule)
-  for (const file of ["map-thumb.tsx", "split.tsx"]) assert.ok(!publicComponents.some((path) => path.endsWith(`/components/${file}`)), `${file} is internal or gone`)
+  for (const rule of [
+    "DetailHeader has no `ratio`",
+    "DetailHeader has no `size`",
+    "DetailHeader's `kind` is a PictureKind, not words",
+    "DetailLayout has no `position`",
+    "DetailLayout's map is data, not a component",
+  ])
+    assert.ok(types.includes(`@ts-expect-error: ${rule}`), rule)
+  for (const file of ["map-thumb.tsx", "split.tsx"])
+    assert.ok(!publicComponents.some((path) => path.endsWith(`/components/${file}`)), `${file} is internal or gone`)
   assert.doesNotMatch(read("components/fact-list.tsx"), /export function LinkList\b/, "links out are DetailLayout `links`")
   const layout = read("components/detail-layout.tsx")
-  for (const slot of ["status", "steps", "actions", "facts", "links", "map", "updated", "children"]) assert.match(layout, new RegExp(`\\n  ${slot}\\??: `), `DetailLayout has the slot \`${slot}\``)
+  for (const slot of ["status", "steps", "actions", "facts", "links", "map", "updated", "children"])
+    assert.match(layout, new RegExp(`\\n  ${slot}\\??: `), `DetailLayout has the slot \`${slot}\``)
   assert.doesNotMatch(layout, /PageSection|Heading|"Fakta"\s*>/, "the rail's facts have no title of their own")
   const header = read("components/detail-header.tsx")
   assert.match(header, /shapeOf\(kind, "hero"\)/, "the head's picture takes the shape of its kind")
-  assert.match(read("components/stage.tsx"), /Tag === "header" && "border border-border"/, "a page's head has a hairline frame, so a white picture's head is seen")
+  assert.match(
+    read("components/stage.tsx"),
+    /Tag === "header" && "border border-border"/,
+    "a page's head has a hairline frame, so a white picture's head is seen",
+  )
 })
 
 test("long titles: a row's title is cut at two lines and its meta at one, a head's title is never cut, and nothing with text widens the page", () => {
@@ -156,8 +219,10 @@ test("long titles: a row's title is cut at two lines and its meta at one, a head
   assert.match(text, /titleStep\(children\)/, "a page's title is set smaller when it is long")
   const dialog = read("components/now-playing.tsx")
   assert.match(dialog, /<h2 id=\{title\} className=\{`\$\{HEAD_TITLE\}[^`]*titleStep\(episode\.title\)/, "«Spilles nå»'s title is whole and smaller when long")
-  for (const file of ["components/page-header.tsx", "components/detail-header.tsx", "components/now-playing.tsx", "components/now-playing-card.tsx"]) assert.doesNotMatch(read(file), /line-clamp-\d[^"]*">\s*\{?(episode\.)?title\}?/, `${file}: a head's title is never cut`)
-  for (const file of ["components/podcast-player.tsx", "components/now-playing.tsx"]) assert.doesNotMatch(read(file), /marquee/i, "no marquee: a title is cut, never scrolled")
+  for (const file of ["components/page-header.tsx", "components/detail-header.tsx", "components/now-playing.tsx", "components/now-playing-card.tsx"])
+    assert.doesNotMatch(read(file), /line-clamp-\d[^"]*">\s*\{?(episode\.)?title\}?/, `${file}: a head's title is never cut`)
+  for (const file of ["components/podcast-player.tsx", "components/now-playing.tsx"])
+    assert.doesNotMatch(read(file), /marquee/i, "no marquee: a title is cut, never scrolled")
   // What sits beside a title keeps its size; the title's own box can shrink.
   assert.match(read("components/page-header.tsx"), /min-w-0 flex-\[1_1_14rem\][\s\S]*shrink-0/, "a page's actions keep their size beside its title")
   assert.match(read("components/breadcrumbs.tsx"), /max-w-\[16ch\][\s\S]*min-w-0 truncate/, "the middle crumbs are cut")

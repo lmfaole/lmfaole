@@ -6,7 +6,10 @@ import type { Position } from "./position.ts"
 
 /** How far is near, in metres: about five minutes on foot. */
 export const BIKE_RADIUS = 500
-export const BIKE_FEEDS = { information: "https://gbfs.urbansharing.com/oslobysykkel.no/station_information.json", status: "https://gbfs.urbansharing.com/oslobysykkel.no/station_status.json" } as const
+export const BIKE_FEEDS = {
+  information: "https://gbfs.urbansharing.com/oslobysykkel.no/station_information.json",
+  status: "https://gbfs.urbansharing.com/oslobysykkel.no/station_status.json",
+} as const
 export const BIKE_CREDIT = { text: "Sanntidsdata fra Oslo Bysykkel (NLOD)", href: "https://oslobysykkel.no/apne-data/sanntid" } as const
 
 export interface BikeStation {
@@ -28,7 +31,16 @@ interface Info {
   data?: { stations?: { station_id?: string; name?: string; lat?: number; lon?: number }[] }
 }
 interface Status {
-  data?: { stations?: { station_id?: string; num_bikes_available?: number; num_docks_available?: number; is_renting?: boolean | number; is_returning?: boolean | number; is_installed?: boolean | number }[] }
+  data?: {
+    stations?: {
+      station_id?: string
+      num_bikes_available?: number
+      num_docks_available?: number
+      is_renting?: boolean | number
+      is_returning?: boolean | number
+      is_installed?: boolean | number
+    }[]
+  }
 }
 
 /** The distance between two positions in metres (haversine). */
@@ -70,6 +82,12 @@ export function nearbyBikes(information: unknown, status: unknown, position: Pos
 /** «3 sykler · 12 ledige plasser», with «ingen» rather than 0, and what is closed said so. */
 export function bikeLine(station: Pick<BikeStation, "bikes" | "docks" | "renting" | "returning">): string {
   const bikes = !station.renting ? "utlån stengt" : station.bikes === 0 ? "ingen sykler" : station.bikes === 1 ? "1 sykkel" : `${station.bikes} sykler`
-  const docks = !station.returning ? "innlevering stengt" : station.docks === 0 ? "ingen ledige plasser" : station.docks === 1 ? "1 ledig plass" : `${station.docks} ledige plasser`
+  const docks = !station.returning
+    ? "innlevering stengt"
+    : station.docks === 0
+      ? "ingen ledige plasser"
+      : station.docks === 1
+        ? "1 ledig plass"
+        : `${station.docks} ledige plasser`
   return `${bikes} · ${docks}`
 }

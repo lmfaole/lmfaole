@@ -33,7 +33,12 @@ export function CalendarHeatmap({ data: days, ariaLabel, unit, summary }: Calend
   const text = summary ?? summariseCalendar(days, unit)
   return (
     <div className="grid gap-3">
-      <div className="focus-visible:ring-ring overflow-x-auto rounded-md focus-visible:ring-2 focus-visible:outline-none" tabIndex={0} role="region" aria-label={`${ariaLabel}, rull sideveis`}>
+      <div
+        className="focus-visible:ring-ring overflow-x-auto rounded-md focus-visible:ring-2 focus-visible:outline-none"
+        tabIndex={0}
+        role="region"
+        aria-label={`${ariaLabel}, rull sideveis`}
+      >
         <div role="img" aria-label={ariaLabel} className="grid w-max grid-cols-[auto_auto] gap-x-2 text-xs">
           <span />
           <div className="text-muted-foreground grid gap-0.75" style={{ gridTemplateColumns: `repeat(${weeks.length}, ${CELL / 16}rem)` }} aria-hidden>

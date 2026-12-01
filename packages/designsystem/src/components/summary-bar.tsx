@@ -21,14 +21,23 @@ const TONES: Record<Exclude<Tone, "muted">, string> = { default: "", destructive
  * requests»), never all of a page's counts gathered at the top: the reader meets the counts where they read the detail. Leave out
  * the counts that are zero. Each count is a pill 2.25rem high whose target reaches 0.25rem above and below it (2.75rem), half the gap between lines.
  */
-export function SummaryBar({ label, items }: { /** What the counts are of, for a screen reader: the name of the `<nav>`. */ label: string; /** The counts, in the order they matter, without the ones that are zero; none draws nothing. */ items: readonly SummaryItem[] }) {
+export function SummaryBar({
+  label,
+  items,
+}: {
+  /** What the counts are of, for a screen reader: the name of the `<nav>`. */ label: string
+  /** The counts, in the order they matter, without the ones that are zero; none draws nothing. */ items: readonly SummaryItem[]
+}) {
   if (items.length === 0) return null
   return (
     <nav aria-label={label}>
       <ul className="flex flex-wrap gap-2">
         {items.map((item) => (
           <li key={item.key}>
-            <a href={item.href} className={`hover:bg-muted/50 relative inline-flex min-h-9 items-center after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] after:rounded-full gap-1.5 rounded-full border px-3 text-sm ${TONES[item.tone ?? "default"]}`}>
+            <a
+              href={item.href}
+              className={`hover:bg-muted/50 relative inline-flex min-h-9 items-center after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] after:rounded-full gap-1.5 rounded-full border px-3 text-sm ${TONES[item.tone ?? "default"]}`}
+            >
               <Icon name={item.icon} tone={item.tone === "destructive" ? "destructive" : "muted"} />
               <span className="tabular-nums">{item.count}</span>
               {item.label}

@@ -25,10 +25,11 @@ if (!existsSync(dist)) {
   process.exit(2)
 }
 
-const files = (directory) => readdirSync(directory).flatMap((name) => {
-  const path = join(directory, name)
-  return statSync(path).isDirectory() ? files(path) : [path]
-})
+const files = (directory) =>
+  readdirSync(directory).flatMap((name) => {
+    const path = join(directory, name)
+    return statSync(path).isDirectory() ? files(path) : [path]
+  })
 const all = files(dist)
 const pages = all.filter((path) => path.endsWith(".html"))
 const gzipped = (path) => gzipSync(readFileSync(path)).length
@@ -44,7 +45,8 @@ function local(address) {
   }
   return null
 }
-const attributes = (html, tag, attribute) => [...html.matchAll(new RegExp(`<${tag}\\b[^>]*\\b${attribute}="([^"]+)"[^>]*>`, "g"))].map((match) => ({ tag: match[0], value: match[1] }))
+const attributes = (html, tag, attribute) =>
+  [...html.matchAll(new RegExp(`<${tag}\\b[^>]*\\b${attribute}="([^"]+)"[^>]*>`, "g"))].map((match) => ({ tag: match[0], value: match[1] }))
 
 let failed = false
 const rows = []
@@ -86,6 +88,13 @@ for (const page of pages.toSorted()) {
 
 const width = Math.max(...rows.map((row) => row.page.length), 4)
 console.log(`${"Page".padEnd(width)}  ${"KB".padStart(7)}  ${"g CO2e".padStart(7)}  Rating  Pictures from other hosts`)
-for (const row of rows) console.log(`${row.page.padEnd(width)}  ${row.kb.padStart(7)}  ${row.grams.padStart(7)}  ${row.rating.padEnd(6)}  ${row.external}${row.over.length > 0 ? `  OVER: ${row.over.join("; ")}` : ""}`)
-console.log(`\n${pages.length} pages. Budget: ${Object.entries(budget).map(([kind, kb]) => `${kind} ${kb} KB`).join(", ")}. Emissions: Sustainable Web Design Model v4, first visit, global grid.`)
+for (const row of rows)
+  console.log(
+    `${row.page.padEnd(width)}  ${row.kb.padStart(7)}  ${row.grams.padStart(7)}  ${row.rating.padEnd(6)}  ${row.external}${row.over.length > 0 ? `  OVER: ${row.over.join("; ")}` : ""}`,
+  )
+console.log(
+  `\n${pages.length} pages. Budget: ${Object.entries(budget)
+    .map(([kind, kb]) => `${kind} ${kb} KB`)
+    .join(", ")}. Emissions: Sustainable Web Design Model v4, first visit, global grid.`,
+)
 if (failed) process.exit(1)

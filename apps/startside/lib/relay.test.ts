@@ -33,15 +33,26 @@ test("no key is no relay; a key with neither a binding nor an address is an erro
 test("a source is asked directly only where there is no relay key", async () => {
   calls.length = 0
   assert.equal(await (await askSource("https://api.github.com/graphql", { method: "POST", body: "{}" }, {}, byUrl)).text(), "u")
-  assert.deepEqual(calls.map((call) => [call.via, call.url]), [["url", "https://api.github.com/graphql"]])
+  assert.deepEqual(
+    calls.map((call) => [call.via, call.url]),
+    [["url", "https://api.github.com/graphql"]],
+  )
   calls.length = 0
   await askSource("https://api.github.com/graphql", { method: "POST", body: "{}" }, { binding: binding(200), key: "k" }, byUrl)
-  assert.deepEqual(calls.map((call) => call.via), ["binding"])
+  assert.deepEqual(
+    calls.map((call) => call.via),
+    ["binding"],
+  )
 })
 
 test("the binding is asked first, with the key and without the page's Authorization", async () => {
   calls.length = 0
-  const response = await viaRelay("https://api.github.com/graphql", { method: "POST", body: "{}", headers: { Authorization: "Bearer t" } }, { binding: binding(200), url: "https://relay.example/", key: "k" }, byUrl)
+  const response = await viaRelay(
+    "https://api.github.com/graphql",
+    { method: "POST", body: "{}", headers: { Authorization: "Bearer t" } },
+    { binding: binding(200), url: "https://relay.example/", key: "k" },
+    byUrl,
+  )
   assert.equal(await response?.text(), "b")
   assert.equal(calls.length, 1)
   assert.equal(calls[0].url, "https://relay.internal/api.github.com/graphql")
@@ -54,7 +65,10 @@ test("a 52x or a throw from the binding goes on to the address; any other answer
     calls.length = 0
     const response = await viaRelay("https://api.met.no/x?lat=1", {}, { binding: binding(failure), url: "https://relay.example/", key: "k" }, byUrl)
     assert.equal(await response?.text(), "u")
-    assert.deepEqual(calls.map((call) => call.via), ["binding", "url"])
+    assert.deepEqual(
+      calls.map((call) => call.via),
+      ["binding", "url"],
+    )
     assert.equal(calls[1].url, "https://relay.example/api.met.no/x?lat=1")
   }
   calls.length = 0
@@ -64,10 +78,23 @@ test("a 52x or a throw from the binding goes on to the address; any other answer
 
 test("GitHub answering 525 through the binding goes on to the address (the live failure: no address meant «GitHub svarte 525»)", async () => {
   calls.length = 0
-  const relayed525 = { fetch: async (url: string, init?: RequestInit) => (calls.push({ via: "binding", url, init: init ?? {} }), new Response("", { status: 525, headers: { "X-Relay": "lmfaole-relay" } })) }
-  const response = await askSource("https://api.github.com/search/issues?q=is%3Apublic", {}, { binding: relayed525, url: "https://relay.example", key: "k" }, byUrl)
+  const relayed525 = {
+    fetch: async (url: string, init?: RequestInit) => (
+      calls.push({ via: "binding", url, init: init ?? {} }),
+      new Response("", { status: 525, headers: { "X-Relay": "lmfaole-relay" } })
+    ),
+  }
+  const response = await askSource(
+    "https://api.github.com/search/issues?q=is%3Apublic",
+    {},
+    { binding: relayed525, url: "https://relay.example", key: "k" },
+    byUrl,
+  )
   assert.equal(response.status, 200)
-  assert.deepEqual(calls.map((call) => call.url), ["https://relay.internal/api.github.com/search/issues?q=is%3Apublic", "https://relay.example/api.github.com/search/issues?q=is%3Apublic"])
+  assert.deepEqual(
+    calls.map((call) => call.url),
+    ["https://relay.internal/api.github.com/search/issues?q=is%3Apublic", "https://relay.example/api.github.com/search/issues?q=is%3Apublic"],
+  )
 })
 
 test("without an address, the binding's answer or error stands", async () => {

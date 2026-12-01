@@ -50,14 +50,16 @@ function wranglerConfigs(dir: string = ROOT): string[] {
 }
 
 /** Whether a route's pattern takes an address: `*` at the end takes everything that begins with what is before it. */
-export const routeTakes = (pattern: string, address: string): boolean => (pattern.endsWith("*") ? address.startsWith(pattern.slice(0, -1)) : address === pattern)
+export const routeTakes = (pattern: string, address: string): boolean =>
+  pattern.endsWith("*") ? address.startsWith(pattern.slice(0, -1)) : address === pattern
 
 /** Why `name` cannot be a new app; none, it can. */
 export function refusal(name: string): string | null {
   if (!NAME.test(name)) return `«${name}» is not a name: a lowercase letter, then lowercase letters, digits and hyphens ([a-z][a-z0-9-]*)`
   for (const dir of ["apps", "packages", "workers"]) if (existsSync(join(ROOT, dir, name))) return `${dir}/${name} is there already`
   if (existsSync(join(ROOT, ".github/workflows", `${name}.yml`))) return `.github/workflows/${name}.yml is there already`
-  if (readdirSync(join(ROOT, "apps/forside/src/pages")).some((page) => page.replace(/\.(astro|ts)$/, "") === name)) return `/${name} is a page of the front page (apps/forside)`
+  if (readdirSync(join(ROOT, "apps/forside/src/pages")).some((page) => page.replace(/\.(astro|ts)$/, "") === name))
+    return `/${name} is a page of the front page (apps/forside)`
   for (const file of wranglerConfigs()) {
     const config = parseJsonc(readFileSync(file, "utf8")) as { name?: string; routes?: ({ pattern?: string } | string)[] }
     const where = file.slice(ROOT.length + 1)
@@ -66,7 +68,8 @@ export function refusal(name: string): string | null {
       const pattern = typeof route === "string" ? route : (route.pattern ?? "")
       // `lmfaole.party/*` is the front page's, which every app's more specific routes win over.
       if (pattern === `${ZONE}/*` || !pattern.startsWith(`${ZONE}/`)) continue
-      for (const address of [`${ZONE}/${name}`, `${ZONE}/${name}/`]) if (routeTakes(pattern, address)) return `${ZONE}/${name} is taken by the route ${pattern} (${where})`
+      for (const address of [`${ZONE}/${name}`, `${ZONE}/${name}/`])
+        if (routeTakes(pattern, address)) return `${ZONE}/${name} is taken by the route ${pattern} (${where})`
     }
   }
   return null
@@ -160,7 +163,10 @@ import NotFound from '@lmfaole/web/NotFound.astro'
 
 <NotFound app={${quoted(title)}} />
 `,
-    "public/_headers": headersFile(`${base}/*`, `The same security headers as the Worker's answers (\`@lmfaole/web/headers\`, checked by \`src/headers.test.ts\`). Only \`${base}\` and \`${base}/*\` reach this Worker.`),
+    "public/_headers": headersFile(
+      `${base}/*`,
+      `The same security headers as the Worker's answers (\`@lmfaole/web/headers\`, checked by \`src/headers.test.ts\`). Only \`${base}\` and \`${base}/*\` reach this Worker.`,
+    ),
     "AGENTS.md": `# AGENTS.md
 
 ${title} at <https://${ZONE}${base}/>, Astro on Cloudflare Workers. Read \`README.md\` first.

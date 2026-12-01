@@ -66,7 +66,16 @@ test("a repository is public only when every field GitHub gave says so, and at l
   assert.equal(isPublicRepository({ isPrivate: false, visibility: "PUBLIC" }), true)
   assert.equal(isPublicRepository({ private: false, visibility: "public" }), true)
   assert.equal(isPublicRepository({ isPrivate: false }), true)
-  for (const repo of [{ isPrivate: true, visibility: "PUBLIC" }, { isPrivate: false, visibility: "INTERNAL" }, { private: true }, { visibility: "private" }, { isPrivate: null }, {}, null, undefined]) {
+  for (const repo of [
+    { isPrivate: true, visibility: "PUBLIC" },
+    { isPrivate: false, visibility: "INTERNAL" },
+    { private: true },
+    { visibility: "private" },
+    { isPrivate: null },
+    {},
+    null,
+    undefined,
+  ]) {
     assert.equal(isPublicRepository(repo), false, JSON.stringify(repo))
   }
 })

@@ -10,7 +10,10 @@ test("settle waits for every job and fails the run with each failure", async () 
   const log = console.error
   console.error = (error: unknown) => void errors.push(error)
   try {
-    await assert.rejects(settle([Promise.reject(new Error("a")), late, Promise.reject(new Error("b"))]), (error: AggregateError) => error.message === "sync failed" && error.errors.length === 2)
+    await assert.rejects(
+      settle([Promise.reject(new Error("a")), late, Promise.reject(new Error("b"))]),
+      (error: AggregateError) => error.message === "sync failed" && error.errors.length === 2,
+    )
   } finally {
     console.error = log
   }

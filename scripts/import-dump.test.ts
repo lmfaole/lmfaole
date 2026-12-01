@@ -1,6 +1,20 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import { decode, genericEpisode, listenIndex, listenRows, literal, matchEpisodes, matchFilms, nearListen, parseJsonl, SPECS, statements, type Context, type Rec } from "./import-dump.ts"
+import {
+  decode,
+  genericEpisode,
+  listenIndex,
+  listenRows,
+  literal,
+  matchEpisodes,
+  matchFilms,
+  nearListen,
+  parseJsonl,
+  SPECS,
+  statements,
+  type Context,
+  type Rec,
+} from "./import-dump.ts"
 
 const context = (tables: Record<string, Rec[]>, lookups: Record<string, Rec[]> = {}): Context => ({
   read: (path) => tables[path] ?? [],
@@ -27,12 +41,25 @@ describe("the dump's cells", () => {
 })
 
 describe("listens", () => {
-  const listen = (listened_at: number, artist_name: string, track_name: string): Rec => ({ listened_at, artist_name, track_name, release_name: null, artist_mbid: "m", duration_ms: null })
+  const listen = (listened_at: number, artist_name: string, track_name: string): Rec => ({
+    listened_at,
+    artist_name,
+    track_name,
+    release_name: null,
+    artist_mbid: "m",
+    duration_ms: null,
+  })
 
   it("leaves out guessed times, plays D1 has within a minute (ASCII case folded) and repeats, oldest first", () => {
     const inD1 = listenIndex([{ listened_at: 1000, artist: "ABBA", track: "Waterloo" }])
     const rows = listenRows(
-      [listen(3000, "Björk", "Joga"), listen(1050, "abba", "waterloo"), listen(1121, "ABBA", "Waterloo"), listen(2000, "X", "Y"), listen(3000, "BJöRK", "JOGA")],
+      [
+        listen(3000, "Björk", "Joga"),
+        listen(1050, "abba", "waterloo"),
+        listen(1121, "ABBA", "Waterloo"),
+        listen(2000, "X", "Y"),
+        listen(3000, "BJöRK", "JOGA"),
+      ],
       [{ listened_at: 2000, artist_name: "x", track_name: "y" }],
       inD1,
       7,
@@ -66,8 +93,20 @@ describe("films against Trakt and Letterboxd", () => {
 
   it("pairs by TMDB id or title on the day, the last one left on a day, and undated lines on any day, each viewing once", () => {
     const matches = matchFilms(
-      [film(1, "2026-11-02", "Markens grøde", null, null), film(2, "2026-11-10", "Wolfs", 2024, 877817), film(3, "2026-11-10", "Wolfs", 2024, 877817), film(4, null, "Alien", 1979, null), film(5, "2020-01-01", "Heat", 1995, null)],
-      [seen("trakt:0", ["2026-11-02"], "Growth of the Soil", 2026, 1729732), seen("letterboxd:a", ["2026-11-02"], "Growth of the Soil", 2026, 1729732), seen("trakt:1", ["2026-11-10", "2026-11-09"], "Wolfs", 2024, 877817), seen("trakt:2", ["1979-05-25"], "Alien", 1979, 348), seen("trakt:3", ["2020-01-01"], "Joker", 2019, 475557)],
+      [
+        film(1, "2026-11-02", "Markens grøde", null, null),
+        film(2, "2026-11-10", "Wolfs", 2024, 877817),
+        film(3, "2026-11-10", "Wolfs", 2024, 877817),
+        film(4, null, "Alien", 1979, null),
+        film(5, "2020-01-01", "Heat", 1995, null),
+      ],
+      [
+        seen("trakt:0", ["2026-11-02"], "Growth of the Soil", 2026, 1729732),
+        seen("letterboxd:a", ["2026-11-02"], "Growth of the Soil", 2026, 1729732),
+        seen("trakt:1", ["2026-11-10", "2026-11-09"], "Wolfs", 2024, 877817),
+        seen("trakt:2", ["1979-05-25"], "Alien", 1979, 348),
+        seen("trakt:3", ["2020-01-01"], "Joker", 2019, 475557),
+      ],
     )
     assert.deepEqual([...matches].toSorted(), [
       [1, "trakt:0"],
@@ -79,8 +118,16 @@ describe("films against Trakt and Letterboxd", () => {
   it("keeps a matched line only for what it adds", () => {
     const rows = spec("watching/film_log").prepare(
       context(
-        { "film/film_watch": [{ id: 1, watched_on: "2026-11-10", title: "Wolfs", year: 2024, tmdb_id: 877817 }, { id: 2, watched_on: "2026-11-23", title: "Rose", year: null, tmdb_id: null, cinema: "Vega kino" }] },
-        { trakt: [{ id: 9, watched_at: Date.parse("2026-11-10T20:00:00Z") / 1000, title: "Wolfs", year: 2024, tmdb_id: 877817 }], letterboxd: [{ id: "l", watched_on: "2026-11-23", title: "Rose", year: 2026, tmdb_id: 5 }] },
+        {
+          "film/film_watch": [
+            { id: 1, watched_on: "2026-11-10", title: "Wolfs", year: 2024, tmdb_id: 877817 },
+            { id: 2, watched_on: "2026-11-23", title: "Rose", year: null, tmdb_id: null, cinema: "Vega kino" },
+          ],
+        },
+        {
+          trakt: [{ id: 9, watched_at: Date.parse("2026-11-10T20:00:00Z") / 1000, title: "Wolfs", year: 2024, tmdb_id: 877817 }],
+          letterboxd: [{ id: "l", watched_on: "2026-11-23", title: "Rose", year: 2026, tmdb_id: 5 }],
+        },
       ),
     )
     assert.deepEqual(rows, [null, [2, "2026-11-23", "Rose", null, null, "Vega kino", null, null, "letterboxd:l"]])
@@ -127,7 +174,14 @@ describe("what is left out", () => {
   })
 
   it("leaves the games the worker has (Steam, RetroAchievements) to the worker", () => {
-    const rows = spec("gameplay/game_log").prepare(context({ "games/game_entry": [{ id: 1, title: "Portal 2", status: "playing", source: "steam:620" }, { id: 2, title: "Halo", status: "playing", source: "xbox:1", amount: 1.5 }] }))
+    const rows = spec("gameplay/game_log").prepare(
+      context({
+        "games/game_entry": [
+          { id: 1, title: "Portal 2", status: "playing", source: "steam:620" },
+          { id: 2, title: "Halo", status: "playing", source: "xbox:1", amount: 1.5 },
+        ],
+      }),
+    )
     assert.equal(rows[0], null)
     assert.deepEqual(rows[1]?.slice(0, 5), [2, null, "Halo", "playing", 1.5])
   })

@@ -26,10 +26,20 @@ export function throughRelay(): boolean {
  * Fetches a source: through the relay (`workers/relay` at the repository's root, by the service binding or its address) when it is set, as on lmfaole.party, where a Worker cannot
  * reach GitHub itself; straight to the source only where there is no relay key at all, as in `next dev` (`askSource`). Through the relay, the relay adds the GitHub token.
  */
-async function fetchSource(url: string, init: { headers?: Record<string, string>; revalidate: number; /** How long past `revalidate` a kept answer may still be shown while it is asked for anew (default `STALE_SECONDS`; 0 for what must not be old, like what plays now). */ staleFor?: number; /** A JSON body makes it a POST (GitHub's GraphQL, which the relay allows). */ json?: unknown; /** A text body makes it a POST too (a form); the caller sets its Content-Type. */ body?: string }): Promise<Response> {
+async function fetchSource(
+  url: string,
+  init: {
+    headers?: Record<string, string>
+    revalidate: number
+    /** How long past `revalidate` a kept answer may still be shown while it is asked for anew (default `STALE_SECONDS`; 0 for what must not be old, like what plays now). */ staleFor?: number
+    /** A JSON body makes it a POST (GitHub's GraphQL, which the relay allows). */ json?: unknown
+    /** A text body makes it a POST too (a form); the caller sets its Content-Type. */ body?: string
+  },
+): Promise<Response> {
   if (mocking()) return mockFetch(url, init)
   const headers: Record<string, string> = { ...init.headers, ...(init.json === undefined ? {} : { "Content-Type": "application/json" }) }
-  const post = init.json !== undefined ? { method: "POST", body: JSON.stringify(init.json) } : init.body !== undefined ? { method: "POST", body: init.body } : {}
+  const post =
+    init.json !== undefined ? { method: "POST", body: JSON.stringify(init.json) } : init.body !== undefined ? { method: "POST", body: init.body } : {}
   return askSource(url, { ...post, headers, next: { revalidate: init.revalidate } }, relay())
 }
 
@@ -77,10 +87,23 @@ export async function upstream(url: string, init: Parameters<typeof fetchSource>
   const staleFor = init.staleFor ?? STALE_SECONDS
   const id = await requestKey(url, init.json, init.body)
   const key = new Request(`https://startside.invalid/upstream/${id}`)
-  const keep = async (body: ArrayBuffer | string, status: number, type: string, expires: string | null, modified: string | null, at?: { fetchedAt: number; ttl: number }): Promise<void> => {
+  const keep = async (
+    body: ArrayBuffer | string,
+    status: number,
+    type: string,
+    expires: string | null,
+    modified: string | null,
+    at?: { fetchedAt: number; ttl: number },
+  ): Promise<void> => {
     const now = at?.fetchedAt ?? Date.now()
     const ttl = at?.ttl ?? freshSeconds(init.revalidate, expires, now)
-    const headers: Record<string, string> = { "Content-Type": type, "X-Fetched-At": String(now), "X-Fresh-For": String(ttl), "X-Upstream-Status": String(status), "Cache-Control": `public, max-age=${Math.max(1, Math.round(ttl + staleFor - (Date.now() - now) / 1000))}` }
+    const headers: Record<string, string> = {
+      "Content-Type": type,
+      "X-Fetched-At": String(now),
+      "X-Fresh-For": String(ttl),
+      "X-Upstream-Status": String(status),
+      "Cache-Control": `public, max-age=${Math.max(1, Math.round(ttl + staleFor - (Date.now() - now) / 1000))}`,
+    }
     if (modified !== null) headers["X-Last-Modified"] = modified
     await cache.put(key, new Response(body, { status: 200, headers }))
   }
@@ -110,7 +133,8 @@ export async function upstream(url: string, init: Parameters<typeof fetchSource>
   if (found === undefined || state === "expired") {
     // Nothing good at this edge: the cron's snapshot in KV, when it is recent, then the source, and the snapshot again (up to a day old) when the source fails.
     const snapshot = init.json === undefined && init.body === undefined ? await snapshotFor(id) : null
-    const fromSnapshot = (taken: Snapshot): Response => new Response(taken.status === 204 ? null : taken.body, { status: taken.status, headers: { "Content-Type": taken.type } })
+    const fromSnapshot = (taken: Snapshot): Response =>
+      new Response(taken.status === 204 ? null : taken.body, { status: taken.status, headers: { "Content-Type": taken.type } })
     if (snapshot !== null && isFresh(snapshot)) {
       await keep(snapshot.body, snapshot.status, snapshot.type, null, snapshot.lastModified ?? null, { fetchedAt: snapshot.checkedAt, ttl: snapshot.freshFor })
       // Older than the source's own `revalidate` (issues are asked every minute, the cron comes every 15): shown at once, and asked anew behind it.

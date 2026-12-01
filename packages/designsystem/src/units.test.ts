@@ -19,13 +19,15 @@ function files(dir: string): string[] {
 }
 
 test("no length in src or stories is written in px", () => {
-  const found = ["src", "stories"].flatMap((dir) => files(join(ROOT, dir))).flatMap((path) => {
-    const name = relative(ROOT, path)
-    if (name === SELF) return []
-    return readFileSync(path, "utf8")
-      .split("\n")
-      .flatMap((line, index) => (PIXELS.test(line) ? [`${name}:${index + 1}: ${line.trim().slice(0, 120)}`] : []))
-  })
+  const found = ["src", "stories"]
+    .flatMap((dir) => files(join(ROOT, dir)))
+    .flatMap((path) => {
+      const name = relative(ROOT, path)
+      if (name === SELF) return []
+      return readFileSync(path, "utf8")
+        .split("\n")
+        .flatMap((line, index) => (PIXELS.test(line) ? [`${name}:${index + 1}: ${line.trim().slice(0, 120)}`] : []))
+    })
   assert.deepEqual(found, [], `Use rem, em, %, cqi or a Tailwind step, not px:\n${found.join("\n")}`)
 })
 

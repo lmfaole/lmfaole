@@ -64,6 +64,18 @@ export function discussionNodes(nodes: readonly (Partial<DiscussionNode> | null)
   return nodes.flatMap((node) =>
     node === null || node.id === undefined || node.url === undefined || node.title === undefined || node.repository === undefined
       ? []
-      : [{ key: node.id, href: node.url, title: node.title, repo: node.repository.nameWithOwner, category: node.category?.name ?? "", comments: node.comments?.totalCount ?? 0, answered: node.isAnswered ?? null, created: node.createdAt ?? "", updated: node.updatedAt ?? node.createdAt ?? "" }],
+      : [
+          {
+            key: node.id,
+            href: node.url,
+            title: node.title,
+            repo: node.repository.nameWithOwner,
+            category: node.category?.name ?? "",
+            comments: node.comments?.totalCount ?? 0,
+            answered: node.isAnswered ?? null,
+            created: node.createdAt ?? "",
+            updated: node.updatedAt ?? node.createdAt ?? "",
+          },
+        ],
   )
 }

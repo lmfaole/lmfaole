@@ -171,7 +171,11 @@ export function groupNounOf(event: Pick<TimelineEvent, "group" | "groupNoun">, n
  * event and folds the rest behind «Vis 7 commits til». A shorter run, and events with no group, stay as they are. Give it one day's
  * events at a time, so a run never crosses a day's heading.
  */
-export function collapseRuns<T extends Pick<TimelineEvent, "group" | "groupNoun">>(events: readonly T[], collapseAfter: number, nouns: Readonly<Record<string, string>> = {}): TimelineItem<T>[] {
+export function collapseRuns<T extends Pick<TimelineEvent, "group" | "groupNoun">>(
+  events: readonly T[],
+  collapseAfter: number,
+  nouns: Readonly<Record<string, string>> = {},
+): TimelineItem<T>[] {
   const items: TimelineItem<T>[] = []
   let index = 0
   while (index < events.length) {
@@ -180,7 +184,8 @@ export function collapseRuns<T extends Pick<TimelineEvent, "group" | "groupNoun"
     let end = index + 1
     if (first.group !== undefined) while (end < events.length && events[end]?.group === first.group) end++
     const run = events.slice(index, end)
-    if (first.group !== undefined && run.length > Math.max(1, collapseAfter)) items.push({ kind: "run", group: first.group, noun: groupNounOf(first, nouns), shown: run.slice(0, 1), hidden: run.slice(1) })
+    if (first.group !== undefined && run.length > Math.max(1, collapseAfter))
+      items.push({ kind: "run", group: first.group, noun: groupNounOf(first, nouns), shown: run.slice(0, 1), hidden: run.slice(1) })
     else for (const event of run) items.push({ kind: "single", event })
     index = end
   }
@@ -265,7 +270,8 @@ export function axisTicks(from: number, to: number, most = 6): { at: number; lab
   const step = STEPS.find((candidate) => (to - from) / candidate <= most) ?? 91 * DAY
   const offset = osloOffset(from)
   const ticks: { at: number; label: string }[] = []
-  for (let at = Math.ceil((from + offset) / step) * step - offset; at <= to; at += step) ticks.push({ at, label: step >= DAY || clock.format(at) === "00:00" ? shortDate.format(at) : clock.format(at) })
+  for (let at = Math.ceil((from + offset) / step) * step - offset; at <= to; at += step)
+    ticks.push({ at, label: step >= DAY || clock.format(at) === "00:00" ? shortDate.format(at) : clock.format(at) })
   return ticks
 }
 
@@ -291,7 +297,13 @@ export function layoutDurations(spans: readonly DurationSpan[], now: string, sta
     }
     const a = Math.min(Math.max(begin(span), from), to)
     const b = Math.min(Math.max(finish(span), from), to)
-    lane.bars.push({ span, left: length > 0 ? (a - from) / length : 0, width: length > 0 ? Math.max(0, b - a) / length : 0, ms: Math.max(0, finish(span) - begin(span)), ongoing: span.end === undefined })
+    lane.bars.push({
+      span,
+      left: length > 0 ? (a - from) / length : 0,
+      width: length > 0 ? Math.max(0, b - a) / length : 0,
+      ms: Math.max(0, finish(span) - begin(span)),
+      ongoing: span.end === undefined,
+    })
   }
   const ticks = length > 0 ? axisTicks(from, to).map((tick) => ({ ...tick, position: (tick.at - from) / length })) : []
   return { from, to, lanes, ticks, now: length > 0 && nowAt >= from && nowAt <= to ? (nowAt - from) / length : null }

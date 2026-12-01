@@ -93,7 +93,11 @@ function reachesBase(file: string, seen = new Set<string>()): boolean {
 }
 
 test("every tsconfig has the shared strictness", () => {
-  const tsconfigs = [...workspaces.map((dir) => `${dir}/tsconfig.json`).filter((file) => existsSync(join(ROOT, file))), "scripts/tsconfig.json", "tsconfig.base.json"]
+  const tsconfigs = [
+    ...workspaces.map((dir) => `${dir}/tsconfig.json`).filter((file) => existsSync(join(ROOT, file))),
+    "scripts/tsconfig.json",
+    "tsconfig.base.json",
+  ]
   const looser = tsconfigs.filter((file) => !reachesBase(file))
   assert.deepEqual(looser, KNOWN.tsconfigs, "these do not extend @lmfaole/worker/tsconfig.base.json (or what extends it)")
 })
@@ -101,7 +105,14 @@ test("every tsconfig has the shared strictness", () => {
 test("no tsconfig turns off what the shared one turns on", () => {
   const { compilerOptions: base = {} } = parseJsonc(read(BASE)) as { compilerOptions?: Record<string, unknown> }
   const strict = Object.keys(base).filter((option) => base[option] === true && !["noEmit", "skipLibCheck", "allowImportingTsExtensions"].includes(option))
-  const files = [...workspaces.flatMap((dir) => readdirSync(join(ROOT, dir)).filter((file) => /^tsconfig.*\.json$/.test(file)).map((file) => `${dir}/${file}`)), "scripts/tsconfig.json"]
+  const files = [
+    ...workspaces.flatMap((dir) =>
+      readdirSync(join(ROOT, dir))
+        .filter((file) => /^tsconfig.*\.json$/.test(file))
+        .map((file) => `${dir}/${file}`),
+    ),
+    "scripts/tsconfig.json",
+  ]
   const looser: Record<string, string[]> = {}
   for (const file of files) {
     const { compilerOptions = {} } = parseJsonc(read(file)) as { compilerOptions?: Record<string, unknown> }
@@ -162,5 +173,6 @@ test("every workflow that deploys does it through astro-app.yml or worker.yml, a
   for (const dir of workspaces) {
     if (/^(apps|workers)\//.test(dir) && "deploy" in (manifest(dir).scripts ?? {})) assert.ok(deployed.has(dir), `${dir} is deployed by no workflow`)
   }
-  for (const [file, dir] of Object.entries(KNOWN.workflows)) assert.ok(deployed.has(dir) && workflows.includes(file), `${file} (KNOWN) is gone or no longer deploys`)
+  for (const [file, dir] of Object.entries(KNOWN.workflows))
+    assert.ok(deployed.has(dir) && workflows.includes(file), `${file} (KNOWN) is gone or no longer deploys`)
 })

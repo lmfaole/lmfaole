@@ -37,7 +37,9 @@ const COMMENT_MAX = 1200
 
 const toComments = (comments: Comments): { total: number; latest: Comment[] } => ({
   total: comments.totalCount,
-  latest: comments.nodes.flatMap((node) => (node === null ? [] : [{ author: node.author?.login ?? "ukjent", created: node.createdAt, text: truncateMarkdown(node.body, COMMENT_MAX).text }])),
+  latest: comments.nodes.flatMap((node) =>
+    node === null ? [] : [{ author: node.author?.login ?? "ukjent", created: node.createdAt, text: truncateMarkdown(node.body, COMMENT_MAX).text }],
+  ),
 })
 
 const ACTOR = "actor { login }"
@@ -46,7 +48,8 @@ const ACTOR = "actor { login }"
 const ITEMS = {
   ISSUE_COMMENT: "... on IssueComment { id url createdAt body author { login } }",
   PULL_REQUEST_REVIEW: "... on PullRequestReview { id url createdAt submittedAt state body author { login } }",
-  PULL_REQUEST_COMMIT: "... on PullRequestCommit { id url commit { oid abbreviatedOid messageHeadline committedDate url author { name user { login } } statusCheckRollup { state } } }",
+  PULL_REQUEST_COMMIT:
+    "... on PullRequestCommit { id url commit { oid abbreviatedOid messageHeadline committedDate url author { name user { login } } statusCheckRollup { state } } }",
   REVIEW_REQUESTED_EVENT: `... on ReviewRequestedEvent { id createdAt ${ACTOR} requestedReviewer { ... on User { login } ... on Bot { login } ... on Mannequin { login } ... on Team { name } } }`,
   READY_FOR_REVIEW_EVENT: `... on ReadyForReviewEvent { id url createdAt ${ACTOR} }`,
   CONVERT_TO_DRAFT_EVENT: `... on ConvertToDraftEvent { id url createdAt ${ACTOR} }`,
@@ -139,22 +142,56 @@ export interface PullDetail {
 }
 
 const PULL_ITEMS: (keyof typeof ITEMS)[] = [
-  "ISSUE_COMMENT", "PULL_REQUEST_REVIEW", "PULL_REQUEST_COMMIT", "REVIEW_REQUESTED_EVENT", "READY_FOR_REVIEW_EVENT", "CONVERT_TO_DRAFT_EVENT", "MERGED_EVENT",
-  "CLOSED_EVENT", "REOPENED_EVENT", "LABELED_EVENT", "UNLABELED_EVENT", "HEAD_REF_FORCE_PUSHED_EVENT", "ASSIGNED_EVENT", "REVIEW_DISMISSED_EVENT",
+  "ISSUE_COMMENT",
+  "PULL_REQUEST_REVIEW",
+  "PULL_REQUEST_COMMIT",
+  "REVIEW_REQUESTED_EVENT",
+  "READY_FOR_REVIEW_EVENT",
+  "CONVERT_TO_DRAFT_EVENT",
+  "MERGED_EVENT",
+  "CLOSED_EVENT",
+  "REOPENED_EVENT",
+  "LABELED_EVENT",
+  "UNLABELED_EVENT",
+  "HEAD_REF_FORCE_PUSHED_EVENT",
+  "ASSIGNED_EVENT",
+  "REVIEW_DISMISSED_EVENT",
 ]
 
 /** One pull request with what is needed to decide what to do with it: its text, checks, reviewers and last comments. `null` where there is no such pull request. */
 export async function getPull(ref: Ref): Promise<PullDetail | null> {
   type Node = {
-    title: string; url: string; state: string; isDraft: boolean; body: string; createdAt: string; updatedAt: string; mergedAt: string | null; closedAt: string | null
-    author: { login: string } | null; headRefName: string; baseRefName: string
-    additions: number; deletions: number; changedFiles: number
-    reviewDecision: PullDetail["review"]; mergeable: PullDetail["mergeable"]
+    title: string
+    url: string
+    state: string
+    isDraft: boolean
+    body: string
+    createdAt: string
+    updatedAt: string
+    mergedAt: string | null
+    closedAt: string | null
+    author: { login: string } | null
+    headRefName: string
+    baseRefName: string
+    additions: number
+    deletions: number
+    changedFiles: number
+    reviewDecision: PullDetail["review"]
+    mergeable: PullDetail["mergeable"]
     labels: { nodes: { name: string }[] }
     reviewRequests: { nodes: { requestedReviewer: { login?: string; name?: string } | null }[] }
     latestReviews: { nodes: { state: string; author: { login: string } | null }[] }
     reviewThreads: { nodes: { isResolved: boolean }[] }
-    commits: { nodes: { commit: { statusCheckRollup: { state: NonNullable<PullDetail["checks"]>; contexts: { nodes: ({ __typename: string; name?: string; conclusion?: string | null; status?: string; context?: string; state?: string } | null)[] } } | null } }[] }
+    commits: {
+      nodes: {
+        commit: {
+          statusCheckRollup: {
+            state: NonNullable<PullDetail["checks"]>
+            contexts: { nodes: ({ __typename: string; name?: string; conclusion?: string | null; status?: string; context?: string; state?: string } | null)[] }
+          } | null
+        }
+      }[]
+    }
     comments: Comments
     timelineItems: TimelineNodes
   }
@@ -175,13 +212,32 @@ export async function getPull(ref: Ref): Promise<PullDetail | null> {
   if (pull === null || pull === undefined) return null
   const rollup = pull.commits.nodes[0]?.commit.statusCheckRollup ?? null
   return {
-    title: pull.title, url: pull.url, state: pull.state, draft: pull.isDraft, author: pull.author?.login ?? null, created: pull.createdAt, updated: pull.updatedAt,
-    merged: pull.mergedAt, closed: pull.closedAt,
-    body: truncateMarkdown(pull.body, BODY_MAX), head: pull.headRefName, base: pull.baseRefName,
+    title: pull.title,
+    url: pull.url,
+    state: pull.state,
+    draft: pull.isDraft,
+    author: pull.author?.login ?? null,
+    created: pull.createdAt,
+    updated: pull.updatedAt,
+    merged: pull.mergedAt,
+    closed: pull.closedAt,
+    body: truncateMarkdown(pull.body, BODY_MAX),
+    head: pull.headRefName,
+    base: pull.baseRefName,
     size: { additions: pull.additions, deletions: pull.deletions, files: pull.changedFiles },
     checks: rollup?.state ?? null,
-    checkLines: (rollup?.contexts.nodes ?? []).flatMap((node) => (node === null ? [] : [node.__typename === "CheckRun" ? { name: node.name ?? "Sjekk", state: node.conclusion ?? node.status ?? "PENDING" } : { name: node.context ?? "Status", state: node.state ?? "PENDING" }])),
-    review: pull.reviewDecision, mergeable: pull.mergeable, openThreads: pull.reviewThreads.nodes.filter((thread) => !thread.isResolved).length,
+    checkLines: (rollup?.contexts.nodes ?? []).flatMap((node) =>
+      node === null
+        ? []
+        : [
+            node.__typename === "CheckRun"
+              ? { name: node.name ?? "Sjekk", state: node.conclusion ?? node.status ?? "PENDING" }
+              : { name: node.context ?? "Status", state: node.state ?? "PENDING" },
+          ],
+    ),
+    review: pull.reviewDecision,
+    mergeable: pull.mergeable,
+    openThreads: pull.reviewThreads.nodes.filter((thread) => !thread.isResolved).length,
     labels: pull.labels.nodes.map((label) => label.name),
     requested: pull.reviewRequests.nodes.flatMap((request) => request.requestedReviewer?.login ?? request.requestedReviewer?.name ?? []),
     reviews: pull.latestReviews.nodes.map((review) => ({ author: review.author?.login ?? "ukjent", state: review.state })),
@@ -209,13 +265,33 @@ export interface IssueDetail {
   timeline: Timeline
 }
 
-const ISSUE_ITEMS: (keyof typeof ITEMS)[] = ["ISSUE_COMMENT", "CLOSED_EVENT", "REOPENED_EVENT", "LABELED_EVENT", "UNLABELED_EVENT", "ASSIGNED_EVENT", "CROSS_REFERENCED_EVENT", "CONNECTED_EVENT"]
+const ISSUE_ITEMS: (keyof typeof ITEMS)[] = [
+  "ISSUE_COMMENT",
+  "CLOSED_EVENT",
+  "REOPENED_EVENT",
+  "LABELED_EVENT",
+  "UNLABELED_EVENT",
+  "ASSIGNED_EVENT",
+  "CROSS_REFERENCED_EVENT",
+  "CONNECTED_EVENT",
+]
 
 /** One issue: its text, labels, who it is assigned to and the last comments. `null` where there is no such issue. */
 export async function getIssue(ref: Ref): Promise<IssueDetail | null> {
   type Node = {
-    title: string; url: string; state: string; stateReason: string | null; closedAt: string | null; body: string; createdAt: string; updatedAt: string; author: { login: string } | null
-    labels: { nodes: { name: string }[] }; assignees: { nodes: { login: string }[] }; comments: Comments; timelineItems: TimelineNodes
+    title: string
+    url: string
+    state: string
+    stateReason: string | null
+    closedAt: string | null
+    body: string
+    createdAt: string
+    updatedAt: string
+    author: { login: string } | null
+    labels: { nodes: { name: string }[] }
+    assignees: { nodes: { login: string }[] }
+    comments: Comments
+    timelineItems: TimelineNodes
   }
   const data = await ask<{ repository: { isPrivate: boolean; visibility: string; issue: Node | null } | null }>(
     `query ($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { isPrivate visibility issue(number: $number) {
@@ -230,8 +306,17 @@ export async function getIssue(ref: Ref): Promise<IssueDetail | null> {
   const issue = publicOnly(data.repository)?.issue
   if (issue === null || issue === undefined) return null
   return {
-    title: issue.title, url: issue.url, state: issue.state, stateReason: issue.stateReason, closed: issue.closedAt, author: issue.author?.login ?? null, created: issue.createdAt, updated: issue.updatedAt,
-    body: truncateMarkdown(issue.body, BODY_MAX), labels: issue.labels.nodes.map((label) => label.name), assignees: issue.assignees.nodes.map((assignee) => assignee.login),
+    title: issue.title,
+    url: issue.url,
+    state: issue.state,
+    stateReason: issue.stateReason,
+    closed: issue.closedAt,
+    author: issue.author?.login ?? null,
+    created: issue.createdAt,
+    updated: issue.updatedAt,
+    body: truncateMarkdown(issue.body, BODY_MAX),
+    labels: issue.labels.nodes.map((label) => label.name),
+    assignees: issue.assignees.nodes.map((assignee) => assignee.login),
     comments: toComments(issue.comments),
     timeline: toTimeline(issue.timelineItems),
   }
@@ -260,11 +345,25 @@ export interface DiscussionDetail {
 const THREAD_MAX = 50
 
 interface ThreadNode {
-  id: string; url: string; createdAt: string; body: string; author: GitHubActor; isAnswer: boolean; upvoteCount: number; replies: { totalCount: number }
+  id: string
+  url: string
+  createdAt: string
+  body: string
+  author: GitHubActor
+  isAnswer: boolean
+  upvoteCount: number
+  replies: { totalCount: number }
 }
 
 const toThreadComment = (node: ThreadNode, replyTo?: string): DiscussionComment => ({
-  id: node.id, url: node.url, createdAt: node.createdAt, body: truncateMarkdown(node.body, COMMENT_MAX).text, author: node.author, isAnswer: node.isAnswer, replies: node.replies.totalCount, upvotes: node.upvoteCount,
+  id: node.id,
+  url: node.url,
+  createdAt: node.createdAt,
+  body: truncateMarkdown(node.body, COMMENT_MAX).text,
+  author: node.author,
+  isAnswer: node.isAnswer,
+  replies: node.replies.totalCount,
+  upvotes: node.upvoteCount,
   ...(replyTo === undefined ? {} : { replyTo }),
 })
 
@@ -278,8 +377,18 @@ function threadOf(nodes: (ThreadNode | null)[], answer: (ThreadNode & { replyTo:
 /** One discussion: its text, its answer if it has one, and the last comments. `null` where there is no such discussion. */
 export async function getDiscussion(ref: Ref): Promise<DiscussionDetail | null> {
   type Node = {
-    title: string; url: string; body: string; createdAt: string; updatedAt: string; isAnswered: boolean | null; author: { login: string } | null; category: { name: string } | null
-    answer: (ThreadNode & { replyTo: { id: string } | null }) | null; answerChosenAt: string | null; answerChosenBy: { login: string } | null; closedAt: string | null
+    title: string
+    url: string
+    body: string
+    createdAt: string
+    updatedAt: string
+    isAnswered: boolean | null
+    author: { login: string } | null
+    category: { name: string } | null
+    answer: (ThreadNode & { replyTo: { id: string } | null }) | null
+    answerChosenAt: string | null
+    answerChosenBy: { login: string } | null
+    closedAt: string | null
     comments: { totalCount: number; pageInfo: { hasPreviousPage: boolean }; nodes: (ThreadNode | null)[] }
   }
   const data = await ask<{ repository: { isPrivate: boolean; visibility: string; discussion: Node | null } | null }>(
@@ -293,11 +402,30 @@ export async function getDiscussion(ref: Ref): Promise<DiscussionDetail | null> 
   const discussion = publicOnly(data.repository)?.discussion
   if (discussion === null || discussion === undefined) return null
   return {
-    title: discussion.title, url: discussion.url, category: discussion.category?.name ?? "", answered: discussion.isAnswered, author: discussion.author?.login ?? null,
-    created: discussion.createdAt, updated: discussion.updatedAt, body: truncateMarkdown(discussion.body, BODY_MAX),
-    answer: discussion.answer === null ? null : { author: discussion.answer.author?.login ?? "ukjent", created: discussion.answer.createdAt, text: truncateMarkdown(discussion.answer.body, COMMENT_MAX).text },
-    answerChosen: discussion.answerChosenAt, answerChosenBy: discussion.answerChosenBy?.login ?? null, closed: discussion.closedAt,
+    title: discussion.title,
+    url: discussion.url,
+    category: discussion.category?.name ?? "",
+    answered: discussion.isAnswered,
+    author: discussion.author?.login ?? null,
+    created: discussion.createdAt,
+    updated: discussion.updatedAt,
+    body: truncateMarkdown(discussion.body, BODY_MAX),
+    answer:
+      discussion.answer === null
+        ? null
+        : {
+            author: discussion.answer.author?.login ?? "ukjent",
+            created: discussion.answer.createdAt,
+            text: truncateMarkdown(discussion.answer.body, COMMENT_MAX).text,
+          },
+    answerChosen: discussion.answerChosenAt,
+    answerChosenBy: discussion.answerChosenBy?.login ?? null,
+    closed: discussion.closedAt,
     comments: toComments({ totalCount: discussion.comments.totalCount, nodes: discussion.comments.nodes.slice(-3) }),
-    thread: { items: threadOf(discussion.comments.nodes, discussion.answer), total: discussion.comments.totalCount, truncated: discussion.comments.pageInfo.hasPreviousPage },
+    thread: {
+      items: threadOf(discussion.comments.nodes, discussion.answer),
+      total: discussion.comments.totalCount,
+      truncated: discussion.comments.pageInfo.hasPreviousPage,
+    },
   }
 }

@@ -11,7 +11,10 @@ const meta = {
   component: Grid,
   tags: ["autodocs"],
   args: { columns: "tiles", children: null },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 things are looked at, not read: pictures, charts, cards of equal weight.
 
@@ -34,7 +37,10 @@ the content is text to be read (a grid is read across and then down: \`Stack\`).
 
 ### Related
 
-\`Stack\`, \`Tiles\`` } }, },
+\`Stack\`, \`Tiles\``,
+      },
+    },
+  },
 } satisfies Meta<typeof Grid>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -58,8 +64,12 @@ export const DontSectionsInColumns: Story = {
   args: { columns: "charts" },
   render: (args) => (
     <Grid {...args}>
-      <PageSection id="dont-pulls" title="Pull requests" icon="pull-request">{rows(["Fiks tidssone i værmeldingen", "Utkast: tidslinje"])}</PageSection>
-      <PageSection id="dont-issues" title="Issues" icon="issue">{rows(["Feil: TextArea får scroll", "Bedre tomtilstand"])}</PageSection>
+      <PageSection id="dont-pulls" title="Pull requests" icon="pull-request">
+        {rows(["Fiks tidssone i værmeldingen", "Utkast: tidslinje"])}
+      </PageSection>
+      <PageSection id="dont-issues" title="Issues" icon="issue">
+        {rows(["Feil: TextArea får scroll", "Bedre tomtilstand"])}
+      </PageSection>
     </Grid>
   ),
 }
@@ -68,8 +78,12 @@ export const DontSectionsInColumns: Story = {
 export const DoSectionsUnderEachOther: Story = {
   render: () => (
     <Stack>
-      <PageSection id="do-pulls" title="Pull requests" icon="pull-request">{rows(["Fiks tidssone i værmeldingen", "Utkast: tidslinje"])}</PageSection>
-      <PageSection id="do-issues" title="Issues" icon="issue">{rows(["Feil: TextArea får scroll", "Bedre tomtilstand"])}</PageSection>
+      <PageSection id="do-pulls" title="Pull requests" icon="pull-request">
+        {rows(["Fiks tidssone i værmeldingen", "Utkast: tidslinje"])}
+      </PageSection>
+      <PageSection id="do-issues" title="Issues" icon="issue">
+        {rows(["Feil: TextArea får scroll", "Bedre tomtilstand"])}
+      </PageSection>
     </Stack>
   ),
 }

@@ -19,10 +19,13 @@ export const TRANSPORT_TTL = 15
  * or one the page would not take, is left out of the key, so a made-up one or more decimals cannot get round the cache.
  */
 const KEPT_PARAMS: ReadonlyArray<[string, (value: string) => string | null]> = [
-  [POSITION_PARAM, (value) => {
-    const position = parsePosition(value)
-    return position === null ? null : formatPosition(position)
-  }],
+  [
+    POSITION_PARAM,
+    (value) => {
+      const position = parsePosition(value)
+      return position === null ? null : formatPosition(position)
+    },
+  ],
   [AREA_PARAM, (value) => parsePriceArea(value)],
 ]
 

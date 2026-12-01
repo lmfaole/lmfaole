@@ -108,13 +108,15 @@ export function PodcastPlayer({
 
   useEffect(() => {
     if (!state.playing) return
-    const timer = setInterval(() => {
-      const now = player.getState()
-      if (now.episode !== undefined) report.current?.(now.episode, now.position, now.duration)
-    }, Math.max(1, progressEvery) * 1000)
+    const timer = setInterval(
+      () => {
+        const now = player.getState()
+        if (now.episode !== undefined) report.current?.(now.episode, now.position, now.duration)
+      },
+      Math.max(1, progressEvery) * 1000,
+    )
     return () => clearInterval(timer)
   }, [state.playing, progressEvery])
-
 
   // Media Session: what plays, for the lock screen, and its buttons.
   const chapterIndex = currentChapter(episode?.chapters, state.position)
@@ -126,7 +128,12 @@ export function PodcastPlayer({
       return
     }
     const artwork = chapter?.picture ?? episode.picture
-    navigator.mediaSession.metadata = new MediaMetadata({ title: episode.title, artist: episode.show, album: chapter?.title ?? episode.show, artwork: artwork === undefined ? [] : [{ src: artwork }] })
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: episode.title,
+      artist: episode.show,
+      album: chapter?.title ?? episode.show,
+      artwork: artwork === undefined ? [] : [{ src: artwork }],
+    })
   }, [episode, chapter])
 
   useEffect(() => {
@@ -222,7 +229,12 @@ export function PodcastPlayer({
                 Kunne ikke spille av episoden. Sjekk nettet og prøv igjen.
               </p>
             ) : null}
-            <button type="button" onClick={() => player.skip(SKIP_FORWARD)} aria-label={`${SKIP_FORWARD} sekunder fram`} className={`${CONTROL.replace("inline-flex ", "")} hidden sm:inline-flex`}>
+            <button
+              type="button"
+              onClick={() => player.skip(SKIP_FORWARD)}
+              aria-label={`${SKIP_FORWARD} sekunder fram`}
+              className={`${CONTROL.replace("inline-flex ", "")} hidden sm:inline-flex`}
+            >
               <span aria-hidden="true">+{SKIP_FORWARD}</span>
             </button>
             {state.error ? (
@@ -239,7 +251,10 @@ export function PodcastPlayer({
                 className={`${CONTROL} bg-primary text-primary-foreground hover:bg-primary/80 relative [&_.ds-icon]:fill-current`}
               >
                 {busy ? (
-                  <span aria-hidden="true" className="absolute inset-1 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" />
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-1 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none"
+                  />
                 ) : null}
                 <Icon name={state.playing ? "pause" : "play"} />
                 <span className="sr-only">{state.playing ? "Pause" : "Spill av"}</span>

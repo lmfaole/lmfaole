@@ -6,8 +6,18 @@ const meta = {
   title: "Components/Navigation/FilterChips",
   component: FilterChips,
   tags: ["autodocs"],
-  args: { label: "Kategori", chips: [{ key: "a", label: "Alle", href: "#a", current: true }, { key: "b", label: "Teknologi", href: "#b", current: false }, { key: "c", label: "Politikk", href: "#c", current: false }] },
-  parameters: { docs: { description: { component: `### Use it when
+  args: {
+    label: "Kategori",
+    chips: [
+      { key: "a", label: "Alle", href: "#a", current: true },
+      { key: "b", label: "Teknologi", href: "#b", current: false },
+      { key: "c", label: "Politikk", href: "#c", current: false },
+    ],
+  },
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 the reader switches between views of the same page: a day, a line, a period, a kind. Each choice is a link to the page with it on. It is the ONE view switcher: with more than six choices (\`MAX_CHIPS\`) it is a native \`<select>\` by itself, whose options go to their page (\`data-href\`, \`enableNavigatingSelects\` run once by the page), so a long list of days or months is the platform's own picker.
 
@@ -37,7 +47,10 @@ Short nouns; say how many there are after filtering.
 
 ### Related
 
-\`SearchField\`, \`NativeSelect\`, \`ChoiceCards\`` } }, },
+\`SearchField\`, \`NativeSelect\`, \`ChoiceCards\``,
+      },
+    },
+  },
 } satisfies Meta<typeof FilterChips>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -49,5 +62,13 @@ const MONTHS = ["november", "oktober", "september", "august", "juli", "juni", "m
 
 /** Eight months: more than six, so a navigating select with the current month chosen (what `PeriodPicker` was). */
 export const ManyChoices: Story = {
-  args: { label: "Periode", chips: MONTHS.map((month, index) => ({ key: month, label: `${month[0]?.toUpperCase() ?? ""}${month.slice(1)} 2026`, href: `#${month}`, current: index === 0 })) },
+  args: {
+    label: "Periode",
+    chips: MONTHS.map((month, index) => ({
+      key: month,
+      label: `${month[0]?.toUpperCase() ?? ""}${month.slice(1)} 2026`,
+      href: `#${month}`,
+      current: index === 0,
+    })),
+  },
 }

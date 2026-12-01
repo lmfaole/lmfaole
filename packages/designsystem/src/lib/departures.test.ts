@@ -1,11 +1,35 @@
 import { strict as assert } from "node:assert"
 import { test } from "node:test"
 
-import { clock, countdown, delayMinutes, delayText, departureLabel, departureTimeline, groupDepartures, leaveIn, minutesUntil, shownDelay, stopMeta, stripPosition, stripTicks, walkStatus, type BoardDeparture } from "./departures.ts"
+import {
+  clock,
+  countdown,
+  delayMinutes,
+  delayText,
+  departureLabel,
+  departureTimeline,
+  groupDepartures,
+  leaveIn,
+  minutesUntil,
+  shownDelay,
+  stopMeta,
+  stripPosition,
+  stripTicks,
+  walkStatus,
+  type BoardDeparture,
+} from "./departures.ts"
 
 const now = Date.parse("2026-11-20T13:00:00Z")
 const at = (minutes: number) => new Date(now + minutes * 60_000).toISOString()
-const bus = (key: string, minutes: number, extra: Partial<BoardDeparture> = {}): BoardDeparture => ({ key, line: "31", mode: "bus", destination: "Tonsenhagen", expected: at(minutes), realtime: true, ...extra })
+const bus = (key: string, minutes: number, extra: Partial<BoardDeparture> = {}): BoardDeparture => ({
+  key,
+  line: "31",
+  mode: "bus",
+  destination: "Tonsenhagen",
+  expected: at(minutes),
+  realtime: true,
+  ...extra,
+})
 
 test("minutes until a departure are rounded down, and under one minute it is «nå»", () => {
   assert.equal(minutesUntil(at(3.9), now), 3)
@@ -47,21 +71,56 @@ test("the strip places a departure from now to the end of its window, and marks 
 
 test("departures are grouped by line and destination, in time order, gone ones and non-times left out", () => {
   const groups = groupDepartures([bus("a", 12), bus("b", 2), bus("c", 6, { destination: "Snarøya" }), bus("d", -3), bus("e", 1, { expected: "snart" })], now)
-  assert.deepEqual(groups.map((group) => [group.destination, group.departures.map((departure) => departure.key)]), [["Tonsenhagen", ["b", "a"]], ["Snarøya", ["c"]]])
+  assert.deepEqual(
+    groups.map((group) => [group.destination, group.departures.map((departure) => departure.key)]),
+    [
+      ["Tonsenhagen", ["b", "a"]],
+      ["Snarøya", ["c"]],
+    ],
+  )
   assert.equal(groups[0]?.departures[0]?.label, "2 min")
   assert.equal(groups[0]?.walk, null)
 })
 
 test("the timeline is every departure in the order they leave, gone ones and non-times left out", () => {
-  const line = departureTimeline([bus("a", 12), bus("b", 2), bus("c", 6, { destination: "Snarøya", line: "20" }), bus("d", -3), bus("e", 1, { expected: "snart" }), bus("f", 2, { line: "20" })], now)
-  assert.deepEqual(line.map((departure) => departure.key), ["f", "b", "c", "a"])
+  const line = departureTimeline(
+    [
+      bus("a", 12),
+      bus("b", 2),
+      bus("c", 6, { destination: "Snarøya", line: "20" }),
+      bus("d", -3),
+      bus("e", 1, { expected: "snart" }),
+      bus("f", 2, { line: "20" }),
+    ],
+    now,
+  )
+  assert.deepEqual(
+    line.map((departure) => departure.key),
+    ["f", "b", "c", "a"],
+  )
   assert.equal(line[2]?.label, "6 min")
 })
 
 test("with a walk, groups are ordered by the next departure you can catch, and those you cannot come last", () => {
-  const groups = groupDepartures([bus("near", 2, { line: "20", destination: "Skøyen" }), bus("near-later", 15, { line: "20", destination: "Skøyen" }), bus("mid", 8), bus("gone", 1, { line: "54", destination: "Kjelsås" }), bus("off", 9, { line: "37", destination: "Helsfyr", cancelled: true })], now, { walkMinutes: 5 })
-  assert.deepEqual(groups.map((group) => group.line), ["31", "20", "54", "37"])
-  assert.deepEqual(groups.map((group) => group.walk?.text), ["Gå om 3 min", "Gå om 10 min", "Rekker ikke", "Rekker ikke"])
+  const groups = groupDepartures(
+    [
+      bus("near", 2, { line: "20", destination: "Skøyen" }),
+      bus("near-later", 15, { line: "20", destination: "Skøyen" }),
+      bus("mid", 8),
+      bus("gone", 1, { line: "54", destination: "Kjelsås" }),
+      bus("off", 9, { line: "37", destination: "Helsfyr", cancelled: true }),
+    ],
+    now,
+    { walkMinutes: 5 },
+  )
+  assert.deepEqual(
+    groups.map((group) => group.line),
+    ["31", "20", "54", "37"],
+  )
+  assert.deepEqual(
+    groups.map((group) => group.walk?.text),
+    ["Gå om 3 min", "Gå om 10 min", "Rekker ikke", "Rekker ikke"],
+  )
   assert.equal(groups[1]?.departures[0]?.reachable, false)
   assert.equal(groups.length, 4)
   assert.equal(groupDepartures([bus("a", 2), bus("b", 3, { destination: "X" })], now, { limit: 1 }).length, 1)

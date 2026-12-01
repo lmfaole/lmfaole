@@ -7,7 +7,10 @@ const meta = {
   component: LineBadge,
   tags: ["autodocs"],
   args: { line: "31", mode: "bus" },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a public transport line is named: in a \`DepartureBoard\`, beside a trip, in a notice about a line. The symbol and colour of its kind and its code, as Ruter paints them.
 
@@ -34,7 +37,10 @@ The line's public code as Entur writes it («31», «L2», «R10», «B1»); no 
 
 ### Related
 
-\`DepartureBoard\`, \`Badge\`, \`Icon\`` } } },
+\`DepartureBoard\`, \`Badge\`, \`Icon\``,
+      },
+    },
+  },
 } satisfies Meta<typeof LineBadge>
 export default meta
 type Story = StoryObj<typeof meta>

@@ -18,15 +18,23 @@ import { Text, TextLink } from "../components/text"
 export const RULES = [
   // 1. A section always has an icon.
   // @ts-expect-error: PageSection requires `icon`
-  <PageSection key="icon" id="a" title="Uten ikon">innhold</PageSection>,
+  <PageSection key="icon" id="a" title="Uten ikon">
+    innhold
+  </PageSection>,
   // Text takes a role, never a size or a tone.
   // @ts-expect-error: Text has no `size`
-  <Text key="size" size="sm">tekst</Text>,
+  <Text key="size" size="sm">
+    tekst
+  </Text>,
   // @ts-expect-error: Text has no `tone`
-  <Text key="tone" tone="muted">tekst</Text>,
+  <Text key="tone" tone="muted">
+    tekst
+  </Text>,
   // Stack has two gaps.
   // @ts-expect-error: Stack has no `xl`
-  <Stack key="gap" gap="xl">innhold</Stack>,
+  <Stack key="gap" gap="xl">
+    innhold
+  </Stack>,
   // B. A list's rows are data: the title is words, the lead follows from `kind`, and there is no look to choose.
   // @ts-expect-error: List row title is a string
   <List key="title" rows={[{ key: "a", title: <a href="/a">A</a> }]} />,
@@ -51,14 +59,22 @@ export const RULES = [
   <EmptyState key="query" reason="nothing-yet" what="episoder" query="radio" />,
   // A failure says what could not be fetched; the words are the design system's.
   // @ts-expect-error: ErrorMessage has no children
-  <ErrorMessage key="children" what="været" error={new Error("503")}>Kunne ikke hente været</ErrorMessage>,
+  <ErrorMessage key="children" what="været" error={new Error("503")}>
+    Kunne ikke hente været
+  </ErrorMessage>,
   // Links and buttons take what they do, never a look.
   // @ts-expect-error: LinkButton has no `variant`
-  <LinkButton key="variant" href="/" variant="default">Til forsiden</LinkButton>,
+  <LinkButton key="variant" href="/" variant="default">
+    Til forsiden
+  </LinkButton>,
   // @ts-expect-error: TextLink has no `stretched`
-  <TextLink key="stretched" href="/" stretched>Til forsiden</TextLink>,
+  <TextLink key="stretched" href="/" stretched>
+    Til forsiden
+  </TextLink>,
   // @ts-expect-error: Button has no `variant`
-  <Button key="button-variant" variant="ghost">Avbryt</Button>,
+  <Button key="button-variant" variant="ghost">
+    Avbryt
+  </Button>,
   // A banner is never a failure.
   // @ts-expect-error: Banner has no `warning`
   <Banner key="warning" tone="warning" title="Data kan være gamle" />,
@@ -70,7 +86,11 @@ export const RULES = [
   // @ts-expect-error: DetailHeader's `kind` is a PictureKind, not words
   <DetailHeader key="kind" kind="Film · 1995" label="Film" title="Heat" />,
   // @ts-expect-error: DetailLayout has no `position`
-  <DetailLayout key="position" position="end">innhold</DetailLayout>,
+  <DetailLayout key="position" position="end">
+    innhold
+  </DetailLayout>,
   // @ts-expect-error: DetailLayout's map is data, not a component
-  <DetailLayout key="media" media={<span />}>innhold</DetailLayout>,
+  <DetailLayout key="media" media={<span />}>
+    innhold
+  </DetailLayout>,
 ]

@@ -11,7 +11,9 @@ export const degrees = (value: number): string => `${Math.round(value) < 0 ? "âˆ
 
 /** Oslo's offset from UTC at an instant, in minutes: 60 in winter, 120 in summer. */
 export function osloOffsetMinutes(instant: Date): number {
-  const name = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, timeZoneName: "shortOffset" }).formatToParts(instant).find((part) => part.type === "timeZoneName")?.value ?? "GMT+1"
+  const name =
+    new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, timeZoneName: "shortOffset" }).formatToParts(instant).find((part) => part.type === "timeZoneName")
+      ?.value ?? "GMT+1"
   const [, sign, hours, minutes] = /GMT([+-])(\d+)(?::(\d+))?/.exec(name) ?? [, "+", "1", "0"]
   return (sign === "-" ? -1 : 1) * (Number(hours) * 60 + Number(minutes ?? 0))
 }

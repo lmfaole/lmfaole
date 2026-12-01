@@ -3,28 +3,165 @@
  * is quick and the sources are asked little. Pure: the asking is done by the `get` that is passed in (`runtime.ts`), so a test hands it a fake one.
  */
 
-import { type AlbumInfo, albumInfoUrl, allTimeArtistsUrl, allTimeTracksUrl, artistChartUrl, type ArtistInfo, artistInfoUrl, artistTopAlbumsUrl, type Music, parseAlbumInfo, type Play, parseArtistChart, parseArtistInfo, parseRecentPage, parseRecentTracks, parseSimilarArtists, parseTopAlbums, parseTopArtists, parseTopTracks, parseTrackInfo, parseUserInfo, playsInRangeUrl, similarArtistsUrl, type TopTrack, type TrackInfo, trackInfoUrl, userInfoUrl } from "./lastfm.ts"
-import { albumShelf, type ShelfAlbum } from "./albums.ts"
-import { listeningPeriods, type PeriodUnit, placeAmong, playsIn, similarHeard, tracksBy } from "./artist-listening.ts"
-import { parseStudioAlbums, releaseGroupsUrl } from "./musicbrainz.ts"
-import { albumChartUrl, albumDayCounts, albumPlaysIn, allTimeAlbumsUrl, type DiscographyAlbum, discographyPlays, parseAlbumChart, parseTopAlbumsOfUser } from "./album-listening.ts"
-import { type Month, recentMonths } from "./months.ts"
-import { dateAt } from "./weeks.ts"
-import { type Credits, discographyPlace, type DiscographyPlace, type Edition, firstRelease, groupReleasesUrl, otherEditions, parseCredits, parseReleaseGroupMatch, parseReleases, type Release, releaseCreditsUrl, releaseGroupSearchUrl, studioIndex } from "./musicbrainz-release.ts"
-import { type ArtistLink, artistUrlsUrl, type LatestRelease, latestReleasesUrl, parseArtistUrls, parseLatestRelease, parseWikipedia, wikipediaLinksUrl, withWikipedia } from "./musicbrainz-artist.ts"
-import { type NowPlaying, parseAlbumMatch, parseArtistMatch, parseToken, parseTrackMatch, refreshRequest, searchAlbumUrl, searchArtistUrl, searchTrackUrl, type SpotifyAlbum, type SpotifyArtist, type SpotifyTrack } from "./spotify.ts"
-import { authorize, detailsUrl, parseInfo, parsePerson, parsePoster, type Person, personUrl, type TitleInfo } from "./tmdb.ts"
-import { mergeHistory, parseHistory, type Watch, type Watched } from "./trakt.ts"
-import { LISTENBRAINZ_PAUSE_MS, listensUrl, parseListens, parsePlayingNow, parseTopArtists as parseLbTopArtists, playingNowUrl, topArtistsUrl as lbTopArtistsUrl } from "./listenbrainz.ts"
-import { type Achievements, achievementsUrl, globalAchievementsUrl, isSteamId, type OwnedGame, ownedGamesUrl, parseAchievements, parseOwnedGame, parseOwnedGames, parseOwnedList, parseRecentGames, parseVanity, profileUrl, recentGamesUrl, schemaUrl, storeDetailsUrl, vanityUrl } from "./steam.ts"
-import { type GameEntry, retroEntry, steamEntry } from "./played-games.ts"
-import { badgesUrl, type GameStat, parseBadges, parsePlayerSummary, parseSteamLevel, parseUserStats, playerSummariesUrl, type SteamBadges, steamLevelUrl, type SteamPresence, userStatsUrl } from "./steam-profile.ts"
-import { currentPlayersUrl, type DeckCompatibility, deckUrl, type Dlc, DLC_LIMIT, dlcOf, type NewsItem, newsUrl, parseCurrentPlayers, parseDeck, parseNews, parsePrices, parseReviews, parseStoreApp, parseStoreItems, pricesUrl, type Reviews, reviewsUrl, STORE_BATCH, type StoreApp, type StoreItem, storeItemsUrl, type StorePrice } from "./steam-store.ts"
-import { parseWishlist, type Wishlist, WISHLIST_LIMIT, wishlistOf, wishlistUrl } from "./steam-wishlist.ts"
-import { parseRetroGame, parseRetroRecent, type RetroGameDetail, retroGameUrl, retroRecentUrl, retroUserPage } from "./retroachievements.ts"
-import { parseSetlists, type Setlists, setlistHeaders, setlistsUrl } from "./setlistfm.ts"
-import { parseWatchProviders, type WatchProviders, watchProvidersUrl } from "./watch-providers.ts"
-import type { Users } from "./users.ts"
+import {
+  type AlbumInfo,
+  albumInfoUrl,
+  allTimeArtistsUrl,
+  allTimeTracksUrl,
+  artistChartUrl,
+  type ArtistInfo,
+  artistInfoUrl,
+  artistTopAlbumsUrl,
+  type Music,
+  parseAlbumInfo,
+  type Play,
+  parseArtistChart,
+  parseArtistInfo,
+  parseRecentPage,
+  parseRecentTracks,
+  parseSimilarArtists,
+  parseTopAlbums,
+  parseTopArtists,
+  parseTopTracks,
+  parseTrackInfo,
+  parseUserInfo,
+  playsInRangeUrl,
+  similarArtistsUrl,
+  type TopTrack,
+  type TrackInfo,
+  trackInfoUrl,
+  userInfoUrl,
+} from './lastfm.ts'
+import { albumShelf, type ShelfAlbum } from './albums.ts'
+import { listeningPeriods, type PeriodUnit, placeAmong, playsIn, similarHeard, tracksBy } from './artist-listening.ts'
+import { parseStudioAlbums, releaseGroupsUrl } from './musicbrainz.ts'
+import {
+  albumChartUrl,
+  albumDayCounts,
+  albumPlaysIn,
+  allTimeAlbumsUrl,
+  type DiscographyAlbum,
+  discographyPlays,
+  parseAlbumChart,
+  parseTopAlbumsOfUser,
+} from './album-listening.ts'
+import { type Month, recentMonths } from './months.ts'
+import { dateAt } from './weeks.ts'
+import {
+  type Credits,
+  discographyPlace,
+  type DiscographyPlace,
+  type Edition,
+  firstRelease,
+  groupReleasesUrl,
+  otherEditions,
+  parseCredits,
+  parseReleaseGroupMatch,
+  parseReleases,
+  type Release,
+  releaseCreditsUrl,
+  releaseGroupSearchUrl,
+  studioIndex,
+} from './musicbrainz-release.ts'
+import {
+  type ArtistLink,
+  artistUrlsUrl,
+  type LatestRelease,
+  latestReleasesUrl,
+  parseArtistUrls,
+  parseLatestRelease,
+  parseWikipedia,
+  wikipediaLinksUrl,
+  withWikipedia,
+} from './musicbrainz-artist.ts'
+import {
+  type NowPlaying,
+  parseAlbumMatch,
+  parseArtistMatch,
+  parseToken,
+  parseTrackMatch,
+  refreshRequest,
+  searchAlbumUrl,
+  searchArtistUrl,
+  searchTrackUrl,
+  type SpotifyAlbum,
+  type SpotifyArtist,
+  type SpotifyTrack,
+} from './spotify.ts'
+import { authorize, detailsUrl, parseInfo, parsePerson, parsePoster, type Person, personUrl, type TitleInfo } from './tmdb.ts'
+import { mergeHistory, parseHistory, type Watch, type Watched } from './trakt.ts'
+import {
+  LISTENBRAINZ_PAUSE_MS,
+  listensUrl,
+  parseListens,
+  parsePlayingNow,
+  parseTopArtists as parseLbTopArtists,
+  playingNowUrl,
+  topArtistsUrl as lbTopArtistsUrl,
+} from './listenbrainz.ts'
+import {
+  type Achievements,
+  achievementsUrl,
+  globalAchievementsUrl,
+  isSteamId,
+  type OwnedGame,
+  ownedGamesUrl,
+  parseAchievements,
+  parseOwnedGame,
+  parseOwnedGames,
+  parseOwnedList,
+  parseRecentGames,
+  parseVanity,
+  profileUrl,
+  recentGamesUrl,
+  schemaUrl,
+  storeDetailsUrl,
+  vanityUrl,
+} from './steam.ts'
+import { type GameEntry, retroEntry, steamEntry } from './played-games.ts'
+import {
+  badgesUrl,
+  type GameStat,
+  parseBadges,
+  parsePlayerSummary,
+  parseSteamLevel,
+  parseUserStats,
+  playerSummariesUrl,
+  type SteamBadges,
+  steamLevelUrl,
+  type SteamPresence,
+  userStatsUrl,
+} from './steam-profile.ts'
+import {
+  currentPlayersUrl,
+  type DeckCompatibility,
+  deckUrl,
+  type Dlc,
+  DLC_LIMIT,
+  dlcOf,
+  type NewsItem,
+  newsUrl,
+  parseCurrentPlayers,
+  parseDeck,
+  parseNews,
+  parsePrices,
+  parseReviews,
+  parseStoreApp,
+  parseStoreItems,
+  pricesUrl,
+  type Reviews,
+  reviewsUrl,
+  STORE_BATCH,
+  type StoreApp,
+  type StoreItem,
+  storeItemsUrl,
+  type StorePrice,
+} from './steam-store.ts'
+import { parseWishlist, type Wishlist, WISHLIST_LIMIT, wishlistOf, wishlistUrl } from './steam-wishlist.ts'
+import { parseRetroGame, parseRetroRecent, type RetroGameDetail, retroGameUrl, retroRecentUrl, retroUserPage } from './retroachievements.ts'
+import { parseSetlists, type Setlists, setlistHeaders, setlistsUrl } from './setlistfm.ts'
+import { parseWatchProviders, type WatchProviders, watchProvidersUrl } from './watch-providers.ts'
+import type { Users } from './users.ts'
 
 /**
  * The settings a request is asked with: the Worker's secrets (`settings.ts`), and the owner's usernames as `LASTFM_USER`, `TRAKT_USER`, `LISTENBRAINZ_USER`, `STEAM_USER` and `RETROACHIEVEMENTS_USER` (`forUsers`). A source whose key
@@ -36,12 +173,19 @@ export type Env = Readonly<Partial<Record<string, string>>>
 export function forUsers(env: Env, users: Users): Env {
   const { LASTFM_USER: _lastfm, TRAKT_USER: _trakt, LISTENBRAINZ_USER: _listenbrainz, STEAM_USER: _steam, RETROACHIEVEMENTS_USER: _retro, ...rest } = env
   const named = (key: string, user: string | null): Env => (user === null ? {} : { [key]: user })
-  return { ...rest, ...named("LASTFM_USER", users.lastfm), ...named("TRAKT_USER", users.trakt), ...named("LISTENBRAINZ_USER", users.listenbrainz), ...named("STEAM_USER", users.steam), ...named("RETROACHIEVEMENTS_USER", users.retroachievements) }
+  return {
+    ...rest,
+    ...named('LASTFM_USER', users.lastfm),
+    ...named('TRAKT_USER', users.trakt),
+    ...named('LISTENBRAINZ_USER', users.listenbrainz),
+    ...named('STEAM_USER', users.steam),
+    ...named('RETROACHIEVEMENTS_USER', users.retroachievements),
+  }
 }
 
 export interface Request {
   headers?: Record<string, string>
-  method?: "GET" | "POST"
+  method?: 'GET' | 'POST'
   body?: string
   /** For how many seconds the answer is kept. */
   ttl: number
@@ -55,7 +199,46 @@ export interface Request {
 export type Get = (url: string, request: Request) => Promise<{ data: unknown; hit: boolean }>
 
 /** How long each kind of answer is kept, in seconds. A poster does not change; what is playing now does, quickly. */
-export const TTL = { nowPlaying: 15, token: 3000, user: 3600, recent: 60, topArtists: 3600, history: 300, poster: 30 * 24 * 3600, artist: 24 * 3600, weekDone: 24 * 3600, weekLive: 300, firsts: 7 * 24 * 3600, length: 7 * 24 * 3600, albums: 7 * 24 * 3600, allTime: 6 * 3600, periodDone: 30 * 24 * 3600, periodLive: 3600, release: 30 * 24 * 3600, providers: 24 * 3600, setlists: 24 * 3600, steamId: 30 * 24 * 3600, gamesRecent: 600, gamesOwned: 6 * 3600, gameStore: 24 * 3600, achievements: 600, achievementSchema: 7 * 24 * 3600, achievementShares: 24 * 3600, retroRecent: 600, retroGame: 600, steamPresence: 60, steamBadges: 6 * 3600, steamStats: 600, wishlist: 3600, storePrices: 3600, storeItems: 7 * 24 * 3600, reviews: 6 * 3600, playersNow: 120, news: 3600, deck: 7 * 24 * 3600 } as const
+export const TTL = {
+  nowPlaying: 15,
+  token: 3000,
+  user: 3600,
+  recent: 60,
+  topArtists: 3600,
+  history: 300,
+  poster: 30 * 24 * 3600,
+  artist: 24 * 3600,
+  weekDone: 24 * 3600,
+  weekLive: 300,
+  firsts: 7 * 24 * 3600,
+  length: 7 * 24 * 3600,
+  albums: 7 * 24 * 3600,
+  allTime: 6 * 3600,
+  periodDone: 30 * 24 * 3600,
+  periodLive: 3600,
+  release: 30 * 24 * 3600,
+  providers: 24 * 3600,
+  setlists: 24 * 3600,
+  steamId: 30 * 24 * 3600,
+  gamesRecent: 600,
+  gamesOwned: 6 * 3600,
+  gameStore: 24 * 3600,
+  achievements: 600,
+  achievementSchema: 7 * 24 * 3600,
+  achievementShares: 24 * 3600,
+  retroRecent: 600,
+  retroGame: 600,
+  steamPresence: 60,
+  steamBadges: 6 * 3600,
+  steamStats: 600,
+  wishlist: 3600,
+  storePrices: 3600,
+  storeItems: 7 * 24 * 3600,
+  reviews: 6 * 3600,
+  playersNow: 120,
+  news: 3600,
+  deck: 7 * 24 * 3600,
+} as const
 
 /** How long Steam is given to answer one of the asks beyond a game's own (`loadGameExtras`, the profile's, the wishlist's): a page is not held up by one that is slow. */
 export const STEAM_TIMEOUT = 5000
@@ -69,32 +252,32 @@ const POSTER_BATCH = 6
  * an answer that is not one. An error is never kept: the next ask may be right, and one that was kept would be shown for as long as it is kept.
  */
 export function lastfmError(data: unknown): string | null {
-  if (typeof data !== "object" || data === null || Array.isArray(data)) return null
+  if (typeof data !== 'object' || data === null || Array.isArray(data)) return null
   const body = data as Record<string, unknown>
-  return typeof body["error"] === "number" && typeof body["message"] === "string" ? body["message"] : null
+  return typeof body['error'] === 'number' && typeof body['message'] === 'string' ? body['message'] : null
 }
 
-export const setting = (env: Env, name: string): string => env[name] ?? ""
+export const setting = (env: Env, name: string): string => env[name] ?? ''
 
 /** The music, and the song Last.fm says is playing now (a scrobble of whatever plays, Spotify included), which is not a finished play and so not in `recent`. */
 export interface Listening extends Music {
   now: NowPlaying | null
   /** Whose the plays are: Last.fm's, or ListenBrainz's where there is no Last.fm username (and then no pages of an artist, an album or a song: those are Last.fm's). */
-  source: "lastfm" | "listenbrainz"
+  source: 'lastfm' | 'listenbrainz'
 }
 
 /** The start of every Last.fm address: the key and the user, or `null` where there is no key or no user. */
 export function lastfmBase(env: Env): string | null {
-  const key = setting(env, "LASTFM_API_KEY")
-  const user = setting(env, "LASTFM_USER")
-  if (key === "" || user === "") return null
+  const key = setting(env, 'LASTFM_API_KEY')
+  const user = setting(env, 'LASTFM_USER')
+  if (key === '' || user === '') return null
   return `https://ws.audioscrobbler.com/2.0/?format=json&api_key=${encodeURIComponent(key)}&user=${encodeURIComponent(user)}`
 }
 
 export async function loadMusic(env: Env, get: Get): Promise<Listening | null> {
   const base = lastfmBase(env)
   if (base === null) return null
-  const user = setting(env, "LASTFM_USER")
+  const user = setting(env, 'LASTFM_USER')
   const [recent, top] = await Promise.all([
     get(`${base}&method=user.getrecenttracks&limit=50`, { ttl: TTL.recent }),
     get(`${base}&method=user.gettopartists&period=1month&limit=10`, { ttl: TTL.topArtists }),
@@ -102,7 +285,14 @@ export async function loadMusic(env: Env, get: Get): Promise<Listening | null> {
   const plays = parseRecentTracks(recent.data)
   const playing = plays.find((play) => play.playedAt === null)
   const now = playing === undefined ? null : { track: playing.track, artist: playing.artist, album: playing.album, image: playing.image, url: playing.url }
-  return { at: new Date().toISOString(), user, recent: plays.filter((play) => play.playedAt !== null), topArtists: parseTopArtists(top.data), now, source: "lastfm" }
+  return {
+    at: new Date().toISOString(),
+    user,
+    recent: plays.filter((play) => play.playedAt !== null),
+    topArtists: parseTopArtists(top.data),
+    now,
+    source: 'lastfm',
+  }
 }
 
 /** ListenBrainz's asks one after another, a second apart where the one before was not kept (it asks for at most one a second). */
@@ -126,19 +316,26 @@ function listenBrainzAsker(get: Get, pause: (ms: number) => Promise<void>): (url
  * plays now and the top artists leave out only themselves when they fail. `null` without the username.
  */
 export async function loadListenBrainzMusic(env: Env, get: Get, pause: (ms: number) => Promise<void>): Promise<Listening | null> {
-  const user = setting(env, "LISTENBRAINZ_USER")
-  if (user === "") return null
+  const user = setting(env, 'LISTENBRAINZ_USER')
+  if (user === '') return null
   const ask = listenBrainzAsker(get, pause)
   const listens = await ask(listensUrl(user), TTL.recent)
   const playing = await ask(playingNowUrl(user), TTL.nowPlaying).catch(() => null)
   const top = await ask(lbTopArtistsUrl(user), TTL.topArtists).catch(() => null)
-  return { at: new Date().toISOString(), user, recent: parseListens(listens, user), topArtists: parseLbTopArtists(top), now: parsePlayingNow(playing, user), source: "listenbrainz" }
+  return {
+    at: new Date().toISOString(),
+    user,
+    recent: parseListens(listens, user),
+    topArtists: parseLbTopArtists(top),
+    now: parsePlayingNow(playing, user),
+    source: 'listenbrainz',
+  }
 }
 
 /** What ListenBrainz says plays now, for the card that keeps asking; `null` without the username or when nothing plays. */
 export async function loadListenBrainzNow(env: Env, get: Get): Promise<NowPlaying | null> {
-  const user = setting(env, "LISTENBRAINZ_USER")
-  if (user === "") return null
+  const user = setting(env, 'LISTENBRAINZ_USER')
+  if (user === '') return null
   return parsePlayingNow((await get(playingNowUrl(user), { ttl: TTL.nowPlaying })).data, user)
 }
 
@@ -149,7 +346,7 @@ export async function loadListenBrainzNow(env: Env, get: Get): Promise<NowPlayin
  */
 export async function withPosters(items: readonly Watch[], tmdbKey: string, get: Get): Promise<Watch[]> {
   const posters = new Map<string, { poster: string | null; info: TitleInfo }>()
-  if (tmdbKey !== "") {
+  if (tmdbKey !== '') {
     const wanted = [...new Map(items.filter((watch) => watch.tmdbId !== null).map((watch) => [`${watch.kind}:${watch.tmdbId}`, watch])).entries()]
     let asked = 0
     for (let start = 0; start < wanted.length && asked < MAX_POSTER_LOOKUPS; start += POSTER_BATCH) {
@@ -175,28 +372,29 @@ export async function withPosters(items: readonly Watch[], tmdbKey: string, get:
 }
 
 export async function loadWatched(env: Env, get: Get): Promise<Watched | null> {
-  const clientId = setting(env, "TRAKT_CLIENT_ID")
-  const user = setting(env, "TRAKT_USER")
-  if (clientId === "" || user === "") return null
-  const headers = { "trakt-api-version": "2", "trakt-api-key": clientId }
-  const page = async (kind: string) => parseHistory((await get(`https://api.trakt.tv/users/${encodeURIComponent(user)}/history/${kind}?limit=50`, { headers, ttl: TTL.history })).data)
-  const [movies, episodes] = await Promise.all([page("movies"), page("episodes")])
+  const clientId = setting(env, 'TRAKT_CLIENT_ID')
+  const user = setting(env, 'TRAKT_USER')
+  if (clientId === '' || user === '') return null
+  const headers = { 'trakt-api-version': '2', 'trakt-api-key': clientId }
+  const page = async (kind: string) =>
+    parseHistory((await get(`https://api.trakt.tv/users/${encodeURIComponent(user)}/history/${kind}?limit=50`, { headers, ttl: TTL.history })).data)
+  const [movies, episodes] = await Promise.all([page('movies'), page('episodes')])
   const items = mergeHistory(movies, episodes).slice(0, 50)
-  return { at: new Date().toISOString(), user, items: await withPosters(items, setting(env, "TMDB_API_KEY"), get) }
+  return { at: new Date().toISOString(), user, items: await withPosters(items, setting(env, 'TMDB_API_KEY'), get) }
 }
 
 /** A person from TMDB's page of them (their life story, dates and place), kept for a month; `null` where TMDB is not set up, does not know them, or did not answer. */
 export async function loadPerson(env: Env, get: Get, id: number): Promise<Person | null> {
-  const key = setting(env, "TMDB_API_KEY")
-  if (key === "") return null
+  const key = setting(env, 'TMDB_API_KEY')
+  if (key === '') return null
   const request = authorize(key, personUrl(id))
   return parsePerson((await get(request.url, { headers: request.headers, ttl: TTL.poster })).data)
 }
 
 /** Where a film or a show can be seen in Norway (`watch-providers.ts`, JustWatch's data through TMDB), kept for a day; `null` without a TMDB key or where it is nowhere there. */
-export async function loadWatchProviders(env: Env, get: Get, kind: "film" | "episode", tmdbId: number): Promise<WatchProviders | null> {
-  const key = setting(env, "TMDB_API_KEY")
-  if (key === "") return null
+export async function loadWatchProviders(env: Env, get: Get, kind: 'film' | 'episode', tmdbId: number): Promise<WatchProviders | null> {
+  const key = setting(env, 'TMDB_API_KEY')
+  if (key === '') return null
   const request = authorize(key, watchProvidersUrl(kind, tmdbId))
   return parseWatchProviders((await get(request.url, { headers: request.headers, ttl: TTL.providers })).data)
 }
@@ -221,9 +419,9 @@ export interface GameLibrary {
  * profile, or where Steam knows no such profile. A profile whose game details are private has no games.
  */
 export async function loadGames(env: Env, get: Get): Promise<GameLibrary | null> {
-  const key = setting(env, "STEAM_API_KEY")
-  const user = setting(env, "STEAM_USER")
-  if (key === "" || user === "") return null
+  const key = setting(env, 'STEAM_API_KEY')
+  const user = setting(env, 'STEAM_USER')
+  if (key === '' || user === '') return null
   const id = await steamId(key, get, user)
   if (id === null) return null
   const [recent, owned] = await Promise.all([get(recentGamesUrl(key, id), { ttl: TTL.gamesRecent }), get(ownedGamesUrl(key, id), { ttl: TTL.gamesOwned })])
@@ -232,8 +430,14 @@ export async function loadGames(env: Env, get: Get): Promise<GameLibrary | null>
   const minutes = new Map(fortnight.map((game) => [game.appId, game.recentMinutes]))
   const have = new Set(all.map((game) => game.appId))
   // A game played lately that the list has not got (lent from a family member): its time from the fortnight's list.
-  const lent = fortnight.filter((game) => !have.has(game.appId)).map((game) => steamEntry({ appId: game.appId, name: game.name, totalMinutes: game.totalMinutes, lastPlayed: null, platforms: [] }, game.recentMinutes))
-  return { entries: [...all.map((game) => steamEntry(game, minutes.get(game.appId) ?? 0)), ...lent], owned: parseOwnedGames(owned.data)?.owned ?? null, profile: profileUrl(id) }
+  const lent = fortnight
+    .filter((game) => !have.has(game.appId))
+    .map((game) => steamEntry({ appId: game.appId, name: game.name, totalMinutes: game.totalMinutes, lastPlayed: null, platforms: [] }, game.recentMinutes))
+  return {
+    entries: [...all.map((game) => steamEntry(game, minutes.get(game.appId) ?? 0)), ...lent],
+    owned: parseOwnedGames(owned.data)?.owned ?? null,
+    profile: profileUrl(id),
+  }
 }
 
 /** One game of the owner's on Steam, for its page: their time with it, what the store says of it, and their achievements in it. */
@@ -253,22 +457,32 @@ export interface GameDetail {
  * minutes; their names and pictures a week, the shares of all players a day). `null` without the key or the profile, or where the profile has not got the game; the store and the
  * achievements each `null` on their own where they fail (a profile whose achievements are not public).
  */
-export async function loadGame(env: Env, get: Get, appId: number, stored: { game: OwnedGame; recentMinutes: number; steamId: string } | null = null): Promise<GameDetail | null> {
-  const key = setting(env, "STEAM_API_KEY")
-  const user = setting(env, "STEAM_USER")
-  if (key === "" || user === "") return null
+export async function loadGame(
+  env: Env,
+  get: Get,
+  appId: number,
+  stored: { game: OwnedGame; recentMinutes: number; steamId: string } | null = null,
+): Promise<GameDetail | null> {
+  const key = setting(env, 'STEAM_API_KEY')
+  const user = setting(env, 'STEAM_USER')
+  if (key === '' || user === '') return null
   const id = stored?.steamId ?? (await steamId(key, get, user))
   if (id === null) return null
   // The game and its fortnight as the database has them (`stored.ts`), or Steam's lists of them.
-  const [owned, recent] = stored === null ? await Promise.all([get(ownedGamesUrl(key, id), { ttl: TTL.gamesOwned }), settle(get(recentGamesUrl(key, id), { ttl: TTL.gamesRecent }))]) : [null, null]
+  const [owned, recent] =
+    stored === null
+      ? await Promise.all([get(ownedGamesUrl(key, id), { ttl: TTL.gamesOwned }), settle(get(recentGamesUrl(key, id), { ttl: TTL.gamesRecent }))])
+      : [null, null]
   const game = stored?.game ?? parseOwnedGame(owned?.data, appId)
   if (game === null) return null
   const [store, achievements] = await Promise.all([
     settle(get(storeDetailsUrl(appId), { ttl: TTL.gameStore }).then((answer) => parseStoreApp(answer.data, appId))),
     settle(
-      Promise.all([get(achievementsUrl(key, id, appId), { ttl: TTL.achievements }), settle(get(schemaUrl(key, appId), { ttl: TTL.achievementSchema })), settle(get(globalAchievementsUrl(appId), { ttl: TTL.achievementShares }))]).then(([player, schema, shares]) =>
-        parseAchievements(player.data, schema?.data, shares?.data),
-      ),
+      Promise.all([
+        get(achievementsUrl(key, id, appId), { ttl: TTL.achievements }),
+        settle(get(schemaUrl(key, appId), { ttl: TTL.achievementSchema })),
+        settle(get(globalAchievementsUrl(appId), { ttl: TTL.achievementShares })),
+      ]).then(([player, schema, shares]) => parseAchievements(player.data, schema?.data, shares?.data)),
     ),
   ])
   const recentMinutes = stored?.recentMinutes ?? (recent === null ? 0 : (parseRecentGames(recent.data).find((one) => one.appId === appId)?.recentMinutes ?? 0))
@@ -277,9 +491,9 @@ export async function loadGame(env: Env, get: Get, appId: number, stored: { game
 
 /** The key and the owner's SteamID; `null` without either, or where Steam knows no such profile. */
 async function steamProfile(env: Env, get: Get): Promise<{ key: string; id: string } | null> {
-  const key = setting(env, "STEAM_API_KEY")
-  const user = setting(env, "STEAM_USER")
-  if (key === "" || user === "") return null
+  const key = setting(env, 'STEAM_API_KEY')
+  const user = setting(env, 'STEAM_USER')
+  if (key === '' || user === '') return null
   const id = await steamId(key, get, user)
   return id === null ? null : { key, id }
 }
@@ -298,11 +512,16 @@ export async function loadSteamPresence(env: Env, get: Get): Promise<SteamPresen
 export async function loadSteamBadges(env: Env, get: Get): Promise<SteamBadges | null> {
   const profile = await steamProfile(env, get)
   if (profile === null) return null
-  const [answer, owned] = await Promise.all([settle(get(badgesUrl(profile.key, profile.id), { ttl: TTL.steamBadges, timeout: STEAM_TIMEOUT })), settle(get(ownedGamesUrl(profile.key, profile.id), { ttl: TTL.gamesOwned }))])
+  const [answer, owned] = await Promise.all([
+    settle(get(badgesUrl(profile.key, profile.id), { ttl: TTL.steamBadges, timeout: STEAM_TIMEOUT })),
+    settle(get(ownedGamesUrl(profile.key, profile.id), { ttl: TTL.gamesOwned })),
+  ])
   const names = new Map((owned === null ? [] : parseOwnedList(owned.data)).map((game) => [game.appId, game.name] as const))
   const badges = answer === null ? null : parseBadges(answer.data, names)
   if (badges !== null) return badges
-  const level = await settle(get(steamLevelUrl(profile.key, profile.id), { ttl: TTL.steamBadges, timeout: STEAM_TIMEOUT }).then((one) => parseSteamLevel(one.data)))
+  const level = await settle(
+    get(steamLevelUrl(profile.key, profile.id), { ttl: TTL.steamBadges, timeout: STEAM_TIMEOUT }).then((one) => parseSteamLevel(one.data)),
+  )
   return level === null ? null : { level, xp: 0, xpToNext: 0, xpLevelStart: 0, badges: [] }
 }
 
@@ -310,7 +529,10 @@ export async function loadSteamBadges(env: Env, get: Get): Promise<SteamBadges |
 export async function loadGameStats(env: Env, get: Get, appId: number): Promise<GameStat[]> {
   const profile = await steamProfile(env, get).catch(() => null)
   if (profile === null) return []
-  const [player, schema] = await Promise.all([settle(get(userStatsUrl(profile.key, profile.id, appId), { ttl: TTL.steamStats, timeout: STEAM_TIMEOUT })), settle(get(schemaUrl(profile.key, appId), { ttl: TTL.achievementSchema, timeout: STEAM_TIMEOUT }))])
+  const [player, schema] = await Promise.all([
+    settle(get(userStatsUrl(profile.key, profile.id, appId), { ttl: TTL.steamStats, timeout: STEAM_TIMEOUT })),
+    settle(get(schemaUrl(profile.key, appId), { ttl: TTL.achievementSchema, timeout: STEAM_TIMEOUT })),
+  ])
   return player === null ? [] : parseUserStats(player.data, schema?.data)
 }
 
@@ -338,7 +560,10 @@ export async function loadWishlist(env: Env, get: Get): Promise<Wishlist | null>
   const wishes = parseWishlist((await get(wishlistUrl(profile.id), { ttl: TTL.wishlist, timeout: STEAM_TIMEOUT })).data)
   if (wishes === null) return null
   const first = wishes.slice(0, WISHLIST_LIMIT)
-  const { names, prices } = await namesAndPrices(get, first.map((wish) => wish.appId))
+  const { names, prices } = await namesAndPrices(
+    get,
+    first.map((wish) => wish.appId),
+  )
   return wishlistOf(first, names, prices, wishes.length > first.length)
 }
 
@@ -385,21 +610,35 @@ const RETRO_TIMED = 12
  * page asks for, kept as long); `null` without the key or the username. A game whose answer fails has no time.
  */
 export async function loadRetroGames(env: Env, get: Get): Promise<GameLibrary | null> {
-  const key = setting(env, "RETROACHIEVEMENTS_API_KEY")
-  const user = setting(env, "RETROACHIEVEMENTS_USER")
-  if (key === "" || user === "") return null
+  const key = setting(env, 'RETROACHIEVEMENTS_API_KEY')
+  const user = setting(env, 'RETROACHIEVEMENTS_USER')
+  if (key === '' || user === '') return null
   const games = parseRetroRecent((await get(retroRecentUrl(key, user), { ttl: TTL.retroRecent })).data)
-  const minutes = await Promise.all(games.map((game, at) => (at >= RETRO_TIMED ? null : settle(get(retroGameUrl(key, user, game.gameId), { ttl: TTL.retroGame }).then((answer) => parseRetroGame(answer.data)?.minutes ?? 0)))))
+  const minutes = await Promise.all(
+    games.map((game, at) =>
+      at >= RETRO_TIMED
+        ? null
+        : settle(get(retroGameUrl(key, user, game.gameId), { ttl: TTL.retroGame }).then((answer) => parseRetroGame(answer.data)?.minutes ?? 0)),
+    ),
+  )
   return { entries: games.map((game, at) => retroEntry(game, minutes[at] ?? 0)), owned: null, profile: retroUserPage(user) }
 }
 
 /** One game on RetroAchievements with the owner's progress in it, and when they last played it (from the recent list), kept for ten minutes; `null` without the key or the username, or where there is no such game. */
-export async function loadRetroGame(env: Env, get: Get, gameId: number, storedLastPlayed: number | null = null): Promise<{ game: RetroGameDetail; lastPlayed: number | null; profile: string } | null> {
-  const key = setting(env, "RETROACHIEVEMENTS_API_KEY")
-  const user = setting(env, "RETROACHIEVEMENTS_USER")
-  if (key === "" || user === "") return null
+export async function loadRetroGame(
+  env: Env,
+  get: Get,
+  gameId: number,
+  storedLastPlayed: number | null = null,
+): Promise<{ game: RetroGameDetail; lastPlayed: number | null; profile: string } | null> {
+  const key = setting(env, 'RETROACHIEVEMENTS_API_KEY')
+  const user = setting(env, 'RETROACHIEVEMENTS_USER')
+  if (key === '' || user === '') return null
   // When it was last played as the database has it (`stored.ts`), or from the recent list.
-  const [answer, recent] = await Promise.all([get(retroGameUrl(key, user, gameId), { ttl: TTL.retroGame }), storedLastPlayed === null ? settle(get(retroRecentUrl(key, user), { ttl: TTL.retroRecent })) : null])
+  const [answer, recent] = await Promise.all([
+    get(retroGameUrl(key, user, gameId), { ttl: TTL.retroGame }),
+    storedLastPlayed === null ? settle(get(retroRecentUrl(key, user), { ttl: TTL.retroRecent })) : null,
+  ])
   const game = parseRetroGame(answer.data)
   if (game === null) return null
   const lastPlayed = storedLastPlayed ?? (recent === null ? null : (parseRetroRecent(recent.data).find((one) => one.gameId === gameId)?.lastPlayed ?? null))
@@ -408,8 +647,8 @@ export async function loadRetroGame(env: Env, get: Get, gameId: number, storedLa
 
 /** An artist's concerts that have been, from setlist.fm by its MusicBrainz id (`setlistfm.ts`), kept for a day; `null` without the key or the id, or where setlist.fm has none (it answers 404). */
 export async function loadSetlists(env: Env, get: Get, mbid: string | null, today: string): Promise<Setlists | null> {
-  const key = setting(env, "SETLISTFM_API_KEY")
-  if (key === "" || mbid === null) return null
+  const key = setting(env, 'SETLISTFM_API_KEY')
+  if (key === '' || mbid === null) return null
   return parseSetlists((await get(setlistsUrl(mbid), { headers: setlistHeaders(key), ttl: TTL.setlists })).data, today)
 }
 
@@ -417,16 +656,21 @@ export async function loadSetlists(env: Env, get: Get, mbid: string | null, toda
 export async function loadLastfmNow(env: Env, get: Get): Promise<NowPlaying | null> {
   const base = lastfmBase(env)
   if (base === null) return null
-  const playing = parseRecentTracks((await get(`${base}&method=user.getrecenttracks&limit=1`, { ttl: TTL.nowPlaying })).data).find((play) => play.playedAt === null)
+  const playing = parseRecentTracks((await get(`${base}&method=user.getrecenttracks&limit=1`, { ttl: TTL.nowPlaying })).data).find(
+    (play) => play.playedAt === null,
+  )
   return playing === undefined ? null : { track: playing.track, artist: playing.artist, album: playing.album, image: playing.image, url: playing.url }
 }
 
 /** The access token (an hour), made from the refresh token and kept for 50 minutes under its own key; `null` where Spotify is not set up or its sign-in has run out. */
 async function spotifyToken(env: Env, get: Get): Promise<string | null> {
-  const [clientId, secret, refresh] = [setting(env, "SPOTIFY_CLIENT_ID"), setting(env, "SPOTIFY_CLIENT_SECRET"), setting(env, "SPOTIFY_REFRESH_TOKEN")]
-  if (clientId === "" || secret === "" || refresh === "") return null
+  const [clientId, secret, refresh] = [setting(env, 'SPOTIFY_CLIENT_ID'), setting(env, 'SPOTIFY_CLIENT_SECRET'), setting(env, 'SPOTIFY_REFRESH_TOKEN')]
+  if (clientId === '' || secret === '' || refresh === '') return null
   const request = refreshRequest(clientId, secret, refresh)
-  return parseToken((await get(request.url, { method: request.method, headers: request.headers, body: request.body, ttl: TTL.token, key: "spotify:token" })).data)?.accessToken ?? null
+  return (
+    parseToken((await get(request.url, { method: request.method, headers: request.headers, body: request.body, ttl: TTL.token, key: 'spotify:token' })).data)
+      ?.accessToken ?? null
+  )
 }
 
 /** An artist on Spotify by name, or `null` (not set up, not found under that name, or Spotify did not answer: a page without a picture is a page). */
@@ -440,22 +684,41 @@ async function spotifyArtist(token: string, name: string, get: Get): Promise<{ a
 }
 
 /** Where an artist's albums were told from the rest: MusicBrainz said which are albums, or (it could not) the titles were. */
-export type AlbumsFrom = "musicbrainz" | "titles"
+export type AlbumsFrom = 'musicbrainz' | 'titles'
 
 /**
  * What an artist's page shows beyond its plays: Last.fm's tags, listeners, text and albums, and Spotify's picture; each leaves out only itself when it fails. The albums are only
  * albums: Last.fm ranks every release, and MusicBrainz (asked by the id Last.fm gives, else by the name; kept for a week) says which are albums and when each came out (`albums.ts`).
  */
-export async function loadArtist(env: Env, get: Get, name: string): Promise<{ lastfm: ArtistInfo | null; spotify: SpotifyArtist | null; albums: ShelfAlbum[]; albumsFrom: AlbumsFrom }> {
+export async function loadArtist(
+  env: Env,
+  get: Get,
+  name: string,
+): Promise<{ lastfm: ArtistInfo | null; spotify: SpotifyArtist | null; albums: ShelfAlbum[]; albumsFrom: AlbumsFrom }> {
   const base = lastfmBase(env)
   const [lastfm, spotify, ranked] = await Promise.all([
-    base === null ? null : settle(get(artistInfoUrl(base, name, setting(env, "LASTFM_USER")), { ttl: TTL.artist })).then((answer) => (answer === null ? null : parseArtistInfo(answer.data))),
-    spotifyToken(env, get).then((token) => (token === null ? null : spotifyArtist(token, name, get).then((found) => found.artist))).catch(() => null),
-    base === null ? [] : settle(get(artistTopAlbumsUrl(base, name), { ttl: TTL.artist })).then((answer) => (answer === null ? [] : parseTopAlbums(answer.data, Number.POSITIVE_INFINITY))),
+    base === null
+      ? null
+      : settle(get(artistInfoUrl(base, name, setting(env, 'LASTFM_USER')), { ttl: TTL.artist })).then((answer) =>
+          answer === null ? null : parseArtistInfo(answer.data),
+        ),
+    spotifyToken(env, get)
+      .then((token) => (token === null ? null : spotifyArtist(token, name, get).then((found) => found.artist)))
+      .catch(() => null),
+    base === null
+      ? []
+      : settle(get(artistTopAlbumsUrl(base, name), { ttl: TTL.artist })).then((answer) =>
+          answer === null ? [] : parseTopAlbums(answer.data, Number.POSITIVE_INFINITY),
+        ),
   ])
   const mbid = lastfm?.mbid ?? null
-  const studio = ranked.length === 0 ? null : await settle(get(releaseGroupsUrl(name, mbid), { ttl: TTL.albums })).then((answer) => (answer === null ? null : parseStudioAlbums(answer.data, name, mbid)))
-  return { lastfm, spotify, albums: albumShelf(ranked, studio), albumsFrom: studio === null ? "titles" : "musicbrainz" }
+  const studio =
+    ranked.length === 0
+      ? null
+      : await settle(get(releaseGroupsUrl(name, mbid), { ttl: TTL.albums })).then((answer) =>
+          answer === null ? null : parseStudioAlbums(answer.data, name, mbid),
+        )
+  return { lastfm, spotify, albums: albumShelf(ranked, studio), albumsFrom: studio === null ? 'titles' : 'musicbrainz' }
 }
 
 /**
@@ -477,7 +740,10 @@ export async function loadArtistLinks(get: Get, mbid: string | null): Promise<Ar
   const urls = answer === null ? null : parseArtistUrls(answer.data)
   if (urls === null) return []
   const item = urls.wikidata
-  const wikipedia = item === null ? null : await settle(get(wikipediaLinksUrl(item), { ttl: TTL.albums })).then((found) => (found === null ? null : parseWikipedia(found.data, item)))
+  const wikipedia =
+    item === null
+      ? null
+      : await settle(get(wikipediaLinksUrl(item), { ttl: TTL.albums })).then((found) => (found === null ? null : parseWikipedia(found.data, item)))
   return withWikipedia(urls.links, wikipedia ?? urls.wikipedia)
 }
 
@@ -485,7 +751,7 @@ export async function loadArtistLinks(get: Get, mbid: string | null): Promise<Ar
 async function lastfmInfo<T>(env: Env, get: Get, address: (base: string, user: string) => string, parse: (answer: unknown) => T): Promise<T | null> {
   const base = lastfmBase(env)
   if (base === null) return null
-  const answer = await settle(get(address(base, setting(env, "LASTFM_USER")), { ttl: TTL.artist }))
+  const answer = await settle(get(address(base, setting(env, 'LASTFM_USER')), { ttl: TTL.artist }))
   return answer === null ? null : parse(answer.data)
 }
 
@@ -513,12 +779,21 @@ export async function loadTrack(env: Env, get: Get, artist: string, track: strin
  * An album's page: Last.fm's tags, listeners, tracks and the owner's own count, Spotify's link, day and number of tracks, and the owner's most played songs by the artist (their first thousand
  * of all time, the one answer every artist's page shares), from which each track's plays are read (`trackPlays`).
  */
-export async function loadAlbum(env: Env, get: Get, artist: string, album: string): Promise<{ lastfm: AlbumInfo | null; spotify: SpotifyAlbum | null; top: TopTrack[] | null; artistPlays: number | null }> {
+export async function loadAlbum(
+  env: Env,
+  get: Get,
+  artist: string,
+  album: string,
+): Promise<{ lastfm: AlbumInfo | null; spotify: SpotifyAlbum | null; top: TopTrack[] | null; artistPlays: number | null }> {
   const base = lastfmBase(env)
   const [lastfm, spotify, top, artistInfo] = await Promise.all([
     lastfmInfo(env, get, (base, user) => albumInfoUrl(base, artist, album, user), parseAlbumInfo),
     spotifyFound(env, get, searchAlbumUrl(album, artist), (answer) => parseAlbumMatch(answer, album, artist)),
-    base === null ? null : settle(get(allTimeTracksUrl(base), { ttl: TTL.allTime })).then((answer) => (answer === null ? null : tracksBy(parseTopTracks(answer.data), artist, Number.POSITIVE_INFINITY))),
+    base === null
+      ? null
+      : settle(get(allTimeTracksUrl(base), { ttl: TTL.allTime })).then((answer) =>
+          answer === null ? null : tracksBy(parseTopTracks(answer.data), artist, Number.POSITIVE_INFINITY),
+        ),
     lastfmInfo(env, get, (base, user) => artistInfoUrl(base, artist, user), parseArtistInfo),
   ])
   return { lastfm, spotify, top, artistPlays: artistInfo?.userPlays ?? null }
@@ -528,17 +803,21 @@ export async function loadAlbum(env: Env, get: Get, artist: string, album: strin
  * The plays of an album in each stretch since the user started (`listeningPeriods`, as an artist's), one weekly album chart each, so every album's page shares them; a stretch that is over is kept
  * for a month, the one now for an hour. `null` where Last.fm is not set up or a chart could not be had.
  */
-export async function loadAlbumTimeline(env: Env, get: Get, artist: string, title: string, nowMs: number): Promise<ArtistListening["timeline"]> {
+export async function loadAlbumTimeline(env: Env, get: Get, artist: string, title: string, nowMs: number): Promise<ArtistListening['timeline']> {
   const base = lastfmBase(env)
   if (base === null) return null
   const user = parseUserInfo((await get(userInfoUrl(base), { ttl: TTL.user })).data)
   if (user.registered === null) return null
   const { unit, periods } = listeningPeriods(user.registered, nowMs)
   const ttl = (end: number): number => (end * 1000 <= nowMs ? TTL.periodDone : TTL.periodLive)
-  const chart = (start: number, end: number): Promise<number | null> => settle(get(albumChartUrl(base, start, end), { ttl: ttl(end) })).then((answer) => (answer === null ? null : albumPlaysIn(parseAlbumChart(answer.data), artist, title)))
+  const chart = (start: number, end: number): Promise<number | null> =>
+    settle(get(albumChartUrl(base, start, end), { ttl: ttl(end) })).then((answer) =>
+      answer === null ? null : albumPlaysIn(parseAlbumChart(answer.data), artist, title),
+    )
   const plays: (number | null)[] = []
   // A few at a time: Last.fm refuses an IP that asks too fast.
-  for (let start = 0; start < periods.length; start += 3) plays.push(...(await Promise.all(periods.slice(start, start + 3).map((period) => chart(period.start, period.end)))))
+  for (let start = 0; start < periods.length; start += 3)
+    plays.push(...(await Promise.all(periods.slice(start, start + 3).map((period) => chart(period.start, period.end)))))
   if (plays.some((one) => one === null)) return null
   return { unit, series: periods.map((period, index) => ({ label: period.label, long: period.long, plays: plays[index] ?? 0 })) }
 }
@@ -563,7 +842,13 @@ const MUSICBRAINZ_PAUSE = 1100
  * and kept, by the id Last.fm gives the artist; else a search by the title), the group's releases, and, with `credits`, the credits of the first. The asks are one after the other, a second apart
  * where they were not kept, and one that is refused (too many at once) is asked once more. `null` where MusicBrainz does not know the album or did not answer.
  */
-export async function loadAlbumRelease(env: Env, get: Get, artist: string, title: string, options: { credits: boolean; pause: (ms: number) => Promise<void> }): Promise<AlbumRelease | null> {
+export async function loadAlbumRelease(
+  env: Env,
+  get: Get,
+  artist: string,
+  title: string,
+  options: { credits: boolean; pause: (ms: number) => Promise<void> },
+): Promise<AlbumRelease | null> {
   let asked = false
   const musicbrainz = async (url: string, ttl: number): Promise<unknown> => {
     for (let attempt = 0; ; attempt += 1) {
@@ -582,18 +867,35 @@ export async function loadAlbumRelease(env: Env, get: Get, artist: string, title
   const base = lastfmBase(env)
   const [studio, topAlbums] = await Promise.all([
     settle(musicbrainz(releaseGroupsUrl(artist, mbid), TTL.albums)).then((answer) => (answer === null ? null : parseStudioAlbums(answer, artist, mbid))),
-    base === null ? null : settle(get(allTimeAlbumsUrl(base), { ttl: TTL.allTime })).then((answer) => (answer === null ? null : parseTopAlbumsOfUser(answer.data))),
+    base === null
+      ? null
+      : settle(get(allTimeAlbumsUrl(base), { ttl: TTL.allTime })).then((answer) => (answer === null ? null : parseTopAlbumsOfUser(answer.data))),
   ])
   const index = studio === null ? null : studioIndex(studio, title)
   const found = studio !== null && index !== null ? studio[index] : undefined
-  const searched = found === undefined ? await settle(musicbrainz(releaseGroupSearchUrl(artist, title), TTL.release)).then((answer) => (answer === null ? null : parseReleaseGroupMatch(answer, artist, title))) : null
+  const searched =
+    found === undefined
+      ? await settle(musicbrainz(releaseGroupSearchUrl(artist, title), TTL.release)).then((answer) =>
+          answer === null ? null : parseReleaseGroupMatch(answer, artist, title),
+        )
+      : null
   const group: string | null = found?.id ?? searched?.id ?? null
   if (group === null) return null
   const releases = await settle(musicbrainz(groupReleasesUrl(group), TTL.release)).then((answer) => (answer === null ? null : parseReleases(answer)))
   if (releases === null) return null
   const first = firstRelease(releases)
-  const credits = !options.credits || first === null ? null : await settle(musicbrainz(releaseCreditsUrl(first.id), TTL.release)).then((answer) => (answer === null ? null : parseCredits(answer, artist)))
-  return { group, first, editions: otherEditions(releases, first), credits, place: studio === null ? null : discographyPlace(studio, index), discography: studio === null || topAlbums === null ? null : discographyPlays(studio, topAlbums, artist) }
+  const credits =
+    !options.credits || first === null
+      ? null
+      : await settle(musicbrainz(releaseCreditsUrl(first.id), TTL.release)).then((answer) => (answer === null ? null : parseCredits(answer, artist)))
+  return {
+    group,
+    first,
+    editions: otherEditions(releases, first),
+    credits,
+    place: studio === null ? null : discographyPlace(studio, index),
+    discography: studio === null || topAlbums === null ? null : discographyPlays(studio, topAlbums, artist),
+  }
 }
 
 /** The most pages of plays (200 each) the calendar of an album's days reads in one ask of its page: six months of a heavy listener (40 plays a day) fit. */
@@ -614,7 +916,8 @@ export async function loadAlbumDays(env: Env, get: Get, artist: string, title: s
   for (const month of recentMonths(nowMs, ALBUM_DAY_MONTHS - 1)) {
     if (asked >= MAX_DAY_PAGES) break
     const ttl = month.end * 1000 <= nowMs ? TTL.periodDone : TTL.weekLive
-    const page = (number: number) => settle(get(playsInRangeUrl(base, month.start, month.end, number), { ttl })).then((answer) => (answer === null ? null : parseRecentPage(answer.data)))
+    const page = (number: number) =>
+      settle(get(playsInRangeUrl(base, month.start, month.end, number), { ttl })).then((answer) => (answer === null ? null : parseRecentPage(answer.data)))
     const first = await page(1)
     asked += 1
     if (first === null) break
@@ -622,7 +925,8 @@ export async function loadAlbumDays(env: Env, get: Get, artist: string, title: s
     if (asked + rest.length > MAX_DAY_PAGES) break
     const pages: (Play[] | null)[] = []
     // A few at a time: Last.fm refuses an IP that asks too fast.
-    for (let start = 0; start < rest.length; start += 3) pages.push(...(await Promise.all(rest.slice(start, start + 3).map((number) => page(number).then((one) => one?.plays ?? null)))))
+    for (let start = 0; start < rest.length; start += 3)
+      pages.push(...(await Promise.all(rest.slice(start, start + 3).map((number) => page(number).then((one) => one?.plays ?? null)))))
     asked += rest.length
     if (pages.some((one) => one === null)) break
     read.push({ month, plays: [...first.plays, ...pages.flatMap((one) => one ?? [])] })
@@ -630,7 +934,13 @@ export async function loadAlbumDays(env: Env, get: Get, artist: string, title: s
   if (read.length === 0) return null
   const today = dateAt(nowMs)
   const months = read.map((one) => one.month).reverse()
-  return albumDayCounts(months, read.flatMap((one) => one.plays), artist, title, `${today.year}-${String(today.month).padStart(2, "0")}-${String(today.day).padStart(2, "0")}`)
+  return albumDayCounts(
+    months,
+    read.flatMap((one) => one.plays),
+    artist,
+    title,
+    `${today.year}-${String(today.month).padStart(2, '0')}-${String(today.day).padStart(2, '0')}`,
+  )
 }
 
 /** Spotify's picture of each artist in a list, asked for in the order of the list and no more than `MAX_POSTER_LOOKUPS` that were not kept in one page (the rest come with the next pages). */
@@ -671,15 +981,17 @@ export interface ArtistListening {
  * The plays of an artist in each stretch since the user started (`listeningPeriods`: the finest of month, quarter, half-year and year that gives at most `MAX_PERIODS`), one weekly chart of all artists each, so
  * every artist's page shares them; a stretch that is over is kept for a month, the one now for an hour.
  */
-async function artistTimeline(base: string, get: Get, name: string, nowMs: number): Promise<ArtistListening["timeline"]> {
+async function artistTimeline(base: string, get: Get, name: string, nowMs: number): Promise<ArtistListening['timeline']> {
   const user = parseUserInfo((await get(userInfoUrl(base), { ttl: TTL.user })).data)
   if (user.registered === null) return null
   const { unit, periods } = listeningPeriods(user.registered, nowMs)
   const ttl = (end: number): number => (end * 1000 <= nowMs ? TTL.periodDone : TTL.periodLive)
-  const chart = (start: number, end: number): Promise<number | null> => settle(get(artistChartUrl(base, start, end), { ttl: ttl(end) })).then((answer) => (answer === null ? null : playsIn(parseArtistChart(answer.data), name)))
+  const chart = (start: number, end: number): Promise<number | null> =>
+    settle(get(artistChartUrl(base, start, end), { ttl: ttl(end) })).then((answer) => (answer === null ? null : playsIn(parseArtistChart(answer.data), name)))
   const plays: (number | null)[] = []
   // A few at a time: Last.fm refuses an IP that asks too fast.
-  for (let start = 0; start < periods.length; start += 3) plays.push(...(await Promise.all(periods.slice(start, start + 3).map((period) => chart(period.start, period.end)))))
+  for (let start = 0; start < periods.length; start += 3)
+    plays.push(...(await Promise.all(periods.slice(start, start + 3).map((period) => chart(period.start, period.end)))))
   if (plays.some((one) => one === null)) return null
   return { unit, series: periods.map((period, index) => ({ label: period.label, long: period.long, plays: plays[index] ?? 0 })) }
 }
@@ -724,7 +1036,7 @@ export async function loadTrackCovers(env: Env, get: Get, artist: string, titles
   for (let start = 0; start < wanted.length; start += COVER_BATCH) {
     await Promise.all(
       wanted.slice(start, start + COVER_BATCH).map(async (title) => {
-        const url = trackInfoUrl(base, artist, title, setting(env, "LASTFM_USER"))
+        const url = trackInfoUrl(base, artist, title, setting(env, 'LASTFM_USER'))
         const answer = await settle(get(url, { ttl: TTL.albums, key: `cover:${url}` }))
         const cover = answer === null ? null : parseTrackInfo(answer.data).cover
         if (cover !== null) found.set(title, cover)

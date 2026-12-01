@@ -9,7 +9,10 @@ const meta = {
   title: "Components/Media/TiltButton",
   component: TiltButton,
   tags: ["autodocs"],
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a page leads with a lit picture (\`Picture size="hero"\`, \`NowPlayingCard\`) and should let the reader of an iPhone have the light follow how the phone is held. iOS wants the reader to say yes first, in a tap: this is that tap. Put one by the main picture. \`NowPlayingCard\` carries its own.
 
@@ -38,7 +41,10 @@ nothing on the page is lit, or the picture is a row's thumbnail.
 
 ### Related
 
-\`LightSource\`, \`NowPlayingCard\`, \`Picture\`, «Foundations / Light and shadow»` } }, },
+\`LightSource\`, \`NowPlayingCard\`, \`Picture\`, «Foundations / Light and shadow»`,
+      },
+    },
+  },
 } satisfies Meta<typeof TiltButton>
 export default meta
 type Story = StoryObj<typeof meta>

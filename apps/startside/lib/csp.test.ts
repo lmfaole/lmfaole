@@ -6,7 +6,11 @@ import { contentSecurityPolicy } from "./csp.ts"
 const analytics = { script: "https://static.cloudflareinsights.com", connect: "https://cloudflareinsights.com" }
 
 test("the policy keeps its limits and lets in Web Analytics' beacon and nothing else outside", () => {
-  const directives = Object.fromEntries(contentSecurityPolicy({ analytics }).split("; ").map((d) => [d.split(" ")[0], d]))
+  const directives = Object.fromEntries(
+    contentSecurityPolicy({ analytics })
+      .split("; ")
+      .map((d) => [d.split(" ")[0], d]),
+  )
   assert.equal(directives["frame-ancestors"], "frame-ancestors 'none'")
   assert.equal(directives["object-src"], "object-src 'none'")
   assert.equal(directives["form-action"], "form-action 'self'")

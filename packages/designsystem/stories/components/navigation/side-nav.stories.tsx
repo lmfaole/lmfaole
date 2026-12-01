@@ -7,7 +7,13 @@ import { SideNav } from "../../../src/components/side-nav"
 import { Text } from "../../../src/components/text"
 
 const groups = [
-  { label: "Start", items: [{ href: "#welcome", label: "Welcome", current: false }, { href: "#status", label: "Status and contributing", current: false }] },
+  {
+    label: "Start",
+    items: [
+      { href: "#welcome", label: "Welcome", current: false },
+      { href: "#status", label: "Status and contributing", current: false },
+    ],
+  },
   {
     label: "Foundations",
     items: [
@@ -17,7 +23,13 @@ const groups = [
       { href: "#colour", label: "Colour and state", current: false },
     ],
   },
-  { label: "Patterns", items: [{ href: "#pages", label: "Pages and navigation", current: false }, { href: "#wide", label: "Wide screens", current: false }] },
+  {
+    label: "Patterns",
+    items: [
+      { href: "#pages", label: "Pages and navigation", current: false },
+      { href: "#wide", label: "Wide screens", current: false },
+    ],
+  },
 ] as const
 
 const meta = {
@@ -25,7 +37,10 @@ const meta = {
   component: SideNav,
   tags: ["autodocs"],
   args: { label: "Hovedmeny", title: "Designsystem", home: "#", groups },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 an app has more pages than places: the documentation portal, with its guides in four sections. Every page in a tree of groups, all open, the current one marked; a column at the left from 64rem, a sheet behind «Meny» narrower.
 
@@ -54,7 +69,11 @@ A group's label is one or two words («Foundations»); a page's name is its titl
 
 ### Related
 
-\`NavBar\`, \`PageContents\`, \`Pager\`, \`Breadcrumbs\`, \`PageLayout\`` } }, layout: "fullscreen" },
+\`NavBar\`, \`PageContents\`, \`Pager\`, \`Breadcrumbs\`, \`PageLayout\``,
+      },
+    },
+    layout: "fullscreen",
+  },
 } satisfies Meta<typeof SideNav>
 export default meta
 type Story = StoryObj<typeof meta>

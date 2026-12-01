@@ -8,7 +8,10 @@ const meta = {
   component: PageLayout,
   tags: ["autodocs"],
   args: { children: null },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 the frame of every page: the skip link, the page area (\`main\`) and the reading column. It takes the \`NavBar\` as \`nav\`.
 
@@ -33,7 +36,11 @@ inside a page (a page has one frame).
 
 ### Related
 
-\`NavBar\`, \`PageHeader\`, \`Breadcrumbs\`` } }, layout: "fullscreen" },
+\`NavBar\`, \`PageHeader\`, \`Breadcrumbs\``,
+      },
+    },
+    layout: "fullscreen",
+  },
 } satisfies Meta<typeof PageLayout>
 export default meta
 type Story = StoryObj<typeof meta>

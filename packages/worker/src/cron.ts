@@ -33,7 +33,9 @@ export function matches(expression: string, at: Date): boolean {
   if (weekday.has(7)) weekday.add(0)
   const time = minute.has(at.getUTCMinutes()) && hour.has(at.getUTCHours()) && month.has(at.getUTCMonth() + 1)
   // As in cron: with both days restricted, either may match.
-  const dayRestricted = fields[2] !== "*", weekdayRestricted = fields[4] !== "*"
-  const dayOk = day.has(at.getUTCDate()), weekdayOk = weekday.has(at.getUTCDay())
+  const dayRestricted = fields[2] !== "*",
+    weekdayRestricted = fields[4] !== "*"
+  const dayOk = day.has(at.getUTCDate()),
+    weekdayOk = weekday.has(at.getUTCDay())
   return time && (dayRestricted && weekdayRestricted ? dayOk || weekdayOk : dayOk && weekdayOk)
 }

@@ -9,7 +9,10 @@ const meta = {
   component: Stack,
   tags: ["autodocs"],
   args: { children: null },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 things stand under each other inside a section or a card. This is the layout of read content. The sections of a page are not put in a \`Stack\`: \`PageLayout\` spaces them, the same on every page.
 
@@ -31,7 +34,10 @@ the things are looked at side by side (\`Tiles\`, \`Grid\`).
 
 ### Related
 
-\`Inline\`, \`Grid\`, \`PageLayout\`` } }, },
+\`Inline\`, \`Grid\`, \`PageLayout\``,
+      },
+    },
+  },
 } satisfies Meta<typeof Stack>
 export default meta
 type Story = StoryObj<typeof meta>

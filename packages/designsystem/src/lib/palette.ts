@@ -45,13 +45,19 @@ export function lively([r, g, b]: Rgb, lift = 1.35): Rgb {
   const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation
   const x = chroma * (1 - Math.abs((hue % 2) - 1))
   const m = lightness - chroma / 2
-  const [r1, g1, b1] = hue < 1 ? [chroma, x, 0] : hue < 2 ? [x, chroma, 0] : hue < 3 ? [0, chroma, x] : hue < 4 ? [0, x, chroma] : hue < 5 ? [x, 0, chroma] : [chroma, 0, x]
+  const [r1, g1, b1] =
+    hue < 1 ? [chroma, x, 0] : hue < 2 ? [x, chroma, 0] : hue < 3 ? [0, chroma, x] : hue < 4 ? [0, x, chroma] : hue < 5 ? [x, 0, chroma] : [chroma, 0, x]
   return [Math.round((r1 + m) * 255), Math.round((g1 + m) * 255), Math.round((b1 + m) * 255)]
 }
 
 /** The four backdrop colours of a `size` × `size` square of RGBA pixels, one per quarter, in the order upper left, upper right, lower left, lower right. */
 export function paletteOf(pixels: ArrayLike<number>, size: number): [Rgb, Rgb, Rgb, Rgb] {
-  return [lively(quarterMean(pixels, size, 0)), lively(quarterMean(pixels, size, 1)), lively(quarterMean(pixels, size, 2)), lively(quarterMean(pixels, size, 3))]
+  return [
+    lively(quarterMean(pixels, size, 0)),
+    lively(quarterMean(pixels, size, 1)),
+    lively(quarterMean(pixels, size, 2)),
+    lively(quarterMean(pixels, size, 3)),
+  ]
 }
 
 /**

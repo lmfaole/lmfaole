@@ -15,7 +15,10 @@ function NextSyncTable({ now }: { now: Date | null }) {
   const rows = SOURCES.map(({ app, sources }) => ({
     app,
     rhythm: sources.find((source) => source.schedule !== null)?.when ?? 'når en side vises',
-    next: nearest(sources.flatMap((source) => (source.schedule === null ? [] : [source.schedule])), now),
+    next: nearest(
+      sources.flatMap((source) => (source.schedule === null ? [] : [source.schedule])),
+      now,
+    ),
   })).toSorted((a, b) => a.next.at - b.next.at)
   return (
     <Table>

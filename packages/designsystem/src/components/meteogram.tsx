@@ -79,9 +79,20 @@ export function Meteogram({ data: hours, ariaLabel, dark = [], symbolEvery = 3, 
   const night = placeDark(hours, dark)
   const text = summary ?? [summariseMeteogram(hours), summariseSun(night.sun, manyDays)].filter((part) => part !== null).join(" ")
   const line = (stroke: string, clip?: string) => (
-    <polyline points={points} fill="none" stroke={stroke} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" {...(clip === undefined ? {} : { clipPath: `url(#${clip})` })} />
+    <polyline
+      points={points}
+      fill="none"
+      stroke={stroke}
+      strokeWidth={2.5}
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      vectorEffect="non-scaling-stroke"
+      {...(clip === undefined ? {} : { clipPath: `url(#${clip})` })}
+    />
   )
-  const dayLines = days.filter((index) => index > 0).map((index) => <line key={index} x1={index} x2={index} y1={0} y2={100} stroke="var(--border)" strokeWidth={1} vectorEffect="non-scaling-stroke" />)
+  const dayLines = days
+    .filter((index) => index > 0)
+    .map((index) => <line key={index} x1={index} x2={index} y1={0} y2={100} stroke="var(--border)" strokeWidth={1} vectorEffect="non-scaling-stroke" />)
   return (
     <div className="@container grid gap-3">
       <div role="img" aria-label={ariaLabel} className="text-muted-foreground grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-2 text-xs tabular-nums">
@@ -110,17 +121,38 @@ export function Meteogram({ data: hours, ariaLabel, dark = [], symbolEvery = 3, 
         </div>
         <div className="relative" style={{ height: TEMPERATURE_HEIGHT }} aria-hidden>
           {temperature.ticks.map((tick) => (
-            <span key={tick} className={`absolute right-0 -translate-y-1/2 ${tick === 0 ? "text-foreground" : ""}`} style={{ top: `${fromTop(tick, temperature)}%` }}>
+            <span
+              key={tick}
+              className={`absolute right-0 -translate-y-1/2 ${tick === 0 ? "text-foreground" : ""}`}
+              style={{ top: `${fromTop(tick, temperature)}%` }}
+            >
               {formatTemperature(tick)}
             </span>
           ))}
         </div>
-        <svg className="block w-full overflow-visible" style={{ height: TEMPERATURE_HEIGHT }} viewBox={`0 0 ${count} 100`} preserveAspectRatio="none" aria-hidden>
+        <svg
+          className="block w-full overflow-visible"
+          style={{ height: TEMPERATURE_HEIGHT }}
+          viewBox={`0 0 ${count} 100`}
+          preserveAspectRatio="none"
+          aria-hidden
+        >
           {night.spans.map((span) => (
             <rect key={span.from} x={span.from} y={0} width={span.to - span.from} height={100} fill="var(--foreground)" fillOpacity={0.06} />
           ))}
           {temperature.ticks.map((tick) =>
-            tick === 0 ? null : <line key={tick} x1={0} x2={count} y1={fromTop(tick, temperature)} y2={fromTop(tick, temperature)} stroke="var(--border)" strokeWidth={1} vectorEffect="non-scaling-stroke" />,
+            tick === 0 ? null : (
+              <line
+                key={tick}
+                x1={0}
+                x2={count}
+                y1={fromTop(tick, temperature)}
+                y2={fromTop(tick, temperature)}
+                stroke="var(--border)"
+                strokeWidth={1}
+                vectorEffect="non-scaling-stroke"
+              />
+            ),
           )}
           {dayLines}
           {zero === null ? (
@@ -135,7 +167,16 @@ export function Meteogram({ data: hours, ariaLabel, dark = [], symbolEvery = 3, 
                   <rect x={-1} y={zero} width={count + 2} height={110 - zero} />
                 </clipPath>
               </defs>
-              <line x1={0} x2={count} y1={zero} y2={zero} stroke="var(--muted-foreground)" strokeWidth={1.5} strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
+              <line
+                x1={0}
+                x2={count}
+                y1={zero}
+                y2={zero}
+                stroke="var(--muted-foreground)"
+                strokeWidth={1.5}
+                strokeDasharray="4 3"
+                vectorEffect="non-scaling-stroke"
+              />
               {line("var(--temperature-warm)", warm)}
               {line("var(--temperature-cold)", cold)}
             </>
@@ -146,7 +187,11 @@ export function Meteogram({ data: hours, ariaLabel, dark = [], symbolEvery = 3, 
             <span />
             <div className="relative mt-1 h-5" aria-hidden>
               {night.sun.map((one) => (
-                <span key={one.time} className={`text-foreground absolute top-0 inline-flex ${one.at < 1.5 ? "" : one.at > count - 1.5 ? "-translate-x-full" : "-translate-x-1/2"} items-center gap-1 whitespace-nowrap`} style={{ left: `${(one.at / count) * 100}%` }}>
+                <span
+                  key={one.time}
+                  className={`text-foreground absolute top-0 inline-flex ${one.at < 1.5 ? "" : one.at > count - 1.5 ? "-translate-x-full" : "-translate-x-1/2"} items-center gap-1 whitespace-nowrap`}
+                  style={{ left: `${(one.at / count) * 100}%` }}
+                >
                   <Icon name={one.kind === "rise" ? "sunrise" : "sunset"} size="sm" />
                   {formatClock(one.time)}
                 </span>
@@ -164,9 +209,7 @@ export function Meteogram({ data: hours, ariaLabel, dark = [], symbolEvery = 3, 
         </div>
         {dry ? (
           <div className="border-border mt-5 flex items-end border-b pb-1" style={{ height: PRECIPITATION_HEIGHT }}>
-            <span className="text-muted-foreground text-xs">
-              Ingen nedbør
-            </span>
+            <span className="text-muted-foreground text-xs">Ingen nedbør</span>
           </div>
         ) : (
           <svg className="mt-5 block w-full" style={{ height: PRECIPITATION_HEIGHT }} viewBox={`0 0 ${count} 100`} preserveAspectRatio="none" aria-hidden>
@@ -193,7 +236,12 @@ export function Meteogram({ data: hours, ariaLabel, dark = [], symbolEvery = 3, 
       <ChartTable
         caption={ariaLabel}
         columns={["Tid", "Vær", "Temperatur", "Nedbør"]}
-        rows={hours.map((hour) => [formatClock(hour.time, manyDays), hour.symbol === undefined ? "–" : describeSymbol(hour.symbol), formatTemperature(hour.temperature), formatPrecipitation(hour.precipitation)])}
+        rows={hours.map((hour) => [
+          formatClock(hour.time, manyDays),
+          hour.symbol === undefined ? "–" : describeSymbol(hour.symbol),
+          formatTemperature(hour.temperature),
+          formatPrecipitation(hour.precipitation),
+        ])}
       />
     </div>
   )

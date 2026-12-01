@@ -12,7 +12,11 @@ test("a megabyte is about 0.15 g with SWDM v4 at the global grid, and the rating
 })
 
 test("a page is weighed by kind, and only the kinds over their limit are named", () => {
-  const weight = weigh([{ kind: "html", bytes: 3000 }, { kind: "css", bytes: 60 * 1024 }, { kind: "font", bytes: 70 * 1024 }])
+  const weight = weigh([
+    { kind: "html", bytes: 3000 },
+    { kind: "css", bytes: 60 * 1024 },
+    { kind: "font", bytes: 70 * 1024 },
+  ])
   assert.equal(weight.total, 3000 + 130 * 1024)
   assert.deepEqual(overBudget(weight, DEFAULT_BUDGET), ["css: 60.0 KB over 50 KB"])
   assert.deepEqual(overBudget(weight, {}), [])

@@ -14,7 +14,15 @@ export interface Day {
   date: string
 }
 
-const clock = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+const clock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+})
 
 /** The Oslo date (`YYYY-MM-DD`), hour and minute of an instant. A Worker runs in UTC, so the zone is always named. */
 export function osloTime(instant: Date): { date: string; hour: number; minute: number } {

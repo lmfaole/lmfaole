@@ -35,7 +35,10 @@ test("the column wraps across the antimeridian, and there is no tile above the w
 
 test("a template or a function makes the address", () => {
   assert.equal(tileUrl("/t/{z}/{x}/{y}.png", 3, 4, 5), "/t/3/4/5.png")
-  assert.equal(tileUrl((z, x, y) => `${z}-${x}-${y}`, 3, 4, 5), "3-4-5")
+  assert.equal(
+    tileUrl((z, x, y) => `${z}-${x}-${y}`, 3, 4, 5),
+    "3-4-5",
+  )
 })
 
 test("a point is placed from the centre while it is in the view, and left out beyond it", () => {

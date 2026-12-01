@@ -1,23 +1,81 @@
 import { strict as assert } from "node:assert"
 import { test } from "node:test"
 
-import { destinationsOf, isJourneyId, lineOf, linePath, linesOf, modeOf, noticeOf, shownTrip, stopIdOf, stopPath, toBoard, tripPosition, walkMinutesOver, type Departure, type TripStop } from "./transit.ts"
+import {
+  destinationsOf,
+  isJourneyId,
+  lineOf,
+  linePath,
+  linesOf,
+  modeOf,
+  noticeOf,
+  shownTrip,
+  stopIdOf,
+  stopPath,
+  toBoard,
+  tripPosition,
+  walkMinutesOver,
+  type Departure,
+  type TripStop,
+} from "./transit.ts"
 
-const departure = (time: string, more: Partial<Departure> = {}): Departure => ({ time, aimed: time, cancelled: false, quay: null, notice: null, line: "1", destination: "X", mode: "bus", realtime: true, stop: "A", distance: 0, ...more })
+const departure = (time: string, more: Partial<Departure> = {}): Departure => ({
+  time,
+  aimed: time,
+  cancelled: false,
+  quay: null,
+  notice: null,
+  line: "1",
+  destination: "X",
+  mode: "bus",
+  realtime: true,
+  stop: "A",
+  distance: 0,
+  ...more,
+})
 
 test("Entur's modes: trains, boats and coaches have their own, anything unknown is other", () => {
   assert.deepEqual(["foot", "coach", "rail", "water", "metro", "air", null].map(modeOf), ["walk", "bus", "rail", "ferry", "metro", "other", "other"])
 })
 
 test("the notice of a departure is the Norwegian summary of its first situation, else the first one there is", () => {
-  assert.equal(noticeOf([{ summary: [{ value: "Cancelled", language: "en" }, { value: "Innstilt ", language: "no" }] }]), "Innstilt")
-  assert.equal(noticeOf([{ summary: [{ value: " ", language: "nob" }, { value: "Delayed", language: "en" }] }]), "Delayed")
+  assert.equal(
+    noticeOf([
+      {
+        summary: [
+          { value: "Cancelled", language: "en" },
+          { value: "Innstilt ", language: "no" },
+        ],
+      },
+    ]),
+    "Innstilt",
+  )
+  assert.equal(
+    noticeOf([
+      {
+        summary: [
+          { value: " ", language: "nob" },
+          { value: "Delayed", language: "en" },
+        ],
+      },
+    ]),
+    "Delayed",
+  )
   assert.equal(noticeOf([]), null)
 })
 
 test("a departure for the board has its times, its state and only the details it has", () => {
   const late = departure("2026-11-18T20:59:00+01:00", { aimed: "2026-11-18T20:55:00+01:00", quay: "B", mode: "walk" })
-  assert.deepEqual(toBoard(late, "k"), { key: "k", line: "1", mode: "other", destination: "X", expected: "2026-11-18T20:59:00+01:00", aimed: "2026-11-18T20:55:00+01:00", realtime: true, quay: "B" })
+  assert.deepEqual(toBoard(late, "k"), {
+    key: "k",
+    line: "1",
+    mode: "other",
+    destination: "X",
+    expected: "2026-11-18T20:59:00+01:00",
+    aimed: "2026-11-18T20:55:00+01:00",
+    realtime: true,
+    quay: "B",
+  })
   const gone = toBoard(departure("2026-11-18T20:55:00+01:00", { cancelled: true, notice: "Innstilt" }))
   assert.deepEqual([gone.cancelled, gone.notice, "quay" in gone], [true, "Innstilt", false])
   assert.notEqual(gone.key, toBoard(departure("2026-11-18T21:05:00+01:00")).key)
@@ -41,8 +99,19 @@ test("an address that is no stop id is refused, so nothing else reaches the quer
 })
 
 test("the lines of a stop are listed once each, in the order of their numbers", () => {
-  const lines = linesOf([departure("t", { line: "31" }), departure("t", { line: "2", mode: "tram" }), departure("t", { line: "31" }), departure("t", { line: "RE11", mode: "rail" }), departure("t", { line: "10" })])
-  assert.deepEqual(lines, [{ line: "2", mode: "tram" }, { line: "10", mode: "bus" }, { line: "31", mode: "bus" }, { line: "RE11", mode: "rail" }])
+  const lines = linesOf([
+    departure("t", { line: "31" }),
+    departure("t", { line: "2", mode: "tram" }),
+    departure("t", { line: "31" }),
+    departure("t", { line: "RE11", mode: "rail" }),
+    departure("t", { line: "10" }),
+  ])
+  assert.deepEqual(lines, [
+    { line: "2", mode: "tram" },
+    { line: "10", mode: "bus" },
+    { line: "31", mode: "bus" },
+    { line: "RE11", mode: "rail" },
+  ])
 })
 
 test("a line's page is under its stop, and its address reads back to the line", () => {
@@ -52,11 +121,17 @@ test("a line's page is under its stop, and its address reads back to the line", 
 })
 
 test("the destinations of a line from a stop, each once, the soonest first", () => {
-  assert.deepEqual(destinationsOf([departure("1", { destination: "Fornebu" }), departure("2", { destination: "Tonsenhagen" }), departure("3", { destination: "Fornebu" })]), ["Fornebu", "Tonsenhagen"])
+  assert.deepEqual(
+    destinationsOf([departure("1", { destination: "Fornebu" }), departure("2", { destination: "Tonsenhagen" }), departure("3", { destination: "Fornebu" })]),
+    ["Fornebu", "Tonsenhagen"],
+  )
 })
 
 test("a trip's id is asked for only as Entur writes one", () => {
-  assert.deepEqual(["RUT:ServiceJourney:d205d3a9", "VYG:ServiceJourney:1-2.3", 'RUT:ServiceJourney:x"){', "NSR:StopPlace:1", null, undefined].map(isJourneyId), [true, true, false, false, false, false])
+  assert.deepEqual(
+    ["RUT:ServiceJourney:d205d3a9", "VYG:ServiceJourney:1-2.3", 'RUT:ServiceJourney:x"){', "NSR:StopPlace:1", null, undefined].map(isJourneyId),
+    [true, true, false, false, false, false],
+  )
 })
 
 test("the trip shown for a way is the next not cancelled with a trip, else the next", () => {

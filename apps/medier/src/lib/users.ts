@@ -3,7 +3,7 @@
  * `STEAM_USER` and `RETROACHIEVEMENTS_USER` in `wrangler.jsonc`. Every visitor sees the same. A service whose username is empty has no part of the site. Pure, with a test.
  */
 
-type Service = "lastfm" | "trakt" | "listenbrainz" | "steam" | "retroachievements"
+type Service = 'lastfm' | 'trakt' | 'listenbrainz' | 'steam' | 'retroachievements'
 
 /** The usernames, `null` for a service that has none. */
 export interface Users {
@@ -18,15 +18,27 @@ export interface Users {
 }
 
 /** The setting each username is (`vars` in `wrangler.jsonc`). */
-const USER_SETTING: Record<Service, string> = { lastfm: "LASTFM_USER", trakt: "TRAKT_USER", listenbrainz: "LISTENBRAINZ_USER", steam: "STEAM_USER", retroachievements: "RETROACHIEVEMENTS_USER" }
+const USER_SETTING: Record<Service, string> = {
+  lastfm: 'LASTFM_USER',
+  trakt: 'TRAKT_USER',
+  listenbrainz: 'LISTENBRAINZ_USER',
+  steam: 'STEAM_USER',
+  retroachievements: 'RETROACHIEVEMENTS_USER',
+}
 
 /** The usernames in the settings: trimmed, an empty or missing one none. */
 export function usersFrom(env: Readonly<Partial<Record<string, string>>>): Users {
   const named = (service: Service): string | null => {
-    const value = (env[USER_SETTING[service]] ?? "").trim()
-    return value === "" ? null : value
+    const value = (env[USER_SETTING[service]] ?? '').trim()
+    return value === '' ? null : value
   }
-  return { lastfm: named("lastfm"), trakt: named("trakt"), listenbrainz: named("listenbrainz"), steam: named("steam"), retroachievements: named("retroachievements") }
+  return {
+    lastfm: named('lastfm'),
+    trakt: named('trakt'),
+    listenbrainz: named('listenbrainz'),
+    steam: named('steam'),
+    retroachievements: named('retroachievements'),
+  }
 }
 
 /** Whether there is music to show: plays from Last.fm, or else from ListenBrainz. */

@@ -35,7 +35,11 @@ export const restingYaw = (yaw: number): number => Math.round(yaw / TURN) * TURN
 
 /** Whether it is still: not held, and at rest on a whole turn, flat. */
 export const isStill = (state: SpinState): boolean =>
-  !state.held && Math.abs(state.velocity) < 1e-5 && Math.abs(state.pitchVelocity) < 1e-5 && Math.abs(state.yaw - restingYaw(state.yaw)) < 1e-4 && Math.abs(state.pitch) < 1e-4
+  !state.held &&
+  Math.abs(state.velocity) < 1e-5 &&
+  Math.abs(state.pitchVelocity) < 1e-5 &&
+  Math.abs(state.yaw - restingYaw(state.yaw)) < 1e-4 &&
+  Math.abs(state.pitch) < 1e-4
 
 /** One step of `dt` milliseconds of the motion when not held: the coast, then the spring to rest. Still, it is `REST` (the yaw back to 0, so the numbers do not grow). */
 export function stepSpin(state: SpinState, dt: number): SpinState {

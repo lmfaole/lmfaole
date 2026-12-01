@@ -23,11 +23,14 @@ test("a batch answers each statement as D1 does, and is all or nothing", async (
   const { db } = fresh()
   const insert = db.prepare("INSERT INTO t VALUES (?, ?)")
   const answers = await db.batch([insert.bind(1, "a"), insert.bind(2, "b"), db.prepare("SELECT n FROM t ORDER BY n")])
-  assert.deepEqual(answers.map((answer) => ({ ...answer, results: rows(answer) })), [
-    { results: [], meta: { rows_written: 1 } },
-    { results: [], meta: { rows_written: 1 } },
-    { results: [{ n: 1 }, { n: 2 }], meta: { rows_written: 0 } },
-  ])
+  assert.deepEqual(
+    answers.map((answer) => ({ ...answer, results: rows(answer) })),
+    [
+      { results: [], meta: { rows_written: 1 } },
+      { results: [], meta: { rows_written: 1 } },
+      { results: [{ n: 1 }, { n: 2 }], meta: { rows_written: 0 } },
+    ],
+  )
   await assert.rejects(db.batch([insert.bind(3, "c"), insert.bind(1, "again")]))
   assert.deepEqual(rows(await db.prepare("SELECT n FROM t ORDER BY n").all()), [{ n: 1 }, { n: 2 }])
 })

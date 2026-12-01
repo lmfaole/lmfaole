@@ -65,9 +65,20 @@ export function watchRow(entry: Entry): unknown[] {
   const show = entry.show
   const title = item.title ?? (entry.type === "episode" ? `S${item.season ?? "?"}E${item.number ?? "?"}` : "?")
   return [
-    entry.id, seconds(entry.watched_at), entry.action, entry.type, title, entry.type === "movie" ? (item.year ?? null) : (show?.year ?? null),
-    show?.title ?? null, entry.type === "episode" ? (item.season ?? null) : null, entry.type === "episode" ? (item.number ?? null) : null,
-    item.ids.trakt ?? null, show?.ids.trakt ?? null, item.ids.tmdb ?? null, item.ids.imdb ?? show?.ids.imdb ?? null, JSON.stringify(entry),
+    entry.id,
+    seconds(entry.watched_at),
+    entry.action,
+    entry.type,
+    title,
+    entry.type === "movie" ? (item.year ?? null) : (show?.year ?? null),
+    show?.title ?? null,
+    entry.type === "episode" ? (item.season ?? null) : null,
+    entry.type === "episode" ? (item.number ?? null) : null,
+    item.ids.trakt ?? null,
+    show?.ids.trakt ?? null,
+    item.ids.tmdb ?? null,
+    item.ids.imdb ?? show?.ids.imdb ?? null,
+    JSON.stringify(entry),
   ]
 }
 
@@ -77,7 +88,8 @@ export function ratingRow(rating: Rating): unknown[] {
   return [rating.type, item.ids.trakt ?? 0, rating.rating, seconds(rating.rated_at), title, item.year ?? rating.show?.year ?? null, JSON.stringify(rating)]
 }
 
-const WATCH = "INSERT OR IGNORE INTO watches (id, watched_at, action, type, title, year, show, season, episode, trakt_id, show_trakt_id, tmdb_id, imdb_id, raw) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+const WATCH =
+  "INSERT OR IGNORE INTO watches (id, watched_at, action, type, title, year, show, season, episode, trakt_id, show_trakt_id, tmdb_id, imdb_id, raw) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
 const RATING = `INSERT INTO ratings (type, trakt_id, rating, rated_at, title, year, raw) VALUES (?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT (type, trakt_id) DO UPDATE SET rating = excluded.rating, rated_at = excluded.rated_at, title = excluded.title, year = excluded.year, raw = excluded.raw
 WHERE ratings.raw IS NOT excluded.raw`
@@ -122,14 +134,22 @@ export async function syncTrakt(db: Database, options: TraktOptions): Promise<{ 
     if (got.length < options.pageSize) break
   }
 
-  const watch = db.prepare(WATCH), rate = db.prepare(RATING), set = db.prepare(STATE)
+  const watch = db.prepare(WATCH),
+    rate = db.prepare(RATING),
+    set = db.prepare(STATE)
   const writes: Statement[] = [...entries.map((entry) => watch.bind(...watchRow(entry))), ...ratings.map((rating) => rate.bind(...ratingRow(rating)))]
   // A rating taken off on Trakt goes here too.
-  writes.push(db.prepare("DELETE FROM ratings WHERE type || ':' || trakt_id NOT IN (SELECT value FROM json_each(?))").bind(JSON.stringify(ratings.map((r) => `${r.type}:${r[r.type]?.ids.trakt ?? 0}`))))
+  writes.push(
+    db
+      .prepare("DELETE FROM ratings WHERE type || ':' || trakt_id NOT IN (SELECT value FROM json_each(?))")
+      .bind(JSON.stringify(ratings.map((r) => `${r.type}:${r[r.type]?.ids.trakt ?? 0}`))),
+  )
   const newestSeen = Math.max(Number(newest ?? 0), ...entries.map((entry) => seconds(entry.watched_at)))
   if (newestSeen > 0) writes.push(set.bind("history_newest", String(newestSeen)))
   for (const key of ["history_end", "history_done"]) if (state.has(key)) writes.push(set.bind(key, state.get(key)))
   await db.batch(writes)
-  options.log?.(`trakt: ${entries.length} history entries (${backfilled} backfill${state.get("history_done") === "1" ? ", done" : ""}), ${ratings.length} ratings`)
+  options.log?.(
+    `trakt: ${entries.length} history entries (${backfilled} backfill${state.get("history_done") === "1" ? ", done" : ""}), ${ratings.length} ratings`,
+  )
   return { entries: entries.length, ratings: ratings.length }
 }

@@ -11,9 +11,18 @@ test("the first few from lists already in the order of need", () => {
 })
 
 test("how many are in a group, zero where there is none", () => {
-  const groups = [{ id: "blocked", items: [1, 2] }, { id: "ready", items: [3] }]
-  assert.equal(countOf(groups, "blocked", (group) => group.items.length), 2)
-  assert.equal(countOf(groups, "review" as never, (group) => group.items.length), 0)
+  const groups = [
+    { id: "blocked", items: [1, 2] },
+    { id: "ready", items: [3] },
+  ]
+  assert.equal(
+    countOf(groups, "blocked", (group) => group.items.length),
+    2,
+  )
+  assert.equal(
+    countOf(groups, "review" as never, (group) => group.items.length),
+    0,
+  )
 })
 
 test("an excerpt is cut at a word, with an ellipsis, and a short text is left alone", () => {

@@ -9,7 +9,10 @@ const meta = {
   component: Inline,
   tags: ["autodocs"],
   args: { children: null },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a few small things sit on one line: a count and a label, a button and a link.
 
@@ -32,7 +35,10 @@ the things are read in order down the page (\`Stack\`).
 
 ### Related
 
-\`Stack\`, \`StatusLine\`` } }, },
+\`Stack\`, \`StatusLine\``,
+      },
+    },
+  },
 } satisfies Meta<typeof Inline>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -42,4 +48,15 @@ export const Default: Story = { render: (args) => <Inline justify={args.justify 
 /** \`justify="between"\`: one thing at each end, as a title and its action. */
 export const SpaceBetween: Story = { args: { justify: "between" }, render: (args) => <Inline justify={args.justify ?? "start"}>{boxes(2)}</Inline> }
 /** \`items\` and \`label\`: things of one kind in a row are a list, named for a screen reader. */
-export const List: Story = { render: () => <Inline label="Sjangere" items={["Electronic", "Pop", "Jazz"].map((genre) => <span key={genre} className="rounded-md border bg-muted px-2 py-1 text-sm">{genre}</span>)} /> }
+export const List: Story = {
+  render: () => (
+    <Inline
+      label="Sjangere"
+      items={["Electronic", "Pop", "Jazz"].map((genre) => (
+        <span key={genre} className="rounded-md border bg-muted px-2 py-1 text-sm">
+          {genre}
+        </span>
+      ))}
+    />
+  ),
+}

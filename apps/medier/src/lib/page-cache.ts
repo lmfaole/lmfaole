@@ -8,11 +8,11 @@
 export const PAGE_TTL = 60
 
 /** An answer that is not kept anywhere without being asked again, where it says nothing of its own. */
-export const UNCACHED_CACHE_CONTROL = "no-cache"
+export const UNCACHED_CACHE_CONTROL = 'no-cache'
 
 /** Whether a request may be answered from (and its answer kept in) the edge's copy: a GET of a page or a server island under the site's `base`; never the API, a built file or another path. */
-export function cacheableRequest(method: string, pathname: string, base = "/"): boolean {
-  if (method !== "GET" || !pathname.startsWith(base)) return false
+export function cacheableRequest(method: string, pathname: string, base = '/'): boolean {
+  if (method !== 'GET' || !pathname.startsWith(base)) return false
   if (pathname.startsWith(`${base}api/`) || pathname.startsWith(`${base}_astro/`)) return false
   return !/\.[a-z0-9]+$/i.test(pathname)
 }

@@ -76,7 +76,13 @@ export function Timeline({ label, events, now, groupNouns = {} }: TimelineProps)
 function Events({ items, now, labelledBy }: { items: TimelineItem<TimelineEvent>[]; now: Date; labelledBy: string }) {
   return (
     <ol className={RAIL} aria-labelledby={labelledBy}>
-      {items.map((item) => (item.kind === "single" ? <Item key={item.event.id} event={item.event} now={now} /> : <Run key={`run-${item.shown[0]?.id ?? item.group}`} item={item} now={now} />))}
+      {items.map((item) =>
+        item.kind === "single" ? (
+          <Item key={item.event.id} event={item.event} now={now} />
+        ) : (
+          <Run key={`run-${item.shown[0]?.id ?? item.group}`} item={item} now={now} />
+        ),
+      )}
     </ol>
   )
 }
@@ -91,7 +97,9 @@ function Run({ item, now }: { item: Extract<TimelineItem<TimelineEvent>, { kind:
       <li className={ITEM}>
         <Node tone="neutral" icon="more" />
         <details data-motion="disclosure" className="group">
-          <summary className={`-my-2 inline-flex min-h-6 cursor-pointer list-none items-center gap-1 py-2 text-sm font-medium [&::-webkit-details-marker]:hidden ${FOCUS}`}>
+          <summary
+            className={`-my-2 inline-flex min-h-6 cursor-pointer list-none items-center gap-1 py-2 text-sm font-medium [&::-webkit-details-marker]:hidden ${FOCUS}`}
+          >
             <span className="transition-transform group-open:rotate-90">
               <Icon name="chevron-right" size="sm" />
             </span>
@@ -136,7 +144,9 @@ function Item({ event, now }: { event: TimelineEvent; now: Date }) {
   return (
     <li id={event.id} className={ITEM}>
       <Node tone={event.tone ?? "neutral"} icon={event.icon} />
-      <p className={`min-h-6 py-0.5 text-sm text-muted-foreground [overflow-wrap:anywhere] ${primaryOf(event) === "none" ? "" : `${STRETCHED_ROW} isolate -mx-2 px-2`}`}>
+      <p
+        className={`min-h-6 py-0.5 text-sm text-muted-foreground [overflow-wrap:anywhere] ${primaryOf(event) === "none" ? "" : `${STRETCHED_ROW} isolate -mx-2 px-2`}`}
+      >
         <Line event={event} now={now} avatar stretch={primaryOf(event)} />
       </p>
     </li>
@@ -166,7 +176,15 @@ function Line({ event, now, avatar = false, stretch = "none" }: { event: Timelin
       {event.target === undefined ? null : (
         <>
           {" "}
-          <span className="font-medium text-foreground">{event.target.href === undefined ? event.target.label : <Link href={event.target.href} role={stretch === "target" ? "stretched" : "plain"}>{event.target.label}</Link>}</span>
+          <span className="font-medium text-foreground">
+            {event.target.href === undefined ? (
+              event.target.label
+            ) : (
+              <Link href={event.target.href} role={stretch === "target" ? "stretched" : "plain"}>
+                {event.target.label}
+              </Link>
+            )}
+          </span>
         </>
       )}
       {event.badge === undefined ? null : (
@@ -194,7 +212,9 @@ function Actor({ actor, avatar, lift }: { actor: TimelineActor; avatar: boolean;
       {actor.name}
     </span>
   )
-  return actor.href === undefined ? name : (
+  return actor.href === undefined ? (
+    name
+  ) : (
     <Link href={actor.href} role={lift ? "lifted" : "plain"}>
       {name}
     </Link>
@@ -226,7 +246,12 @@ function Link({ href, quiet = false, role = "plain", children }: { href: string;
   const look = quiet ? `underline-offset-4 hover:underline ${role === "stretched" ? "" : FOCUS}` : ENTITY_LINK.replace("inline-block ", "")
   const place = role === "stretched" ? STRETCHED_LINK : role === "lifted" ? ABOVE_STRETCH : ""
   return (
-    <a href={href} className={`${look} ${place}`} {...(role === "stretched" ? { "data-stretched": "" } : {})} {...(external ? { rel: "noopener noreferrer" } : {})}>
+    <a
+      href={href}
+      className={`${look} ${place}`}
+      {...(role === "stretched" ? { "data-stretched": "" } : {})}
+      {...(external ? { rel: "noopener noreferrer" } : {})}
+    >
       {children}
       {external ? <ExternalMark /> : null}
     </a>
@@ -235,7 +260,10 @@ function Link({ href, quiet = false, role = "plain", children }: { href: string;
 
 function Node({ tone, icon, large = false }: { tone: TimelineTone; icon: TimelineEvent["icon"]; large?: boolean }) {
   return (
-    <span aria-hidden="true" className={`absolute top-0 left-4 flex -translate-x-1/2 items-center justify-center rounded-full ring-4 ring-background ${large ? "size-8" : "size-6"} ${NODE[tone]}`}>
+    <span
+      aria-hidden="true"
+      className={`absolute top-0 left-4 flex -translate-x-1/2 items-center justify-center rounded-full ring-4 ring-background ${large ? "size-8" : "size-6"} ${NODE[tone]}`}
+    >
       <Icon name={icon} size={large ? "md" : "sm"} />
     </span>
   )

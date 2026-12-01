@@ -63,9 +63,26 @@ export function DetailLayout({ status = [], steps, actions, facts = [], links = 
   return (
     <div className="@container min-w-0">
       <div className="grid min-w-0 items-start gap-8 @4xl:grid-cols-[minmax(0,48rem)_minmax(16rem,20rem)]">
-        <aside aria-label="Fakta" className="grid min-w-0 content-start overflow-hidden rounded-xl bg-card text-card-foreground ring-1 ring-foreground/10 @4xl:sticky @4xl:top-4 @4xl:col-start-2 @4xl:row-start-1">
-          {map === undefined ? null : <MapThumb shape="banner" at={map.at} {...(map.from === undefined ? {} : { from: map.from })} label={map.label} {...(map.tiles === undefined ? {} : { tiles: map.tiles })} />}
-          {map !== undefined && status.length === 0 && steps === undefined && !hasActions && facts.length === 0 && links.length === 0 && updated === undefined ? null : (
+        <aside
+          aria-label="Fakta"
+          className="grid min-w-0 content-start overflow-hidden rounded-xl bg-card text-card-foreground ring-1 ring-foreground/10 @4xl:sticky @4xl:top-4 @4xl:col-start-2 @4xl:row-start-1"
+        >
+          {map === undefined ? null : (
+            <MapThumb
+              shape="banner"
+              at={map.at}
+              {...(map.from === undefined ? {} : { from: map.from })}
+              label={map.label}
+              {...(map.tiles === undefined ? {} : { tiles: map.tiles })}
+            />
+          )}
+          {map !== undefined &&
+          status.length === 0 &&
+          steps === undefined &&
+          !hasActions &&
+          facts.length === 0 &&
+          links.length === 0 &&
+          updated === undefined ? null : (
             <div className="grid min-w-0 content-start gap-4 p-4">
               {status.length === 0 ? null : <StatusLine items={status} />}
               {steps === undefined ? null : <StateSteps {...steps} />}

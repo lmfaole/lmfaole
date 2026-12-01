@@ -7,8 +7,20 @@ const meta = {
   title: "Components/Lists/Tiles",
   component: Tiles,
   tags: ["autodocs"],
-  args: { kind: "film", tiles: Array.from({ length: 10 }, (_, i) => ({ key: String(i), href: i === 3 ? null : `#item-${i}`, title: `Tittel ${i + 1}`, picture: { src: poster(i * 36, String(i + 1)) }, meta: ["Regissør", "★ 4"] })) },
-  parameters: { docs: { description: { component: `### Use it when
+  args: {
+    kind: "film",
+    tiles: Array.from({ length: 10 }, (_, i) => ({
+      key: String(i),
+      href: i === 3 ? null : `#item-${i}`,
+      title: `Tittel ${i + 1}`,
+      picture: { src: poster(i * 36, String(i + 1)) },
+      meta: ["Regissør", "★ 4"],
+    })),
+  },
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 the picture IS the content: the cast of a film (\`kind="person"\`), the albums of an artist (\`kind="album"\`). \`kind\` gives every picture its shape; give \`picture.sources\` its widths, as for \`Picture\`.
 
@@ -39,7 +51,10 @@ The name and a line under it.
 
 ### Related
 
-\`List\`, \`Grid\`, \`Picture\`` } }, },
+\`List\`, \`Grid\`, \`Picture\``,
+      },
+    },
+  },
 } satisfies Meta<typeof Tiles>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -47,7 +62,18 @@ type Story = StoryObj<typeof meta>
 /** Posters with a description and a line each; the fourth tile has no address, so it is not a link. */
 export const Default: Story = {}
 /** `kind="person"`: round portraits, the cast of a film with each role under the name. */
-export const Cast: Story = { args: { kind: "person", tiles: Array.from({ length: 6 }, (_, i) => ({ key: String(i), href: `#person-${i}`, title: `Skuespiller ${i + 1}`, picture: { src: square(i * 50, String(i + 1)) }, meta: ["Rolle"] })) } }
+export const Cast: Story = {
+  args: {
+    kind: "person",
+    tiles: Array.from({ length: 6 }, (_, i) => ({
+      key: String(i),
+      href: `#person-${i}`,
+      title: `Skuespiller ${i + 1}`,
+      picture: { src: square(i * 50, String(i + 1)) },
+      meta: ["Rolle"],
+    })),
+  },
+}
 /** An artist's albums by when they came out, oldest first: sharp covers (`kind="album"`), the year and the plays under the title; the last has no cover yet, and its frame stays. */
 export const Albums: Story = {
   args: {
@@ -59,6 +85,12 @@ export const Albums: Story = {
       ["Senior", 2010, null],
       ["The Inevitable End", 2014, "1 204 avspillinger"],
       ["Profound Mysteries", 2022, null],
-    ].map(([title, year, plays], i) => ({ key: String(i), href: i === 3 ? null : `#album-${i}`, title: String(title), picture: { src: i === 5 ? null : square(i * 50, String(i + 1)) }, meta: [String(year), plays === null ? null : String(plays)] })),
+    ].map(([title, year, plays], i) => ({
+      key: String(i),
+      href: i === 3 ? null : `#album-${i}`,
+      title: String(title),
+      picture: { src: i === 5 ? null : square(i * 50, String(i + 1)) },
+      meta: [String(year), plays === null ? null : String(plays)],
+    })),
   },
 }

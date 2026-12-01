@@ -22,10 +22,7 @@ interface ErrorPageProps {
  */
 export function ErrorPage({ status, title, description, actions = [] }: ErrorPageProps) {
   return (
-    <section
-      aria-labelledby="error-page-title"
-      className="grid justify-items-start gap-3 py-16 [grid-template-areas:'status'_'title'_'description'_'actions']"
-    >
+    <section aria-labelledby="error-page-title" className="grid justify-items-start gap-3 py-16 [grid-template-areas:'status'_'title'_'description'_'actions']">
       <p className="text-muted-foreground font-mono text-sm [grid-area:status]">{status}</p>
       <h1 id="error-page-title" className="text-3xl font-semibold tracking-tight [grid-area:title]">
         {title}

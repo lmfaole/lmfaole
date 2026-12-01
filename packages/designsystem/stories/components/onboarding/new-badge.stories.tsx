@@ -7,7 +7,10 @@ const meta = {
   component: NewBadge,
   tags: ["autodocs"],
   args: { until: "2027-01-01T00:00:00Z", now: "2026-11-20T12:00:00Z" },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a page or a section has just come, for a few weeks: beside its name in the navigation (the \`badge\` of a \`NavBar\` item) or in a list. Put a \`MarkSeen\` on the new page, and leave the badge out once \`isSeen\` says it was visited.
 
@@ -32,7 +35,10 @@ the thing is not new to everyone (an unread count), or for longer than a few wee
 
 ### Related
 
-\`Badge\`, \`NavBar\`` } } },
+\`Badge\`, \`NavBar\``,
+      },
+    },
+  },
 } satisfies Meta<typeof NewBadge>
 export default meta
 type Story = StoryObj<typeof meta>

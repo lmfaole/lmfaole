@@ -45,4 +45,5 @@ export function moonForAurora(phase: number): string | null {
 }
 
 /** The address of the moon for a date at a position (`date` is `YYYY-MM-DD`, `offset` Oslo's, «+01:00»). */
-export const moonUrl = (lat: number, lon: number, date: string, offset: string): string => `https://api.met.no/weatherapi/sunrise/3.0/moon?lat=${lat}&lon=${lon}&date=${date}&offset=${encodeURIComponent(offset)}`
+export const moonUrl = (lat: number, lon: number, date: string, offset: string): string =>
+  `https://api.met.no/weatherapi/sunrise/3.0/moon?lat=${lat}&lon=${lon}&date=${date}&offset=${encodeURIComponent(offset)}`

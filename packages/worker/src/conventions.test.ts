@@ -24,11 +24,28 @@ test('JSON with comments: line and block comments and trailing commas go, a "/*"
 test("an app as the conventions say has no problems, under a path or at the root", () => {
   assert.deepEqual(wranglerProblems(config(), "/cv"), [])
   assert.deepEqual(wranglerProblems(config({ routes: [{ pattern: `${ZONE}/medier*`, zone_name: ZONE }] }), "/medier"), [])
-  assert.deepEqual(wranglerProblems(config({ routes: [{ pattern: `${ZONE}/*`, zone_name: ZONE }, { pattern: `www.${ZONE}/*`, zone_name: ZONE }] }), ""), [])
+  assert.deepEqual(
+    wranglerProblems(
+      config({
+        routes: [
+          { pattern: `${ZONE}/*`, zone_name: ZONE },
+          { pattern: `www.${ZONE}/*`, zone_name: ZONE },
+        ],
+      }),
+      "",
+    ),
+    [],
+  )
 })
 
 test("a workers.dev or preview address, another date, no nodejs_compat or observability are each a problem", () => {
-  assert.equal(wranglerProblems(config({ workers_dev: true, preview_urls: undefined, compatibility_date: "2025-01-01", compatibility_flags: [], observability: { enabled: false } }), "/cv").length, 5)
+  assert.equal(
+    wranglerProblems(
+      config({ workers_dev: true, preview_urls: undefined, compatibility_date: "2025-01-01", compatibility_flags: [], observability: { enabled: false } }),
+      "/cv",
+    ).length,
+    5,
+  )
 })
 
 test("a route outside the app’s path, another zone, a custom domain or only the front page are problems", () => {

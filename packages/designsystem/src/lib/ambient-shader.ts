@@ -76,7 +76,8 @@ export function createAmbientRenderer(canvas: HTMLCanvasElement, palette: readon
   gl.enableVertexAttribArray(position)
   gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0)
   const colours = [0, 1, 2, 3].map((index) => gl.getUniformLocation(program, `c${index}`))
-  const setPalette = (next: readonly [Rgb, Rgb, Rgb, Rgb]) => next.forEach(([r, g, b], index) => gl.uniform3f(colours[index] ?? null, r / 255, g / 255, b / 255))
+  const setPalette = (next: readonly [Rgb, Rgb, Rgb, Rgb]) =>
+    next.forEach(([r, g, b], index) => gl.uniform3f(colours[index] ?? null, r / 255, g / 255, b / 255))
   setPalette(palette)
   const lightAt = gl.getUniformLocation(program, "light")
   const aspectAt = gl.getUniformLocation(program, "aspect")

@@ -37,21 +37,34 @@ export function reviewSummary(positive: number, total: number): ReviewSummary | 
   const of = `${percent}${NBSP}% av ${countWords(total)}`
   if (total < 10) return { label: "For få anmeldelser", percent, total, sentiment: "few", words: `${total === 1 ? "1 anmeldelse" : `${total} anmeldelser`}` }
   const label =
-    share >= 0.95 && total >= 500 ? "Overveldende positive"
-    : share >= 0.8 && total >= 50 ? "Svært positive"
-    : share >= 0.8 ? "Positive"
-    : share >= 0.7 ? "Stort sett positive"
-    : share >= 0.4 ? "Blandede"
-    : share >= 0.2 ? "Stort sett negative"
-    : total >= 500 ? "Overveldende negative"
-    : total >= 50 ? "Svært negative"
-    : "Negative"
+    share >= 0.95 && total >= 500
+      ? "Overveldende positive"
+      : share >= 0.8 && total >= 50
+        ? "Svært positive"
+        : share >= 0.8
+          ? "Positive"
+          : share >= 0.7
+            ? "Stort sett positive"
+            : share >= 0.4
+              ? "Blandede"
+              : share >= 0.2
+                ? "Stort sett negative"
+                : total >= 500
+                  ? "Overveldende negative"
+                  : total >= 50
+                    ? "Svært negative"
+                    : "Negative"
   const sentiment: ReviewSentiment = share >= 0.7 ? "positive" : share >= 0.4 ? "mixed" : "negative"
   return { label, percent, total, sentiment, words: `${label} · ${of}` }
 }
 
 /** The icon of a sentiment: a thumb up or down, scales for mixed, and nothing for too few. */
-export const SENTIMENT_ICONS: Readonly<Record<ReviewSentiment, IconName>> = { positive: "rating-positive", mixed: "rating-mixed", negative: "rating-negative", few: "comment" }
+export const SENTIMENT_ICONS: Readonly<Record<ReviewSentiment, IconName>> = {
+  positive: "rating-positive",
+  mixed: "rating-mixed",
+  negative: "rating-negative",
+  few: "comment",
+}
 
 /**
  * A price as a store gives it: in the currency's smallest unit (øre for NOK), as Steam's `price_overview` (`final`, `initial`). `initial`
@@ -88,7 +101,8 @@ const money = (minor: number, currency: string): string => {
 
 /** A price in words: «299 kr», with what it cost before and the sale where there is one (Steam's own percent can be off by one; this is worked out from the prices). */
 export function priceWords(price: GamePrice): PriceWords {
-  if (price.free === true || (price.final === 0 && (price.initial ?? 0) === 0)) return { now: "Gratis", before: null, discount: null, discountWords: null, words: "Gratis" }
+  if (price.free === true || (price.final === 0 && (price.initial ?? 0) === 0))
+    return { now: "Gratis", before: null, discount: null, discountWords: null, words: "Gratis" }
   const currency = price.currency ?? "NOK"
   const now = money(price.final, currency)
   const initial = price.initial ?? price.final
@@ -99,7 +113,8 @@ export function priceWords(price: GamePrice): PriceWords {
 }
 
 /** Whether a price is on sale now. */
-export const onSale = (price: GamePrice | null | undefined): boolean => price !== null && price !== undefined && price.free !== true && (price.initial ?? price.final) > price.final
+export const onSale = (price: GamePrice | null | undefined): boolean =>
+  price !== null && price !== undefined && price.free !== true && (price.initial ?? price.final) > price.final
 
 /**
  * The games that have come on sale since the reader last looked: the keys on sale now that are not among those seen then (the app keeps
@@ -115,7 +130,8 @@ export function newSales<Key extends string | number>(onSaleNow: readonly Key[],
 export type DeckCompatibility = "verified" | "playable" | "unsupported" | "unknown"
 
 /** Valve's `resolved_category` (3 verified, 2 playable, 1 unsupported, else unknown) as a `DeckCompatibility`. */
-export const deckCompatibility = (category: number | null | undefined): DeckCompatibility => (category === 3 ? "verified" : category === 2 ? "playable" : category === 1 ? "unsupported" : "unknown")
+export const deckCompatibility = (category: number | null | undefined): DeckCompatibility =>
+  category === 3 ? "verified" : category === 2 ? "playable" : category === 1 ? "unsupported" : "unknown"
 
 const DECK: Readonly<Record<DeckCompatibility, { word: string; icon: IconName; tone: "default" | "muted" }>> = {
   verified: { word: "Verifisert", icon: "success", tone: "default" },
@@ -166,13 +182,21 @@ export function gameFeatures(categories: readonly number[]): GameFeatures {
 /** Where a player is: in a game, or on Steam in some state. */
 export type Presence =
   | { /** In a game now. */ state: "in-game"; /** The name of the game they are in. */ game: string; /** The game's page in the app. */ href?: string }
-  | { /** Their state on Steam, when not in a game. */ state: "online" | "busy" | "away" | "snooze" | "offline"; /** When one who is offline was last online, and the time it is read by (both ISO): «sist på nett for 2 timer siden». */ lastOnline?: { at: string; now: string } }
+  | {
+      /** Their state on Steam, when not in a game. */ state: "online" | "busy" | "away" | "snooze" | "offline"
+      /** When one who is offline was last online, and the time it is read by (both ISO): «sist på nett for 2 timer siden». */ lastOnline?: {
+        at: string
+        now: string
+      }
+    }
 
 /** Steam's `personastate` (0 offline, 1 online, 2 busy, 3 away, 4 snooze, 5 and 6 online), `gameextrainfo` and `lastlogoff` (seconds) as a `Presence`; `now` (ISO) for the time since. */
 export function presenceOf(personaState: number, game?: string | null, lastLogoff?: number | null, now?: string): Presence {
   if (game !== undefined && game !== null && game !== "") return { state: "in-game", game }
   const state = personaState === 2 ? "busy" : personaState === 3 ? "away" : personaState === 4 ? "snooze" : personaState === 0 ? "offline" : "online"
-  return state === "offline" && lastLogoff !== undefined && lastLogoff !== null && lastLogoff > 0 && now !== undefined ? { state, lastOnline: { at: new Date(lastLogoff * 1000).toISOString(), now } } : { state }
+  return state === "offline" && lastLogoff !== undefined && lastLogoff !== null && lastLogoff > 0 && now !== undefined
+    ? { state, lastOnline: { at: new Date(lastLogoff * 1000).toISOString(), now } }
+    : { state }
 }
 
 /** A presence in words («Spiller Hades II», «På nett», «Borte», «Frakoblet»), and whether it is live (in a game or online: the dot). */
@@ -194,7 +218,17 @@ export function presenceWords(presence: Presence): { words: string; live: boolea
 }
 
 /** A Steam level as `Progress` props: the XP of this level so far against the XP the level takes, in words. */
-export function levelProgress({ level, xp, xpAtLevel, xpToNext }: { level: number; /** All the XP so far (`player_xp`). */ xp: number; /** The XP the level started at (`player_xp_needed_current_level`). */ xpAtLevel: number; /** The XP still needed for the next (`player_xp_needed_to_level_up`). */ xpToNext: number }): { label: string; value: number; max: number; valueText: string } {
+export function levelProgress({
+  level,
+  xp,
+  xpAtLevel,
+  xpToNext,
+}: {
+  level: number
+  /** All the XP so far (`player_xp`). */ xp: number
+  /** The XP the level started at (`player_xp_needed_current_level`). */ xpAtLevel: number
+  /** The XP still needed for the next (`player_xp_needed_to_level_up`). */ xpToNext: number
+}): { label: string; value: number; max: number; valueText: string } {
   const value = Math.max(xp - xpAtLevel, 0)
   const max = value + Math.max(xpToNext, 0)
   return { label: `Nivå ${countWords(level)}`, value, max, valueText: `${countWords(value)} av ${countWords(max)} XP til nivå ${countWords(level + 1)}` }
@@ -221,7 +255,10 @@ export function statFacts(stats: readonly GameStat[], limit = 12): [string, stri
 export type NewsKind = "patch-notes" | "event"
 
 /** The word of a news item's badge: «Oppdatering» for patch notes, «Hendelse» for an event. */
-export const NEWS_WORDS: Readonly<Record<NewsKind, { label: string; icon: IconName }>> = { "patch-notes": { label: "Oppdatering", icon: "changes" }, event: { label: "Hendelse", icon: "calendar" } }
+export const NEWS_WORDS: Readonly<Record<NewsKind, { label: string; icon: IconName }>> = {
+  "patch-notes": { label: "Oppdatering", icon: "changes" },
+  event: { label: "Hendelse", icon: "calendar" },
+}
 
 /** A Steam news item's kind from its `tags` (`patchnotes`) and `feed_type`; `null` for plain news. */
 export function newsKind(tags: readonly string[] | undefined): NewsKind | null {
@@ -234,5 +271,7 @@ export function newsKind(tags: readonly string[] | undefined): NewsKind | null {
 /** A release date (ISO, a day) in words: «12. mars 2024»; `null` for one that is not a date (the store's «Kommer snart»). */
 export function releaseWords(iso: string): string | null {
   const date = new Date(iso)
-  return iso.trim() === "" || Number.isNaN(date.getTime()) ? null : date.toLocaleDateString("nb-NO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+  return iso.trim() === "" || Number.isNaN(date.getTime())
+    ? null
+    : date.toLocaleDateString("nb-NO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
 }

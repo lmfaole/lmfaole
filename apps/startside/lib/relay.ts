@@ -17,7 +17,11 @@ export interface Relay {
 }
 
 /** The relay from the Worker's bindings and variables: the service binding, its address as the fallback, and the shared key. */
-export const relayOf = (env: { UPSTREAM?: Fetcher; UPSTREAM_URL?: string; UPSTREAM_KEY?: string }): Relay => ({ binding: env.UPSTREAM, url: env.UPSTREAM_URL, key: env.UPSTREAM_KEY })
+export const relayOf = (env: { UPSTREAM?: Fetcher; UPSTREAM_URL?: string; UPSTREAM_KEY?: string }): Relay => ({
+  binding: env.UPSTREAM,
+  url: env.UPSTREAM_URL,
+  key: env.UPSTREAM_KEY,
+})
 
 /** The address of a source on the relay: `/<host><path><query>`. */
 export function relayPath(url: string): string {
@@ -53,10 +57,16 @@ export async function viaRelay(
   fetchUrl: (input: string, init: RequestInit) => Promise<Response> = fetch,
 ): Promise<Response | null> {
   if (!relay.key) return null
-  if (relay.binding === undefined && !relay.url) throw new Error("Reléet er ikke tilgjengelig: UPSTREAM_KEY er satt, men verken bindingen UPSTREAM eller UPSTREAM_URL")
+  if (relay.binding === undefined && !relay.url)
+    throw new Error("Reléet er ikke tilgjengelig: UPSTREAM_KEY er satt, men verken bindingen UPSTREAM eller UPSTREAM_URL")
   const headers: Record<string, string> = { ...init.headers, "X-Upstream-Key": relay.key }
   delete headers.Authorization
-  const request = (): RequestInit => ({ ...(init.method === undefined ? {} : { method: init.method }), ...(init.body === undefined ? {} : { body: init.body }), ...(init.signal === undefined ? {} : { signal: init.signal }), headers })
+  const request = (): RequestInit => ({
+    ...(init.method === undefined ? {} : { method: init.method }),
+    ...(init.body === undefined ? {} : { body: init.body }),
+    ...(init.signal === undefined ? {} : { signal: init.signal }),
+    headers,
+  })
   const path = relayPath(url)
   const address = relay.url ? `${relay.url.replace(/\/$/, "")}${path}` : null
   if (relay.binding !== undefined) {
@@ -82,7 +92,12 @@ export async function viaRelay(
  * Asks a source: through the relay when there is one (`viaRelay`), and straight to the source only where there is no relay at all
  * (`next dev`). The one place a source is fetched: `lib/upstream.ts` and the cron in `worker.mjs` both ask through it (a test holds every other file to it).
  */
-export async function askSource(url: string, init: SourceInit, relay: Relay, fetchUrl: (input: string, init: RequestInit) => Promise<Response> = fetch): Promise<Response> {
+export async function askSource(
+  url: string,
+  init: SourceInit,
+  relay: Relay,
+  fetchUrl: (input: string, init: RequestInit) => Promise<Response> = fetch,
+): Promise<Response> {
   const relayed = await viaRelay(url, init, relay, fetchUrl)
   if (relayed !== null) return relayed
   const response = await fetchUrl(url, init as RequestInit)

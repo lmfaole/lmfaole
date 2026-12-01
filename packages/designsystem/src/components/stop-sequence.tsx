@@ -94,7 +94,9 @@ export function StopSequence({ stops, current, mode }: StopSequenceProps) {
     <div className="grid">
       {before.length === 0 ? null : (
         <details data-motion="disclosure" className="group">
-          <summary className={`${ROW} hover:bg-muted/50 focus-visible:outline-ring cursor-pointer list-none focus-visible:outline-2 [&::-webkit-details-marker]:hidden`}>
+          <summary
+            className={`${ROW} hover:bg-muted/50 focus-visible:outline-ring cursor-pointer list-none focus-visible:outline-2 [&::-webkit-details-marker]:hidden`}
+          >
             <Rail mode={mode} kind="fold" />
             <span className="text-muted-foreground inline-flex items-center gap-1.5 text-sm font-medium">
               <span className="transition-transform group-open:rotate-90 motion-reduce:transition-none">
@@ -151,24 +153,45 @@ function Rail({ mode, kind, first = false, quietAbove = false }: { mode: Transit
       ) : kind === "end" ? (
         <span className={`relative h-1.5 w-5 rounded-full ${RAIL[mode]}`} />
       ) : (
-        <span className={`bg-background relative size-3.5 rounded-full border-[0.1875rem] transition-transform group-hover/stop:scale-125 motion-reduce:transition-none ${quiet ? "border-muted-foreground/30" : RING[mode]}`} />
+        <span
+          className={`bg-background relative size-3.5 rounded-full border-[0.1875rem] transition-transform group-hover/stop:scale-125 motion-reduce:transition-none ${quiet ? "border-muted-foreground/30" : RING[mode]}`}
+        />
       )}
     </span>
   )
 }
 
-function Stop({ stop, mode, kind, first = false, quietAbove = false, ride = null }: { stop: RouteStop; mode: TransitMode; kind: Kind; first?: boolean; quietAbove?: boolean; ride?: number | null }) {
+function Stop({
+  stop,
+  mode,
+  kind,
+  first = false,
+  quietAbove = false,
+  ride = null,
+}: {
+  stop: RouteStop
+  mode: TransitMode
+  kind: Kind
+  first?: boolean
+  quietAbove?: boolean
+  ride?: number | null
+}) {
   const cancelled = stop.cancelled === true
   const here = kind === "here"
   const quiet = kind === "before"
   const delay = delayMinutes(stop.expected, stop.aimed)
   const name = cancelled ? <s>{stop.name}</s> : stop.name
   return (
-    <li className={`${ROW} ${here ? `${TINT[mode]}` : ""} ${stop.href === undefined ? "" : `${STRETCHED_ROW} rounded-lg`}`} {...(here ? { "aria-current": "location" as const } : {})}>
+    <li
+      className={`${ROW} ${here ? `${TINT[mode]}` : ""} ${stop.href === undefined ? "" : `${STRETCHED_ROW} rounded-lg`}`}
+      {...(here ? { "aria-current": "location" as const } : {})}
+    >
       <Rail mode={mode} kind={kind} first={first} quietAbove={quietAbove} />
       <span className="grid min-w-0 gap-0.5 py-2">
         <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          <span className={`[overflow-wrap:anywhere] ${here || kind === "end" ? "font-semibold" : "font-medium"} ${quiet || cancelled ? "text-muted-foreground font-normal" : ""}`}>
+          <span
+            className={`[overflow-wrap:anywhere] ${here || kind === "end" ? "font-semibold" : "font-medium"} ${quiet || cancelled ? "text-muted-foreground font-normal" : ""}`}
+          >
             {stop.href === undefined ? (
               name
             ) : (
@@ -177,7 +200,9 @@ function Stop({ stop, mode, kind, first = false, quietAbove = false, ride = null
               </a>
             )}
           </span>
-          {here ? <span className={`rounded-full px-2 py-0.5 text-[0.6875rem] leading-none font-semibold tracking-wide uppercase ${BADGE[mode]}`}>Herfra</span> : null}
+          {here ? (
+            <span className={`rounded-full px-2 py-0.5 text-[0.6875rem] leading-none font-semibold tracking-wide uppercase ${BADGE[mode]}`}>Herfra</span>
+          ) : null}
         </span>
         {ride !== null && ride > 0 && !cancelled ? (
           <span className="text-muted-foreground text-xs tabular-nums">
@@ -194,7 +219,9 @@ function Stop({ stop, mode, kind, first = false, quietAbove = false, ride = null
             <s className="text-muted-foreground text-xs">
               <time dateTime={stop.aimed}>{clock(stop.aimed)}</time>
             </s>
-            <span className="sr-only">, {delay > 0 ? "forsinket" : "tidlig"} {delayText(delay)}, </span>
+            <span className="sr-only">
+              , {delay > 0 ? "forsinket" : "tidlig"} {delayText(delay)},{" "}
+            </span>
           </span>
         ) : null}
         <time dateTime={stop.expected} className={cancelled ? "text-muted-foreground line-through" : here ? "text-base font-bold" : "text-sm font-medium"}>

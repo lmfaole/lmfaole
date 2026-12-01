@@ -40,13 +40,19 @@ export function sunFigures(date: string, lat: number, lon: number): Figure[] {
   if (today.kind !== "normal") {
     const until = endOf(today.kind, date, lat, lon)
     const polar = today.kind === "polar-night"
-    return [{ value: polar ? "Mørketid" : "Midnattssol", label: polar ? "sola er under horisonten" : "sola er oppe hele døgnet" }, ...(until === null ? [] : [{ value: shortDate(until), label: polar ? "sola er tilbake" : "sola går ned igjen" }])]
+    return [
+      { value: polar ? "Mørketid" : "Midnattssol", label: polar ? "sola er under horisonten" : "sola er oppe hele døgnet" },
+      ...(until === null ? [] : [{ value: shortDate(until), label: polar ? "sola er tilbake" : "sola går ned igjen" }]),
+    ]
   }
   const change = daylightMinutes(today) - daylightMinutes(sunDay(addDays(date, -1), lat, lon))
   return [
     { value: formatClock(today.rise), label: "soloppgang" },
     { value: formatClock(today.set), label: "solnedgang" },
-    { value: formatDuration(daylightMinutes(today)), label: change === 0 ? "dagslys, som i går" : `dagslys, ${formatDuration(Math.abs(change))} ${change > 0 ? "lengre" : "kortere"}` },
+    {
+      value: formatDuration(daylightMinutes(today)),
+      label: change === 0 ? "dagslys, som i går" : `dagslys, ${formatDuration(Math.abs(change))} ${change > 0 ? "lengre" : "kortere"}`,
+    },
   ]
 }
 
@@ -56,12 +62,17 @@ const MONTH = new Intl.DateTimeFormat("nb-NO", { month: "short", timeZone: TIME_
 export function daylightByMonth(year: number, lat: number, lon: number): { month: string; label: string; hours: number }[] {
   return Array.from({ length: 12 }, (_, index) => {
     const month = `${year}-${String(index + 1).padStart(2, "0")}`
-    return { month, label: MONTH.format(new Date(`${month}-15T12:00:00Z`)).replace(".", ""), hours: Math.round(daylightMinutes(sunDay(`${month}-15`, lat, lon)) / 6) / 10 }
+    return {
+      month,
+      label: MONTH.format(new Date(`${month}-15T12:00:00Z`)).replace(".", ""),
+      hours: Math.round(daylightMinutes(sunDay(`${month}-15`, lat, lon)) / 6) / 10,
+    }
   })
 }
 
 /** «21–24». */
-export const slotHours = (slot: Pick<AuroraSlot, "from" | "to">): string => `${HOUR.format(new Date(slot.from))}–${HOUR.format(new Date(slot.to)).replace(/^00$/, "24")}`
+export const slotHours = (slot: Pick<AuroraSlot, "from" | "to">): string =>
+  `${HOUR.format(new Date(slot.from))}–${HOUR.format(new Date(slot.to)).replace(/^00$/, "24")}`
 /** «i kveld» for a slot that starts in the afternoon or evening in Oslo, «i natt» for one after midnight. */
 export const nightWord = (slot: Pick<AuroraSlot, "from">): string => (osloTime(new Date(slot.from)).hour >= 12 ? "i kveld" : "i natt")
 export const formatKp = (kp: number): string => `Kp ${KP.format(kp)}`

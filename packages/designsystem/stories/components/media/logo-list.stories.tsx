@@ -8,8 +8,18 @@ const meta = {
   title: "Components/Media/LogoList",
   component: LogoList,
   tags: ["autodocs"],
-  args: { label: "Strømming", items: [{ name: "Netflix", src: square(0, "N") }, { name: "NRK TV", src: square(210, "N") }, { name: "Viaplay", src: square(280, "V") }] },
-  parameters: { docs: { description: { component: `### Use it when
+  args: {
+    label: "Strømming",
+    items: [
+      { name: "Netflix", src: square(0, "N") },
+      { name: "NRK TV", src: square(210, "N") },
+      { name: "Viaplay", src: square(280, "V") },
+    ],
+  },
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 services by their small square logos and their names, side by side: where a film streams, which shops rent or sell it. As the value of a
 \`FactList\` term («Strømming», «Leie», «Kjøp») it groups them.
@@ -31,7 +41,10 @@ the logos of a thing's makers in a page head (\`Logos\`), or one logo beside its
 
 ### Related
 
-\`Logos\`, \`Logo\`, \`FactList\`` } } },
+\`Logos\`, \`Logo\`, \`FactList\``,
+      },
+    },
+  },
 } satisfies Meta<typeof LogoList>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -45,7 +58,18 @@ export const Grouped: Story = {
     <FactList
       facts={[
         ["Strømming", <LogoList key="s" label="Strømming" items={[{ name: "Netflix", src: square(0, "N") }]} />],
-        ["Leie", <LogoList key="l" label="Leie" items={[{ name: "Apple TV", src: square(40, "A") }, { name: "Google Play", src: square(120, "G") }, { name: "SF Anytime", src: null }]} />],
+        [
+          "Leie",
+          <LogoList
+            key="l"
+            label="Leie"
+            items={[
+              { name: "Apple TV", src: square(40, "A") },
+              { name: "Google Play", src: square(120, "G") },
+              { name: "SF Anytime", src: null },
+            ]}
+          />,
+        ],
       ]}
     />
   ),

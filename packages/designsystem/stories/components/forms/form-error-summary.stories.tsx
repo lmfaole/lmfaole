@@ -6,8 +6,16 @@ const meta = {
   title: "Components/Forms/FormErrorSummary",
   component: FormErrorSummary,
   tags: ["autodocs"],
-  args: { errors: [{ field: "navn", message: "Skriv et navn." }, { field: "epost", message: "Skriv en e-postadresse med @." }] },
-  parameters: { docs: { description: { component: `### Use it when
+  args: {
+    errors: [
+      { field: "navn", message: "Skriv et navn." },
+      { field: "epost", message: "Skriv en e-postadresse med @." },
+    ],
+  },
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a form has been sent and has errors. It stands at the top of the page.
 
@@ -38,7 +46,10 @@ a single field is wrong in a form of one field (the message beside the field is 
 
 ### Related
 
-\`TextField\`, \`Banner\`, \`ErrorMessage\`` } } },
+\`TextField\`, \`Banner\`, \`ErrorMessage\``,
+      },
+    },
+  },
 } satisfies Meta<typeof FormErrorSummary>
 export default meta
 type Story = StoryObj<typeof meta>

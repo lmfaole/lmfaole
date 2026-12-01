@@ -10,7 +10,10 @@ const meta = {
   component: Overlay,
   tags: ["autodocs"],
   args: { id: "x", variant: "dialog", title: "A dialog", children: <Text>Esc, the cross or a tap outside closes it.</Text> },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a dialog or popover that the design system opens with an invoker command (the internal \`CommandButton\`, as in \`ImageLightbox\`): a picture opened large, a message the reader must answer.
 
@@ -40,15 +43,48 @@ A title that says what it is.
 
 ### Related
 
-\`ImageLightbox\`, \`Disclosure\`` } }, },
+\`ImageLightbox\`, \`Disclosure\``,
+      },
+    },
+  },
 } satisfies Meta<typeof Overlay>
 export default meta
 type Story = StoryObj<typeof meta>
 
-const open = (id: string) => <Button asChild variant="outline"><CommandButton command="show-modal" commandFor={id} look="zoom" label="Åpne">Åpne</CommandButton></Button>
+const open = (id: string) => (
+  <Button asChild variant="outline">
+    <CommandButton command="show-modal" commandFor={id} look="zoom" label="Åpne">
+      Åpne
+    </CommandButton>
+  </Button>
+)
 /** The centred dialog with its visible title and close button. */
-export const Dialog: Story = { args: { id: "dialog-demo" }, render: (args) => <>{open("dialog-demo")}<Overlay {...args} /></> }
+export const Dialog: Story = {
+  args: { id: "dialog-demo" },
+  render: (args) => (
+    <>
+      {open("dialog-demo")}
+      <Overlay {...args} />
+    </>
+  ),
+}
 /** The sheet variant, rising from the bottom of the screen. */
-export const Sheet: Story = { args: { id: "sheet-demo", variant: "sheet", title: "A sheet" }, render: (args) => <>{open("sheet-demo")}<Overlay {...args} /></> }
+export const Sheet: Story = {
+  args: { id: "sheet-demo", variant: "sheet", title: "A sheet" },
+  render: (args) => (
+    <>
+      {open("sheet-demo")}
+      <Overlay {...args} />
+    </>
+  ),
+}
 /** The title is read by a screen reader but not drawn. */
-export const HiddenTitle: Story = { args: { id: "hidden-demo", hideTitle: true }, render: (args) => <>{open("hidden-demo")}<Overlay {...args} /></> }
+export const HiddenTitle: Story = {
+  args: { id: "hidden-demo", hideTitle: true },
+  render: (args) => (
+    <>
+      {open("hidden-demo")}
+      <Overlay {...args} />
+    </>
+  ),
+}

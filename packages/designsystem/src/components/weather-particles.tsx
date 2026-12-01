@@ -7,7 +7,13 @@ import { advance, countOf, scatter, particlesOf, sizeOf, SUN_ANCHOR, SUN_GLOW, t
 import { cn } from "../lib/utils"
 
 /** The puffs of a cloud: offset sideways and up, in units of its size, and a share of it. */
-const PUFFS = [[-0.9, 0.15, 0.55], [-0.4, -0.1, 0.75], [0.2, -0.2, 0.9], [0.8, 0, 0.7], [1.2, 0.2, 0.5]] as const
+const PUFFS = [
+  [-0.9, 0.15, 0.55],
+  [-0.4, -0.1, 0.75],
+  [0.2, -0.2, 0.9],
+  [0.8, 0, 0.7],
+  [1.2, 0.2, 0.5],
+] as const
 
 function draw(context: CanvasRenderingContext2D, spec: ParticleSpec, particles: Particle[], color: string, time: number) {
   context.fillStyle = color
@@ -55,7 +61,8 @@ function draw(context: CanvasRenderingContext2D, spec: ParticleSpec, particles: 
       context.fillStyle = color
     } else {
       // Stars twinkle slowly; the rest are steady.
-      context.globalAlpha = spec.shape === "star" ? spec.alpha * (0.45 + 0.55 * Math.abs(Math.sin(time / 1800 + particle.seed * 20))) : spec.alpha * (0.5 + particle.seed * 0.5)
+      context.globalAlpha =
+        spec.shape === "star" ? spec.alpha * (0.45 + 0.55 * Math.abs(Math.sin(time / 1800 + particle.seed * 20))) : spec.alpha * (0.5 + particle.seed * 0.5)
       context.beginPath()
       context.arc(particle.x, particle.y, size, 0, Math.PI * 2)
       context.fill()
@@ -69,7 +76,13 @@ function draw(context: CanvasRenderingContext2D, spec: ParticleSpec, particles: 
  * and a clear day as a few rising motes. In the text colour at low strength, behind the content, and not part of the page for assistive technology. Under `prefers-reduced-motion`, and where the visitor turned the effects off (`data-effects="off"`), it is drawn once and still; it does not run in a
  * tab that is hidden, and it does not follow the pointer.
  */
-export function WeatherParticles({ symbol, page = false }: { /** Yr's `symbol_code`. */ symbol: string; /** Fixed to the screen, behind the whole page, instead of filling its parent. */ page?: boolean }) {
+export function WeatherParticles({
+  symbol,
+  page = false,
+}: {
+  /** Yr's `symbol_code`. */ symbol: string
+  /** Fixed to the screen, behind the whole page, instead of filling its parent. */ page?: boolean
+}) {
   const canvas = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -138,5 +151,11 @@ export function WeatherParticles({ symbol, page = false }: { /** Yr's `symbol_co
     }
   }, [symbol])
 
-  return <canvas ref={canvas} aria-hidden="true" className={cn("pointer-events-none text-foreground", page ? "fixed inset-0 -z-10 size-full opacity-40" : "absolute inset-0 -z-10 size-full opacity-40")} />
+  return (
+    <canvas
+      ref={canvas}
+      aria-hidden="true"
+      className={cn("pointer-events-none text-foreground", page ? "fixed inset-0 -z-10 size-full opacity-40" : "absolute inset-0 -z-10 size-full opacity-40")}
+    />
+  )
 }

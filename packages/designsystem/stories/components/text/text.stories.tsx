@@ -7,7 +7,10 @@ const meta = {
   component: Text,
   tags: ["autodocs"],
   args: { children: "Blåbærsyltetøy på skiva." },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 running text, in one of four roles: \`body\`, \`quiet\` (a secondary line), \`note\` (a credit or a source under content) or \`figure\` (a number in a line). The role says what the words are; the size, weight and colour follow from it.
 
@@ -34,7 +37,10 @@ Plain words, active voice, «du» to the reader.
 
 ### Related
 
-\`Heading\`, \`Lines\`, \`Markdown\`` } }, },
+\`Heading\`, \`Lines\`, \`Markdown\``,
+      },
+    },
+  },
 } satisfies Meta<typeof Text>
 export default meta
 type Story = StoryObj<typeof meta>

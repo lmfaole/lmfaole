@@ -6,7 +6,14 @@ import type { BoardDeparture } from "../../../src/lib/departures"
 /** Friday 20 November 2026, 14:00 in Oslo: a fixed now, so the pictures stay the same. */
 const NOW = "2026-11-20T13:00:00.000Z"
 const at = (minutes: number) => new Date(Date.parse(NOW) + minutes * 60_000).toISOString()
-const go = (key: string, line: string, mode: BoardDeparture["mode"], destination: string, minutes: number, extra: Partial<BoardDeparture> = {}): BoardDeparture => ({ key, line, mode, destination, expected: at(minutes), realtime: true, ...extra })
+const go = (
+  key: string,
+  line: string,
+  mode: BoardDeparture["mode"],
+  destination: string,
+  minutes: number,
+  extra: Partial<BoardDeparture> = {},
+): BoardDeparture => ({ key, line, mode, destination, expected: at(minutes), realtime: true, ...extra })
 
 const CARL_BERNER: BoardDeparture[] = [
   go("17-1", "17", "tram", "Rikshospitalet", 0.5, { quay: "C" }),
@@ -33,7 +40,10 @@ const meta = {
   component: DepartureList,
   tags: ["autodocs"],
   args: { departures: CARL_BERNER, now: NOW },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a stop has its own page, and the reader wants every departure from it the next hours, not only the next of each line: when the last bus goes, what leaves at a quarter past. The rows come in the order they leave, under a heading for each hour.
 
@@ -62,7 +72,10 @@ Entur's departures as for \`DepartureBoard\`; ask for enough (two hours, a hundr
 ### Related
 
 \`DepartureBoard\`, \`LineBadge\`, \`FilterChips\`, \`Freshness\`.
-` } } },
+`,
+      },
+    },
+  },
 } satisfies Meta<typeof DepartureList>
 
 export default meta

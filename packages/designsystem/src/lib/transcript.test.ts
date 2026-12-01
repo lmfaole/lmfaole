@@ -39,7 +39,14 @@ test("cues are grouped in turns where the speaker changes, each keeping its inde
       ["Anne", [3]],
     ],
   )
-  assert.deepEqual(cueTurns([{ start: 0, end: 1, text: "a" }, { start: 1, end: 2, text: "b", speaker: " " }]).map((turn) => turn.cues.length), [2], "no speaker, or a blank one, is one turn")
+  assert.deepEqual(
+    cueTurns([
+      { start: 0, end: 1, text: "a" },
+      { start: 1, end: 2, text: "b", speaker: " " },
+    ]).map((turn) => turn.cues.length),
+    [2],
+    "no speaker, or a blank one, is one turn",
+  )
 })
 
 test("a search finds every match in reading order, without regard to case; an empty query finds none", () => {

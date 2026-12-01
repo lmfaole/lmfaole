@@ -11,16 +11,31 @@ const count = (sqlite: ReturnType<typeof database>["sqlite"], table: string) => 
 function trakt(history: Entry[], ratings: Rating[]) {
   return async (input: string) => {
     const url = new URL(input)
-    const limit = Number(url.searchParams.get("limit")), page = Number(url.searchParams.get("page"))
+    const limit = Number(url.searchParams.get("limit")),
+      page = Number(url.searchParams.get("page"))
     if (url.pathname.endsWith("/ratings")) return Response.json(ratings.slice((page - 1) * limit, page * limit))
-    const start = url.searchParams.get("start_at"), end = url.searchParams.get("end_at")
-    const all = history.filter((e) => (start === null || e.watched_at >= start) && (end === null || e.watched_at <= end)).toSorted((a, b) => b.watched_at.localeCompare(a.watched_at))
+    const start = url.searchParams.get("start_at"),
+      end = url.searchParams.get("end_at")
+    const all = history
+      .filter((e) => (start === null || e.watched_at >= start) && (end === null || e.watched_at <= end))
+      .toSorted((a, b) => b.watched_at.localeCompare(a.watched_at))
     return Response.json(all.slice((page - 1) * limit, page * limit))
   }
 }
 
-const entry = (id: number, day: number): Entry => ({ id, watched_at: new Date(Date.UTC(2020, 0, day)).toISOString(), action: "watch", type: "movie", movie: { title: `M${id}`, year: 2000, ids: { trakt: id } } })
-const rating = (id: number, value: number): Rating => ({ rated_at: "2020-01-01T00:00:00.000Z", rating: value, type: "movie", movie: { title: `M${id}`, ids: { trakt: id } } })
+const entry = (id: number, day: number): Entry => ({
+  id,
+  watched_at: new Date(Date.UTC(2020, 0, day)).toISOString(),
+  action: "watch",
+  type: "movie",
+  movie: { title: `M${id}`, year: 2000, ids: { trakt: id } },
+})
+const rating = (id: number, value: number): Rating => ({
+  rated_at: "2020-01-01T00:00:00.000Z",
+  rating: value,
+  type: "movie",
+  movie: { title: `M${id}`, ids: { trakt: id } },
+})
 
 test("Trakt: the backfill walks back over runs, new entries come in, and a rating taken off goes", async () => {
   const { db, sqlite } = database("watching")
@@ -34,14 +49,21 @@ test("Trakt: the backfill walks back over runs, new entries come in, and a ratin
   history.push(entry(100, 25))
   await syncTrakt(db, options(trakt(history, [rating(1, 9)])))
   assert.equal(count(sqlite, "watches"), 24)
-  assert.deepEqual(sqlite.prepare("SELECT trakt_id, rating FROM ratings").all().map((r) => ({ ...r })), [{ trakt_id: 1, rating: 9 }])
+  assert.deepEqual(
+    sqlite
+      .prepare("SELECT trakt_id, rating FROM ratings")
+      .all()
+      .map((r) => ({ ...r })),
+    [{ trakt_id: 1, rating: 9 }],
+  )
 })
 
 /** A fake Last.fm: loves newest first, paged. */
 function lastfm(loves: { artist: string; track: string; at: number }[]) {
   return async (input: string) => {
     const url = new URL(input)
-    const limit = Number(url.searchParams.get("limit")), page = Number(url.searchParams.get("page"))
+    const limit = Number(url.searchParams.get("limit")),
+      page = Number(url.searchParams.get("page"))
     const sorted = [...loves].toSorted((a, b) => b.at - a.at)
     const track = sorted.slice((page - 1) * limit, page * limit).map((l) => ({ name: l.track, artist: { name: l.artist }, date: { uts: String(l.at) } }))
     return Response.json({ lovedtracks: { track, "@attr": { totalPages: String(Math.ceil(sorted.length / limit)) } } })
@@ -69,9 +91,22 @@ test("Letterboxd: diary entries are kept by id, a list is left out, and a change
   const { db, sqlite } = database("watching")
   const fetch = (xml: string) => async () => new Response(xml)
   await syncLetterboxd(db, { user: "u", fetch: fetch(feed("1.5", "Too real")) })
-  const rows = () => sqlite.prepare("SELECT id, title, rating, rewatch, liked, tmdb_id, review, poster FROM letterboxd ORDER BY watched_on DESC").all().map((r) => ({ ...r }))
+  const rows = () =>
+    sqlite
+      .prepare("SELECT id, title, rating, rewatch, liked, tmdb_id, review, poster FROM letterboxd ORDER BY watched_on DESC")
+      .all()
+      .map((r) => ({ ...r }))
   assert.deepEqual(rows(), [
-    { id: "letterboxd-review-1596459972", title: "Small Talk & Co", rating: 1.5, rewatch: 0, liked: 1, tmdb_id: 1751226, review: "Too real", poster: "https://a.ltrbxd.com/p.jpg" },
+    {
+      id: "letterboxd-review-1596459972",
+      title: "Small Talk & Co",
+      rating: 1.5,
+      rewatch: 0,
+      liked: 1,
+      tmdb_id: 1751226,
+      review: "Too real",
+      poster: "https://a.ltrbxd.com/p.jpg",
+    },
     { id: "letterboxd-watch-1", title: "Heat", rating: null, rewatch: 1, liked: 0, tmdb_id: 949, review: null, poster: "https://a.ltrbxd.com/h.jpg" },
   ])
   await syncLetterboxd(db, { user: "u", fetch: fetch(feed("2.0", "Better the second time")) })

@@ -21,7 +21,15 @@ function detail(error: unknown): string | undefined {
  * for the reader). `retry` is the one way on, «Prøv igjen»: `true` loads the same address again, a `LinkTo` goes where it says. It is
  * announced at once (`role="alert"`). A section whose source failed passes `what` and `error` to `PageSection`, which draws this for it.
  */
-export function ErrorMessage({ what, error, retry }: { /** What could not be fetched, in the words of «Kunne ikke hente {what}» («været», «pull requests»). */ what: string; /** The failure, as the source returned it: its message is the detail. */ error: unknown; /** «Prøv igjen»: `true` reloads the page, a link goes to its address. */ retry?: LinkTo | true }) {
+export function ErrorMessage({
+  what,
+  error,
+  retry,
+}: {
+  /** What could not be fetched, in the words of «Kunne ikke hente {what}» («været», «pull requests»). */ what: string
+  /** The failure, as the source returned it: its message is the detail. */ error: unknown
+  /** «Prøv igjen»: `true` reloads the page, a link goes to its address. */ retry?: LinkTo | true
+}) {
   const words = detail(error)
   const action = retry === undefined ? null : <CentralAction action={retry === true ? { href: "", label: "Prøv igjen", icon: "refresh" } : retry} />
   return (

@@ -16,7 +16,12 @@ export function gatewayOptions(gateway: string | undefined, kind: string): AiOpt
 }
 
 /** Runs the model through the gateway, and once more without it if that throws (a gateway that is missing or misconfigured never costs the summary). */
-export async function runModel(ai: AiBinding, model: string, input: { messages: unknown; max_tokens: number }, options: AiOptions | undefined): Promise<{ response?: unknown }> {
+export async function runModel(
+  ai: AiBinding,
+  model: string,
+  input: { messages: unknown; max_tokens: number },
+  options: AiOptions | undefined,
+): Promise<{ response?: unknown }> {
   if (options === undefined) return ai.run(model, input)
   try {
     return await ai.run(model, input, options)

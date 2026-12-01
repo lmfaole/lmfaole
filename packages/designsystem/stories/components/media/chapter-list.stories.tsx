@@ -19,7 +19,10 @@ const meta = {
       return {}
     },
   ],
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 an episode has chapters (Podcasting 2.0 JSON chapters, Podlove Simple Chapters) and the reader may go to one: on the episode's page, and in \`PodcastPlayer\`, which opens it over the page. Each chapter has the time it starts; a tap goes there and plays, and starts the episode first when it is not the one in the player. The chapter playing is marked «spilles nå». A chapter's own link (\`href\`) stands beside it and opens in a new tab, so the episode plays on.
 
@@ -45,7 +48,10 @@ The chapter's start («10:00») and its title.
 
 ### Related
 
-\`PodcastPlayer\`, \`PlayButton\`, \`Timeline\`` } } },
+\`PodcastPlayer\`, \`PlayButton\`, \`Timeline\``,
+      },
+    },
+  },
 } satisfies Meta<typeof ChapterList>
 export default meta
 type Story = StoryObj<typeof meta>

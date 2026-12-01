@@ -52,40 +52,52 @@ function slideParts({ slug, slide }: { slug: string; slide: Slide }, layout: Sho
     ...pictures.map((picture) => <img key={picture.src} src={picture.src} alt={picture.alt} />),
   ]
   const media = slide.media ?? []
-  const body = layout === 'steps' ? (
-    <ol className="show-steps">
-      {paragraphsOf(slide, '25').map((paragraph, index) => (
-        <li key={index}>{typeof paragraph === 'string' ? paragraph : paragraph[0]}</li>
-      ))}
-    </ol>
-  ) : (
-    <Stack>
-      {bodyTexts
-        .filter((paragraphs) => boxText(paragraphs) !== '')
-        .map((paragraphs, index) => (
-          <SlideText key={index} paragraphs={paragraphs} />
+  const body =
+    layout === 'steps' ? (
+      <ol className="show-steps">
+        {paragraphsOf(slide, '25').map((paragraph, index) => (
+          <li key={index}>{typeof paragraph === 'string' ? paragraph : paragraph[0]}</li>
         ))}
-      {media.map((item) => (
-        <Text key={item.file} role="quiet">{`${item.kind === 'video' ? 'Video' : 'Lyd'}: ${item.alt}`}</Text>
-      ))}
-      {links.length === 0 ? null : (
-        <Inline
-          label={`Lenker på slide ${slide.n}`}
-          items={links.map((link) => (
-            <TextLink key={link.url} href={link.url} external>
-              {link.text}
-            </TextLink>
+      </ol>
+    ) : (
+      <Stack>
+        {bodyTexts
+          .filter((paragraphs) => boxText(paragraphs) !== '')
+          .map((paragraphs, index) => (
+            <SlideText key={index} paragraphs={paragraphs} />
           ))}
-        />
-      )}
-    </Stack>
-  )
+        {media.map((item) => (
+          <Text key={item.file} role="quiet">{`${item.kind === 'video' ? 'Video' : 'Lyd'}: ${item.alt}`}</Text>
+        ))}
+        {links.length === 0 ? null : (
+          <Inline
+            label={`Lenker på slide ${slide.n}`}
+            items={links.map((link) => (
+              <TextLink key={link.url} href={link.url} external>
+                {link.text}
+              </TextLink>
+            ))}
+          />
+        )}
+      </Stack>
+    )
   const empty = bodyTexts.every((paragraphs) => boxText(paragraphs) === '') && media.length === 0 && links.length === 0
   return {
     kicker,
     body: empty ? '' : renderToStaticMarkup(body),
     side: figures.length === 0 ? '' : renderToStaticMarkup(<Stack>{figures}</Stack>),
-    foot: foot.length === 0 ? '' : renderToStaticMarkup(<Stack gap="tight">{foot.map((paragraphs, index) => <Text key={index} role="note">{boxText(paragraphs)}</Text>)}</Stack>),
+    foot:
+      foot.length === 0
+        ? ''
+        : renderToStaticMarkup(
+            <Stack gap="tight">
+              {foot.map((paragraphs, index) => (
+                <Text key={index} role="note">
+                  {boxText(paragraphs)}
+                </Text>
+              ))}
+            </Stack>,
+          ),
   }
 }
 
@@ -98,7 +110,10 @@ export function showSlides({ slug, deck }: Talk): ShowSlide[] {
     reserve: isReserve,
     layout: showLayout(slide),
     ...slideParts({ slug, slide }, showLayout(slide)),
-    notes: slide.notes === undefined || notesMarkdown(slide.notes) === '' ? '' : renderToStaticMarkup(<Markdown source={notesMarkdown(slide.notes)} size="sm" from="h4" />),
+    notes:
+      slide.notes === undefined || notesMarkdown(slide.notes) === ''
+        ? ''
+        : renderToStaticMarkup(<Markdown source={notesMarkdown(slide.notes)} size="sm" from="h4" />),
   })
   return [...shown.map((slide) => make(slide, false)), ...reserve.map((slide) => make(slide, true))]
 }

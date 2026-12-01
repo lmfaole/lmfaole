@@ -19,7 +19,14 @@ function shapesOf(file) {
   const end = source.indexOf("\n};", start)
   if (start === -1 || end === -1) throw new Error(`no shapes in lucide icon ${file}`)
   const nodes = new Function(`return ${source.slice(start + "const __iconData = ".length, end + 2)}`)().node
-  return nodes.map(([tag, attributes]) => [tag, Object.fromEntries(Object.entries(attributes).filter(([name]) => name !== "key").map(([name, value]) => [camel(name), String(value)]))])
+  return nodes.map(([tag, attributes]) => [
+    tag,
+    Object.fromEntries(
+      Object.entries(attributes)
+        .filter(([name]) => name !== "key")
+        .map(([name, value]) => [camel(name), String(value)]),
+    ),
+  ])
 }
 
 const nodes = {}

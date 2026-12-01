@@ -76,7 +76,8 @@ export function releaseFrequency(dates: readonly string[], now?: string): string
   const latest = times.at(-1) ?? 0
   if (now !== undefined) {
     const since = (Date.parse(now) - latest) / DAY
-    if (since > Math.max(3 * median, 60)) return `Ingen nye siden ${new Intl.DateTimeFormat("nb", { month: "long", year: "numeric", timeZone: "Europe/Oslo" }).format(latest)}`
+    if (since > Math.max(3 * median, 60))
+      return `Ingen nye siden ${new Intl.DateTimeFormat("nb", { month: "long", year: "numeric", timeZone: "Europe/Oslo" }).format(latest)}`
   }
   if (median <= 1.5) return "Hver dag"
   if (median <= 5) return "Flere ganger i uken"
@@ -106,7 +107,14 @@ export interface PodcastFactsInput {
  * The facts of a podcast, for `DetailLayout facts`, in a fixed order: «Utgiver», «Kategori» / «Kategorier» (each on its own line), «Språk»,
  * «Nye episoder», «Episoder», «Startet». A fact that is not known is left out.
  */
-export function podcastFacts({ publisher, categories = [], language, episodeDates = [], episodes, now }: PodcastFactsInput): (readonly [string, string | readonly string[]])[] {
+export function podcastFacts({
+  publisher,
+  categories = [],
+  language,
+  episodeDates = [],
+  episodes,
+  now,
+}: PodcastFactsInput): (readonly [string, string | readonly string[]])[] {
   const kinds = [...new Set(categories.map(categoryWords).filter((name) => name !== ""))]
   const count = episodes ?? (episodeDates.length > 0 ? episodeDates.length : undefined)
   const first = episodeDates.map((date) => Date.parse(date)).filter((time) => Number.isFinite(time))
@@ -118,5 +126,8 @@ export function podcastFacts({ publisher, categories = [], language, episodeDate
     ["Episoder", count === undefined ? null : new Intl.NumberFormat("nb").format(count)],
     ["Startet", first.length === 0 ? null : String(new Date(Math.min(...first)).getUTCFullYear())],
   ]
-  return facts.filter((fact): fact is readonly [string, string | readonly string[]] => fact[1] !== null && fact[1] !== undefined && fact[1] !== "" && !(Array.isArray(fact[1]) && fact[1].length === 0))
+  return facts.filter(
+    (fact): fact is readonly [string, string | readonly string[]] =>
+      fact[1] !== null && fact[1] !== undefined && fact[1] !== "" && !(Array.isArray(fact[1]) && fact[1].length === 0),
+  )
 }

@@ -20,7 +20,8 @@ test("a planned name is not there yet: the group that adds it takes it off PLANN
     .filter((file) => file.endsWith(".tsx"))
     .map((file) => readFileSync(join(components, file), "utf8"))
     .join("\n")
-  for (const name of Object.keys(PLANNED)) assert.doesNotMatch(source, new RegExp(`export (?:function|const) ${name}\\b`), `${name} exists: remove it from PLANNED`)
+  for (const name of Object.keys(PLANNED))
+    assert.doesNotMatch(source, new RegExp(`export (?:function|const) ${name}\\b`), `${name} exists: remove it from PLANNED`)
 })
 
 test("every use case names a component", () => {

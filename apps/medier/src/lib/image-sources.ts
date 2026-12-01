@@ -7,7 +7,7 @@
  * widths up to its own (`/cdn-cgi/image/…,format=auto`, AVIF or WebP), from this site's own address: the same `Picture` takes the width it draws at, a thumbnail in a list
  * a small one and a page's head a large one, and a picture drawn into WebGL (`loadCorsImage`) is the site's own, so no CORS is asked of the source.
  */
-import type { PictureSource } from "@lmfaole/designsystem/lib/picture-sources"
+import type { PictureSource } from '@lmfaole/designsystem/lib/picture-sources'
 
 const TMDB = /^(https:\/\/image\.tmdb\.org\/t\/p\/)[^/]+(\/.+)$/
 const LASTFM = /^(https:\/\/[^/]*lastfm[^/]*\/i\/u\/)[^/]+(\/.+)$/
@@ -33,7 +33,7 @@ export function transformed(sources: readonly PictureSource[], transform: Transf
 }
 
 export function sourcesOf(url: string | null, transform: Transform | null = transforming): PictureSource[] {
-  if (url === null || url === "") return []
+  if (url === null || url === '') return []
   // TMDB's w500 for Cloudflare to make the widths of: a head at 2× is wider than w342.
   const large = transform === null ? null : TMDB.exec(url)
   return transformed(large === null ? nativeSourcesOf(url) : [{ src: `${large[1]}w500${large[2]}`, width: 500 }], transform)
@@ -43,6 +43,11 @@ function nativeSourcesOf(url: string): PictureSource[] {
   const tmdb = TMDB.exec(url)
   if (tmdb !== null) return [92, 185, 342].map((width) => ({ src: `${tmdb[1]}w${width}${tmdb[2]}`, width }))
   const lastfm = LASTFM.exec(url)
-  if (lastfm !== null) return [["64s", 64], ["174s", 174], ["300x300", 300]].map(([size, width]) => ({ src: `${lastfm[1]}${size}${lastfm[2]}`, width: Number(width) }))
+  if (lastfm !== null)
+    return [
+      ['64s', 64],
+      ['174s', 174],
+      ['300x300', 300],
+    ].map(([size, width]) => ({ src: `${lastfm[1]}${size}${lastfm[2]}`, width: Number(width) }))
   return [{ src: url, width: 300 }]
 }

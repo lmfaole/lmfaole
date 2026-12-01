@@ -10,7 +10,10 @@ const meta = {
   component: AppearanceSettings,
   tags: ["autodocs"],
   args: { prefs: { theme: "system", effects: "on", tilt: "off" }, action: "/api/innstillinger", back: "/innstillinger/utseende" },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 an app has a settings page: «Innstillinger › Utseende» is this, whole and the same in every app. «Tema», «Effekter» (with «Vibrasjon») and «Lyset», each a \`SettingsSection\` with its choices as pictures (the example IS the choice), in one form to the app's settings endpoint, and «Lagre». The app passes what is chosen now (\`prefs\`, from the \`prefs\` cookie), its endpoint (\`action\`) and where to come back to (\`back\`). The fields are \`theme\`, \`effects\`, \`tilt\` and \`back\`; vibration is kept in the browser (\`ds-haptics\`) and sends nothing.
 
@@ -40,7 +43,10 @@ All words are the component's.
 
 ### Related
 
-\`SettingsSection\`, \`SubPages\`, \`FirstRun\`, \`IntroSettings\`, \`InstallSettings\`, \`SourcesSettings\`, guide «Foundations / Haptics»` } } },
+\`SettingsSection\`, \`SubPages\`, \`FirstRun\`, \`IntroSettings\`, \`InstallSettings\`, \`SourcesSettings\`, guide «Foundations / Haptics»`,
+      },
+    },
+  },
 } satisfies Meta<typeof AppearanceSettings>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -53,7 +59,12 @@ export const Subpage: Story = {
   args: { prefs: { theme: "dark", effects: "off", tilt: "on" } },
   render: (args) => (
     <PageColumn>
-      <Breadcrumbs items={[{ label: "Innstillinger", href: "#innstillinger" }, { label: "Utseende", href: "#utseende" }]} />
+      <Breadcrumbs
+        items={[
+          { label: "Innstillinger", href: "#innstillinger" },
+          { label: "Utseende", href: "#utseende" },
+        ]}
+      />
       <PageHeader title="Utseende" />
       <AppearanceSettings {...args} />
     </PageColumn>

@@ -16,7 +16,7 @@ dialog[data-overlay] {
 }
 
 /* The preflight zeroes `margin`, which is what centres a modal dialog by default. */
-dialog[data-overlay='dialog'] {
+dialog[data-overlay="dialog"] {
   inset: 0;
   margin: auto;
   block-size: fit-content;
@@ -25,7 +25,7 @@ dialog[data-overlay='dialog'] {
 }
 
 /* A picture or a video as large as the screen lets it be, still with the page around it to tap outside. */
-dialog[data-overlay='media'] {
+dialog[data-overlay="media"] {
   inset: 0;
   margin: auto;
   block-size: fit-content;
@@ -34,7 +34,7 @@ dialog[data-overlay='media'] {
 }
 
 /* A wide box in the middle for a list or a grid of choices that is too wide for `dialog` (the slideshow's overview). */
-dialog[data-overlay='wide'] {
+dialog[data-overlay="wide"] {
   inset: 0;
   margin: auto;
   block-size: fit-content;
@@ -43,7 +43,7 @@ dialog[data-overlay='wide'] {
   border-radius: var(--radius-2xl);
 }
 
-dialog[data-overlay='sheet'] {
+dialog[data-overlay="sheet"] {
   inset: auto 0 0 0;
   margin: 0 auto;
   inline-size: 100%;
@@ -99,7 +99,7 @@ dialog[data-overlay='sheet'] {
 }
 
 /* A card over a list (`DetailHost`): the whole screen on a phone, a tall box on a wide screen. */
-dialog[data-overlay='page'] {
+dialog[data-overlay="page"] {
   inset: 0;
   margin: 0;
   inline-size: 100%;
@@ -111,11 +111,11 @@ dialog[data-overlay='page'] {
 /* The body scrolls and the close button stays: it is the dialog's, not the body's. The hero bleeds out to the edges of
    the card, so everything under it carries the gutter itself. The hero's own info button is at the end, so the close
    button is at the start. */
-dialog[data-overlay='page'] {
+dialog[data-overlay="page"] {
   overflow: hidden;
 }
 
-dialog[data-overlay='page'] [data-overlay-body] {
+dialog[data-overlay="page"] [data-overlay-body] {
   block-size: 100%;
   max-block-size: none;
   /* Rows as tall as their content: in a grid of a set height they would shrink to it and clip the hero. */
@@ -126,11 +126,11 @@ dialog[data-overlay='page'] [data-overlay-body] {
   overscroll-behavior: contain;
 }
 
-dialog[data-overlay='page'] [data-overlay-body] > :not(header) {
+dialog[data-overlay="page"] [data-overlay-body] > :not(header) {
   margin-inline: 1rem;
 }
 
-dialog[data-overlay='page'] > [data-overlay-close] {
+dialog[data-overlay="page"] > [data-overlay-close] {
   inset-inline: 0.5rem auto;
   inset-block-start: 0.5rem;
   border-radius: calc(infinity * 1rem);
@@ -139,7 +139,7 @@ dialog[data-overlay='page'] > [data-overlay-close] {
 }
 
 @media (min-width: 48rem) {
-  dialog[data-overlay='page'] {
+  dialog[data-overlay="page"] {
     margin: auto;
     inline-size: min(56rem, 94vw);
     block-size: min(92dvh, 60rem);
@@ -151,7 +151,7 @@ dialog[data-overlay='page'] > [data-overlay-close] {
 /* The podcast player in full («Spilles nå», `NowPlaying`): the whole screen on a phone, as a media app's player, and a large sheet in the middle from tablet
    width, twice as wide when it has chapters to put beside the player. Its ground is a tint of the page that the artwork's colours are drawn on
    (`AmbientBackdrop`); a drag down moves it with the finger (`data-dragging`, no transition while it follows). The page behind does not scroll. */
-dialog[data-overlay='player'] {
+dialog[data-overlay="player"] {
   inset: 0;
   margin: 0;
   inline-size: 100%;
@@ -164,7 +164,7 @@ dialog[data-overlay='player'] {
 }
 
 @media (min-width: 48rem) {
-  dialog[data-overlay='player'] {
+  dialog[data-overlay="player"] {
     margin: auto;
     inline-size: min(30rem, 94vw);
     block-size: min(92dvh, 52rem);
@@ -172,17 +172,17 @@ dialog[data-overlay='player'] {
     border-radius: var(--radius-2xl);
   }
 
-  dialog[data-overlay='player'][data-chapters] {
+  dialog[data-overlay="player"][data-chapters] {
     inline-size: min(60rem, 94vw);
   }
 }
 
-dialog[data-overlay='player']::backdrop {
+dialog[data-overlay="player"]::backdrop {
   background: color-mix(in oklch, var(--foreground) 35%, transparent);
   backdrop-filter: blur(0.5rem);
 }
 
-:root:has(dialog[data-overlay='player'][open]) {
+:root:has(dialog[data-overlay="player"][open]) {
   overflow: hidden;
 }
 
@@ -201,24 +201,24 @@ dialog[data-overlay][open] {
   transition-timing-function: var(--motion-ease-enter);
 }
 
-dialog[data-overlay='sheet']:not([open]),
-dialog[data-overlay='page']:not([open]),
-dialog[data-overlay='player']:not([open]) {
+dialog[data-overlay="sheet"]:not([open]),
+dialog[data-overlay="page"]:not([open]),
+dialog[data-overlay="player"]:not([open]) {
   translate: 0 100%;
 }
 
-dialog[data-overlay='dialog']:not([open]) {
+dialog[data-overlay="dialog"]:not([open]) {
   scale: 0.96;
 }
 
 @starting-style {
-  dialog[data-overlay='sheet'][open],
-  dialog[data-overlay='page'][open],
-  dialog[data-overlay='player'][open] {
+  dialog[data-overlay="sheet"][open],
+  dialog[data-overlay="page"][open],
+  dialog[data-overlay="player"][open] {
     translate: 0 100%;
   }
 
-  dialog[data-overlay='dialog'][open] {
+  dialog[data-overlay="dialog"][open] {
     scale: 0.96;
   }
 }

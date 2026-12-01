@@ -33,7 +33,8 @@ const END = "<<<SLUTT>>>"
 export function buildMessages(kind: SummaryKind, input: SummaryInput): { role: "system" | "user"; content: string }[] {
   const parts = [`Tittel: ${input.title}`]
   if (input.body !== undefined && input.body.trim() !== "") parts.push(`Beskrivelse:\n${clip(input.body.trim(), BODY_MAX)}`)
-  if (input.comments !== undefined && input.comments.length > 0) parts.push(`Siste kommentarer:\n${input.comments.map((comment) => `- ${clip(comment, COMMENT_MAX)}`).join("\n")}`)
+  if (input.comments !== undefined && input.comments.length > 0)
+    parts.push(`Siste kommentarer:\n${input.comments.map((comment) => `- ${clip(comment, COMMENT_MAX)}`).join("\n")}`)
   // A text that writes the markers itself cannot end the fence early.
   const text = parts.join("\n\n").replace(/<{3,}|>{3,}/g, "")
   return [
@@ -60,5 +61,8 @@ export function cleanSummary(raw: unknown): string | null {
 export async function fingerprint(parts: readonly string[]): Promise<string> {
   const bytes = new TextEncoder().encode(parts.join("\u0000"))
   const hash = await crypto.subtle.digest("SHA-256", bytes)
-  return [...new Uint8Array(hash)].slice(0, 12).map((byte) => byte.toString(16).padStart(2, "0")).join("")
+  return [...new Uint8Array(hash)]
+    .slice(0, 12)
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("")
 }

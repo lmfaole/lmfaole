@@ -15,33 +15,139 @@ const day = (temperatures: readonly number[], precipitation: readonly number[], 
 const MILD_RAIN = day(
   [-2.4, -2.1, -1.6, -0.8, 0.4, 1.6, 2.7, 3.5, 4.1, 4.3, 3.9, 3.2, 2.6, 2.1, 1.8, 1.5, 1.1, 0.6, 0.1, -0.4, -0.9, -1.3, -1.6, -1.8],
   [0, 0, 0, 0, 0.1, 0.4, 0.9, 1.8, 2.4, 1.6, 0.8, 0.3, 0.2, 0.5, 0.7, 0.4, 0.1, 0, 0, 0, 0, 0, 0, 0],
-  ["cloudy", "cloudy", "cloudy", "cloudy", "lightrain", "lightrain", "rain", "rain", "heavyrain", "rain", "rain", "lightrain", "lightrainshowers_day", "lightrainshowers_day", "rain", "lightrain", "lightrain", "cloudy", "partlycloudy_night", "partlycloudy_night", "partlycloudy_night", "clearsky_night", "clearsky_night", "clearsky_night"],
+  [
+    "cloudy",
+    "cloudy",
+    "cloudy",
+    "cloudy",
+    "lightrain",
+    "lightrain",
+    "rain",
+    "rain",
+    "heavyrain",
+    "rain",
+    "rain",
+    "lightrain",
+    "lightrainshowers_day",
+    "lightrainshowers_day",
+    "rain",
+    "lightrain",
+    "lightrain",
+    "cloudy",
+    "partlycloudy_night",
+    "partlycloudy_night",
+    "partlycloudy_night",
+    "clearsky_night",
+    "clearsky_night",
+    "clearsky_night",
+  ],
 )
 
 const COLD_SNOW = day(
   [-11.2, -11.6, -11.9, -11.4, -10.6, -9.4, -8.3, -7.5, -7.1, -6.9, -7.2, -7.8, -8.6, -9.3, -9.9, -10.4, -10.7, -11, -11.3, -11.5, -11.8, -12.1, -12.4, -12.6],
   [0.2, 0.3, 0.5, 0.6, 0.8, 1.1, 0.9, 0.7, 0.6, 0.4, 0.4, 0.3, 0.2, 0.2, 0.1, 0.1, 0, 0, 0, 0, 0, 0, 0, 0],
-  ["lightsnow", "lightsnow", "snow", "snow", "snow", "heavysnow", "snow", "snow", "lightsnowshowers_day", "lightsnowshowers_day", "lightsnowshowers_day", "lightsnow", "lightsnow", "lightsnow", "lightsnow", "lightsnow", "cloudy", "cloudy", "partlycloudy_night", "partlycloudy_night", "clearsky_night", "clearsky_night", "clearsky_night", "clearsky_night"],
+  [
+    "lightsnow",
+    "lightsnow",
+    "snow",
+    "snow",
+    "snow",
+    "heavysnow",
+    "snow",
+    "snow",
+    "lightsnowshowers_day",
+    "lightsnowshowers_day",
+    "lightsnowshowers_day",
+    "lightsnow",
+    "lightsnow",
+    "lightsnow",
+    "lightsnow",
+    "lightsnow",
+    "cloudy",
+    "cloudy",
+    "partlycloudy_night",
+    "partlycloudy_night",
+    "clearsky_night",
+    "clearsky_night",
+    "clearsky_night",
+    "clearsky_night",
+  ],
 )
 
 const DRY_CLEAR = day(
   [3.1, 2.8, 2.9, 4.2, 6.0, 7.8, 9.4, 10.6, 11.3, 11.6, 11.2, 10.1, 8.7, 7.4, 6.5, 5.8, 5.2, 4.7, 4.3, 3.9, 3.6, 3.4, 3.2, 3.0],
   [],
-  ["clearsky_night", "clearsky_night", "fair_day", "clearsky_day", "clearsky_day", "clearsky_day", "clearsky_day", "clearsky_day", "fair_day", "fair_day", "partlycloudy_day", "partlycloudy_day", "fair_night", "clearsky_night", "clearsky_night", "clearsky_night", "clearsky_night", "clearsky_night", "clearsky_night", "clearsky_night", "clearsky_night", "clearsky_night", "clearsky_night", "clearsky_night"],
+  [
+    "clearsky_night",
+    "clearsky_night",
+    "fair_day",
+    "clearsky_day",
+    "clearsky_day",
+    "clearsky_day",
+    "clearsky_day",
+    "clearsky_day",
+    "fair_day",
+    "fair_day",
+    "partlycloudy_day",
+    "partlycloudy_day",
+    "fair_night",
+    "clearsky_night",
+    "clearsky_night",
+    "clearsky_night",
+    "clearsky_night",
+    "clearsky_night",
+    "clearsky_night",
+    "clearsky_night",
+    "clearsky_night",
+    "clearsky_night",
+    "clearsky_night",
+    "clearsky_night",
+  ],
 )
 
-const TWO_DAYS = [...MILD_RAIN, ...day(
-  [-2, -2.2, -2.1, -1.5, -0.6, 0.5, 1.4, 2.2, 2.9, 3.4, 3.1, 2.4, 1.6, 0.9, 0.2, -0.4, -0.9, -1.4, -1.8, -2.2, -2.5, -2.8, -3, -3.1],
-  [0, 0, 0, 0, 0, 0, 0, 0.2, 0.6, 0.3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  ["fair_night", "fair_night", "partlycloudy_day", "partlycloudy_day", "cloudy", "cloudy", "cloudy", "lightsleet", "sleet", "lightsleet", "cloudy", "cloudy", "cloudy", "cloudy", "partlycloudy_night", "partlycloudy_night", "clearsky_night", "clearsky_night", "clearsky_night", "clearsky_night", "clearsky_night", "clearsky_night", "clearsky_night", "clearsky_night"],
-).map((hour) => ({ ...hour, time: new Date(new Date(hour.time).getTime() + 86_400_000).toISOString() }))]
+const TWO_DAYS = [
+  ...MILD_RAIN,
+  ...day(
+    [-2, -2.2, -2.1, -1.5, -0.6, 0.5, 1.4, 2.2, 2.9, 3.4, 3.1, 2.4, 1.6, 0.9, 0.2, -0.4, -0.9, -1.4, -1.8, -2.2, -2.5, -2.8, -3, -3.1],
+    [0, 0, 0, 0, 0, 0, 0, 0.2, 0.6, 0.3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [
+      "fair_night",
+      "fair_night",
+      "partlycloudy_day",
+      "partlycloudy_day",
+      "cloudy",
+      "cloudy",
+      "cloudy",
+      "lightsleet",
+      "sleet",
+      "lightsleet",
+      "cloudy",
+      "cloudy",
+      "cloudy",
+      "cloudy",
+      "partlycloudy_night",
+      "partlycloudy_night",
+      "clearsky_night",
+      "clearsky_night",
+      "clearsky_night",
+      "clearsky_night",
+      "clearsky_night",
+      "clearsky_night",
+      "clearsky_night",
+      "clearsky_night",
+    ],
+  ).map((hour) => ({ ...hour, time: new Date(new Date(hour.time).getTime() + 86_400_000).toISOString() })),
+]
 
 const meta = {
   title: "Components/Charts/Meteogram",
   component: Meteogram,
   tags: ["autodocs"],
   args: { data: MILD_RAIN, ariaLabel: "Været i Oslo de neste 24 timene" },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 the weather of the next day or two is shown hour by hour: what the sky does, how warm it is and how much falls, read together on one time axis (as Yr and meteoblue draw it).
 
@@ -73,7 +179,10 @@ Times are Oslo's, «14» on the axis and «14:00» in the table; a sunrise or a 
 
 ### Related
 
-\`WeatherStage\`, \`AreaChart\`, \`ColumnChart\`, \`ChartCard\`` } } },
+\`WeatherStage\`, \`AreaChart\`, \`ColumnChart\`, \`ChartCard\``,
+      },
+    },
+  },
 } satisfies Meta<typeof Meteogram>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -98,4 +207,6 @@ export const WithSun: Story = {
   },
 }
 /** The polar night in Tromsø: the sun stays under the horizon, so every hour is shaded and there is nothing to mark. */
-export const PolarNight: Story = { args: { data: COLD_SNOW, ariaLabel: "Været i Tromsø de neste 24 timene", dark: [{ from: "2026-11-27T11:40:00Z", to: "2027-01-15T11:20:00Z" }] } }
+export const PolarNight: Story = {
+  args: { data: COLD_SNOW, ariaLabel: "Været i Tromsø de neste 24 timene", dark: [{ from: "2026-11-27T11:40:00Z", to: "2027-01-15T11:20:00Z" }] },
+}

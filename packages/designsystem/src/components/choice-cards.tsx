@@ -20,6 +20,29 @@ export type ChoiceCardOption = {
  * `TextField`. The look is fixed: a card per option, under each other. Theme, effects and tilt are not built with it in an app: they
  * are `AppearanceSettings` (and `ThemeChoice`, `EffectsChoice`, `TiltChoice` for a first-run step), with the pictures to choose by.
  */
-export function ChoiceCards({ name, legend, value, options, hint, error }: { /** The field the chosen value is sent as, and the group's `id`. */ name: string; /** What is chosen, over the cards: «Tema». */ legend: string; /** The one chosen when the page is drawn; none, and nothing is. */ value?: string; /** The choices, a card each, in the order shown. */ options: readonly ChoiceCardOption[]; /** A line under the legend that helps choose. */ hint?: string; /** The server's word on what is wrong, under the legend (`FieldError`). */ error?: string }) {
-  return <ChoiceFieldset name={name} legend={legend} options={options} {...(value === undefined ? {} : { value })} {...(hint === undefined ? {} : { hint })} {...(error === undefined ? {} : { error })} />
+export function ChoiceCards({
+  name,
+  legend,
+  value,
+  options,
+  hint,
+  error,
+}: {
+  /** The field the chosen value is sent as, and the group's `id`. */ name: string
+  /** What is chosen, over the cards: «Tema». */ legend: string
+  /** The one chosen when the page is drawn; none, and nothing is. */ value?: string
+  /** The choices, a card each, in the order shown. */ options: readonly ChoiceCardOption[]
+  /** A line under the legend that helps choose. */ hint?: string
+  /** The server's word on what is wrong, under the legend (`FieldError`). */ error?: string
+}) {
+  return (
+    <ChoiceFieldset
+      name={name}
+      legend={legend}
+      options={options}
+      {...(value === undefined ? {} : { value })}
+      {...(hint === undefined ? {} : { hint })}
+      {...(error === undefined ? {} : { error })}
+    />
+  )
 }

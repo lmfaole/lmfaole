@@ -7,15 +7,35 @@ import { Transcript, type TranscriptCue } from "../../../src/components/transcri
 
 /** A made-up interview, timed, with two speakers taking turns; one line has a word with no place to break. */
 const CUES: TranscriptCue[] = [
-  { start: 0, end: 6, speaker: "Anne Lindmo", text: "Hei, og velkommen til Ekko. I dag skal vi snakke om strømprisen, og hvorfor den aldri ser ut til å gå ned." },
+  {
+    start: 0,
+    end: 6,
+    speaker: "Anne Lindmo",
+    text: "Hei, og velkommen til Ekko. I dag skal vi snakke om strømprisen, og hvorfor den aldri ser ut til å gå ned.",
+  },
   { start: 6, end: 11, speaker: "Anne Lindmo", text: "Med meg i studio har jeg en som har fulgt kraftmarkedet i tjue år." },
-  { start: 11, end: 19, speaker: "Per Sandvik", text: "Takk for at jeg fikk komme. Det korte svaret er at vi er koblet til resten av Europa, og der er strømmen dyr." },
+  {
+    start: 11,
+    end: 19,
+    speaker: "Per Sandvik",
+    text: "Takk for at jeg fikk komme. Det korte svaret er at vi er koblet til resten av Europa, og der er strømmen dyr.",
+  },
   { start: 19, end: 27, speaker: "Per Sandvik", text: "Det lange svaret handler om magasiner, nedbør og kabler, og om Norgespris, som kom i høst." },
   { start: 27, end: 31, speaker: "Anne Lindmo", text: "Så hva betyr det for en vanlig husholdning?" },
-  { start: 31, end: 42, speaker: "Per Sandvik", text: "At regningen i vinter blir lavere for de fleste. Men for de som har fastprisavtale, er det ikke sikkert at det lønner seg å bytte." },
+  {
+    start: 31,
+    end: 42,
+    speaker: "Per Sandvik",
+    text: "At regningen i vinter blir lavere for de fleste. Men for de som har fastprisavtale, er det ikke sikkert at det lønner seg å bytte.",
+  },
   { start: 42, end: 48, speaker: "Anne Lindmo", text: "Vi får spørsmål om dette hver uke. Her er ett fra en lytter i Tromsø." },
   { start: 48, end: 56, speaker: "Lytter", text: "Kraftoverføringsnettutbyggingsfinansieringsordningen – hva er det, og hvorfor står den på regningen min?" },
-  { start: 56, end: 66, speaker: "Per Sandvik", text: "Det er nettleien. Den betaler for linjene som fører strømmen hjem til deg, og den har steget mer enn selve strømprisen." },
+  {
+    start: 56,
+    end: 66,
+    speaker: "Per Sandvik",
+    text: "Det er nettleien. Den betaler for linjene som fører strømmen hjem til deg, og den har steget mer enn selve strømprisen.",
+  },
   { start: 66, end: 72, speaker: "Anne Lindmo", text: "Takk for at du hørte på Ekko. Vi er tilbake neste fredag." },
 ]
 
@@ -37,7 +57,10 @@ const meta = {
   component: Transcript,
   tags: ["autodocs"],
   args: { cues: CUES, currentTime: 20, onSeek: () => {} },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 an episode has a transcript (Podcasting 2.0 \`podcast:transcript\`: WebVTT, SRT or JSON), on the episode's page or in «Spilles nå». Timed lines (\`cues\`: \`start\`, \`end\` in seconds, \`text\`, \`speaker\`) are read along: the line said now (\`currentTime\`) is marked and kept in view, and a tap goes there (\`onSeek\`). Lines are grouped in turns under the speaker's name. A transcript without times (\`text\`, plain text) is paragraphs. Both can be searched.
 
@@ -71,7 +94,10 @@ The transcript's own words. Speaker names as given; nothing is added.
 
 ### Related
 
-\`ChapterList\`, \`PodcastPlayer\`, \`EmptyState\`, \`ErrorMessage\`` } } },
+\`ChapterList\`, \`PodcastPlayer\`, \`EmptyState\`, \`ErrorMessage\``,
+      },
+    },
+  },
 } satisfies Meta<typeof Transcript>
 export default meta
 type Story = StoryObj<typeof meta>

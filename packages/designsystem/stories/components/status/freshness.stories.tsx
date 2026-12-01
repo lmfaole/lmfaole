@@ -11,7 +11,10 @@ const meta = {
   component: Freshness,
   tags: ["autodocs"],
   args: { at: minutesAgo(1), now: new Date(NOW).toISOString(), staleAfterSeconds: 180 },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a page that renews itself shows when its data was made («Oppdatert 19:27»), usually in the page's lead.
 
@@ -39,7 +42,10 @@ the time is part of the content (\`Time\`), or for a change the reader must know
 
 ### Related
 
-\`Time\`, \`Banner\`, \`ConnectionBanner\`, guide «Fresh data and offline»` } } },
+\`Time\`, \`Banner\`, \`ConnectionBanner\`, guide «Fresh data and offline»`,
+      },
+    },
+  },
 } satisfies Meta<typeof Freshness>
 export default meta
 type Story = StoryObj<typeof meta>

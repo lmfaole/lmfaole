@@ -8,8 +8,23 @@ const meta = {
   component: ButtonGroup,
   tags: ["autodocs"],
   subcomponents: { ButtonGroupText, ButtonGroupSeparator },
-  args: { children: [<Button key="a" variant="outline">Dag</Button>, <Button key="b" variant="outline">Uke</Button>, <Button key="c" variant="outline">Måned</Button>] },
-  parameters: { docs: { description: { component: `### Use it when
+  args: {
+    children: [
+      <Button key="a" variant="outline">
+        Dag
+      </Button>,
+      <Button key="b" variant="outline">
+        Uke
+      </Button>,
+      <Button key="c" variant="outline">
+        Måned
+      </Button>,
+    ],
+  },
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a few related buttons stand together.
 
@@ -38,7 +53,10 @@ Short verbs.
 
 ### Related
 
-\`Button\`, \`FilterChips\`` } }, },
+\`Button\`, \`FilterChips\``,
+      },
+    },
+  },
 } satisfies Meta<typeof ButtonGroup>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -46,4 +64,12 @@ type Story = StoryObj<typeof meta>
 /** Buttons side by side, their inner corners and borders joined. */
 export const Horizontal: Story = {}
 /** A text label and a separator in front of the buttons. */
-export const WithText: Story = { render: () => <ButtonGroup><ButtonGroupText>Sorter</ButtonGroupText><ButtonGroupSeparator /><Button variant="outline">Navn</Button></ButtonGroup> }
+export const WithText: Story = {
+  render: () => (
+    <ButtonGroup>
+      <ButtonGroupText>Sorter</ButtonGroupText>
+      <ButtonGroupSeparator />
+      <Button variant="outline">Navn</Button>
+    </ButtonGroup>
+  ),
+}

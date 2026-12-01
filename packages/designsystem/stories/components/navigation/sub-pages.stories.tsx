@@ -18,7 +18,10 @@ const meta = {
       { href: "#drift", label: "Drift", icon: "info", description: "Om tjenesten kjører, og hvor fersk dataen er." },
     ],
   },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a page is nothing but its subpages (a settings overview, «Innstillinger»): the list straight under the title, each row with its \`value\`. Or several subpages that belong together in one list.
 
@@ -51,7 +54,10 @@ One line says what is on the page, not what it is called. On a settings overview
 
 ### Related
 
-\`PageSection\` (\`continues\`), \`NavBar\`, \`Breadcrumbs\`, \`SummaryBar\`, \`AppearanceSettings\`, \`IntroSettings\`, \`SourcesSettings\`` } }, },
+\`PageSection\` (\`continues\`), \`NavBar\`, \`Breadcrumbs\`, \`SummaryBar\`, \`AppearanceSettings\`, \`IntroSettings\`, \`SourcesSettings\``,
+      },
+    },
+  },
 } satisfies Meta<typeof SubPages>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -82,7 +88,11 @@ export const SettingsOverview: Story = {
       <PageHeader title="Innstillinger" description="Det du har valgt, i denne nettleseren." />
       <SubPages {...args} />
       <IntroSettings action="#" back="#" />
-      <SourcesSettings sources={[{ name: "MET Norway", href: "https://api.met.no/", description: "Været akkurat nå og de neste dagene.", credit: "Værdata fra MET Norway, CC BY 4.0" }]} />
+      <SourcesSettings
+        sources={[
+          { name: "MET Norway", href: "https://api.met.no/", description: "Været akkurat nå og de neste dagene.", credit: "Værdata fra MET Norway, CC BY 4.0" },
+        ]}
+      />
     </PageColumn>
   ),
 }

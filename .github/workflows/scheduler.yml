@@ -4,9 +4,27 @@ name: scheduler
 # (the Worker `scheduler`, the account's one cron, and its service bindings to the others). The steps are `worker.yml`'s.
 on:
   push:
-    paths: [workers/scheduler/**, packages/worker/**, tsconfig.base.json, oxlintrc.json, package-lock.json, .github/workflows/scheduler.yml, .github/workflows/worker.yml]
+    paths:
+      [
+        workers/scheduler/**,
+        packages/worker/**,
+        tsconfig.base.json,
+        oxlintrc.json,
+        package-lock.json,
+        .github/workflows/scheduler.yml,
+        .github/workflows/worker.yml,
+      ]
   pull_request:
-    paths: [workers/scheduler/**, packages/worker/**, tsconfig.base.json, oxlintrc.json, package-lock.json, .github/workflows/scheduler.yml, .github/workflows/worker.yml]
+    paths:
+      [
+        workers/scheduler/**,
+        packages/worker/**,
+        tsconfig.base.json,
+        oxlintrc.json,
+        package-lock.json,
+        .github/workflows/scheduler.yml,
+        .github/workflows/worker.yml,
+      ]
   workflow_dispatch:
 
 # A deploy (with its D1 migrations) is never cancelled halfway; a pull request's check is, by the next push.

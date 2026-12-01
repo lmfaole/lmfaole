@@ -17,7 +17,11 @@ export async function tick(env: Env, scheduledTime: number, log: (message: strin
   const failed = results.flatMap((result, i) => (result.status === "rejected" ? [{ job: due[i]!.binding, error: result.reason as unknown }] : []))
   log(JSON.stringify({ ran: due.map((job) => job.binding), failed: failed.map((f) => f.job) }))
   for (const { job, error } of failed) console.error(job, error)
-  if (failed.length > 0) throw new AggregateError(failed.map((f) => f.error), `failed: ${failed.map((f) => f.job).join(", ")}`)
+  if (failed.length > 0)
+    throw new AggregateError(
+      failed.map((f) => f.error),
+      `failed: ${failed.map((f) => f.job).join(", ")}`,
+    )
 }
 
 export default {

@@ -7,7 +7,10 @@ const meta = {
   component: IntroSettings,
   tags: ["autodocs"],
   args: { action: "/api/innstillinger", back: "/" },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 the app has a first run (\`FirstRun\`): «Introen» with «Vis introen igjen», on the settings overview under \`SubPages\`. A form of its own to the app's settings endpoint (\`action\`) with \`rerun=1\` and \`back\` (the front page): the server takes the first run out of the \`seen\` cookie and sends the reader there, where the wizard opens.
 
@@ -32,7 +35,10 @@ All words are the component's.
 
 ### Related
 
-\`FirstRun\`, \`SubPages\`, \`AppearanceSettings\`, \`SourcesSettings\`` } } },
+\`FirstRun\`, \`SubPages\`, \`AppearanceSettings\`, \`SourcesSettings\``,
+      },
+    },
+  },
 } satisfies Meta<typeof IntroSettings>
 export default meta
 type Story = StoryObj<typeof meta>

@@ -27,7 +27,10 @@ const scrobbles = files.flatMap((file) => (JSON.parse(readFileSync(file, "utf8")
 const undated = scrobbles.filter((s) => s.date !== undefined && Number(s.date.uts) < EARLIEST)
 
 const sql = undated
-  .map((s) => `INSERT OR IGNORE INTO undated_listens (source, position, artist, track, album, mbid) VALUES (${quote(source)}, ${Number(s.date?.uts)}, ${quote(s.artist["#text"])}, ${quote(s.name)}, ${quote(s.album["#text"])}, ${quote(s.mbid)});`)
+  .map(
+    (s) =>
+      `INSERT OR IGNORE INTO undated_listens (source, position, artist, track, album, mbid) VALUES (${quote(source)}, ${Number(s.date?.uts)}, ${quote(s.artist["#text"])}, ${quote(s.name)}, ${quote(s.album["#text"])}, ${quote(s.mbid)});`,
+  )
   .join("\n")
 const file = join(mkdtempSync(join(tmpdir(), "undated-")), "undated.sql")
 writeFileSync(file, sql)

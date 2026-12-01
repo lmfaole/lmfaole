@@ -14,7 +14,10 @@ const meta = {
       <ColumnChart data={MONTHS} ariaLabel="Per måned" valueLabel="Avspillinger" />
     </ChartCard>
   ),
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a chart is shown: every \`ColumnChart\`, \`AreaChart\`, \`DumbbellChart\`, \`CalendarHeatmap\` and \`AuroraChart\` stands in one (a test checks it). The card gives it a title, a line about how to read it and an empty state; the chart's height (\`--chart-height\`), colour (\`--chart-accent\`) and «Vis tallene» table are the same everywhere.
 
@@ -43,7 +46,10 @@ Title says what the chart shows; the line under it says what is counted and over
 
 ### Related
 
-\`AreaChart\`, \`ColumnChart\`, \`PageSection\`` } }, },
+\`AreaChart\`, \`ColumnChart\`, \`PageSection\``,
+      },
+    },
+  },
 } satisfies Meta<typeof ChartCard>
 export default meta
 type Story = StoryObj<typeof meta>

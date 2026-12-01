@@ -2,7 +2,13 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 
 import { FontToken } from "../../tokens"
 
-const meta = { title: "Foundations/Tokens/Fonts", tags: ["autodocs", "!manifest"], parameters: { docs: { description: { component: `The two typefaces, shipped with the package (Fontsource), so a page works without the network.
+const meta = {
+  title: "Foundations/Tokens/Fonts",
+  tags: ["autodocs", "!manifest"],
+  parameters: {
+    docs: {
+      description: {
+        component: `The two typefaces, shipped with the package (Fontsource), so a page works without the network.
 
 One superfamily, **Atkinson Hyperlegible** (Braille Institute): letters that look alike are told apart (I, l, 1; O, 0). **Next** is all text and every heading (\`font-heading\` is \`font-sans\`); **Mono** is code and technical values. They share x-height, capitals and figures.
 
@@ -10,7 +16,11 @@ One superfamily, **Atkinson Hyperlegible** (Braille Institute): letters that loo
 
 ### Related
 
-\`Text\`, \`Heading\`` } } } } satisfies Meta
+\`Text\`, \`Heading\``,
+      },
+    },
+  },
+} satisfies Meta
 export default meta
 type Story = StoryObj<typeof meta>
 

@@ -1,4 +1,18 @@
-import { clock, delayText, groupDepartures, MODE_NAMES, shownDelay, stopMeta, stripPosition, stripTicks, type BoardDeparture, type DepartureGroup, type TimedDeparture, type TransitMode, type WalkStatus } from "../lib/departures"
+import {
+  clock,
+  delayText,
+  groupDepartures,
+  MODE_NAMES,
+  shownDelay,
+  stopMeta,
+  stripPosition,
+  stripTicks,
+  type BoardDeparture,
+  type DepartureGroup,
+  type TimedDeparture,
+  type TransitMode,
+  type WalkStatus,
+} from "../lib/departures"
 import { ENTITY_LINK, STRETCHED_LINK, STRETCHED_ROW } from "../lib/link-style"
 import { Icon } from "./icon"
 import { LineBadge } from "./line-badge"
@@ -52,7 +66,15 @@ export interface LineRef {
  * A line's destination, linked to the line's page when there is one: the link is named with the line, so it reads right on its own, and the badge beside it is left to the eye.
  * The link covers the whole row it is in (`STRETCHED_LINK`), so the row, given `STRETCHED_ROW`, is the target and not only the destination's text.
  */
-export function LineDestination({ line, href, children }: { /** The line and destination, which name the link: «Buss 31 mot Fornebu». */ line: LineRef; /** The line's page; none, and the destination is plain text. */ href: string | undefined; /** What is shown, in place of the destination's name alone. */ children?: ReactNode }) {
+export function LineDestination({
+  line,
+  href,
+  children,
+}: {
+  /** The line and destination, which name the link: «Buss 31 mot Fornebu». */ line: LineRef
+  /** The line's page; none, and the destination is plain text. */ href: string | undefined
+  /** What is shown, in place of the destination's name alone. */ children?: ReactNode
+}) {
   if (href === undefined) return children ?? line.destination
   return (
     <a href={href} data-stretched="" className={`${ENTITY_LINK} ${STRETCHED_LINK}`}>
@@ -96,15 +118,16 @@ const WINDOW = 60
  * (the badge, the times and the strip too), with one link a screen reader hears per row.
  */
 export function DepartureBoard({ stop, now, departures, walkMinutes, distance, limit, at, from, tiles, continues, lineHref }: DepartureBoardProps) {
-  const groups = groupDepartures(departures, Date.parse(now), { ...(walkMinutes === undefined ? {} : { walkMinutes }), ...(limit === undefined ? {} : { limit }) })
+  const groups = groupDepartures(departures, Date.parse(now), {
+    ...(walkMinutes === undefined ? {} : { walkMinutes }),
+    ...(limit === undefined ? {} : { limit }),
+  })
   const meta = stopMeta(walkMinutes, distance)
   return (
     <Card>
       <CardHeader>
         <CardTitle>
-          <CardHeading level={3}>
-            {stop}
-          </CardHeading>
+          <CardHeading level={3}>{stop}</CardHeading>
         </CardTitle>
         {meta === "" ? null : (
           <CardDescription>
@@ -118,14 +141,19 @@ export function DepartureBoard({ stop, now, departures, walkMinutes, distance, l
       {at === undefined ? null : (
         // After the heading for a screen reader, on top of the card to the eye: edge to edge, into the card's padding.
         <div className="order-first -mt-(--card-spacing)">
-          <MapThumb shape="banner" at={at} {...(from === undefined ? {} : { from })} {...(tiles === undefined ? {} : { tiles })} label={`Kart over ${stop}, på OpenStreetMap`} href={osmLink(at)} />
+          <MapThumb
+            shape="banner"
+            at={at}
+            {...(from === undefined ? {} : { from })}
+            {...(tiles === undefined ? {} : { tiles })}
+            label={`Kart over ${stop}, på OpenStreetMap`}
+            href={osmLink(at)}
+          />
         </div>
       )}
       <CardContent>
         {groups.length === 0 ? (
-          <Text role="quiet">
-            Ingen avganger den nærmeste tiden.
-          </Text>
+          <Text role="quiet">Ingen avganger den nærmeste tiden.</Text>
         ) : (
           <div className="@container grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-3 gap-y-2">
             <ul className="col-span-full grid grid-cols-subgrid divide-y divide-border">
@@ -174,7 +202,11 @@ function DepartureRow({ group, walkMinutes, href }: { group: DepartureGroup; wal
         {group.walk === null ? null : <Walk status={group.walk} />}
         {next.cancelled !== true && shownDelay(next.delay) && next.aimed !== undefined ? <DepartureDelay departure={next} /> : null}
         {next.realtime ? null : <span>Rutetid</span>}
-        {group.quay === undefined ? null : <span>{group.mode === "rail" ? "Spor" : "Plattform"} {group.quay}</span>}
+        {group.quay === undefined ? null : (
+          <span>
+            {group.mode === "rail" ? "Spor" : "Plattform"} {group.quay}
+          </span>
+        )}
       </span>
       <span className="text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums">
         {later.length === 0 ? null : (
@@ -272,7 +304,13 @@ function Strip({ group, window, walkMinutes }: { group: DepartureGroup; window: 
           if (position === null) return null
           const look = departure.cancelled === true ? `border-2 bg-card ${dots.hollow}` : dots.full
           const size = index === 0 ? "size-3" : "size-2.5"
-          return <span key={departure.key} className={`absolute top-1/2 -translate-1/2 rounded-full ${size} ${look} ${departure.reachable || departure.cancelled === true ? "" : "opacity-40"}`} style={{ left: `${position * 100}%` }} />
+          return (
+            <span
+              key={departure.key}
+              className={`absolute top-1/2 -translate-1/2 rounded-full ${size} ${look} ${departure.reachable || departure.cancelled === true ? "" : "opacity-40"}`}
+              style={{ left: `${position * 100}%` }}
+            />
+          )
         })}
       </span>
     </span>
@@ -306,4 +344,3 @@ function Axis({ window, walkMinutes }: { window: number; walkMinutes: number | u
     </div>
   )
 }
-

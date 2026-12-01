@@ -31,7 +31,29 @@ export type FirstRunStep = {
  * plays its gesture once (`reveal`): the first meeting with the app is where its mark is learned (guide «Brand»). When «Ferdig» sends the form, the
  * enhancer shows `FirstRunFinish` while the next page loads: the check drawn, then the mark's gesture, under a second, never in the way of the page.
  */
-export function FirstRun({ id = "first-run", open, title, glyph, action, back, steps, initialStep, finishLabel = "Alt er klart", validateUrl }: { /** Names the dialog for `FirstRunEnhancer`, and starts each step's anchor (`#<id>-<step>`). */ id?: string; /** Drawn open, on the first visit (the `seen` cookie lacks it). */ open: boolean; /** What the introduction is, over every step: «Velkommen til Musikk». */ title: string; /** The app's glyph, its mark before the title. */ glyph?: AppGlyph; /** The endpoint the one form posts to at the end. */ action: string; /** The page to go to when it is done, sent as the `back` field. */ back: string; /** The steps, in order. */ steps: readonly FirstRunStep[]; /** The `id` of the step it opens on, after the server found an error there; the first by default. */ initialStep?: string; /** Said as the form is sent from «Ferdig», over the check. */ finishLabel?: string; /** The endpoint each step is checked by before the next, with JavaScript. */ validateUrl?: string }) {
+export function FirstRun({
+  id = "first-run",
+  open,
+  title,
+  glyph,
+  action,
+  back,
+  steps,
+  initialStep,
+  finishLabel = "Alt er klart",
+  validateUrl,
+}: {
+  /** Names the dialog for `FirstRunEnhancer`, and starts each step's anchor (`#<id>-<step>`). */ id?: string
+  /** Drawn open, on the first visit (the `seen` cookie lacks it). */ open: boolean
+  /** What the introduction is, over every step: «Velkommen til Musikk». */ title: string
+  /** The app's glyph, its mark before the title. */ glyph?: AppGlyph
+  /** The endpoint the one form posts to at the end. */ action: string
+  /** The page to go to when it is done, sent as the `back` field. */ back: string
+  /** The steps, in order. */ steps: readonly FirstRunStep[]
+  /** The `id` of the step it opens on, after the server found an error there; the first by default. */ initialStep?: string
+  /** Said as the form is sent from «Ferdig», over the check. */ finishLabel?: string
+  /** The endpoint each step is checked by before the next, with JavaScript. */ validateUrl?: string
+}) {
   const titleId = `${id}-title`
   return (
     <dialog id={id} open={open} closedby="none" aria-labelledby={titleId} data-first-run="" data-initial-step={initialStep} data-validate-url={validateUrl}>
@@ -56,7 +78,11 @@ export function FirstRun({ id = "first-run", open, title, glyph, action, back, s
             </div>
             <div data-first-run-progress="" aria-hidden="true" hidden className="flex gap-1">
               {steps.map((step) => (
-                <span key={step.id} data-first-run-segment="" className="bg-muted data-done:bg-primary h-1 flex-1 rounded-full transition-colors duration-(--motion-duration-reveal)" />
+                <span
+                  key={step.id}
+                  data-first-run-segment=""
+                  className="bg-muted data-done:bg-primary h-1 flex-1 rounded-full transition-colors duration-(--motion-duration-reveal)"
+                />
               ))}
             </div>
           </div>
@@ -79,11 +105,7 @@ export function FirstRun({ id = "first-run", open, title, glyph, action, back, s
                   </span>
                   <span className="font-heading text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{step.title}</span>
                 </h2>
-                {step.description === undefined ? null : (
-                  <p className="text-muted-foreground min-w-0 text-lg [overflow-wrap:anywhere]">
-                    {step.description}
-                  </p>
-                )}
+                {step.description === undefined ? null : <p className="text-muted-foreground min-w-0 text-lg [overflow-wrap:anywhere]">{step.description}</p>}
                 <div data-step-errors="" className="empty:hidden" />
               </div>
               {step.content === undefined ? null : <div className="grid gap-6">{step.content}</div>}
@@ -110,7 +132,15 @@ export function FirstRun({ id = "first-run", open, title, glyph, action, back, s
               </Button>
             </div>
             <div className="flex justify-center">
-              <Button type="submit" name="skip" value="1" formNoValidate variant="link" size="sm" className="text-muted-foreground relative after:absolute after:inset-x-0 after:-top-0.5 after:-bottom-2 after:content-['']">
+              <Button
+                type="submit"
+                name="skip"
+                value="1"
+                formNoValidate
+                variant="link"
+                size="sm"
+                className="text-muted-foreground relative after:absolute after:inset-x-0 after:-top-0.5 after:-bottom-2 after:content-['']"
+              >
                 Hopp over
               </Button>
             </div>
@@ -134,7 +164,13 @@ export function FirstRun({ id = "first-run", open, title, glyph, action, back, s
  * in the brand's colour (`motion-draw`), then the app's mark plays its gesture (`AppMark reveal`), the whole under a second. It never holds the
  * page back: the form is already on its way. Once, at the end of the first run, never for a routine save. Under reduced motion it stands still.
  */
-export function FirstRunFinish({ glyph, label }: { /** The app's glyph, whose mark plays its gesture after the check. */ glyph?: AppGlyph; /** What is said over the check: «Alt er klart». */ label: string }) {
+export function FirstRunFinish({
+  glyph,
+  label,
+}: {
+  /** The app's glyph, whose mark plays its gesture after the check. */ glyph?: AppGlyph
+  /** What is said over the check: «Alt er klart». */ label: string
+}) {
   return (
     <div className="grid justify-items-center gap-5 text-center [--motion-mark-delay:calc(var(--motion-duration-celebrate)/3)]">
       <span className="relative">

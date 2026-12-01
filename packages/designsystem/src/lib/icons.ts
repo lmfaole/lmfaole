@@ -40,4 +40,4 @@ export {
   Star,
   Trash2,
   X,
-} from 'lucide-react'
+} from "lucide-react"

@@ -34,7 +34,19 @@ const iosSafari = (): boolean => {
  * where the browser cannot install. «Ikke nå», an answer in the browser's dialog and an install record `id` under `cookiePath`, so it is
  * not offered again. `preview` shows a mode at once, for the docs only. The buttons' targets reach 0.25rem above and below them (2.5rem), as a `LinkButton`'s.
  */
-export function InstallPrompt({ appName, seen, cookiePath, id = "install", preview }: { /** The app's name, in the title «Installer …». */ appName: string; /** Whether the reader has answered it before, read on the server from the `seen` cookie; nothing is shown when it is. */ seen: boolean; /** The path the `seen` cookie is written under, the app's own. */ cookiePath: string; /** The name its answer is recorded under in the `seen` cookie. */ id?: string; /** A mode shown at once, without asking the browser: for the docs only. */ preview?: Mode }) {
+export function InstallPrompt({
+  appName,
+  seen,
+  cookiePath,
+  id = "install",
+  preview,
+}: {
+  /** The app's name, in the title «Installer …». */ appName: string
+  /** Whether the reader has answered it before, read on the server from the `seen` cookie; nothing is shown when it is. */ seen: boolean
+  /** The path the `seen` cookie is written under, the app's own. */ cookiePath: string
+  /** The name its answer is recorded under in the `seen` cookie. */ id?: string
+  /** A mode shown at once, without asking the browser: for the docs only. */ preview?: Mode
+}) {
   const [mode, setMode] = useState<Mode | null>(preview ?? null)
   const deferred = useRef<BeforeInstallPromptEvent | null>(null)
   const titleId = useId()
@@ -88,9 +100,7 @@ export function InstallPrompt({ appName, seen, cookiePath, id = "install", previ
             Installer {appName}
           </p>
           {mode === "install" ? (
-            <Text role="quiet">
-              Legg appen på hjem-skjermen eller i programmene, så åpner den i et eget vindu.
-            </Text>
+            <Text role="quiet">Legg appen på hjem-skjermen eller i programmene, så åpner den i et eget vindu.</Text>
           ) : (
             <Text role="quiet">
               Trykk Del <Icon name="share" size="sm" tone="muted" /> og så Legg til på Hjem-skjerm.
@@ -103,7 +113,12 @@ export function InstallPrompt({ appName, seen, cookiePath, id = "install", previ
               Installer
             </Button>
           ) : null}
-          <Button type="button" variant={mode === "install" ? "ghost" : "outline"} onClick={close} className="relative after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']">
+          <Button
+            type="button"
+            variant={mode === "install" ? "ghost" : "outline"}
+            onClick={close}
+            className="relative after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']"
+          >
             Ikke nå
           </Button>
         </div>

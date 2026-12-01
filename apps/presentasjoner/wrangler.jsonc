@@ -10,8 +10,8 @@
   // Paths of lmfaole.party: `forside` owns `lmfaole.party/*`, and these two are more specific, so they reach this Worker.
   "routes": [
     { "pattern": "lmfaole.party/presentasjoner", "zone_name": "lmfaole.party" },
-    { "pattern": "lmfaole.party/presentasjoner/*", "zone_name": "lmfaole.party" }
+    { "pattern": "lmfaole.party/presentasjoner/*", "zone_name": "lmfaole.party" },
   ],
   // The talks to download, `<slug>/<the .pptx's name>.pdf` and `.pptx` (`README.md` says how they get there). The site only reads them (`src/lib/download.ts`).
-  "r2_buckets": [{ "binding": "FILES", "bucket_name": "presentasjoner" }]
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "presentasjoner" }],
 }

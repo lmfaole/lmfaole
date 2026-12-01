@@ -8,7 +8,10 @@ const meta = {
   component: AlbumSleeve,
   tags: ["autodocs"],
   args: { src: albumCover("#1a0b2e", "#5b1a8f", "#e0245e", "#f5c542") },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 the main picture of the page of an album: its cover whole on a slab of plastic, with a record pulled half out of it, that tilts toward the page's light (move the pointer over the page; on a phone, tilt it) and catches it. \`DetailHeader\` takes it with \`sleeve\`.
 
@@ -49,7 +52,10 @@ None: it draws a picture.
 
 ### Related
 
-\`DetailHeader\` (\`sleeve\`), \`Picture\`, \`AmbientBackdrop\`, «Foundations / Light and shadow»` } }, },
+\`DetailHeader\` (\`sleeve\`), \`Picture\`, \`AmbientBackdrop\`, «Foundations / Light and shadow»`,
+      },
+    },
+  },
 } satisfies Meta<typeof AlbumSleeve>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -63,18 +69,39 @@ export const Dvd: Story = { args: { kind: "dvd", src: poster(150, "H"), size: "f
 /** An album's CD in its jewel case (`kind="cd"`), the disc half out: the lid's hard gloss moves over the cover, and the CD's rainbows come in more orders than the DVD's. */
 export const Cd: Story = { args: { kind: "cd", size: "feature" }, decorators: [(Story) => <div className="max-w-xl">{Story()}</div>] }
 /** A handheld game's case (`kind="cartridge"`), the game card half out with the box picture on its label: tilt it and the label's gloss moves. */
-export const Cartridge: Story = { args: { kind: "cartridge", src: poster(150, "H"), size: "feature" }, decorators: [(Story) => <div className="max-w-sm">{Story()}</div>] }
+export const Cartridge: Story = {
+  args: { kind: "cartridge", src: poster(150, "H"), size: "feature" },
+  decorators: [(Story) => <div className="max-w-sm">{Story()}</div>],
+}
 /** A NES game (`kind="nes"`): the box picture printed on a worn cardboard box, and the tall grey cartridge half out with the picture on its label. */
-export const Nes: Story = { args: { kind: "nes", src: boxArt(200, 280, 10, "N"), size: "feature" }, decorators: [(Story) => <div className="max-w-md">{Story()}</div>] }
+export const Nes: Story = {
+  args: { kind: "nes", src: boxArt(200, 280, 10, "N"), size: "feature" },
+  decorators: [(Story) => <div className="max-w-md">{Story()}</div>],
+}
 /** A Super Nintendo game (`kind="snes"`): the pale grey cartridge with round shoulders and grooves down its sides. */
-export const Snes: Story = { args: { kind: "snes", src: boxArt(276, 200, 220, "S"), size: "feature" }, decorators: [(Story) => <div className="max-w-md">{Story()}</div>] }
+export const Snes: Story = {
+  args: { kind: "snes", src: boxArt(276, 200, 220, "S"), size: "feature" },
+  decorators: [(Story) => <div className="max-w-md">{Story()}</div>],
+}
 /** A Nintendo 64 game (`kind="n64"`): the dark, wide cartridge with its shoulders cut. */
-export const N64: Story = { args: { kind: "n64", src: boxArt(276, 200, 120, "6"), size: "feature" }, decorators: [(Story) => <div className="max-w-md">{Story()}</div>] }
+export const N64: Story = {
+  args: { kind: "n64", src: boxArt(276, 200, 120, "6"), size: "feature" },
+  decorators: [(Story) => <div className="max-w-md">{Story()}</div>],
+}
 /** A Game Boy game (`kind="gameboy"`): the small grey cartridge with its corner cut and ridges along its top. */
-export const GameBoy: Story = { args: { kind: "gameboy", src: boxArt(184, 200, 90, "G"), size: "feature" }, decorators: [(Story) => <div className="max-w-md">{Story()}</div>] }
+export const GameBoy: Story = {
+  args: { kind: "gameboy", src: boxArt(184, 200, 90, "G"), size: "feature" },
+  decorators: [(Story) => <div className="max-w-md">{Story()}</div>],
+}
 /** A Game Boy Advance game (`kind="gba"`): the dark, wide cartridge with a round top. */
-export const Gba: Story = { args: { kind: "gba", src: boxArt(200, 200, 270, "A"), size: "feature" }, decorators: [(Story) => <div className="max-w-md">{Story()}</div>] }
+export const Gba: Story = {
+  args: { kind: "gba", src: boxArt(200, 200, 270, "A"), size: "feature" },
+  decorators: [(Story) => <div className="max-w-md">{Story()}</div>],
+}
 /** A Mega Drive game (`kind="genesis"`): a black clamshell, and the black cartridge with its shoulders cut and a ridged grip. */
-export const Genesis: Story = { args: { kind: "genesis", src: poster(200, "M"), size: "feature" }, decorators: [(Story) => <div className="max-w-md">{Story()}</div>] }
+export const Genesis: Story = {
+  args: { kind: "genesis", src: poster(200, "M"), size: "feature" },
+  decorators: [(Story) => <div className="max-w-md">{Story()}</div>],
+}
 /** A PlayStation game (`kind="psx"`): a jewel case, and the black disc half out with faint rainbows in it. */
 export const Psx: Story = { args: { kind: "psx", src: poster(0, "P"), size: "feature" }, decorators: [(Story) => <div className="max-w-xl">{Story()}</div>] }

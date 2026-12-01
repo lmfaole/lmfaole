@@ -76,7 +76,9 @@ const KINDS: Record<string, SummaryKind> = { Issue: "issue", PullRequest: "pull 
 
 /** What may have a summary, from GitHub's answer: public only, each once, the `MAX_ITEMS` that moved last. */
 export function summaryCandidates(data: unknown, max = MAX_ITEMS): Candidate[] {
-  const lists = (typeof data === "object" && data !== null ? Object.values(data as Record<string, { nodes?: (Node | null)[] } | null>) : []).flatMap((list) => list?.nodes ?? [])
+  const lists = (typeof data === "object" && data !== null ? Object.values(data as Record<string, { nodes?: (Node | null)[] } | null>) : []).flatMap(
+    (list) => list?.nodes ?? [],
+  )
   const found = new Map<string, Candidate>()
   for (const node of lists) {
     const kind = KINDS[node?.__typename ?? ""]
@@ -85,7 +87,9 @@ export function summaryCandidates(data: unknown, max = MAX_ITEMS): Candidate[] {
     if (!isPublicRepository(node.repository)) continue
     const ref = summaryRef(repo, node.number)
     if (found.has(ref)) continue
-    const comments = (node.comments?.nodes ?? []).flatMap((comment) => (comment === null || typeof comment.body !== "string" || comment.body.trim() === "" ? [] : [`${comment.author?.login ?? "ukjent"}: ${comment.body}`]))
+    const comments = (node.comments?.nodes ?? []).flatMap((comment) =>
+      comment === null || typeof comment.body !== "string" || comment.body.trim() === "" ? [] : [`${comment.author?.login ?? "ukjent"}: ${comment.body}`],
+    )
     found.set(ref, { ref, kind, input: { title: node.title, body: node.body ?? "", comments }, updated: node.updatedAt ?? "" })
   }
   return [...found.values()].sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, max)

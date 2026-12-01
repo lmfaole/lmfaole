@@ -48,7 +48,19 @@ const SLIDE_MS = 900
  * The old consoles' games have their own: `nes`, `snes`, `n64`, `gameboy` and `gba` are the picture printed on a worn cardboard box with that console's cartridge half out of it (its plastic, outline, label
  * and grip), `genesis` a black clamshell with a black cartridge, and `psx` a jewel case with the first PlayStation's black disc (its picture square, as the booklet's).
  */
-export function AlbumSleeve({ src, sources, size = "hero", kind = "record" }: { /** The cover (or the poster), as `Picture` takes it. */ src: string | null; /** The same cover in the widths its source offers, so the browser takes the smallest that is sharp. */ sources?: readonly PictureSource[]; /** `feature`: as wide as its cell, the cover about two thirds of it (the large head of an album's page); `hero` the hero's height. */ size?: "hero" | "feature"; /** `dvd`: a film's poster in a DVD case with a disc, in place of a record's sleeve; `cd`: an album's CD in its jewel case; `cartridge`: a handheld game's case with its game card; `nes`, `snes`, `n64`, `gameboy`, `gba`, `genesis`, `psx`: an old console's game in its box with its cartridge (or disc). */ kind?: SleeveKind }) {
+export function AlbumSleeve({
+  src,
+  sources,
+  size = "hero",
+  kind = "record",
+}: {
+  /** The cover (or the poster), as `Picture` takes it. */ src: string | null
+  /** The same cover in the widths its source offers, so the browser takes the smallest that is sharp. */ sources?: readonly PictureSource[]
+  /** `feature`: as wide as its cell, the cover about two thirds of it (the large head of an album's page); `hero` the hero's height. */ size?:
+    | "hero"
+    | "feature"
+  /** `dvd`: a film's poster in a DVD case with a disc, in place of a record's sleeve; `cd`: an album's CD in its jewel case; `cartridge`: a handheld game's case with its game card; `nes`, `snes`, `n64`, `gameboy`, `gba`, `genesis`, `psx`: an old console's game in its box with its cartridge (or disc). */ kind?: SleeveKind
+}) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [lit, setLit] = useState(false)
   const dvd = sleeveRatio(kind) === "poster"
@@ -124,16 +136,51 @@ export function AlbumSleeve({ src, sources, size = "hero", kind = "record" }: { 
   }, [shown, kind])
 
   return (
-    <div style={worked ? { aspectRatio: SLEEVE_SHAPES[kind].aspect } : undefined} className={cn("relative shrink-0", worked ? null : kind === "cartridge" ? "aspect-[828/1000]" : dvd ? "aspect-[1035/1000]" : kind === "cd" ? "aspect-[1616/1000]" : "aspect-[146/100]", size === "feature" ? "w-full" : "h-28 sm:h-32 @3xl:h-44 @5xl:h-56")}>
+    <div
+      style={worked ? { aspectRatio: SLEEVE_SHAPES[kind].aspect } : undefined}
+      className={cn(
+        "relative shrink-0",
+        worked ? null : kind === "cartridge" ? "aspect-[828/1000]" : dvd ? "aspect-[1035/1000]" : kind === "cd" ? "aspect-[1616/1000]" : "aspect-[146/100]",
+        size === "feature" ? "w-full" : "h-28 sm:h-32 @3xl:h-44 @5xl:h-56",
+      )}
+    >
       {/* The cover is the sleeve's left 100/146 of the width, the record the rest; the poster is inside the case's rim, 64/103.5 of the width and 96 % of the height; the CD's booklet is right of the hinge, where the camera draws it at rest (the scene is 1.18 high in the canvas, so the booklet is 0.96 / 1.9 of the width); the game case's picture is worked out the same way, 0.633 of a scene 0.99 wide and 0.95 of one 1.19 high. */}
       {worked ? (
         // An old console's box is the shape of the real one (a GBA's square, an SNES's lying down), not a poster's: its picture fills that face, cropped about its middle as the case crops it.
-        <div style={{ left: `${(face.left * 100).toFixed(2)}%`, top: `${(face.top * 100).toFixed(2)}%`, width: `${(face.width * 100).toFixed(2)}%`, height: `${(face.height * 100).toFixed(2)}%` }} className={cn("absolute overflow-hidden bg-muted", lit && "invisible")}>
+        <div
+          style={{
+            left: `${(face.left * 100).toFixed(2)}%`,
+            top: `${(face.top * 100).toFixed(2)}%`,
+            width: `${(face.width * 100).toFixed(2)}%`,
+            height: `${(face.height * 100).toFixed(2)}%`,
+          }}
+          className={cn("absolute overflow-hidden bg-muted", lit && "invisible")}
+        >
           {shown === undefined ? null : <img src={shown} alt="" fetchPriority="high" decoding="async" className="size-full object-cover" />}
         </div>
       ) : (
-        <div className={cn("absolute", kind === "cartridge" ? "top-[10.2%] left-[9.5%] w-[64.1%]" : dvd ? "top-[2%] left-[3.9%] w-[61.8%]" : kind === "cd" ? "top-[9.2%] left-[13.8%] w-[50.5%]" : "top-0 left-0", size === "feature" && !cased && "w-[68.5%]", lit && "invisible")}>
-          <PictureFrame ratio={dvd ? "poster" : "square"} size={cased && size === "hero" ? "fill" : size} corners="sharp" priority src={src} {...(sources === undefined ? {} : { sources })} />
+        <div
+          className={cn(
+            "absolute",
+            kind === "cartridge"
+              ? "top-[10.2%] left-[9.5%] w-[64.1%]"
+              : dvd
+                ? "top-[2%] left-[3.9%] w-[61.8%]"
+                : kind === "cd"
+                  ? "top-[9.2%] left-[13.8%] w-[50.5%]"
+                  : "top-0 left-0",
+            size === "feature" && !cased && "w-[68.5%]",
+            lit && "invisible",
+          )}
+        >
+          <PictureFrame
+            ratio={dvd ? "poster" : "square"}
+            size={cased && size === "hero" ? "fill" : size}
+            corners="sharp"
+            priority
+            src={src}
+            {...(sources === undefined ? {} : { sources })}
+          />
         </div>
       )}
       <canvas ref={canvas} aria-hidden="true" className={cn("absolute inset-0 size-full cursor-grab touch-pan-y active:cursor-grabbing", !lit && "hidden")} />

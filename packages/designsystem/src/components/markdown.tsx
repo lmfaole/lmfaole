@@ -36,17 +36,41 @@ function components(from: keyof typeof HEADINGS): Components {
     h6: heading(6),
     p: ({ children }) => <p className="[overflow-wrap:anywhere]">{children}</p>,
     // A link out is marked and read as external; a link inside the app or to an anchor is a plain link.
-    a: ({ href, children }) => (href !== undefined && /^https?:\/\//i.test(href) ? <TextLink href={href} external>{children}</TextLink> : <a href={href} className={ENTITY_LINK}>{children}</a>),
-    ul: ({ children, className }) => <ul className={`list-disc space-y-1 pl-5 ${className?.includes("contains-task-list") ? "list-none pl-0" : ""}`}>{children}</ul>,
+    a: ({ href, children }) =>
+      href !== undefined && /^https?:\/\//i.test(href) ? (
+        <TextLink href={href} external>
+          {children}
+        </TextLink>
+      ) : (
+        <a href={href} className={ENTITY_LINK}>
+          {children}
+        </a>
+      ),
+    ul: ({ children, className }) => (
+      <ul className={`list-disc space-y-1 pl-5 ${className?.includes("contains-task-list") ? "list-none pl-0" : ""}`}>{children}</ul>
+    ),
     ol: ({ children }) => <ol className="list-decimal space-y-1 pl-5">{children}</ol>,
     li: ({ children }) => <li className="[overflow-wrap:anywhere]">{children}</li>,
-    input: ({ checked }) => <input type="checkbox" checked={checked === true} disabled readOnly aria-label={checked === true ? "Ferdig" : "Ikke ferdig"} className="mr-2 align-middle" />,
+    input: ({ checked }) => (
+      <input
+        type="checkbox"
+        checked={checked === true}
+        disabled
+        readOnly
+        aria-label={checked === true ? "Ferdig" : "Ikke ferdig"}
+        className="mr-2 align-middle"
+      />
+    ),
     blockquote: ({ children }) => <blockquote className="text-muted-foreground border-l-2 pl-4">{children}</blockquote>,
     // Inline code, and code in a block: the block scrolls inside its own box, never the page.
-    code: ({ children, className }) => (className === undefined ? <code className={LOOKS.code}>{children}</code> : <code className={className}>{children}</code>),
+    code: ({ children, className }) =>
+      className === undefined ? <code className={LOOKS.code}>{children}</code> : <code className={className}>{children}</code>,
     pre: ({ children }) => <pre className={LOOKS.pre}>{children}</pre>,
     hr: () => <hr className="border-t" />,
-    img: ({ src, alt }) => (typeof src === "string" ? <img src={src} alt={alt ?? ""} loading="lazy" decoding="async" className="border-border h-auto max-w-full rounded-md border" /> : null),
+    img: ({ src, alt }) =>
+      typeof src === "string" ? (
+        <img src={src} alt={alt ?? ""} loading="lazy" decoding="async" className="border-border h-auto max-w-full rounded-md border" />
+      ) : null,
     table: ({ children }) => (
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-sm">{children}</table>
@@ -68,7 +92,15 @@ function components(from: keyof typeof HEADINGS): Components {
  * inserted, and unsafe addresses (`javascript:`) are dropped. Links to other sites are marked as external. The text's headings
  * are demoted (`from`) so they never break the page's outline. For text the app writes itself, use `Text`, not Markdown.
  */
-export function Markdown({ source, size = "base", from = "h3" }: { /** The Markdown text as it was written. */ source: string; /** `sm` for text beside other things (a comment), `base` for text read on its own. */ size?: keyof typeof SIZES; /** The element of the text's first-level heading: `h3` inside a section (the default), `h4` inside a subsection. */ from?: keyof typeof HEADINGS }) {
+export function Markdown({
+  source,
+  size = "base",
+  from = "h3",
+}: {
+  /** The Markdown text as it was written. */ source: string
+  /** `sm` for text beside other things (a comment), `base` for text read on its own. */ size?: keyof typeof SIZES
+  /** The element of the text's first-level heading: `h3` inside a section (the default), `h4` inside a subsection. */ from?: keyof typeof HEADINGS
+}) {
   if (source.trim() === "") return null
   return (
     <div className={`grid min-w-0 gap-3 leading-relaxed ${SIZES[size]}`}>

@@ -80,7 +80,9 @@ test("medier's sources are asked with medier's name as the User-Agent (MusicBrai
 
 test("a source gets only the headers it needs: setlist.fm its key, TMDB its token, and nothing of the page's", async () => {
   const calls = spy()
-  await ask("/api.setlist.fm/rest/1.0/artist/x/setlists?p=1", { headers: { "x-api-key": "k", Accept: "application/json", Cookie: "a=1", Authorization: "Bearer t" } })
+  await ask("/api.setlist.fm/rest/1.0/artist/x/setlists?p=1", {
+    headers: { "x-api-key": "k", Accept: "application/json", Cookie: "a=1", Authorization: "Bearer t" },
+  })
   assert.equal(calls[0]?.url, "https://api.setlist.fm/rest/1.0/artist/x/setlists?p=1")
   assert.equal(sent(calls[0]).get("x-api-key"), "k")
   assert.equal(sent(calls[0]).get("authorization"), null)
@@ -97,7 +99,11 @@ test("Spotify, for both: what is asked carries its own sign-in, and the one POST
   await ask("/api.spotify.com/v1/me/player/currently-playing", { headers: { Authorization: "Bearer abc" } })
   assert.equal(calls[0]?.url, "https://api.spotify.com/v1/me/player/currently-playing")
   assert.equal(sent(calls[0]).get("authorization"), "Bearer abc")
-  await ask("/accounts.spotify.com/api/token", { method: "POST", body: "grant_type=refresh_token", headers: { Authorization: "Basic xyz", "Content-Type": "application/x-www-form-urlencoded", Cookie: "session=1" } })
+  await ask("/accounts.spotify.com/api/token", {
+    method: "POST",
+    body: "grant_type=refresh_token",
+    headers: { Authorization: "Basic xyz", "Content-Type": "application/x-www-form-urlencoded", Cookie: "session=1" },
+  })
   assert.equal(calls[1]?.url, "https://accounts.spotify.com/api/token")
   assert.equal(calls[1]?.init?.method, "POST")
   assert.equal(calls[1]?.init?.body, "grant_type=refresh_token")
@@ -138,7 +144,9 @@ test("answers with no body (204, nothing is playing; 304, nothing new) pass thro
   spy(204)
   assert.equal((await ask("/api.spotify.com/v1/me/player/currently-playing")).status, 204)
   const calls = spy(304)
-  const response = await ask("/api.met.no/weatherapi/locationforecast/2.0/compact?lat=59.9&lon=10.7", { headers: { "If-Modified-Since": "Wed, 25 Nov 2026 19:00:00 GMT" } })
+  const response = await ask("/api.met.no/weatherapi/locationforecast/2.0/compact?lat=59.9&lon=10.7", {
+    headers: { "If-Modified-Since": "Wed, 25 Nov 2026 19:00:00 GMT" },
+  })
   assert.equal(response.status, 304)
   assert.equal(response.body, null)
   assert.equal(sent(calls[0]).get("if-modified-since"), "Wed, 25 Nov 2026 19:00:00 GMT")
@@ -150,10 +158,15 @@ test("Entur and Oslo Bysykkel are told who asks; the other open sources are let 
   assert.equal(sent(calls[0]).get("client-identifier"), "lmfaole-startside")
   await ask("/www.hvakosterstrommen.no/api/v1/prices/2026/11-21_NO1.json")
   assert.equal(sent(calls[1]).get("client-identifier"), null)
-  await ask("/api.entur.io/journey-planner/v3/graphql", { method: "POST", body: JSON.stringify({ query: "{ stopPlace(id: \"x\") { name } }" }) })
+  await ask("/api.entur.io/journey-planner/v3/graphql", { method: "POST", body: JSON.stringify({ query: '{ stopPlace(id: "x") { name } }' }) })
   assert.equal(sent(calls[2]).get("et-client-name"), "lmfaole-startside")
   assert.equal(sent(calls[2]).get("content-type"), "application/json")
-  for (const path of ["/api01.nve.no/hydrology/forecast/flood/v1.0.10/api/x", "/ws.geonorge.no/kommuneinfo/v1/punkt", "/nominatim.openstreetmap.org/reverse?lat=1", "/services.swpc.noaa.gov/x.json"]) {
+  for (const path of [
+    "/api01.nve.no/hydrology/forecast/flood/v1.0.10/api/x",
+    "/ws.geonorge.no/kommuneinfo/v1/punkt",
+    "/nominatim.openstreetmap.org/reverse?lat=1",
+    "/services.swpc.noaa.gov/x.json",
+  ]) {
     assert.equal((await ask(path)).status, 200, path)
   }
 })
@@ -161,11 +174,20 @@ test("Entur and Oslo Bysykkel are told who asks; the other open sources are let 
 test("GraphQL: queries go through, also with the words in strings and comments; mutations, subscriptions, bad and large bodies do not", async () => {
   const calls = spy()
   const post = (body: unknown, path = "/api.github.com/graphql") => ask(path, { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body) })
-  assert.equal((await post({ query: "query ($q: String!) { search(query: $q) { nodes { id } } } # no mutation here", variables: { q: "mutation" } })).status, 200)
+  assert.equal(
+    (await post({ query: "query ($q: String!) { search(query: $q) { nodes { id } } } # no mutation here", variables: { q: "mutation" } })).status,
+    200,
+  )
   assert.equal((await post({ query: '{ search(query: "mutation subscription") { issueCount } viewer { login } }' })).status, 200)
   assert.equal((JSON.parse(String(calls[0]?.init?.body)) as { variables: { q: string } }).variables.q, "mutation")
   assert.equal(calls.length, 2)
-  for (const query of ['mutation { addStar(input: {starrableId: "x"}) { clientMutationId } }', "mutation($id: ID!){deleteIssue(input:{issueId:$id}){clientMutationId}}", "query { a } mutation B { c }", "subscription { x }", '{ a(s: "\\"") } mutation { b }']) {
+  for (const query of [
+    'mutation { addStar(input: {starrableId: "x"}) { clientMutationId } }',
+    "mutation($id: ID!){deleteIssue(input:{issueId:$id}){clientMutationId}}",
+    "query { a } mutation B { c }",
+    "subscription { x }",
+    '{ a(s: "\\"") } mutation { b }',
+  ]) {
     assert.equal((await post({ query })).status, 400, query)
   }
   assert.equal((await post({ query: "mutation { x }" }, "/api.entur.io/journey-planner/v3/graphql")).status, 400)

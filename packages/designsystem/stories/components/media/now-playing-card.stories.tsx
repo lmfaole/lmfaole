@@ -12,7 +12,10 @@ const meta = {
   component: NowPlayingCard,
   tags: ["autodocs"],
   args: { picture: poster(10, "A"), title: "Hard", detail: "Rihanna, Jeezy · Rated R" },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 what plays now should be the first thing on a page, once: a record as a disc that turns slowly under the page's light, on a stage of the cover's own colours, with the words «Spilles nå», a pulsing dot, the title and a line under it. When the song changes, the colours of the stage go over to the new cover's and settle (one move of 0.7 s), and the disc takes the new cover.
 
@@ -43,7 +46,10 @@ there is more than one thing playing, or on a page that does not show what plays
 
 ### Related
 
-\`Picture\` (\`disc\`), \`LightSource\`, \`LiveDot\`, \`List\` (\`live\`)` } }, },
+\`Picture\` (\`disc\`), \`LightSource\`, \`LiveDot\`, \`List\` (\`live\`)`,
+      },
+    },
+  },
 } satisfies Meta<typeof NowPlayingCard>
 export default meta
 type Story = StoryObj<typeof meta>

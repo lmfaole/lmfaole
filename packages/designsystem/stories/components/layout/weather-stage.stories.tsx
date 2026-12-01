@@ -12,16 +12,17 @@ const meta = {
     <div className="@container max-w-xl">
       <WeatherStage symbol={args.symbol}>
         <div className="grid gap-1">
-          <Text role="quiet">
-            Oslo · nå
-          </Text>
+          <Text role="quiet">Oslo · nå</Text>
           <Heading level={2}>7 °</Heading>
           <Text role="quiet">Delvis skyet, vind 3 m/s</Text>
         </div>
       </WeatherStage>
     </div>
   ),
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 the page or part of a page is about the weather (\`page\`: the whole page, as its ground, fixed behind everything and laid on more weakly so muted text holds 4.5:1 too): what it is now, today, tomorrow. The ground behind it is the weather's own colours (clear and warm, grey cloud, dark blue rain, pale snow, a night sky after dark), drawn in WebGL and moving with the page's light, as a picture's colours are under \`DetailHeader\`.
 
@@ -46,7 +47,10 @@ the page is not about the weather: the ground would say something the page does 
 
 ### Related
 
-\`DetailHeader\`, \`LightSource\`, «Foundations / Light and shadow»` } } },
+\`DetailHeader\`, \`LightSource\`, «Foundations / Light and shadow»`,
+      },
+    },
+  },
 } satisfies Meta<typeof WeatherStage>
 export default meta
 type Story = StoryObj<typeof meta>

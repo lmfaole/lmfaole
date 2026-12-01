@@ -15,7 +15,10 @@ const entry = (hour: number, hourly = true): Timeseries => ({
 test("the chart starts at the hour it is now and stops at the count", () => {
   const series = [8, 9, 10, 11, 12, 13].map((hour) => entry(hour))
   const points = nextHours(series, new Date("2026-11-20T10:20:00Z"), 3)
-  assert.deepEqual(points.map((point) => point.temperature), [10, 11, 12])
+  assert.deepEqual(
+    points.map((point) => point.temperature),
+    [10, 11, 12],
+  )
   assert.equal(points[0]?.precipitation, 0.5)
 })
 
@@ -32,7 +35,10 @@ test("the chart uses the hourly symbol, falls back to the six-hour symbol, or ha
   missing.data.next_6_hours = undefined
 
   const points = nextHours([hourly, fallback, missing], new Date("2026-11-20T10:00:00Z"), 3)
-  assert.deepEqual(points.map((point) => point.symbol), ["hourly", "six-hour", undefined])
+  assert.deepEqual(
+    points.map((point) => point.symbol),
+    ["hourly", "six-hour", undefined],
+  )
 })
 
 test("the chart ends where the forecast has no more hourly entries", () => {

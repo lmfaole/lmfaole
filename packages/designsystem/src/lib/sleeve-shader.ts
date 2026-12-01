@@ -42,13 +42,61 @@ interface Cart {
  * Boy Advance's dark and wide with a round top, and the Mega Drive's black with its shoulders cut and a ridged grip.
  */
 const CARTS: Readonly<Partial<Record<SleeveKind, Cart>>> = {
-  cartridge: { size: [0.7, 1], body: [0.075, 0.075, 0.085], label: [-0.56, -0.84, 0.56, 0.56], grip: [0.68, 0.92, 0.5], grooves: 0, outline: [0.08, 0.08, 0.2, 0], thick: 0.1 },
-  nes: { size: [0.9, 1], body: [0.46, 0.46, 0.47], label: [-0.74, -0.02, 0.74, 0.88], grip: [-0.92, -0.42, 0.78], grooves: 0, outline: [0.03, 0.03, 0, 0], thick: 0.15 },
+  cartridge: {
+    size: [0.7, 1],
+    body: [0.075, 0.075, 0.085],
+    label: [-0.56, -0.84, 0.56, 0.56],
+    grip: [0.68, 0.92, 0.5],
+    grooves: 0,
+    outline: [0.08, 0.08, 0.2, 0],
+    thick: 0.1,
+  },
+  nes: {
+    size: [0.9, 1],
+    body: [0.46, 0.46, 0.47],
+    label: [-0.74, -0.02, 0.74, 0.88],
+    grip: [-0.92, -0.42, 0.78],
+    grooves: 0,
+    outline: [0.03, 0.03, 0, 0],
+    thick: 0.15,
+  },
   snes: { size: [1.08, 1], body: [0.6, 0.59, 0.58], label: [-0.7, -0.62, 0.7, 0.62], grip: [0, 0, 0], grooves: 0.9, outline: [0.34, 0.06, 0, 0], thick: 0.22 },
-  n64: { size: [1.55, 1], body: [0.17, 0.17, 0.19], label: [-1.02, -0.78, 1.02, 0.6], grip: [0, 0, 0], grooves: 1.32, outline: [0.05, 0.08, 0, 0.42], thick: 0.24 },
-  gameboy: { size: [0.88, 1], body: [0.55, 0.55, 0.57], label: [-0.7, -0.86, 0.7, 0.36], grip: [0.56, 0.9, 0.66], grooves: 0, outline: [0.04, 0.07, 0.24, 0], thick: 0.12 },
-  gba: { size: [1.63, 1], body: [0.2, 0.2, 0.23], label: [-1.28, -0.22, 1.28, 0.82], grip: [-0.88, -0.46, 1.2], grooves: 0, outline: [0.38, 0.06, 0, 0], thick: 0.22 },
-  genesis: { size: [0.82, 1], body: [0.05, 0.05, 0.055], label: [-0.64, -0.3, 0.64, 0.84], grip: [-0.92, -0.5, 0.66], grooves: 0, outline: [0.03, 0.05, 0, 0.26], thick: 0.18 },
+  n64: {
+    size: [1.55, 1],
+    body: [0.17, 0.17, 0.19],
+    label: [-1.02, -0.78, 1.02, 0.6],
+    grip: [0, 0, 0],
+    grooves: 1.32,
+    outline: [0.05, 0.08, 0, 0.42],
+    thick: 0.24,
+  },
+  gameboy: {
+    size: [0.88, 1],
+    body: [0.55, 0.55, 0.57],
+    label: [-0.7, -0.86, 0.7, 0.36],
+    grip: [0.56, 0.9, 0.66],
+    grooves: 0,
+    outline: [0.04, 0.07, 0.24, 0],
+    thick: 0.12,
+  },
+  gba: {
+    size: [1.63, 1],
+    body: [0.2, 0.2, 0.23],
+    label: [-1.28, -0.22, 1.28, 0.82],
+    grip: [-0.88, -0.46, 1.2],
+    grooves: 0,
+    outline: [0.38, 0.06, 0, 0],
+    thick: 0.22,
+  },
+  genesis: {
+    size: [0.82, 1],
+    body: [0.05, 0.05, 0.055],
+    label: [-0.64, -0.3, 0.64, 0.84],
+    grip: [-0.92, -0.5, 0.66],
+    grooves: 0,
+    outline: [0.03, 0.05, 0, 0.26],
+    thick: 0.18,
+  },
 }
 
 /**
@@ -57,7 +105,9 @@ const CARTS: Readonly<Partial<Record<SleeveKind, Cart>>> = {
  * disc 120 mm; a CD's jewel case is 142 × 125 × 10 mm, the booklet (120 mm square) right of the hinge, and the disc 120 mm. A game card's case is slim, its picture 2:3 under the sleeve, and the card
  * drawn larger than life (a real one is 21 × 31 mm) so its label reads: `disc` is half its height, and `reach` how far it comes out of the case (half its width), where a disc's is its radius.
  */
-export const SLEEVE_SHAPES: Readonly<Record<SleeveKind, { width: number; depth: number; disc: number; reach: number; inset: [number, number, number, number]; aspect: number }>> = {
+export const SLEEVE_SHAPES: Readonly<
+  Record<SleeveKind, { width: number; depth: number; disc: number; reach: number; inset: [number, number, number, number]; aspect: number }>
+> = {
   record: { width: 1, depth: 0.07, disc: 0.46, reach: 0.46, inset: [0, 0, 0, 0], aspect: 1.46 },
   dvd: { width: 0.72, depth: 0.074, disc: 0.315, reach: 0.315, inset: [0.04 / 0.72, 0.02, 0.04 / 0.72, 0.02], aspect: 1.035 },
   cd: { width: 142 / 125, depth: 10 / 125, disc: 60 / 125, reach: 60 / 125, inset: [15 / 142, 2.5 / 125, 7 / 142, 2.5 / 125], aspect: 142 / 125 + 60 / 125 },
@@ -91,7 +141,12 @@ export function sleeveFace(kind: SleeveKind): { left: number; top: number; width
   const height = (1 - top - bottom) * near
   const centre = (-shape.reach / 2 + (shape.width * (left - right)) / 2) * near
   const across = shape.aspect * seen
-  return { left: (centre - width / 2 + across / 2) / across, top: (seen / 2 - ((bottom - top) / 2) * near - height / 2) / seen, width: width / across, height: height / seen }
+  return {
+    left: (centre - width / 2 + across / 2) / across,
+    top: (seen / 2 - ((bottom - top) / 2) * near - height / 2) / seen,
+    width: width / across,
+    height: height / seen,
+  }
 }
 
 /** The scene is 1.46 wide and 1 high: a sleeve of 1 and a record of 0.92 with half of it out. */
@@ -595,14 +650,73 @@ function program(gl: WebGLRenderingContext, vertex: string, fragment: string): W
 function slab(width: number, depth: number): { vertices: Float32Array; indices: Uint16Array } {
   const [hw, hh, hd] = [width / 2, 0.5, depth / 2]
   const faces: { n: [number, number, number]; corners: [number, number, number][]; front: number }[] = [
-    { n: [0, 0, 1], corners: [[-hw, -hh, hd], [hw, -hh, hd], [hw, hh, hd], [-hw, hh, hd]], front: 1 },
-    { n: [0, 0, -1], corners: [[hw, -hh, -hd], [-hw, -hh, -hd], [-hw, hh, -hd], [hw, hh, -hd]], front: 3 },
-    { n: [1, 0, 0], corners: [[hw, -hh, hd], [hw, -hh, -hd], [hw, hh, -hd], [hw, hh, hd]], front: 0 },
-    { n: [-1, 0, 0], corners: [[-hw, -hh, -hd], [-hw, -hh, hd], [-hw, hh, hd], [-hw, hh, -hd]], front: 2 },
-    { n: [0, 1, 0], corners: [[-hw, hh, hd], [hw, hh, hd], [hw, hh, -hd], [-hw, hh, -hd]], front: 0 },
-    { n: [0, -1, 0], corners: [[-hw, -hh, -hd], [hw, -hh, -hd], [hw, -hh, hd], [-hw, -hh, hd]], front: 0 },
+    {
+      n: [0, 0, 1],
+      corners: [
+        [-hw, -hh, hd],
+        [hw, -hh, hd],
+        [hw, hh, hd],
+        [-hw, hh, hd],
+      ],
+      front: 1,
+    },
+    {
+      n: [0, 0, -1],
+      corners: [
+        [hw, -hh, -hd],
+        [-hw, -hh, -hd],
+        [-hw, hh, -hd],
+        [hw, hh, -hd],
+      ],
+      front: 3,
+    },
+    {
+      n: [1, 0, 0],
+      corners: [
+        [hw, -hh, hd],
+        [hw, -hh, -hd],
+        [hw, hh, -hd],
+        [hw, hh, hd],
+      ],
+      front: 0,
+    },
+    {
+      n: [-1, 0, 0],
+      corners: [
+        [-hw, -hh, -hd],
+        [-hw, -hh, hd],
+        [-hw, hh, hd],
+        [-hw, hh, -hd],
+      ],
+      front: 2,
+    },
+    {
+      n: [0, 1, 0],
+      corners: [
+        [-hw, hh, hd],
+        [hw, hh, hd],
+        [hw, hh, -hd],
+        [-hw, hh, -hd],
+      ],
+      front: 0,
+    },
+    {
+      n: [0, -1, 0],
+      corners: [
+        [-hw, -hh, -hd],
+        [hw, -hh, -hd],
+        [hw, -hh, hd],
+        [-hw, -hh, hd],
+      ],
+      front: 0,
+    },
   ]
-  const uvs: [number, number][] = [[0, 1], [1, 1], [1, 0], [0, 0]]
+  const uvs: [number, number][] = [
+    [0, 1],
+    [1, 1],
+    [1, 0],
+    [0, 0],
+  ]
   const vertices: number[] = []
   const indices: number[] = []
   faces.forEach((face, index) => {
@@ -617,7 +731,12 @@ const scaling = (s: number): Mat4 => new Float32Array([s, 0, 0, 0, 0, s, 0, 0, 0
 const stretchX = (s: number): Mat4 => new Float32Array([s, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
 
 /** How round the case's edges are (the bevel, in the scene's units) for each face: a sleeve's card rounded through, a moulded case well rounded, a jewel case crisp, a cardboard box folded. */
-const BEVELS: Readonly<Record<number, (depth: number) => number>> = { 0: (depth) => depth * 0.45, 1: (depth) => Math.min(depth * 0.4, 0.028), 2: () => 0.008, 3: () => 0.014 }
+const BEVELS: Readonly<Record<number, (depth: number) => number>> = {
+  0: (depth) => depth * 0.45,
+  1: (depth) => Math.min(depth * 0.4, 0.028),
+  2: () => 0.008,
+  3: () => 0.014,
+}
 
 /** How thick what the case holds is, in the scene's units: a record and a disc thin (drawn a little thicker than life, so their edge shows turned), a cartridge as its own share of its height, inside the case. */
 const heldThickness = (kind: SleeveKind): number => {
@@ -637,7 +756,11 @@ export function createSleeveRenderer(canvas: HTMLCanvasElement, cover: TexImageS
   if (gl === null) return null
   const sleeve = program(gl, SLEEVE_VERTEX, SLEEVE_FRAGMENT)
   const cart = CARTS[kind]
-  const disc = program(gl, DISC_VERTEX, cart !== undefined ? CARTRIDGE_FRAGMENT : kind === "dvd" ? DVD_FRAGMENT : kind === "cd" ? CD_FRAGMENT : kind === "psx" ? PSX_FRAGMENT : DISC_FRAGMENT)
+  const disc = program(
+    gl,
+    DISC_VERTEX,
+    cart !== undefined ? CARTRIDGE_FRAGMENT : kind === "dvd" ? DVD_FRAGMENT : kind === "cd" ? CD_FRAGMENT : kind === "psx" ? PSX_FRAGMENT : DISC_FRAGMENT,
+  )
   const shadow = program(gl, SHADOW_VERTEX, SHADOW_FRAGMENT)
   const rimProgram = program(gl, EDGE_VERTEX, EDGE_FRAGMENT)
   if (sleeve === null || disc === null || shadow === null || rimProgram === null) return null
@@ -646,7 +769,14 @@ export function createSleeveRenderer(canvas: HTMLCanvasElement, cover: TexImageS
   const rimBuffer = gl.createBuffer()
   gl.bindBuffer(gl.ARRAY_BUFFER, rimBuffer)
   gl.bufferData(gl.ARRAY_BUFFER, rim, gl.STATIC_DRAW)
-  const rimTone: readonly [number, number, number] = cart !== undefined ? cart.body : kind === "record" ? [label[0] / 640, label[1] / 640, label[2] / 640] : kind === "psx" ? [0.09, 0.08, 0.1] : [0.6, 0.62, 0.66]
+  const rimTone: readonly [number, number, number] =
+    cart !== undefined
+      ? cart.body
+      : kind === "record"
+        ? [label[0] / 640, label[1] / 640, label[2] / 640]
+        : kind === "psx"
+          ? [0.09, 0.08, 0.1]
+          : [0.6, 0.62, 0.66]
   const { vertices, indices } = slab(shape.width, shape.depth)
   const vertexBuffer = gl.createBuffer()
   gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer)
@@ -668,16 +798,67 @@ export function createSleeveRenderer(canvas: HTMLCanvasElement, cover: TexImageS
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
   const at = (p: WebGLProgram, name: string) => gl.getUniformLocation(p, name)
-  const sleeveUniforms = { mvp: at(sleeve, "mvp"), model: at(sleeve, "model"), rot: at(sleeve, "rot"), light: at(sleeve, "light"), cover: at(sleeve, "cover"), inset: at(sleeve, "inset"), mode: at(sleeve, "mode"), fit: at(sleeve, "fit"), ext: at(sleeve, "ext"), bevel: at(sleeve, "bevel") }
-  const discUniforms = { mvp: at(disc, "mvp"), model: at(disc, "model"), rot: at(disc, "rot"), lip: at(disc, "lip"), label: at(disc, "label"), light: at(disc, "light"), roll: at(disc, "roll"), span: at(disc, "span"), side: at(disc, "side") }
-  const rimUniforms = { mvp: at(rimProgram, "mvp"), model: at(rimProgram, "model"), rot: at(rimProgram, "rot"), tone: at(rimProgram, "tone"), light: at(rimProgram, "light"), shine: at(rimProgram, "shine"), lip: at(rimProgram, "lip") }
-  const cartUniforms = { cover: at(disc, "cover"), size: at(disc, "size"), body: at(disc, "body"), labelBox: at(disc, "labelBox"), grip: at(disc, "grip"), grooves: at(disc, "grooves"), outline: at(disc, "outline"), coverAspect: at(disc, "coverAspect") }
+  const sleeveUniforms = {
+    mvp: at(sleeve, "mvp"),
+    model: at(sleeve, "model"),
+    rot: at(sleeve, "rot"),
+    light: at(sleeve, "light"),
+    cover: at(sleeve, "cover"),
+    inset: at(sleeve, "inset"),
+    mode: at(sleeve, "mode"),
+    fit: at(sleeve, "fit"),
+    ext: at(sleeve, "ext"),
+    bevel: at(sleeve, "bevel"),
+  }
+  const discUniforms = {
+    mvp: at(disc, "mvp"),
+    model: at(disc, "model"),
+    rot: at(disc, "rot"),
+    lip: at(disc, "lip"),
+    label: at(disc, "label"),
+    light: at(disc, "light"),
+    roll: at(disc, "roll"),
+    span: at(disc, "span"),
+    side: at(disc, "side"),
+  }
+  const rimUniforms = {
+    mvp: at(rimProgram, "mvp"),
+    model: at(rimProgram, "model"),
+    rot: at(rimProgram, "rot"),
+    tone: at(rimProgram, "tone"),
+    light: at(rimProgram, "light"),
+    shine: at(rimProgram, "shine"),
+    lip: at(rimProgram, "lip"),
+  }
+  const cartUniforms = {
+    cover: at(disc, "cover"),
+    size: at(disc, "size"),
+    body: at(disc, "body"),
+    labelBox: at(disc, "labelBox"),
+    grip: at(disc, "grip"),
+    grooves: at(disc, "grooves"),
+    outline: at(disc, "outline"),
+    coverAspect: at(disc, "coverAspect"),
+  }
   // The picture's own shape, and how much of it the face shows (cropped about its middle to the face's shape).
-  const coverAspect = "naturalWidth" in cover && cover.naturalHeight > 0 ? cover.naturalWidth / cover.naturalHeight : "width" in cover && Number(cover.height) > 0 ? Number(cover.width) / Number(cover.height) : 1
+  const coverAspect =
+    "naturalWidth" in cover && cover.naturalHeight > 0
+      ? cover.naturalWidth / cover.naturalHeight
+      : "width" in cover && Number(cover.height) > 0
+        ? Number(cover.width) / Number(cover.height)
+        : 1
   const [insetLeft, insetTop, insetRight, insetBottom] = shape.inset
   const faceAspect = (shape.width * (1 - insetLeft - insetRight)) / (1 - insetTop - insetBottom)
   const fit: [number, number] = coverAspect > faceAspect ? [faceAspect / coverAspect, 1] : [1, coverAspect / faceAspect]
-  const shadowUniforms = { mvp: at(shadow, "mvp"), box: at(shadow, "box"), caseCentre: at(shadow, "caseCentre"), caseHalf: at(shadow, "caseHalf"), disc: at(shadow, "disc"), card: at(shadow, "card"), corner: at(shadow, "corner") }
+  const shadowUniforms = {
+    mvp: at(shadow, "mvp"),
+    box: at(shadow, "box"),
+    caseCentre: at(shadow, "caseCentre"),
+    caseHalf: at(shadow, "caseHalf"),
+    disc: at(shadow, "disc"),
+    card: at(shadow, "card"),
+    corner: at(shadow, "corner"),
+  }
   const camera = multiply(perspective((22.5 * Math.PI) / 180, shape.aspect, 0.5, 10), translation(0, 0, -3))
   gl.enable(gl.DEPTH_TEST)
   // Premultiplied: the shadow and the disc's hole and hub let what is behind them through.
@@ -708,7 +889,14 @@ export function createSleeveRenderer(canvas: HTMLCanvasElement, cover: TexImageS
       const shadowPosition = gl.getAttribLocation(shadow, "p")
       gl.enableVertexAttribArray(shadowPosition)
       gl.vertexAttribPointer(shadowPosition, 2, gl.FLOAT, false, 0, 0)
-      gl.uniformMatrix4fv(shadowUniforms.mvp, false, multiply(view, multiply(translation(-light.x * 0.045, light.y * 0.03 - 0.03, -0.12), stretchX(Math.sign(across || 1) * Math.max(Math.abs(across), 0.14)))))
+      gl.uniformMatrix4fv(
+        shadowUniforms.mvp,
+        false,
+        multiply(
+          view,
+          multiply(translation(-light.x * 0.045, light.y * 0.03 - 0.03, -0.12), stretchX(Math.sign(across || 1) * Math.max(Math.abs(across), 0.14))),
+        ),
+      )
       const left = -shape.reach / 2 - shape.width / 2 - 0.12
       const right = -shape.reach / 2 + shape.width / 2 + shape.reach + 0.12
       gl.uniform4f(shadowUniforms.box, (left + right) / 2, 0, (right - left) / 2, 0.62)
@@ -726,7 +914,10 @@ export function createSleeveRenderer(canvas: HTMLCanvasElement, cover: TexImageS
       const lip = (shape.width / 2 - discX) / shape.disc
       gl.useProgram(rimProgram)
       gl.bindBuffer(gl.ARRAY_BUFFER, rimBuffer)
-      for (const [name, size, offset] of [["p", 3, 0], ["n", 3, 3]] as const) {
+      for (const [name, size, offset] of [
+        ["p", 3, 0],
+        ["n", 3, 3],
+      ] as const) {
         const location = gl.getAttribLocation(rimProgram, name)
         gl.enableVertexAttribArray(location)
         gl.vertexAttribPointer(location, size, gl.FLOAT, false, 6 * 4, offset * 4)
@@ -776,7 +967,12 @@ export function createSleeveRenderer(canvas: HTMLCanvasElement, cover: TexImageS
       gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer)
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer)
       const stride = 9 * 4
-      for (const [name, size, offset] of [["p", 3, 0], ["n", 3, 3], ["t", 2, 6], ["f", 1, 8]] as const) {
+      for (const [name, size, offset] of [
+        ["p", 3, 0],
+        ["n", 3, 3],
+        ["t", 2, 6],
+        ["f", 1, 8],
+      ] as const) {
         const location = gl.getAttribLocation(sleeve, name)
         gl.enableVertexAttribArray(location)
         gl.vertexAttribPointer(location, size, gl.FLOAT, false, stride, offset * 4)

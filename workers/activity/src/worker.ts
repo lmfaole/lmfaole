@@ -42,7 +42,14 @@ export default {
     await settle([
       sync(env.MUSIC, { user: env.LISTENBRAINZ_USER, pageSize: 500, maxPages: 2, overlap: 3 * 86400, now, fetch: fetcher, log: console.log }),
       syncLoves(env.MUSIC, { user: env.LASTFM_USER, key: env.LASTFM_API_KEY, fetch: fetcher, pageSize: 500, maxPages: 2, backfillPages: 2, log: console.log }),
-      syncGames(env.GAMES, { steam: { key: env.STEAM_API_KEY, id: env.STEAM_ID }, ra: { user: env.RA_USER, key: env.RA_API_KEY }, fetch: fetcher, now, maxAchievementGames: 8, log: console.log }),
+      syncGames(env.GAMES, {
+        steam: { key: env.STEAM_API_KEY, id: env.STEAM_ID },
+        ra: { user: env.RA_USER, key: env.RA_API_KEY },
+        fetch: fetcher,
+        now,
+        maxAchievementGames: 8,
+        log: console.log,
+      }),
       syncLetterboxd(env.WATCHING, { user: env.LETTERBOXD_USER, fetch: fetcher, log: console.log }),
       syncTrakt(env.WATCHING, { user: env.TRAKT_USER, clientId: env.TRAKT_CLIENT_ID, fetch: fetcher, now, pageSize: 250, backfillPages: 2, log: console.log }),
     ])

@@ -3,18 +3,18 @@
  * spans on a time axis. Pure, so a test pins it; a page only passes the result on.
  */
 
-import type { DurationSpan, TimelineEvent, TimelineTone } from "@lmfaole/designsystem/lib/timeline"
+import type { DurationSpan, TimelineEvent, TimelineTone } from '@lmfaole/designsystem/lib/timeline'
 
-import type { Play } from "./lastfm.ts"
-import { albumSlug, slugify } from "./pages.ts"
-import { episodeCode, type Watch } from "./trakt.ts"
-import { trackKey, TYPICAL_SECONDS, watchMinutes } from "./wrapped.ts"
+import type { Play } from './lastfm.ts'
+import { albumSlug, slugify } from './pages.ts'
+import { episodeCode, type Watch } from './trakt.ts'
+import { trackKey, TYPICAL_SECONDS, watchMinutes } from './wrapped.ts'
 
 export type { DurationSpan, TimelineEvent, TimelineTone }
 
 /** The lane of the spans of each kind. */
-export const MUSIC_ROW = "Musikk"
-export const WATCH_ROW = "Film og TV"
+export const MUSIC_ROW = 'Musikk'
+export const WATCH_ROW = 'Film og TV'
 /** A pause this long or longer ends a session. */
 export const SESSION_GAP_MINUTES = 30
 
@@ -39,23 +39,26 @@ function uniqueIds(events: readonly TimelineEvent[]): TimelineEvent[] {
  * it is `playingEvent`.
  * `href` is the track's link (the site's own page, say); the default is Last.fm's.
  */
-export function playsTimeline(plays: readonly Play[], options: { groupBy?: "album" | "artist"; href?: (play: Play) => string | undefined } = {}): TimelineEvent[] {
-  const { groupBy = "album", href = (play: Play) => play.url || undefined } = options
+export function playsTimeline(
+  plays: readonly Play[],
+  options: { groupBy?: 'album' | 'artist'; href?: (play: Play) => string | undefined } = {},
+): TimelineEvent[] {
+  const { groupBy = 'album', href = (play: Play) => play.url || undefined } = options
   const events = plays.flatMap((play): TimelineEvent[] => {
     if (play.playedAt === null) return []
     const link = href(play)
-    const group = groupBy === "album" && play.album !== "" ? `album:${albumSlug(play.artist, play.album)}` : `artist:${slugify(play.artist)}`
+    const group = groupBy === 'album' && play.album !== '' ? `album:${albumSlug(play.artist, play.album)}` : `artist:${slugify(play.artist)}`
     return [
       {
         id: `spilt-${Date.parse(play.playedAt) / 1000}`,
         at: play.playedAt,
-        kind: "event",
-        icon: "music",
-        summary: "spilte",
+        kind: 'event',
+        icon: 'music',
+        summary: 'spilte',
         target: { label: `${play.track} – ${play.artist}`, ...(link === undefined ? {} : { href: link }) },
-        ...(play.url === "" ? {} : { href: play.url }),
+        ...(play.url === '' ? {} : { href: play.url }),
         group,
-        groupNoun: "spor",
+        groupNoun: 'spor',
       },
     ]
   })
@@ -68,13 +71,13 @@ export function playsTimeline(plays: readonly Play[], options: { groupBy?: "albu
  */
 export function playingEvent(playing: { track: string; artist: string; url: string }, now: string, href?: string): TimelineEvent {
   return {
-    id: "spiller-na",
+    id: 'spiller-na',
     at: now,
-    kind: "event",
-    icon: "music",
-    summary: "spiller",
+    kind: 'event',
+    icon: 'music',
+    summary: 'spiller',
     target: { label: `${playing.track} – ${playing.artist}`, ...(href === undefined ? {} : { href }) },
-    ...(playing.url === "" ? {} : { href: playing.url }),
+    ...(playing.url === '' ? {} : { href: playing.url }),
     ongoing: true,
   }
 }
@@ -93,12 +96,12 @@ export function watchesTimeline(watches: readonly Watch[], options: { href?: (wa
     return {
       id: `sett-${watch.id}`,
       at: watch.watchedAt,
-      kind: "event",
-      icon: watch.kind === "film" ? "film" : "tv",
-      summary: "så",
+      kind: 'event',
+      icon: watch.kind === 'film' ? 'film' : 'tv',
+      summary: 'så',
       target: { label: watchLabel(watch), ...(link === undefined ? {} : { href: link }) },
-      ...(watch.url === "" ? {} : { href: watch.url }),
-      ...(watch.episode === null ? {} : { group: `show:${slugify(watch.title)}`, groupNoun: "episoder" }),
+      ...(watch.url === '' ? {} : { href: watch.url }),
+      ...(watch.episode === null ? {} : { group: `show:${slugify(watch.title)}`, groupNoun: 'episoder' }),
     }
   })
   return uniqueIds(newestFirst(events))
@@ -141,7 +144,11 @@ export function watchIntervals(watches: readonly Watch[]): Interval[] {
  * The intervals (in any order) as sessions, oldest first: a session runs on while the next interval begins less than `gapMinutes` after the end of what came
  * before (overlaps included). `name` says what a session is called from what it holds.
  */
-export function sessions(intervals: readonly Interval[], gapMinutes: number, options: { key: string; row: string; name: (items: readonly Interval[]) => string; tone?: TimelineTone }): DurationSpan[] {
+export function sessions(
+  intervals: readonly Interval[],
+  gapMinutes: number,
+  options: { key: string; row: string; name: (items: readonly Interval[]) => string; tone?: TimelineTone },
+): DurationSpan[] {
   const runs: { start: number; end: number; items: Interval[] }[] = []
   for (const interval of intervals.toSorted((a, b) => Date.parse(a.start) - Date.parse(b.start))) {
     const start = Date.parse(interval.start)
@@ -154,7 +161,14 @@ export function sessions(intervals: readonly Interval[], gapMinutes: number, opt
   }
   return runs.map((run) => {
     const start = new Date(run.start).toISOString()
-    return { key: `${options.key}-${start}`, label: options.name(run.items), start, end: new Date(run.end).toISOString(), row: options.row, ...(options.tone === undefined ? {} : { tone: options.tone }) }
+    return {
+      key: `${options.key}-${start}`,
+      label: options.name(run.items),
+      start,
+      end: new Date(run.end).toISOString(),
+      row: options.row,
+      ...(options.tone === undefined ? {} : { tone: options.tone }),
+    }
   })
 }
 
@@ -162,10 +176,17 @@ export function sessions(intervals: readonly Interval[], gapMinutes: number, opt
  * «Lytteøkt, 12 spor», in the music lane. `playingAt` is now, when a song plays: it is one more song of the last session (or the start of a new one), and that
  * session goes on (no end).
  */
-export function listeningSessions(plays: readonly Play[], options: { lengths?: ReadonlyMap<string, number>; gapMinutes?: number; playingAt?: string } = {}): DurationSpan[] {
+export function listeningSessions(
+  plays: readonly Play[],
+  options: { lengths?: ReadonlyMap<string, number>; gapMinutes?: number; playingAt?: string } = {},
+): DurationSpan[] {
   const { playingAt } = options
-  const playing = playingAt === undefined ? [] : [{ start: playingAt, end: playingAt, label: "" }]
-  const spans = sessions([...playIntervals(plays, options.lengths), ...playing], options.gapMinutes ?? SESSION_GAP_MINUTES, { key: "lytteokt", row: MUSIC_ROW, name: (items) => `Lytteøkt, ${items.length} spor` })
+  const playing = playingAt === undefined ? [] : [{ start: playingAt, end: playingAt, label: '' }]
+  const spans = sessions([...playIntervals(plays, options.lengths), ...playing], options.gapMinutes ?? SESSION_GAP_MINUTES, {
+    key: 'lytteokt',
+    row: MUSIC_ROW,
+    name: (items) => `Lytteøkt, ${items.length} spor`,
+  })
   const last = spans.at(-1)
   if (playingAt === undefined || last === undefined) return spans
   const { end: _end, ...ongoing } = last
@@ -181,7 +202,7 @@ export function spansWithin(spans: readonly DurationSpan[], start: string, end: 
 /** One title by itself («Heat»), one show's episodes («Andor, 3 episoder»), or a mix («Titteøkt, 3 titler»), in the film and TV lane. */
 export function watchSessions(watches: readonly Watch[], options: { gapMinutes?: number; row?: string } = {}): DurationSpan[] {
   return sessions(watchIntervals(watches), options.gapMinutes ?? SESSION_GAP_MINUTES, {
-    key: "titteokt",
+    key: 'titteokt',
     row: options.row ?? WATCH_ROW,
     name: (items) => {
       const titles = new Set(items.map((item) => item.label))

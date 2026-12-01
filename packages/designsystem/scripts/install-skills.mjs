@@ -24,7 +24,9 @@ if (source === target) {
   process.exit(0)
 }
 
-const names = readdirSync(source, { withFileTypes: true }).filter((entry) => entry.isDirectory() && entry.name.startsWith("designsystem-")).map((entry) => entry.name)
+const names = readdirSync(source, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory() && entry.name.startsWith("designsystem-"))
+  .map((entry) => entry.name)
 const read = (directory) => (existsSync(join(directory, "SKILL.md")) ? readFileSync(join(directory, "SKILL.md"), "utf8") : null)
 
 const stale = names.filter((name) => read(join(source, name)) !== read(join(target, name)))

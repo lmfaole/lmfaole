@@ -13,13 +13,8 @@
       "layout": "Forside",
       "title": "Gamle UU-feil å unngå i nye løsninger",
       "text": {
-        "20": [
-          "Ole Jørgen Bakken, Fremtind"
-        ],
-        "14": [
-          "…og hvordan KI endrer spillet",
-          "Lyntale · Frempå 2026"
-        ]
+        "20": ["Ole Jørgen Bakken, Fremtind"],
+        "14": ["…og hvordan KI endrer spillet", "Lyntale · Frempå 2026"]
       },
       "time": "0:00–0:05",
       "notes": "[0:00–0:05]\nHOVEDPOENG: Gå rett på saken.\nSI: Ikke «Hei, jeg heter…». Vis tittelen, pust, gå videre.\nOVERGANG: Neste slide stiller spørsmålet."
@@ -36,18 +31,9 @@
       "layout": "Bilde, tittel og tekst (venstre)",
       "title": "Der UU-feil koster mest hos oss",
       "text": {
-        "26": [
-          "Melde skade: ofte stresset, ofte på mobil",
-          "Forstå vilkår og egenandel",
-          "Kjøpe og endre",
-          "Logge inn og laste opp"
-        ]
+        "26": ["Melde skade: ofte stresset, ofte på mobil", "Forstå vilkår og egenandel", "Kjøpe og endre", "Logge inn og laste opp"]
       },
-      "textboxes": [
-        [
-          "Mine kritiske øyeblikk, ikke målt · Foto: Santeri Viinamäki, CC BY-SA 4.0, Wikimedia Commons"
-        ]
-      ],
+      "textboxes": [["Mine kritiske øyeblikk, ikke målt · Foto: Santeri Viinamäki, CC BY-SA 4.0, Wikimedia Commons"]],
       "pictures": [
         {
           "file": "bilder/bumper.jpg",
@@ -63,15 +49,9 @@
       "layout": "Bilde i kant, tittel og tekst (venstre)",
       "title": "I 2015 kunne «Meld skade» ikke brukes med tastatur",
       "text": {
-        "26": [
-          "Uu-tilsynet, tilsynsrapport 2015"
-        ]
+        "26": ["Uu-tilsynet, tilsynsrapport 2015"]
       },
-      "textboxes": [
-        [
-          "Foto: Francisclarke, CC BY-SA 4.0, Wikimedia Commons"
-        ]
-      ],
+      "textboxes": [["Foto: Francisclarke, CC BY-SA 4.0, Wikimedia Commons"]],
       "pictures": [
         {
           "file": "bilder/Hand-on-high-contrast-accessible-computer-keyboard.jpg",
@@ -94,35 +74,17 @@
       "layout": "Uten linje",
       "title": "Samme feil. Igjen og igjen.",
       "text": {
-        "27": [
-          "Kilde: WebAIM Million 2026 (webaim.org/projects/million)"
-        ],
-        "28": [
-          "De samme seks feilene, år etter år"
-        ]
+        "27": ["Kilde: WebAIM Million 2026 (webaim.org/projects/million)"],
+        "28": ["De samme seks feilene, år etter år"]
       },
       "charts": [
         {
           "kind": "bar",
-          "categories": [
-            "Lav kontrast",
-            "Bilder uten alt-tekst",
-            "Skjemafelt uten ledetekst",
-            "Lenker uten navn",
-            "Knapper uten navn",
-            "Mangler språk"
-          ],
+          "categories": ["Lav kontrast", "Bilder uten alt-tekst", "Skjemafelt uten ledetekst", "Lenker uten navn", "Knapper uten navn", "Mangler språk"],
           "series": [
             {
               "name": "Andel forsider med feilen (%)",
-              "values": [
-                83.9,
-                53.1,
-                51.0,
-                46.3,
-                30.6,
-                13.5
-              ]
+              "values": [83.9, 53.1, 51.0, 46.3, 30.6, 13.5]
             }
           ]
         }
@@ -135,35 +97,18 @@
       "layout": "Uten linje",
       "title": "Verktøyene tar ikke alt. Langt ifra.",
       "text": {
-        "27": [
-          "Kilde: GDS, «What we found when we tested tools on the world's least-accessible webpage» (2017)"
-        ],
-        "28": [
-          "Case: GDS, 2017"
-        ]
+        "27": ["Kilde: GDS, «What we found when we tested tools on the world's least-accessible webpage» (2017)"],
+        "28": ["Case: GDS, 2017"]
       },
-      "textboxes": [
-        [
-          "Ti verktøy",
-          "Ingen fant alle barrierene",
-          "29 %",
-          "ble oversett av alle ti"
-        ]
-      ],
+      "textboxes": [["Ti verktøy", "Ingen fant alle barrierene", "29 %", "ble oversett av alle ti"]],
       "charts": [
         {
           "kind": "bar",
-          "categories": [
-            "Funnet av minst ett verktøy",
-            "Oversett av alle ti verktøy"
-          ],
+          "categories": ["Funnet av minst ett verktøy", "Oversett av alle ti verktøy"],
           "series": [
             {
               "name": "Antall av 143 kjente barrierer",
-              "values": [
-                101.0,
-                42.0
-              ]
+              "values": [101.0, 42.0]
             }
           ]
         }
@@ -189,11 +134,7 @@
           "Forenkler vanskelig tekst, som vilkår og skadebrev"
         ]
       },
-      "textboxes": [
-        [
-          "Foto: Francisclarke, CC BY-SA 4.0, Wikimedia Commons. Kilde for Be My Eyes: openai.com/index/be-my-eyes"
-        ]
-      ],
+      "textboxes": [["Foto: Francisclarke, CC BY-SA 4.0, Wikimedia Commons. Kilde for Be My Eyes: openai.com/index/be-my-eyes"]],
       "pictures": [
         {
           "file": "bilder/lowvision.jpg",
@@ -209,37 +150,17 @@
       "layout": "Uten linje",
       "title": "Slik bruker skjermleserbrukere KI",
       "text": {
-        "27": [
-          "Kilde: WebAIM Screen Reader User Survey #11 (1 780 svar, ikke representativt utvalg)"
-        ],
-        "28": [
-          "Skjermleserbrukere og KI"
-        ]
+        "27": ["Kilde: WebAIM Screen Reader User Survey #11 (1 780 svar, ikke representativt utvalg)"],
+        "28": ["Skjermleserbrukere og KI"]
       },
       "charts": [
         {
           "kind": "bar",
-          "categories": [
-            "Bildebeskrivelser",
-            "Analyse av komplekse bilder",
-            "Veiledning",
-            "Sammendrag",
-            "Multimedia",
-            "Vurdere tilgjengelighet",
-            "Lydversjon"
-          ],
+          "categories": ["Bildebeskrivelser", "Analyse av komplekse bilder", "Veiledning", "Sammendrag", "Multimedia", "Vurdere tilgjengelighet", "Lydversjon"],
           "series": [
             {
               "name": "Andel skjermleserbrukere (%)",
-              "values": [
-                60.1,
-                49.7,
-                40.6,
-                37.1,
-                28.7,
-                19.5,
-                17.9
-              ]
+              "values": [60.1, 49.7, 40.6, 37.1, 28.7, 19.5, 17.9]
             }
           ]
         }
@@ -252,51 +173,28 @@
       "layout": "Uten linje",
       "title": "2026: det ble verre",
       "text": {
-        "27": [
-          "Kilde: WebAIM Million 2026 (webaim.org/projects/million)"
-        ],
-        "28": [
-          "WebAIM Million 2026"
-        ]
+        "27": ["Kilde: WebAIM Million 2026 (webaim.org/projects/million)"],
+        "28": ["WebAIM Million 2026"]
       },
-      "textboxes": [
-        [
-          "+10 %",
-          "flere feil per forside siden 2025",
-          "ARIA",
-          "Sider med ARIA hadde flere feil. Sammenheng, ikke bevist årsak"
-        ]
-      ],
+      "textboxes": [["+10 %", "flere feil per forside siden 2025", "ARIA", "Sider med ARIA hadde flere feil. Sammenheng, ikke bevist årsak"]],
       "charts": [
         {
           "kind": "column",
-          "categories": [
-            "2025",
-            "2026"
-          ],
+          "categories": ["2025", "2026"],
           "series": [
             {
               "name": "Feil per forside",
-              "values": [
-                51.0,
-                56.1
-              ]
+              "values": [51.0, 56.1]
             }
           ]
         },
         {
           "kind": "column",
-          "categories": [
-            "Med ARIA",
-            "Uten ARIA"
-          ],
+          "categories": ["Med ARIA", "Uten ARIA"],
           "series": [
             {
               "name": "Feil per forside",
-              "values": [
-                59.1,
-                42.0
-              ]
+              "values": [59.1, 42.0]
             }
           ]
         }
@@ -322,9 +220,7 @@
           "Test på skademelding og kjøpsflyt først",
           "Be om en forklaring på hvordan det testes"
         ],
-        "28": [
-          "Bruk KI til din fordel"
-        ]
+        "28": ["Bruk KI til din fordel"]
       },
       "time": "5:10–6:05",
       "notes": "[5:10–6:05]\nHOVEDPOENG: Gi KI reglene én gang, i stedet for å håpe.\nSI: «Skriv UU-kravene i instruksjonsfilen: copilot-instructions.md eller AGENTS.md. Semantisk HTML, synlig fokus, kontrast, tastatur. Test på skademelding og kjøpsflyt først.»\nTALL OG KILDE: Instruksjonsfiler støttes av Copilot, Cursor og Claude Code. Vis gjerne et ekte utdrag fra et teams repo hvis du har det.\nOVERGANG: «Regel to: KI skriver utkast, du eier teksten.»\nHVIS DU ER BAK: Ta bare første punkt.\nSJEKKPUNKT: Ved 6:05 skal du være på alt-tekst."
@@ -340,11 +236,7 @@
           "Du vet hvorfor bildet er der. KI gjetter."
         ]
       },
-      "textboxes": [
-        [
-          "Foto: Michal Klajban, CC BY-SA 3.0, Wikimedia Commons. Kilde: CodeA11y, arxiv.org/abs/2502.10884"
-        ]
-      ],
+      "textboxes": [["Foto: Michal Klajban, CC BY-SA 3.0, Wikimedia Commons. Kilde: CodeA11y, arxiv.org/abs/2502.10884"]],
       "pictures": [
         {
           "file": "bilder/brno2.jpg",
@@ -365,9 +257,7 @@
           "Be om rettelsesforslag, og vurder dem selv",
           "Automatiske verktøy finner bare en del av feilene (se GDS-testen)"
         ],
-        "28": [
-          "Bruk KI til din fordel"
-        ]
+        "28": ["Bruk KI til din fordel"]
       },
       "time": "6:45–7:30",
       "notes": "[6:45–7:30]\nHOVEDPOENG: Bruk KI som reviewer, ikke som godkjenner.\nSI: «Kjør axe i bygget, la KI forklare funnene, vurder forslagene selv. Og husk GDS-testen: verktøy finner ikke alt.»\nTALL OG KILDE: Det er min vurdering at KI-forklaring av axe-funn fungerer bra; det er ikke målt her. GDS-tallene står på slide 7.\nOVERGANG: «Men KI kan også svikte.»\nHVIS DU ER BAK: Ta første og siste setning.\nSJEKKPUNKT: Ved 7:30 skal du være på risiko."
@@ -382,12 +272,8 @@
           "Sammendrag av vilkår kan utelate unntakene som betyr noe",
           "«Tilgjengelighet med ett klikk» erstatter ikke god kode"
         ],
-        "27": [
-          "Kilde: overlayfactsheet.com"
-        ],
-        "28": [
-          "KI og risiko"
-        ]
+        "27": ["Kilde: overlayfactsheet.com"],
+        "28": ["KI og risiko"]
       },
       "time": "7:30–8:05",
       "notes": "[7:30–8:05]\nHOVEDPOENG: KI tar feil, og gjør det selvsikkert.\nSI: Ta tre punkter: finner på detaljer i bilder, utelater unntak i vilkår, og «tilgjengelighet med ett klikk» erstatter ikke god kode.\nTALL OG KILDE: Overlays er omstridt i fagmiljøet: min vurdering, ikke målt. Anekdote fra overlayfactsheet.com: en bruker måtte blokkere accessiBe for å få tilgang til NameCheap-kontoen sin (brukerens egen rapport, ikke uavhengig test). Ikke bruk selskapsnavn uten å ha sjekket kilden selv.\nOVERGANG: «Så hva gjør vi konkret?»\nHVIS DU ER BAK: Hopp over anekdoten."
@@ -397,14 +283,8 @@
       "layout": "Uten linje",
       "title": "Tre grep, så hjelper KI mer enn den skader",
       "text": {
-        "25": [
-          "Gi KI UU-reglene i instruksjonsfilen",
-          "KI skriver utkastet, du eier alt-teksten",
-          "Test selv med tastatur og skjermleser"
-        ],
-        "28": [
-          "Tre grep"
-        ]
+        "25": ["Gi KI UU-reglene i instruksjonsfilen", "KI skriver utkastet, du eier alt-teksten", "Test selv med tastatur og skjermleser"],
+        "28": ["Tre grep"]
       },
       "time": "8:05–8:45",
       "notes": "[8:05–8:45]\nHOVEDPOENG: Tre grep, én setning hver.\nSI: «Én: gi KI UU-reglene i instruksjonsfilen. To: KI skriver utkastet, men du eier alt-teksten. Tre: test selv med tastatur og skjermleser.» Dette er de tre du nettopp viste, i samme rekkefølge.\nTALL OG KILDE: Støtte: GOV.UK sitt designsystem sier at komponenter alene ikke gjør en tjeneste tilgjengelig (design-system.service.gov.uk/accessibility). Designsystemet.no anbefaler ledetekst fremfor plassholdertekst.\nOVERGANG: «Dette er også svaret på temaet i dag.»\nHVIS DU ER BAK: Si bare grep 1 og 3."
@@ -428,9 +308,7 @@
       "layout": "Siste side",
       "title": "Ole Jørgen Bakken, Fremtind",
       "text": {
-        "20": [
-          "Slides og kilder: lmfaole.party/presentasjoner"
-        ]
+        "20": ["Slides og kilder: lmfaole.party/presentasjoner"]
       },
       "time": "9:20",
       "notes": "[9:20]\nHOVEDPOENG: Slutt. Slide står igjen under spørsmål.\nSI: Spørsmål du kan få, og svar du kan stå inne for:\n- «Må vi følge WCAG 2.2?» Privat nettløsning: WCAG 2.0 A/AA etter forskriften (FOR-2013-06-21-732, §4), unntatt 1.2.3–1.2.5; mange følger 2.1/2.2 som god praksis. Offentlige: EN 301 549 v3.2.1. EAA er ifølge Uu-tilsynet ikke innlemmet i norsk rett; sjekk om dere har deler som faller inn under det offentlige kravet.\n- «Er automatisk testing nok?» Nei, se GDS (42 av 143 oversett av alle ti).\n- «Bør vi bruke overlay?» Min vurdering: nei, det er omstridt; test i stedet.\n- Vet du ikke: si «det må jeg sjekke», ikke gjett."
@@ -448,12 +326,8 @@
       "hidden": true,
       "title": "Noe ble bedre, noe ble verre, og så kom KI",
       "text": {
-        "27": [
-          "Kilde: WebAIM Million 2019–2026 (webaim.org/projects/million) og Screen Reader User Survey #11"
-        ],
-        "28": [
-          "Åtte år med data"
-        ]
+        "27": ["Kilde: WebAIM Million 2019–2026 (webaim.org/projects/million) og Screen Reader User Survey #11"],
+        "28": ["Åtte år med data"]
       },
       "textboxes": [
         [
@@ -482,12 +356,8 @@
           "Forskrift om UU av IKT: nettløsninger følger minst WCAG 2.0 A og AA",
           "I forsikring betyr det: alle skal kunne kjøpe, forstå og melde skade selv"
         ],
-        "27": [
-          "Likestillings- og diskrimineringsloven §§ 17–23"
-        ],
-        "28": [
-          "Universell utforming (UU)"
-        ]
+        "27": ["Likestillings- og diskrimineringsloven §§ 17–23"],
+        "28": ["Universell utforming (UU)"]
       },
       "notes": "Reserve (skjult). Kan flyttes inn i talen ved behov."
     },
@@ -518,12 +388,8 @@
           "VoiceOver (Cmd+F5): hva leses opp?",
           "Se en skjermleser i bruk (video, 4:45)"
         ],
-        "27": [
-          "Klikk første punkt i lysbildefremvisning for å åpne siden"
-        ],
-        "28": [
-          "Live-demo"
-        ]
+        "27": ["Klikk første punkt i lysbildefremvisning for å åpne siden"],
+        "28": ["Live-demo"]
       },
       "links": [
         {
@@ -555,12 +421,8 @@
           "Navn, roller og struktur i HTML-en avgjør hva agenten forstår",
           "Tilgjengelig for skjermleser betyr lesbart for agenter"
         ],
-        "27": [
-          "Kilde: github.com/microsoft/playwright-mcp"
-        ],
-        "28": [
-          "KI og nettsiden din"
-        ]
+        "27": ["Kilde: github.com/microsoft/playwright-mcp"],
+        "28": ["KI og nettsiden din"]
       },
       "notes": "Reserve (skjult). Kan flyttes inn i talen ved behov."
     },
@@ -577,16 +439,9 @@
       "hidden": true,
       "title": "Semantisk HTML først, ARIA bare der HTML ikke strekker til",
       "text": {
-        "25": [
-          "Riktig element gir tastatur og skjermleser gratis",
-          "ARIA uten riktig oppførsel gjør vondt verre"
-        ],
-        "27": [
-          "Kilde: WebAIM Million 2026 (webaim.org/projects/million)"
-        ],
-        "28": [
-          "Gamle feil, nye verktøy"
-        ]
+        "25": ["Riktig element gir tastatur og skjermleser gratis", "ARIA uten riktig oppførsel gjør vondt verre"],
+        "27": ["Kilde: WebAIM Million 2026 (webaim.org/projects/million)"],
+        "28": ["Gamle feil, nye verktøy"]
       },
       "notes": "Reserve (skjult). Kan flyttes inn i talen ved behov."
     },
@@ -596,12 +451,8 @@
       "hidden": true,
       "title": "KI gir sannsynlige svar, ikke garantier",
       "text": {
-        "25": [
-          "0 og 1, nå med noe mellom"
-        ],
-        "28": [
-          "KI"
-        ]
+        "25": ["0 og 1, nå med noe mellom"],
+        "28": ["KI"]
       },
       "notes": "Reserve (skjult). Kan flyttes inn i talen ved behov."
     },
@@ -611,13 +462,8 @@
       "hidden": true,
       "title": "KI kan gjenskape de gamle feilene",
       "text": {
-        "25": [
-          "Den kopierer mønstre fra eksisterende kode",
-          "Resultatet ser riktig ut uten å være det"
-        ],
-        "28": [
-          "KI"
-        ]
+        "25": ["Den kopierer mønstre fra eksisterende kode", "Resultatet ser riktig ut uten å være det"],
+        "28": ["KI"]
       },
       "notes": "Reserve (skjult). Kan flyttes inn i talen ved behov."
     },
@@ -627,14 +473,8 @@
       "hidden": true,
       "title": "Nye løsninger må oppfylle de samme kravene som de gamle",
       "text": {
-        "25": [
-          "Private nettløsninger: minst WCAG 2.0 A og AA (forskriften § 4)",
-          "Offentlige: EN 301 549 (§ 4b)",
-          "Ny teknologi gir ikke fritak"
-        ],
-        "28": [
-          "Kravet"
-        ]
+        "25": ["Private nettløsninger: minst WCAG 2.0 A og AA (forskriften § 4)", "Offentlige: EN 301 549 (§ 4b)", "Ny teknologi gir ikke fritak"],
+        "28": ["Kravet"]
       },
       "notes": "Reserve (skjult). Kan flyttes inn i talen ved behov."
     },
@@ -651,14 +491,8 @@
       "hidden": true,
       "title": "Vi glemmer brukere som ikke ligner oss",
       "text": {
-        "25": [
-          "Skjermleser- og tastaturbrukere",
-          "Folk som ikke kan norsk",
-          "Alle som har en dårlig dag"
-        ],
-        "28": [
-          "Feil 2: å utelate brukergrupper"
-        ]
+        "25": ["Skjermleser- og tastaturbrukere", "Folk som ikke kan norsk", "Alle som har en dårlig dag"],
+        "28": ["Feil 2: å utelate brukergrupper"]
       },
       "notes": "Reserve (skjult). Kan flyttes inn i talen ved behov."
     },
@@ -673,9 +507,7 @@
           "Midlertidig: for eksempel en brukket arm",
           "Situasjonsbestemt: for eksempel sterkt sollys eller et støyende tog"
         ],
-        "28": [
-          "Behovene er et spekter"
-        ]
+        "28": ["Behovene er et spekter"]
       },
       "notes": "Reserve (skjult). Kan flyttes inn i talen ved behov."
     },
@@ -690,9 +522,7 @@
           "Leselist: viser teksten som punktskrift",
           "Tastatur og bryter: Tab, piltaster, enkle knapper"
         ],
-        "28": [
-          "Hjelpemidler"
-        ]
+        "28": ["Hjelpemidler"]
       },
       "links": [
         {
@@ -712,12 +542,8 @@
       "hidden": true,
       "title": "Tastatur: uten mus må fokus alltid synes",
       "text": {
-        "27": [
-          "Video: W3C WAI, Web Accessibility Perspectives (w3.org/WAI/perspective-videos)"
-        ],
-        "28": [
-          "Klipp"
-        ]
+        "27": ["Video: W3C WAI, Web Accessibility Perspectives (w3.org/WAI/perspective-videos)"],
+        "28": ["Klipp"]
       },
       "media": [
         {
@@ -740,9 +566,7 @@
           "Talestyring: «klikk på Send» (Voice Control, Dragon)",
           "Tekst til tale og tilpasset tekst, kontrast og teksting"
         ],
-        "28": [
-          "Hjelpemidler"
-        ]
+        "28": ["Hjelpemidler"]
       },
       "links": [
         {
@@ -762,12 +586,8 @@
       "hidden": true,
       "title": "Talestyring: det du ser er det du kan si",
       "text": {
-        "27": [
-          "Video: W3C WAI, Web Accessibility Perspectives (w3.org/WAI/perspective-videos)"
-        ],
-        "28": [
-          "Klipp"
-        ]
+        "27": ["Video: W3C WAI, Web Accessibility Perspectives (w3.org/WAI/perspective-videos)"],
+        "28": ["Klipp"]
       },
       "media": [
         {
@@ -785,12 +605,8 @@
       "hidden": true,
       "title": "Tilpasset tekst: brukeren bestemmer skrift og farger",
       "text": {
-        "27": [
-          "Video: W3C WAI, Web Accessibility Perspectives (w3.org/WAI/perspective-videos)"
-        ],
-        "28": [
-          "Klipp"
-        ]
+        "27": ["Video: W3C WAI, Web Accessibility Perspectives (w3.org/WAI/perspective-videos)"],
+        "28": ["Klipp"]
       },
       "media": [
         {
@@ -808,17 +624,9 @@
       "hidden": true,
       "title": "Tekst vi ikke kan lese, kan ikke brukes",
       "text": {
-        "25": [
-          "Vanlig tekst: minst 4,5:1",
-          "Stor tekst: minst 3:1",
-          "Sjekk fargene før designet er låst"
-        ],
-        "27": [
-          "WCAG 2.1, suksesskriterium 1.4.3"
-        ],
-        "28": [
-          "Feil 3: for lav kontrast"
-        ]
+        "25": ["Vanlig tekst: minst 4,5:1", "Stor tekst: minst 3:1", "Sjekk fargene før designet er låst"],
+        "27": ["WCAG 2.1, suksesskriterium 1.4.3"],
+        "28": ["Feil 3: for lav kontrast"]
       },
       "notes": "Reserve (skjult). Kan flyttes inn i talen ved behov."
     },
@@ -828,14 +636,8 @@
       "hidden": true,
       "title": "En knapp uten navn er stum for skjermleseren",
       "text": {
-        "25": [
-          "Ikon uten tekst eller aria-label",
-          "En div med klikkhendelse i stedet for en button",
-          "Lenker som bare sier «les mer»"
-        ],
-        "28": [
-          "Feil 4: tomme knapper og lenker"
-        ]
+        "25": ["Ikon uten tekst eller aria-label", "En div med klikkhendelse i stedet for en button", "Lenker som bare sier «les mer»"],
+        "28": ["Feil 4: tomme knapper og lenker"]
       },
       "notes": "Reserve (skjult). Kan flyttes inn i talen ved behov."
     },
@@ -852,12 +654,8 @@
       "hidden": true,
       "title": "God brukeropplevelse kommer ikke av seg selv, selv om det føles sånn",
       "text": {
-        "25": [
-          "Heller ikke med KI"
-        ],
-        "28": [
-          "KI"
-        ]
+        "25": ["Heller ikke med KI"],
+        "28": ["KI"]
       },
       "notes": "Reserve (skjult). Kan flyttes inn i talen ved behov."
     },
@@ -867,13 +665,8 @@
       "hidden": true,
       "title": "KI er en hjelper, så lenge du vet hva du trenger hjelp til",
       "text": {
-        "25": [
-          "Be den sjekke koden mot WCAG og forklare feilene",
-          "La den lage utkast til alt-tekst, og les over selv"
-        ],
-        "28": [
-          "KI"
-        ]
+        "25": ["Be den sjekke koden mot WCAG og forklare feilene", "La den lage utkast til alt-tekst, og les over selv"],
+        "28": ["KI"]
       },
       "notes": "Reserve (skjult). Kan flyttes inn i talen ved behov."
     }

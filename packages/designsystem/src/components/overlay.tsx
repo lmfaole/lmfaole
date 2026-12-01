@@ -28,7 +28,13 @@ interface OverlayProps {
 export function Overlay({ id, variant, title, hideTitle = false, children, footer }: OverlayProps) {
   const titleId = useId()
   return (
-    <dialog id={id} data-overlay={variant} closedby="any" aria-labelledby={titleId} onClick={(event) => event.target === event.currentTarget && event.currentTarget.close()}>
+    <dialog
+      id={id}
+      data-overlay={variant}
+      closedby="any"
+      aria-labelledby={titleId}
+      onClick={(event) => event.target === event.currentTarget && event.currentTarget.close()}
+    >
       <div data-overlay-body="">
         <h2 id={titleId} className={hideTitle ? "sr-only" : "font-medium"}>
           {title}

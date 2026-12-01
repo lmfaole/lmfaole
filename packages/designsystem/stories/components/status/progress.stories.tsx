@@ -7,7 +7,10 @@ const meta = {
   component: Progress,
   tags: ["autodocs"],
   args: { label: "Disk", value: 93, valueText: "93 % full" },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 one value is shown against a goal or a limit: a listening goal, a disk, a backlog read.
 
@@ -35,7 +38,10 @@ The label is a noun («Disk»); the value says it in words («93 % full», «12 
 
 ### Related
 
-\`SummaryBar\`, \`Skeleton\`` } } },
+\`SummaryBar\`, \`Skeleton\``,
+      },
+    },
+  },
 } satisfies Meta<typeof Progress>
 export default meta
 type Story = StoryObj<typeof meta>

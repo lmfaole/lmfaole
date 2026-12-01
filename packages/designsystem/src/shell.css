@@ -28,19 +28,19 @@
  * nothing where view transitions are missing: the page changes and the indicator is in its place.
  */
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-motion~='transitions'] [data-nav-indicator] {
+  :root[data-motion~="transitions"] [data-nav-indicator] {
     view-transition-name: nav-current;
   }
 
-  :root[data-motion~='transitions'] main {
+  :root[data-motion~="transitions"] main {
     view-transition-name: main;
   }
 
-  :root[data-motion~='transitions'] [data-nav-bar] {
+  :root[data-motion~="transitions"] [data-nav-bar] {
     view-transition-name: nav-bar;
   }
 
-  :root[data-motion~='transitions'] [data-podcast-player] {
+  :root[data-motion~="transitions"] [data-podcast-player] {
     view-transition-name: podcast-player;
   }
 }
@@ -71,12 +71,12 @@
   mix-blend-mode: darken;
 }
 
-:root[data-theme='dark']::view-transition-group(nav-current) {
+:root[data-theme="dark"]::view-transition-group(nav-current) {
   mix-blend-mode: lighten;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light'])::view-transition-group(nav-current) {
+  :root:not([data-theme="light"])::view-transition-group(nav-current) {
     mix-blend-mode: lighten;
   }
 }
@@ -184,16 +184,16 @@
     outline-offset: 0.125rem;
   }
 
-  :where(button, [role='button']) {
+  :where(button, [role="button"]) {
     border: 0.0625rem solid ButtonBorder;
   }
 
-  :where(nav a[aria-current]:not([aria-current='false'])) {
+  :where(nav a[aria-current]:not([aria-current="false"])) {
     outline: 0.125rem solid CanvasText;
     outline-offset: -0.125rem;
   }
 
-  :where([role='meter'], [data-slot='skeleton']) {
+  :where([role="meter"], [data-slot="skeleton"]) {
     border: 0.0625rem solid CanvasText;
   }
 
@@ -204,7 +204,7 @@
   }
 
   /* The filled part of a meter is only a background, which is dropped: keep it as the text colour. */
-  [role='meter'] > * {
+  [role="meter"] > * {
     forced-color-adjust: none;
     background: CanvasText;
   }

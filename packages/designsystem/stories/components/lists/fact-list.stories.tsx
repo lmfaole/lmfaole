@@ -7,8 +7,22 @@ const meta = {
   title: "Components/Lists/FactList",
   component: FactList,
   tags: ["autodocs"],
-  args: { facts: [["Utgitt", "1982"], ["Regi", <TextLink key="d" href="#">Ridley Scott</TextLink>], ["Lengde", "117 min"]] },
-  parameters: { docs: { description: { component: `### Use it when
+  args: {
+    facts: [
+      ["Utgitt", "1982"],
+      [
+        "Regi",
+        <TextLink key="d" href="#">
+          Ridley Scott
+        </TextLink>,
+      ],
+      ["Lengde", "117 min"],
+    ],
+  },
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 facts about one thing: each term once with one value or several stacked under it (reviewers, labels, assignees). On a detail page give them to \`DetailLayout facts\`, which puts them in its rail, untitled; use \`FactList\` itself for a summary of numbers inside a section.
 
@@ -38,7 +52,10 @@ Several values are several lines, never a comma-separated string. Terms are noun
 
 ### Related
 
-\`DetailLayout\`, \`List\`, \`StatusLine\`, \`Person\`` } }, },
+\`DetailLayout\`, \`List\`, \`StatusLine\`, \`Person\``,
+      },
+    },
+  },
 } satisfies Meta<typeof FactList>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -63,4 +80,12 @@ export const SeveralValues: Story = {
 }
 
 /** A term with nothing under it is left out, and so is the whole list when nothing is left. */
-export const EmptyTermsAreLeftOut: Story = { args: { facts: [["Tildelt", []], ["Etiketter", ""], ["Gren", "main"]] } }
+export const EmptyTermsAreLeftOut: Story = {
+  args: {
+    facts: [
+      ["Tildelt", []],
+      ["Etiketter", ""],
+      ["Gren", "main"],
+    ],
+  },
+}

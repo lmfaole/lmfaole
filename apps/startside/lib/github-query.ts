@@ -54,7 +54,9 @@ export function parseRepos(repos: string | undefined): string[] {
 
 /** The watched repositories as search qualifiers: GitHub reads several `repo:` as "any of them". */
 export function repoQualifiers(repos: string | undefined): string {
-  return parseRepos(repos).map((repo) => `repo:${repo}`).join(" ")
+  return parseRepos(repos)
+    .map((repo) => `repo:${repo}`)
+    .join(" ")
 }
 
 /** Whether a repository (`owner/name`, any case) is one of the watched; with none watched, every one is. */

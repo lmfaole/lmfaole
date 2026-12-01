@@ -13,7 +13,11 @@ const source = readFileSync(join(import.meta.dirname, "components/markdown.tsx")
 test("the text's HTML is never inserted: no dangerouslySetInnerHTML, no raw-HTML plugin", () => {
   assert.doesNotMatch(source, /dangerouslySetInnerHTML/)
   assert.doesNotMatch(source, /rehype-raw|rehypeRaw|allowDangerousHtml|skipHtml\s*=\s*\{?\s*false/)
-  assert.doesNotMatch(source, /urlTransform\s*=\s*\{\s*\(?\w*\)?\s*=>\s*\w+\s*\}/, "unsafe addresses are dropped by the default transform: do not replace it with the identity")
+  assert.doesNotMatch(
+    source,
+    /urlTransform\s*=\s*\{\s*\(?\w*\)?\s*=>\s*\w+\s*\}/,
+    "unsafe addresses are dropped by the default transform: do not replace it with the identity",
+  )
 })
 
 test("raw HTML in the text is dropped (skipHtml), not shown as text and not inserted", () => {

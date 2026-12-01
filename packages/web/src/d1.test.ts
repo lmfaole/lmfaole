@@ -15,7 +15,10 @@ function sqlite(): DatabaseSync {
 test('a batch gives the rows of each query in order, with its parameters', async () => {
   const db = sqliteD1(sqlite())
   const answers = await readAll(db, ['SELECT name FROM t ORDER BY id', { sql: 'SELECT id FROM t WHERE name = ?', params: ['b'] }])
-  assert.deepEqual(answers.map((rows) => rows.map((row) => ({ ...row }))), [[{ name: 'a' }, { name: 'b' }], [{ id: 2 }]])
+  assert.deepEqual(
+    answers.map((rows) => rows.map((row) => ({ ...row }))),
+    [[{ name: 'a' }, { name: 'b' }], [{ id: 2 }]],
+  )
 })
 
 test('only a binding that can prepare and batch is a database', () => {

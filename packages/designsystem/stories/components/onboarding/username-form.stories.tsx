@@ -13,7 +13,10 @@ const meta = {
     back: "/start/github",
     fields: [{ name: "github", label: "GitHub-brukernavn", autoComplete: "username" }],
   },
-  parameters: { docs: { description: { component: `### Use it when
+  parameters: {
+    docs: {
+      description: {
+        component: `### Use it when
 
 a page shows a person's data and does not yet know whose: ask for the username first, and show nothing personal until it is given.
 
@@ -43,7 +46,10 @@ A question as the title, «Hent data» on the button, «Sjekker brukernavnet …
 
 ### Related
 
-\`UserChip\`, \`TextField\`, \`IntroCallout\`` } } },
+\`UserChip\`, \`TextField\`, \`IntroCallout\``,
+      },
+    },
+  },
 } satisfies Meta<typeof UsernameForm>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -69,5 +75,7 @@ export const Checking: Story = {
 }
 /** A name the service did not know, sent back with the error beside the field. */
 export const WithError: Story = {
-  args: { fields: [{ name: "github", label: "GitHub-brukernavn", value: "octocatt", error: "Fant ingen GitHub-bruker med navnet «octocatt». Sjekk stavingen." }] },
+  args: {
+    fields: [{ name: "github", label: "GitHub-brukernavn", value: "octocatt", error: "Fant ingen GitHub-bruker med navnet «octocatt». Sjekk stavingen." }],
+  },
 }
