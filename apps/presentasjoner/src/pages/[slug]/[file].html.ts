@@ -1,5 +1,5 @@
 // `/presentasjoner/<slug>/<file>.html`: the talk as one file to keep, or (`?vis`) as a slideshow to watch here, made as the answer is written. The markup is the page's own
-// components (`views/TalkDocument.tsx`) and the stylesheet is the site's own, compiled by Vite and put inline (`?inline`), so the file is
+// components (`components/talk-document.tsx`) and the stylesheet is the site's own, compiled by Vite and put inline (`?inline`), so the file is
 // the page and not a second telling of it. Nothing is in the bucket for this one, and only a talk in `content/` can be asked for.
 import css from '@lmfaole/web/styles.css?inline'
 import type { APIRoute } from 'astro'
@@ -8,8 +8,8 @@ import { TALKS } from '../../lib/content'
 import { deckFileName, SHOW, textHeaders } from '../../lib/deck'
 import { htmlDocument } from '../../lib/html'
 import { slideshowDocument } from '../../lib/slideshow'
-import { showSlides } from '../../views/Slideshow'
-import { talkMarkup } from '../../views/TalkDocument'
+import { showSlides } from '../../components/slideshow'
+import { talkMarkup } from '../../components/talk-document'
 
 export const prerender = false
 

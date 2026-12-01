@@ -1,6 +1,6 @@
 /**
  * What form the design system gives the numbers of a slide's chart. Pure, like `deck.ts`: the decision is here so `chart.test.ts` can hold it
- * to the rules, and the drawing is `src/views/SlideCharts.tsx`.
+ * to the rules, and the drawing is `src/components/slide-charts.tsx`.
  *
  * The ladder is the design system's own (`designsystem-accessibility`, Charts) and the dataviz skill's «Is it even a chart?»: a handful of
  * headline numbers is no chart but `KeyFigures`; three to ten categories are columns, an area where the author drew a line or an area; over

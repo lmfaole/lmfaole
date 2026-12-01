@@ -9,7 +9,7 @@ so this is the one that can be downloaded.
 
 What it does, and why it is this simple: the `text` keys of presentasjon.json are placeholder indexes in the
 layouts of the private template, and nothing in this repository says what index 27 is. So the slide is
-flattened the way the site shows it (src/views/SlideItem.tsx): the title, then every text in index order,
+flattened the way the site shows it (src/components/slide-item.tsx): the title, then every text in index order,
 then the text boxes that are not a credit, the picture or the chart, the credits, the videos in words and
 the links. Nothing is interpreted, so nothing of that template leaks in here.
 

@@ -7,8 +7,8 @@ import { slideCharts } from '../lib/chart'
 import { slidePictureFiles } from '../lib/content'
 import { boxText, isCredit, notesMarkdown, slideTitle, splitSlides, type Slide, type Talk } from '../lib/deck'
 import type { ShowLayout, ShowSlide } from '../lib/slideshow'
-import { SlideText } from './SlideItem'
-import { charts } from './TalkDocument'
+import { SlideText } from './slide-item'
+import { charts } from './talk-document'
 
 /**
  * The fixed layout a slide has in the show, chosen from what is on it: the template's layout for a cover, a closing, a divider and a picture next to its text;

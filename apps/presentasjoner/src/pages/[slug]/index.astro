@@ -14,9 +14,9 @@ import type { GetStaticPaths } from 'astro'
 import { slideCharts } from '../../lib/chart'
 import { slidePictures, TALKS } from '../../lib/content'
 import { slideTitle, splitSlides, talkDownloads, talkView, type Talk } from '../../lib/deck'
-import { SlideCharts } from '../../views/SlideCharts'
-import { SlideItem } from '../../views/SlideItem'
-import { TalkDetail } from '../../views/TalkDetail'
+import { SlideCharts } from '../../components/slide-charts'
+import { SlideItem } from '../../components/slide-item'
+import { TalkDetail } from '../../components/talk-detail'
 
 export const getStaticPaths = (() => TALKS.map((talk) => ({ params: { slug: talk.slug }, props: { talk } }))) satisfies GetStaticPaths
 
@@ -50,7 +50,7 @@ const pictures = (slide: (typeof deck.slides)[number]) => gallery.get(slide.n) ?
           <Disclosure summary={`Vis ${reserve.length} reserveslides`}>
             {
               /* No chart here: a chart brings its own disclosure («Vis tallene»), and these slides stand inside one already. The file you
-                 download has no such fold, so there the charts are drawn (`src/views/TalkDocument.tsx`). */
+                 download has no such fold, so there the charts are drawn (`src/components/talk-document.tsx`). */
               reserve.map((slide) => (
                 <SlideItem slide={slide} notes="shown">
                   {pictures(slide).length > 0 && <MediaGallery slot="gallery" client:visible items={pictures(slide)} label={`Bilder på slide ${slide.n}: ${slideTitle(slide)}`} />}

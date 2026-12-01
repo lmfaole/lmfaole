@@ -25,7 +25,7 @@ The talks at <https://lmfaole.party/presentasjoner/>, Astro on Cloudflare Worker
   the employer, or that has a layout our template does not. Never give the script a path, and never skip the guard.
 - A chart is the numbers, never a picture of them: `charts` in `presentasjon.json`, the form from `src/lib/chart.ts` (the design system's own
   limits: ten categories, five series; too few numbers to draw are `KeyFigures`; past the limits nothing is drawn and the slide keeps its
-  picture) and the drawing from `src/views/SlideCharts.tsx`. The decision is tested, never nudged in the view.
+  picture) and the drawing from `src/components/slide-charts.tsx`. The decision is tested, never nudged in the view.
 - Security headers: `@lmfaole/web/headers` (the Worker's answers, `src/middleware.ts`) and `public/_headers` (the built files) say the same (`src/headers.test.ts` checks it).
 - The Astro config, the middleware's page cache, D1 reading, the document, the 404 page, the stylesheet and the tsconfig are `packages/web` (`@lmfaole/web`),
   shared by every Astro app: a change there is made there, not here (its `AGENTS.md`).

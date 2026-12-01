@@ -7,9 +7,9 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 import { slideCharts } from '../lib/chart'
 import { splitSlides, type Slide, type Talk } from '../lib/deck'
-import { SlideCharts } from './SlideCharts'
-import { SlideItem } from './SlideItem'
-import { talkFacts } from './TalkDetail'
+import { SlideCharts } from './slide-charts'
+import { SlideItem } from './slide-item'
+import { talkFacts } from './talk-detail'
 
 /** The slide's charts, drawn where they stand and read as they are: the file has no script, so there is nothing to hydrate them with. */
 export const charts = (slide: Slide) => {
