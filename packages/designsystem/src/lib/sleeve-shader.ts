@@ -1,6 +1,6 @@
-import type { Light } from "./light"
-import { type Mat4, multiply, perspective, rotationPart, rotationX, rotationY, translation } from "./mat4"
-import type { Rgb } from "./palette"
+import type { Light } from "./light.ts"
+import { type Mat4, multiply, perspective, rotationPart, rotationX, rotationY, translation } from "./mat4.ts"
+import type { Rgb } from "./palette.ts"
 
 /**
  * An album's sleeve in 3D: a thin slab of plastic-wrapped cover with a record pulled half out of it, that tilts toward the page's light (`lib/light.ts`) and catches it. The cover is whole and upright on the

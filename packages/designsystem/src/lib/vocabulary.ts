@@ -42,3 +42,23 @@ export interface Source {
   /** Its address: the name links to it. */
   href?: string
 }
+
+/** A page under this page: where it goes, its name and its icon. */
+export interface SubPage extends LinkTo {
+  icon: IconName
+  /** What the page is, in one line: the reader decides from it, so it says what is on the page, not what the page is called. */
+  description?: string
+  /** What is chosen there now, in a few words («Mørkt · effekter av», «snowpony69 og lmfaole»): the overview of a settings page. Shown under the name, before `description`. */
+  value?: string
+}
+
+/** One value per category, the shape every chart here draws. */
+export interface ChartDatum {
+  /** The category, as the axis and the tooltip's title show it: «1990s». */
+  label: string
+  /** Its value, drawn and named in the tooltip. */
+  value: number
+}
+
+/** Where a permission the app asks for stands: still being read, not asked, being asked, given, refused, not in this browser, or failed. */
+export type PermissionCardState = "checking" | "prompt" | "pending" | "granted" | "denied" | "unsupported" | "error"

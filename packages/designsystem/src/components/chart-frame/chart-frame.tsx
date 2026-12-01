@@ -7,14 +7,9 @@ import { useEffect, useRef, useState } from "react"
 import "../../lib/css-variables"
 import { formatChartValue } from "../../lib/chart-format"
 import { cn } from "cn"
+import type { ChartDatum } from "../../lib/vocabulary"
 
-/** One value per category, the shape every chart here draws. */
-export interface ChartDatum {
-  /** The category, as the axis and the tooltip's title show it: «1990s». */
-  label: string
-  /** Its value, drawn and named in the tooltip. */
-  value: number
-}
+export type { ChartDatum } from "../../lib/vocabulary"
 
 /**
  * The tooltip every chart here shares: the category as its title and one row

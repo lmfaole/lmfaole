@@ -1,5 +1,5 @@
 /** The rows of the table every chart keeps for a screen reader: the exact values the chart only draws. */
-import type { ChartDatum } from "../components/chart-frame/chart-frame"
+import type { ChartDatum } from "./vocabulary.ts"
 
 export type ChartRow = readonly (string | number)[]
 

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react"
 
-import { player, type PlayerState } from "./podcast-player"
+import { player, type PlayerState } from "./podcast-player.ts"
 
 /**
  * The podcast player's state in a React component (`lib/podcast-player`'s `player`), redrawn as it changes. The server and the first render

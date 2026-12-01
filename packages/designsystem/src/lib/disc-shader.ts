@@ -1,7 +1,7 @@
-import { discMesh } from "./disc-geometry"
-import type { Light } from "./light"
-import { type Mat4, multiply, perspective, rotationPart, rotationX, rotationY, translation } from "./mat4"
-import type { CoverTraits } from "./palette"
+import { discMesh } from "./disc-geometry.ts"
+import type { Light } from "./light.ts"
+import { type Mat4, multiply, perspective, rotationPart, rotationX, rotationY, translation } from "./mat4.ts"
+import type { CoverTraits } from "./palette.ts"
 
 /**
  * A record, in 3D: a face with the cover printed on it, a thick edge that catches light and a deep hole (`lib/disc-geometry.ts`), seen from a little above and tilted a little toward the page's light, so that the edge shows.

@@ -1,6 +1,6 @@
 "use client"
 
-import { SEEN_COOKIE, addSeen, seenCookieString } from "./onboarding"
+import { SEEN_COOKIE, addSeen, seenCookieString } from "./onboarding.ts"
 
 const readSeen = (): string | undefined => {
   const prefix = `${SEEN_COOKIE}=`

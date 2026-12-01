@@ -1,5 +1,5 @@
-import { approach, lightFromPointer, lightFromTilt, lightStore, restFrom, settled, type Light, type TiltRest } from "./light"
-import { browserStorage, resolveTiltPreference, writeTiltPreference } from "./light-preference"
+import { approach, lightFromPointer, lightFromTilt, lightStore, restFrom, settled, type Light, type TiltRest } from "./light.ts"
+import { browserStorage, resolveTiltPreference, writeTiltPreference } from "./light-preference.ts"
 
 /**
  * What moves the page's light, once for the whole page however many parts ask (`LightSource`, `TiltButton`, every lit `Picture`): the pointer, and the tilt of a phone. The light is smoothed in a

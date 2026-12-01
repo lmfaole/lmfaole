@@ -3,8 +3,9 @@ import type { ReactNode } from "react"
 import { Icon } from "../icon/icon"
 import { Text } from "../text/text"
 import type { IconName } from "../../lib/icons"
+import type { PermissionCardState } from "../../lib/vocabulary"
 
-export type PermissionCardState = "checking" | "prompt" | "pending" | "granted" | "denied" | "unsupported" | "error"
+export type { PermissionCardState } from "../../lib/vocabulary"
 
 /** What the card says in each state, under the app's own `description`. */
 export const PERMISSION_TEXT: Readonly<Record<PermissionCardState, string>> = {

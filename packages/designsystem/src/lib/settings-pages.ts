@@ -1,4 +1,4 @@
-import type { SubPage } from "../components/sub-pages/sub-pages"
+import type { SubPage } from "./vocabulary.ts"
 import type { Prefs, Theme } from "./preferences"
 
 /*

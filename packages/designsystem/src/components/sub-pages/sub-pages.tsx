@@ -1,15 +1,7 @@
 import { Icon } from "../icon/icon"
-import type { IconName } from "../../lib/icons"
-import type { LinkTo } from "../../lib/vocabulary"
+import type { SubPage } from "../../lib/vocabulary"
 
-/** A page under this page: where it goes, its name and its icon. */
-export interface SubPage extends LinkTo {
-  icon: IconName
-  /** What the page is, in one line: the reader decides from it, so it says what is on the page, not what the page is called. */
-  description?: string
-  /** What is chosen there now, in a few words («Mørkt · effekter av», «snowpony69 og lmfaole»): the overview of a settings page. Shown under the name, before `description`. */
-  value?: string
-}
+export type { SubPage } from "../../lib/vocabulary"
 
 /** The settings pages every app has, first in its overview and in this order (`appearancePage`, `appPage`). */
 const SHARED = ["Utseende", "App"]
