@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
-import { Icon } from "../../../src/components/icon"
-import { Grid, Stack } from "../../../src/components/layout"
-import { Heading, Text } from "../../../src/components/text"
+import { Icon } from "../../../src/components/icon/icon"
+import { Grid, Stack } from "../../../src/components/layout/layout"
+import { Heading, Text } from "../../../src/components/text/text"
 import { ICON_GROUPS } from "../../../src/lib/icons"
 
 const meta = {

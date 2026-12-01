@@ -33,11 +33,12 @@
     "./components/separator": null,
     "./components/ui/*": null,
     "./components/internal/*": null,
-    "./components/*": "./src/components/*.tsx",
+    "./components/*": "./src/components/*/*.tsx",
     "./lib/*": "./src/lib/*.ts",
     "./catalogue": "./scripts/manifest.mjs",
     "./catalogue/stories": "./scripts/stories.mjs",
-    "./stories/*": "./stories/*"
+    "./stories/*": "./stories/*",
+    "./src/components/*.stories.tsx": "./src/components/*.stories.tsx"
   },
   "files": [
     "src",

@@ -1,8 +1,9 @@
 import { strict as assert } from "node:assert"
-import { readFileSync, readdirSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { test } from "node:test"
 
+import { componentSources } from "../testing.ts"
 import { PLANNED, USE_CASES, withUseCaseTable } from "./use-cases.ts"
 
 const root = join(import.meta.dirname, "../..")
@@ -15,10 +16,8 @@ test("the README and the components skill show the decision table as use-cases.t
 })
 
 test("a planned name is not there yet: the group that adds it takes it off PLANNED", () => {
-  const components = join(root, "src/components")
-  const source = readdirSync(components, { recursive: true, encoding: "utf8" })
-    .filter((file) => file.endsWith(".tsx"))
-    .map((file) => readFileSync(join(components, file), "utf8"))
+  const source = componentSources()
+    .map((file) => readFileSync(file, "utf8"))
     .join("\n")
   for (const name of Object.keys(PLANNED))
     assert.doesNotMatch(source, new RegExp(`export (?:function|const) ${name}\\b`), `${name} exists: remove it from PLANNED`)

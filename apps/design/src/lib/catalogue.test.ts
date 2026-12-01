@@ -13,6 +13,7 @@ test('each criterion of a pattern, and what is not one', () => {
   assert.match(patternReason('return <main id="innhold">{children}</main>') ?? '', /<main>/)
   assert.match(patternReason('<nav className="fixed inset-x-0 bottom-0">') ?? '', /edge of the screen/)
   assert.match(patternReason('import { usePlayer } from "../lib/use-player"') ?? '', /one player/)
+  assert.match(patternReason('import { usePlayer } from "../../lib/use-player"') ?? '', /one player/, 'from a component in its own folder')
   assert.match(patternReason('', 'Patterns/Error pages/NotFound') ?? '', /whole page/)
   assert.equal(patternReason('<div className="fixed inset-0">'), undefined)
   assert.equal(patternReason('<button>', 'Components/Actions/Button'), undefined)

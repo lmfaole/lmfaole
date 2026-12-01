@@ -2,18 +2,18 @@
  * Type rules of 10.0.0 that `tsc` checks (`npm run typecheck`): each `@ts-expect-error` is a call an app must not be able to write.
  * If a rule is loosened, its line compiles, the directive is unused, and the type-check fails. `rules.test.ts` holds this file to them.
  */
-import { PageSection } from "../components/page-section"
-import { Stack } from "../components/layout"
-import { List } from "../components/list"
-import { Tiles } from "../components/tiles"
-import { Banner } from "../components/banner"
-import { DetailHeader } from "../components/detail-header"
-import { DetailLayout } from "../components/detail-layout"
-import { Button } from "../components/button"
-import { EmptyState } from "../components/empty-state"
-import { ErrorMessage } from "../components/error-message"
-import { LinkButton } from "../components/link-button"
-import { Text, TextLink } from "../components/text"
+import { PageSection } from "../components/page-section/page-section"
+import { Stack } from "../components/layout/layout"
+import { List } from "../components/list/list"
+import { Tiles } from "../components/tiles/tiles"
+import { Banner } from "../components/banner/banner"
+import { DetailHeader } from "../components/detail-header/detail-header"
+import { DetailLayout } from "../components/detail-layout/detail-layout"
+import { Button } from "../components/button/button"
+import { EmptyState } from "../components/empty-state/empty-state"
+import { ErrorMessage } from "../components/error-message/error-message"
+import { LinkButton } from "../components/link-button/link-button"
+import { Text, TextLink } from "../components/text/text"
 
 export const RULES = [
   // 1. A section always has an icon.

@@ -5,7 +5,7 @@
  *
  *   npm run test:visual:docker               compare every story with its reference
  *   npm run test:visual:docker -- --update   make new references from this working tree (commit them with the change)
- *   npm run test:visual:docker -- stories/components/navigation   only the stories under a path
+ *   npm run test:visual:docker -- src/components/side-nav   only the stories under a path
  *
  * The repository's root is mounted as it is (the design system is a workspace of it, with the one lockfile at the root); every
  * `node_modules` in it is the container's own (a volume), since the ones on the Mac are built for macOS.

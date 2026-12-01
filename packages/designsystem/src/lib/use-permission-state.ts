@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 
-import type { PermissionCardState } from "../components/permission-card"
+import type { PermissionCardState } from "../components/permission-card/permission-card"
 
 export type PermissionKind = "geolocation" | "notifications"
 

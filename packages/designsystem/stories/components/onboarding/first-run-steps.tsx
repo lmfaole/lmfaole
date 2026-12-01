@@ -1,9 +1,9 @@
-import { EffectsChoice, ThemeChoice, TiltChoice } from "../../../src/components/appearance-settings"
-import { CheckboxList } from "../../../src/components/checkbox-list"
-import type { FirstRunStep } from "../../../src/components/first-run"
-import { InstallPrompt } from "../../../src/components/install-prompt"
-import { ListField } from "../../../src/components/list-field"
-import { TextField } from "../../../src/components/text-field"
+import { EffectsChoice, ThemeChoice, TiltChoice } from "../../../src/components/appearance-settings/appearance-settings"
+import { CheckboxList } from "../../../src/components/checkbox-list/checkbox-list"
+import type { FirstRunStep } from "../../../src/components/first-run/first-run"
+import { InstallPrompt } from "../../../src/components/install-prompt/install-prompt"
+import { ListField } from "../../../src/components/list-field/list-field"
+import { TextField } from "../../../src/components/text-field/text-field"
 
 /** The fields of the start page's settings, shared by the wizard and the settings page of the stories. */
 export const fields = {

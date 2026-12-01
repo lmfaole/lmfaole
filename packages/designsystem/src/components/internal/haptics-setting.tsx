@@ -4,7 +4,7 @@ import { useEffect, useId, useState, type ChangeEvent } from "react"
 
 import { browserStorage } from "../../lib/light-preference"
 import { haptic, hapticsSupported, readHapticsPreference, writeHapticsPreference } from "../../lib/haptics"
-import { Text } from "../text"
+import { Text } from "../text/text"
 
 /** `switch` is not in React's types yet; on Safari 17.4+ it draws a native switch, which also gives the tap of a switch on an iPhone. */
 const SWITCH: Record<string, string> = { switch: "" }

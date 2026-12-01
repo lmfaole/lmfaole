@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
-import { NotFoundPage } from "../../../src/components/not-found-page"
+import { NotFoundPage } from "../../../src/components/not-found-page/not-found-page"
 
 const meta = {
   title: "Patterns/Error pages/NotFoundPage",

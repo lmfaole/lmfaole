@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react"
 
 import { sampleCover } from "../../lib/sample-cover"
-import { AlbumSleeve } from "../album-sleeve"
-import { Stage } from "../stage"
+import { AlbumSleeve } from "../album-sleeve/album-sleeve"
+import { Stage } from "../stage/stage"
 
 type Choice = "on" | "off"
 

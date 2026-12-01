@@ -15,8 +15,9 @@ const src = import.meta.dirname
 const files = (directory: string, extension: RegExp): string[] =>
   readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = join(directory, entry.name)
-    if (entry.isDirectory()) return entry.name === "ui" ? [] : files(path, extension)
-    return extension.test(entry.name) ? [path] : []
+    // A story stands beside its component now; it is an example of the component, not a part of it.
+    if (entry.isDirectory()) return entry.name === "ui" || entry.name === "__screenshots__" ? [] : files(path, extension)
+    return extension.test(entry.name) && !entry.name.endsWith(".stories.tsx") ? [path] : []
   })
 
 const components = files(join(src, "components"), /\.tsx$/)
@@ -26,7 +27,7 @@ const name = (path: string): string => relative(src, path)
 const ALLOWED: Readonly<Record<string, readonly string[]>> = {}
 
 /** The components that draw a `Card`: a card is one item among its kind (a picture, a stop among stops), or a frame around a chart. */
-const CARD_USERS: readonly string[] = ["components/chart-card.tsx", "components/departure-board.tsx"]
+const CARD_USERS: readonly string[] = ["components/chart-card/chart-card.tsx", "components/departure-board/departure-board.tsx"]
 
 test("no component has an open className, style or ComponentProps prop beyond ALLOWED", () => {
   const found: Record<string, string[]> = {}
@@ -48,24 +49,24 @@ const APPEARANCE = new Set(["size", "tone", "variant", "gap", "stretched", "posi
 /** What is left, per `file#Component`, with the group of 10.0.0 that removes it, or why it stays. */
 const APPEARANCE_ALLOWED: Readonly<Record<string, readonly string[]>> = {
   // A: kept on purpose
-  "components/layout.tsx#Stack": ["gap"], // two values only: tight | default
-  "components/icon.tsx#Icon": ["size", "tone"], // the primitive under every icon
-  "components/brand-icon.tsx#BrandIcon": ["size"],
-  "components/wordmark.tsx#AppMark": ["size"],
-  "components/wordmark.tsx#Wordmark": ["size"],
-  "components/line-badge.tsx#LineBadge": ["size"],
-  "components/disc.tsx#Disc": ["size"],
-  "components/reveal.tsx#Reveal": ["as"],
-  "components/reveal.tsx#Stagger": ["as"],
-  "components/stage.tsx#Stage": ["as"],
-  "components/overlay.tsx#Overlay": ["variant"],
-  "components/markdown.tsx#Markdown": ["size"],
-  "components/play-button.tsx#PlayButton": ["position"],
-  "components/album-sleeve.tsx#AlbumSleeve": ["size"],
+  "components/layout/layout.tsx#Stack": ["gap"], // two values only: tight | default
+  "components/icon/icon.tsx#Icon": ["size", "tone"], // the primitive under every icon
+  "components/brand-icon/brand-icon.tsx#BrandIcon": ["size"],
+  "components/wordmark/wordmark.tsx#AppMark": ["size"],
+  "components/wordmark/wordmark.tsx#Wordmark": ["size"],
+  "components/line-badge/line-badge.tsx#LineBadge": ["size"],
+  "components/disc/disc.tsx#Disc": ["size"],
+  "components/reveal/reveal.tsx#Reveal": ["as"],
+  "components/reveal/reveal.tsx#Stagger": ["as"],
+  "components/stage/stage.tsx#Stage": ["as"],
+  "components/overlay/overlay.tsx#Overlay": ["variant"],
+  "components/markdown/markdown.tsx#Markdown": ["size"],
+  "components/play-button/play-button.tsx#PlayButton": ["position"],
+  "components/album-sleeve/album-sleeve.tsx#AlbumSleeve": ["size"],
   // B: kept on purpose. A badge's tone is what the word means (the shared Tone vocabulary), as a status's in StatusLine
-  "components/badge.tsx#Badge": ["tone"],
+  "components/badge/badge.tsx#Badge": ["tone"],
   // C: links, actions, states
-  "components/banner.tsx#Banner": ["tone"], // kept: success | info, what kind of message it is (data), never a failure
+  "components/banner/banner.tsx#Banner": ["tone"], // kept: success | info, what kind of message it is (data), never a failure
 }
 
 test("no public component takes a prop that chooses its appearance beyond APPEARANCE_ALLOWED", () => {
@@ -92,7 +93,7 @@ test("no public component takes a prop that chooses its appearance beyond APPEAR
 
 test("only the listed components draw a Card", () => {
   const users = components
-    .filter((file) => /import\s*\{[^}]*\bCard\b[^}]*\}\s*from\s*["']\.\/ui\/card["']/.test(readFileSync(file, "utf8")))
+    .filter((file) => /import\s*\{[^}]*\bCard\b[^}]*\}\s*from\s*["']\.\.\/ui\/card["']/.test(readFileSync(file, "utf8")))
     .map(name)
     .toSorted()
   assert.deepEqual(

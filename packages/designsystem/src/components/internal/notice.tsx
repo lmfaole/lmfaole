@@ -1,8 +1,8 @@
 import type { ReactNode } from "react"
 
-import { Icon } from "../icon"
+import { Icon } from "../icon/icon"
 import type { IconName } from "../../lib/icons"
-import { Text } from "../text"
+import { Text } from "../text/text"
 
 /** INTERNAL (`Banner`, `ConnectionBanner`): a message about the whole page, its symbol, its title and a line under it, in the reading column. */
 export function Notice({ icon, title, children }: { icon: IconName; title: string; children?: ReactNode }) {

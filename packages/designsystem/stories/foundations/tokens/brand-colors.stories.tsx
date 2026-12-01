@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
-import { AppMark } from "../../../src/components/wordmark"
+import { AppMark } from "../../../src/components/wordmark/wordmark"
 import { BRAND_HUES, type BrandHue } from "../../../src/lib/brand"
 
 const meta = {

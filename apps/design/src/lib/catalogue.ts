@@ -22,7 +22,7 @@ export interface CataloguedComponent {
   types: readonly CataloguedType[]
   /** What an app imports it from: `@lmfaole/designsystem/components/button`. */
   specifier: string
-  /** Its source file in the package: `src/components/button.tsx`. */
+  /** Its source file in the package: `src/components/button/button.tsx`. */
   file: string
 }
 
@@ -36,7 +36,7 @@ export interface StoryRead {
   render?: StoryRender | undefined
 }
 
-/** A story file as its source writes it, with its path under `stories/`. */
+/** A story file as its source writes it, with its path in the package (`src/components/list/list.stories.tsx`, `stories/patterns/…`). */
 export interface StoryFileRead {
   path: string
   title?: string | undefined
@@ -86,7 +86,7 @@ const DOCKED = /\bfixed (?:inset-[xy]-0|right-0|left-0|bottom-0|top-0)\b/
 export function patternReason(source: string, title?: string): string | undefined {
   if (/<main[\s>]/.test(source)) return 'It draws the page’s `<main>`: it is a whole page, not a part of one.'
   if (DOCKED.test(source)) return 'It is fixed to an edge of the screen, which an example in a box cannot show.'
-  if (/from "\.\.\/lib\/use-player"/.test(source)) return 'It plays through the page’s one player, so two examples on a page would be the same player.'
+  if (/from "(?:\.\.\/)+lib\/use-player"/.test(source)) return 'It plays through the page’s one player, so two examples on a page would be the same player.'
   if (title?.startsWith('Patterns/') === true) return 'It is a whole page, shown as a pattern in Storybook too.'
   return undefined
 }

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
-import { Icon } from "../../../src/components/icon"
-import { Inline } from "../../../src/components/layout"
+import { Icon } from "../../../src/components/icon/icon"
+import { Inline } from "../../../src/components/layout/layout"
 import { Button } from "../../../src/components/ui/button"
 
 const meta = {

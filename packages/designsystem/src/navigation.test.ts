@@ -5,9 +5,11 @@
  */
 
 import { strict as assert } from "node:assert"
-import { readFileSync, readdirSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { test } from "node:test"
+
+import { componentNames, componentSources } from "./testing.ts"
 
 const read = (path: string): string => readFileSync(join(import.meta.dirname, path), "utf8")
 
@@ -21,16 +23,16 @@ test("a link out to another site is marked with the external symbol and read as 
 })
 
 test("the navigation says which place you are in, and is a bar at the foot on a phone and a rail at the left from tablet width, not tabs", () => {
-  const nav = read("components/nav-bar.tsx")
+  const nav = read("components/nav-bar/nav-bar.tsx")
   assert.match(nav, /"aria-current": "page"/)
   assert.match(nav, /fixed inset-x-0 bottom-0/, "a bar at the foot of the screen on a phone")
   assert.match(nav, /md:inset-y-0 md:left-0/, "a rail down the left side from tablet width")
   assert.doesNotMatch(nav, /role="tab(?:list)?"/, "navigation goes to other pages; tabs switch views of one page")
-  assert.match(read("components/page-layout.tsx"), /nav\?: ReactNode/, "PageLayout leaves room for it")
+  assert.match(read("components/page-layout/page-layout.tsx"), /nav\?: ReactNode/, "PageLayout leaves room for it")
 })
 
 test("an app with more pages than places has its menu as a tree: a labelled nav, the current page marked, a column from 64rem and a sheet behind «Meny» narrower", () => {
-  const tree = read("components/side-nav.tsx")
+  const tree = read("components/side-nav/side-nav.tsx")
   assert.match(tree, /<nav aria-label=\{label\} data-side-nav="">/)
   assert.match(tree, /"aria-current": "page"/)
   assert.match(tree, /fixed inset-y-0 left-0[^"]*hidden[^"]*lg:block/, "a column at the left from 64rem")
@@ -38,15 +40,15 @@ test("an app with more pages than places has its menu as a tree: a labelled nav,
   assert.match(tree, /<CommandButton command="show-modal"[^>]*label="Meny"/, "opened by the browser's invoker commands")
   assert.match(tree, /<Overlay id=\{sheet\} variant="sheet"/)
   assert.doesNotMatch(tree, /useState|aria-expanded|<details/, "no state to keep, and nothing folds: every group is open")
-  assert.match(read("components/page-layout.tsx"), /:root:has\(\[data-side-nav\]\)/, "PageLayout leaves room for its column")
+  assert.match(read("components/page-layout/page-layout.tsx"), /:root:has\(\[data-side-nav\]\)/, "PageLayout leaves room for its column")
 })
 
 test("the contents of a page link only to its own headings, and the way to the next page names it", () => {
-  const contents = read("components/page-contents.tsx")
+  const contents = read("components/page-contents/page-contents.tsx")
   assert.match(contents, /href=\{`#\$\{item\.id\}`\}/)
   assert.match(contents, /items\.length < 3\) return main/, "a short page needs no contents")
   assert.match(contents, /@4xl:sticky/)
-  const pager = read("components/pager.tsx")
+  const pager = read("components/pager/pager.tsx")
   assert.match(pager, /<nav aria-label="Forrige og neste side"/)
   assert.match(pager, /"Neste" : "Forrige"/, "the direction is said in words")
   assert.match(pager, /\{to\.label\}/, "and the page it goes to is named")
@@ -54,25 +56,26 @@ test("the contents of a page link only to its own headings, and the way to the n
 
 test("there is no tabs component: tabs switch views of the same content, and the design system does not hide content in tabs", () => {
   assert.equal(
-    readdirSync(join(import.meta.dirname, "components")).some((file) => /tabs/.test(file)),
+    componentSources().some((file) => /tabs/.test(file)),
     false,
   )
 })
 
 test("a section can link to the page with all of it", () => {
-  const section = read("components/page-section.tsx")
+  const section = read("components/page-section/page-section.tsx")
   assert.match(section, /export type More\b/)
   const start = section.indexOf("export function PageSection")
   assert.match(section.slice(start, section.indexOf(")) {", start)), /\bmore\?: More\b/, "PageSection takes `more`")
 })
 
 test("the breadcrumbs, the list of subpages and the counts are links, not buttons: they go somewhere", () => {
-  for (const file of ["components/breadcrumbs.tsx", "components/sub-pages.tsx", "components/summary-bar.tsx"]) assert.match(read(file), /<a\s+href=/, file)
-  assert.doesNotMatch(read("components/summary-bar.tsx"), /onClick|<button/)
+  for (const file of ["components/breadcrumbs/breadcrumbs.tsx", "components/sub-pages/sub-pages.tsx", "components/summary-bar/summary-bar.tsx"])
+    assert.match(read(file), /<a\s+href=/, file)
+  assert.doesNotMatch(read("components/summary-bar/summary-bar.tsx"), /onClick|<button/)
 })
 
 test("the breadcrumbs are a labelled nav with an ordered list, the current page marked and not a link, and only the parent on a phone", () => {
-  const crumbs = read("components/breadcrumbs.tsx")
+  const crumbs = read("components/breadcrumbs/breadcrumbs.tsx")
   assert.match(crumbs, /<nav aria-label="Brødsmuler"/)
   assert.match(crumbs, /<ol\b/)
   assert.match(crumbs, /aria-current="page"/)
@@ -82,13 +85,13 @@ test("the breadcrumbs are a labelled nav with an ordered list, the current page 
 })
 
 test("subpages are a list in ONE column, never a grid of cards or buttons", () => {
-  const list = read("components/sub-pages.tsx")
+  const list = read("components/sub-pages/sub-pages.tsx")
   assert.match(list, /<ul className="grid gap-1">/)
   assert.doesNotMatch(list, /grid-cols-\[repeat|columns-\d|Card\b/)
 })
 
 test("the components this replaced are gone: no BackLink (the breadcrumbs are the way back) and no NavCards (SubPages is the list of pages)", () => {
-  const files = readdirSync(join(import.meta.dirname, "components"))
-  assert.equal(files.includes("back-link.tsx"), false)
-  assert.equal(files.includes("nav-cards.tsx"), false)
+  const files = componentNames()
+  assert.equal(files.includes("back-link"), false)
+  assert.equal(files.includes("nav-cards"), false)
 })

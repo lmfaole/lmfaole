@@ -155,8 +155,8 @@ If the thing is not here, **add a component**; do not style in the project.
 
 ## Add or change a component
 
-1. Make it in `src/components/<name>.tsx`; export it (`exports` in `package.json` already maps `./components/*`).
-2. Add a story in `stories/components/<group>/<name>.stories.tsx`, titled `Components/<Group>/<Name>`, in the group of what it is FOR
+1. Make it in its own folder, `src/components/<name>/<name>.tsx`; export it (`exports` in `package.json` already maps `./components/*` to it).
+2. Add a story beside it, `src/components/<name>/<name>.stories.tsx` (its reference pictures land in `__screenshots__` beside it), titled `Components/<Group>/<Name>`, in the group of what it is FOR
    (Layout, Text, Links, Actions, Navigation, Lists, Tables, Charts, Media, Forms, Status, States, Overlays, Motion), never a group of how
    it is made. Give it its place in `storySort` in `.storybook/preview.tsx` (most used first in its group) and its line in
    `stories/components/Overview.mdx` (`src/stories.test.ts` fails on either missing). If it is a new idea, mention it in the right guide

@@ -40,16 +40,18 @@ repository does (`scripts/design-tokens.ts` there).
 
 | Path | What |
 | --- | --- |
+| `src/components/<name>/` | A component in its own folder: `<name>.tsx`, beside it its stories (`<name>.stories.tsx`) and their reference pictures (`__screenshots__`). A file that holds a few (`layout.tsx`: `Stack`, `Grid` …) has a story for each. `internal/` and `ui/` are flat files. |
+| `stories/` | What is not one component: the foundations, the patterns, the components' overview, and the samples the stories share. |
 | `src/theme.css` | The tokens (`--background`, `--primary`, `--radius`, `--series-*` …), light and dark, the fonts and the base styles. Imports `motion.css`, `shell.css` and `overlay.css`. |
-| `src/components/layout.tsx`, `text.tsx` | The building blocks: `Stack`, `Inline`, `Grid`, `PageColumn`; `Text`, `Heading`, `TextLink`. |
-| `src/components/page-layout.tsx`, `page-header.tsx`, `page-section.tsx` | The frame and the parts of a page. |
+| `src/components/layout/`, `text/` | The building blocks: `Stack`, `Inline`, `Grid`, `PageColumn`; `Text`, `Heading`, `TextLink`. |
+| `src/components/page-layout/`, `page-header/`, `page-section/` | The frame and the parts of a page. |
 | `src/components/ui/` | Generated shadcn/ui (button, button-group, card, native-select, separator, skeleton, table). Button, button-group, native-select, skeleton and table are exported as `components/<name>`; card and separator are internal building blocks (every card an app sees comes from a component). `components/ui/*` and `components/internal/*` cannot be imported by an app. Add one with `npx shadcn@latest add <component>`; never hand-edit one. |
-| `src/components/nav-bar.tsx`, `breadcrumbs.tsx`, `sub-pages.tsx`, `summary-bar.tsx`, `link-button.tsx` | Navigation between and into pages. See «Pages and navigation» below. |
-| `src/components/icon.tsx`, `status-line.tsx`, `src/lib/icons.ts` | Icons: `Icon` (a meaning from `ICONS`), `StatusLine` (statuses with a symbol), and the register of meanings; `brand-icon.tsx`, `src/lib/brand-marks.ts`: `BrandIcon`, the mark of GitHub, Spotify, Bluesky, Mastodon, Steam or PlayStation for a link there. See «Icons» below. |
-| `src/components/wordmark.tsx`, `src/lib/brand.ts`, `src/lib/motion.ts`, `scripts/app-icons.mjs` | The app's brand: `Wordmark` and `AppMark` (with `reveal`, `loading`), `transitionAttributes()` for view transitions, the hues (`BRAND_HUES`, `data-brand`) and glyphs, and `npx designsystem-app-icons` for its icons. See «Brand» below. |
-| `src/components/podcast-player.tsx`, `now-playing.tsx`, `play-button.tsx`, `chapter-list.tsx`, `src/lib/podcast-player.ts` | Podcasts: the app's one player, docked at the foot (`PodcastPlayer`) and over the whole screen (`NowPlaying`, `now-playing.tsx`), the button that plays an episode (`PlayButton`), its chapters (`ChapterList`), and the store they share (`player`, `usePlayer`). See «Pages and navigation» below. |
-| `src/components/*-chart.tsx`, `chart-frame.tsx` | Charts on TanStack Charts, themed through `chart-frame.tsx`. |
-| `src/components/*.tsx` (the rest) | Rows, lists, cards, covers, links, overlays, error pages. |
+| `src/components/nav-bar/`, `breadcrumbs/`, `sub-pages/`, `summary-bar/`, `link-button/` | Navigation between and into pages. See «Pages and navigation» below. |
+| `src/components/icon/`, `status-line/`, `src/lib/icons.ts` | Icons: `Icon` (a meaning from `ICONS`), `StatusLine` (statuses with a symbol), and the register of meanings; `brand-icon.tsx`, `src/lib/brand-marks.ts`: `BrandIcon`, the mark of GitHub, Spotify, Bluesky, Mastodon, Steam or PlayStation for a link there. See «Icons» below. |
+| `src/components/wordmark/`, `src/lib/brand.ts`, `src/lib/motion.ts`, `scripts/app-icons.mjs` | The app's brand: `Wordmark` and `AppMark` (with `reveal`, `loading`), `transitionAttributes()` for view transitions, the hues (`BRAND_HUES`, `data-brand`) and glyphs, and `npx designsystem-app-icons` for its icons. See «Brand» below. |
+| `src/components/podcast-player/`, `now-playing/`, `play-button/`, `chapter-list/`, `src/lib/podcast-player.ts` | Podcasts: the app's one player, docked at the foot (`PodcastPlayer`) and over the whole screen (`NowPlaying`, `now-playing.tsx`), the button that plays an episode (`PlayButton`), its chapters (`ChapterList`), and the store they share (`player`, `usePlayer`). See «Pages and navigation» below. |
+| `src/components/*-chart/`, `chart-frame/` | Charts on TanStack Charts, themed through `chart-frame.tsx`. |
+| `src/components/*/` (the rest) | Rows, lists, cards, covers, links, overlays, error pages. |
 | `src/lib/` | What the components share: `cn` (`utils`), icons, the page column and the columns of a list (`page-width`), link style, small pure helpers with tests. |
 
 ## The rules
@@ -1398,7 +1400,7 @@ field names (`theme`, `effects`, `tilt`, `back`, `rerun`), the `prefs` and `seen
 | 9.x | 10.0 |
 | --- | --- |
 | `app/innstillinger/utseende/page.tsx`: `SettingsForm slug="utseende"` + three sections + `HapticsSetting` | `<AppearanceSettings prefs={state.prefs} action={SETTINGS_ENDPOINT} back={settingsPage("utseende")} />` inside `SettingsSubpageLayout` (which keeps `FormErrorSummary`) |
-| `components/settings-fields.tsx` `theme`, `effects`, `tilt` (`ChoiceCards` + previews), used by `components/first-run.tsx` | `<ThemeChoice value={prefs.theme} />`, `<EffectsChoice …/>`, `<TiltChoice …/>`; remove the three keys from `settingsFields` |
+| `components/settings-fields.tsx` `theme`, `effects`, `tilt` (`ChoiceCards` + previews), used by `components/first-run/first-run.tsx` | `<ThemeChoice value={prefs.theme} />`, `<EffectsChoice …/>`, `<TiltChoice …/>`; remove the three keys from `settingsFields` |
 | `app/innstillinger/app/page.tsx`: `InstallPrompt … cookiePath={SEEN_PATH} id="install-settings"` + the quiet line | `<InstallSettings appName="Startside" cookiePath={SEEN_PATH} />` |
 | `app/innstillinger/page.tsx`: `IntroAgain`, `Credits`, rows «Utseende» / «App» with `appearanceSummary` from `lib/settings` | `<IntroSettings action={SETTINGS_ENDPOINT} back={BASE} />`, `<SourcesSettings sources={SOURCES} />`, `appearancePage(settingsPage("utseende"), prefs)`, `appPage(settingsPage("app"), "Startside")`; delete `IntroAgain`, `Credits` and `appearanceSummary`. `OldSettingsAnchor` (`#tema`, `#effekter`, `#lys`, `app#installer`) keeps working |
 | `components/credits.tsx` | Keep only `SOURCES: Source[]` (`import type { Source } from "@lmfaole/designsystem/components/app-settings"`) |

@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { test } from "node:test"
 
-const source = readFileSync(join(import.meta.dirname, "components/prose.tsx"), "utf8")
+const source = readFileSync(join(import.meta.dirname, "components/prose/prose.tsx"), "utf8")
 
 test("a guide's text starts at h2: the page's title is the only h1", () => {
   assert.doesNotMatch(source, /h1:|<h1|level=\{1\}/)

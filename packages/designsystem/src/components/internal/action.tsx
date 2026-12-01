@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 
 import { cn } from "cn"
 
-import { Icon } from "../icon"
+import { Icon } from "../icon/icon"
 import type { IconName } from "../../lib/icons"
 import type { ActionTo, LinkTo } from "../../lib/vocabulary"
 import { buttonVariants } from "../ui/button"

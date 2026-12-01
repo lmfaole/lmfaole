@@ -13,13 +13,16 @@ import { readFileSync, readdirSync } from "node:fs"
 import { join, relative } from "node:path"
 import { test } from "node:test"
 
+import { componentFile } from "./testing.ts"
+
 const src = import.meta.dirname
 
 const files = (directory: string): string[] =>
   readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = join(directory, entry.name)
-    if (entry.isDirectory()) return entry.name === "ui" ? [] : files(path)
-    return /\.tsx$/.test(entry.name) ? [path] : []
+    // A story stands beside its component now; it is an example of the component, not a part of it.
+    if (entry.isDirectory()) return entry.name === "ui" || entry.name === "__screenshots__" ? [] : files(path)
+    return entry.name.endsWith(".tsx") && !entry.name.endsWith(".stories.tsx") ? [path] : []
   })
 
 const read = (path: string): string => readFileSync(join(src, path), "utf8")
@@ -27,22 +30,22 @@ const read = (path: string): string => readFileSync(join(src, path), "utf8")
 /** The `max-w-*` classes that are left in the components, per file: a measure for text, the size of a mark. (The reading column's is in `lib/page-width.ts` and is pinned above.) */
 const ALLOWED_MAX_W: Readonly<Record<string, readonly string[]>> = {
   // A crumb on the way is cut at 16 characters, the way back at the width of the trail (long titles).
-  "components/breadcrumbs.tsx": ["max-w-[16ch]", "max-w-full"],
-  "components/error-page.tsx": ["max-w-prose"],
+  "components/breadcrumbs/breadcrumbs.tsx": ["max-w-[16ch]", "max-w-full"],
+  "components/error-page/error-page.tsx": ["max-w-prose"],
   "components/internal/empty-frame.tsx": ["max-w-[30ch]", "max-w-[42ch]"],
-  "components/logos.tsx": ["max-w-44"],
-  "components/markdown.tsx": ["max-w-full"],
-  "components/prose.tsx": ["max-w-full"],
+  "components/logos/logos.tsx": ["max-w-44"],
+  "components/markdown/markdown.tsx": ["max-w-full"],
+  "components/prose/prose.tsx": ["max-w-full"],
   // A place's name is cut at the width of its place in the bar (long titles).
-  "components/nav-bar.tsx": ["max-w-full"],
-  "components/page-header.tsx": ["max-w-prose"],
-  "components/now-playing.tsx": ["max-w-[min(22rem,38dvh)]", "max-w-md"],
+  "components/nav-bar/nav-bar.tsx": ["max-w-full"],
+  "components/page-header/page-header.tsx": ["max-w-prose"],
+  "components/now-playing/now-playing.tsx": ["max-w-[min(22rem,38dvh)]", "max-w-md"],
   // A transcript without times is read as paragraphs, at the measure of text.
-  "components/transcript.tsx": ["max-w-prose"],
+  "components/transcript/transcript.tsx": ["max-w-prose"],
 }
 
 /** The components whose columns hold things that are looked at (pictures, charts, small cards, figures), not read. */
-const VISUAL: readonly string[] = ["components/layout.tsx", "components/tiles.tsx"]
+const VISUAL: readonly string[] = ["components/layout/layout.tsx", "components/tiles/tiles.tsx"]
 
 test("the page frame has no maximum width, and what is read stands in a reading column of 48rem, centred", () => {
   const widths = read("lib/page-width.ts")
@@ -55,8 +58,8 @@ test("the page frame has no maximum width, and what is read stands in a reading 
     /READING_COLUMN\s*=\s*"[^"]*\bmax-w-3xl\b[^"]*\bmx-auto\b|READING_COLUMN\s*=\s*"[^"]*\bmx-auto\b[^"]*\bmax-w-3xl\b/,
     "READING_COLUMN is 48rem and centred",
   )
-  assert.match(read("components/page-layout.tsx"), /width = "reading"/, "a page is in the reading column unless it says it is wide")
-  assert.match(read("components/layout.tsx"), /export function PageColumn\b[\s\S]*?READING_COLUMN/, "PageColumn is always in it")
+  assert.match(read("components/page-layout/page-layout.tsx"), /width = "reading"/, "a page is in the reading column unless it says it is wide")
+  assert.match(read("components/layout/layout.tsx"), /export function PageColumn\b[\s\S]*?READING_COLUMN/, "PageColumn is always in it")
 })
 
 test("a max-width in a component is only a measure for text or the size of a mark, and only where it is listed", () => {
@@ -74,7 +77,7 @@ test("a max-width in a component is only a measure for text or the size of a mar
 
 test("every list of text is ONE column, under each other: no CSS columns, no grid of columns", () => {
   for (const file of ["list", "fact-list", "internal/source-list"]) {
-    const source = read(`components/${file}.tsx`)
+    const source = readFileSync(componentFile(file), "utf8")
     assert.doesNotMatch(source, /(?<![\w-])(?:\w+:)?columns-\d/, `${file}: a list in CSS columns is read down and then across`)
     assert.doesNotMatch(source, /(?<![\w-])(?:\w+:)?grid-cols-\[repeat\(auto-/, `${file}: a list in a grid of columns is read across and then down`)
   }
@@ -82,10 +85,10 @@ test("every list of text is ONE column, under each other: no CSS columns, no gri
 })
 
 test("the sections of a page stand under each other: no side-by-side grid of sections, no group that spreads its parts", () => {
-  const layout = read("components/layout.tsx")
+  const layout = read("components/layout/layout.tsx")
   const columns = layout.match(/const COLUMNS = \{([\s\S]*?)\} as const/)?.[1] ?? ""
   assert.doesNotMatch(columns, /\bsections:/, "Grid has no `sections`: parts of a page are not placed side by side")
-  const section = read("components/page-section.tsx")
+  const section = read("components/page-section/page-section.tsx")
   assert.doesNotMatch(section, /export function (SectionGroup|SubSection)\b/, "no groups of sections: a part of a part is a page of its own")
   assert.doesNotMatch(section, /GROUP_WIDTHS|col-span-full|width\??:/)
 })
@@ -103,18 +106,18 @@ test("columns are only for what is looked at: pictures, charts, small cards, fig
 })
 
 test("a Grid fits as many columns as there is room for, for what is looked at", () => {
-  const layout = read("components/layout.tsx")
+  const layout = read("components/layout/layout.tsx")
   const columns = layout.match(/const COLUMNS = \{([\s\S]*?)\} as const/)?.[1] ?? ""
   for (const name of ["tiles", "charts"])
     assert.match(columns, new RegExp(`\\b${name}: "[^"]*auto-(?:fill|fit)`), `Grid columns="${name}" fits as many as there is room for`)
   assert.match(
-    read("components/detail-layout.tsx"),
+    read("components/detail-layout/detail-layout.tsx"),
     /export function DetailLayout\b/,
     "DetailLayout: a rail of reference beside the content on a wide screen, for the detail page's layout",
   )
 })
 
 test("galleries fit by room, not by a fixed count", () => {
-  assert.match(read("components/tiles.tsx"), /auto-fill/)
-  assert.doesNotMatch(read("components/tiles.tsx"), /2xl:grid-cols-\d/, "a fixed count stops growing")
+  assert.match(read("components/tiles/tiles.tsx"), /auto-fill/)
+  assert.doesNotMatch(read("components/tiles/tiles.tsx"), /2xl:grid-cols-\d/, "a fixed count stops growing")
 })

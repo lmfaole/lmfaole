@@ -1,6 +1,6 @@
 import { fallbackOf, srcSetOf, type PictureSource } from "../../lib/picture-sources"
-import { Disc } from "../disc"
-import { LightSource } from "../light-source"
+import { Disc } from "../disc/disc"
+import { LightSource } from "../light-source/light-source"
 import { CORNERS, DRAWN, FRAMES, LIT_SIZES, type PictureCorners, type Ratio, SIZES, type Size } from "../../lib/picture-frames"
 import { cn } from "../../lib/utils"
 

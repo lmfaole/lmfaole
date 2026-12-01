@@ -10,7 +10,9 @@ const src = join(import.meta.dirname, "..")
 const files = (directory: string): string[] =>
   readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = join(directory, entry.name)
-    return entry.isDirectory() ? files(path) : /\.tsx?$/.test(entry.name) ? [path] : []
+    // A story stands beside its component now; it is an example of the component, not a part of it.
+    if (entry.isDirectory()) return entry.name === "__screenshots__" ? [] : files(path)
+    return /\.tsx?$/.test(entry.name) && !entry.name.endsWith(".stories.tsx") ? [path] : []
   })
 
 test("every icon is named for a meaning, in lower-case words joined by dashes", () => {
@@ -45,7 +47,7 @@ test("an icon is drawn by CSS: no inline colour, and a size, a tone and a mirror
   assert.match(css, /--icon-size/)
   assert.match(css, /:dir\(rtl\)/)
   assert.match(css, /currentColor/)
-  assert.doesNotMatch(readFileSync(join(src, "components", "icon.tsx"), "utf8"), /style=|fill="|stroke="/)
+  assert.doesNotMatch(readFileSync(join(src, "components", "icon", "icon.tsx"), "utf8"), /style=|fill="|stroke="/)
 })
 
 test("a page imports icons from lib/icons.ts, never from lucide-react", () => {
@@ -57,7 +59,7 @@ test("a page imports icons from lib/icons.ts, never from lucide-react", () => {
 })
 
 test("an icon is hidden from a screen reader unless it is given a label, and takes no class of its own", () => {
-  const icon = readFileSync(join(src, "components/icon.tsx"), "utf8")
+  const icon = readFileSync(join(src, "components/icon/icon.tsx"), "utf8")
   assert.match(icon, /"aria-hidden": true/)
   assert.match(icon, /role: "img", "aria-label": label/)
   assert.doesNotMatch(icon, /className\?:|style\?:/)

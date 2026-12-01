@@ -6,7 +6,7 @@ import { createPortal } from "react-dom"
 import { DEFAULT_LIGHT, lightFromPointer } from "../../lib/light"
 import { acquireLightInput, aimLight, requestTilt, tiltSupport } from "../../lib/light-input"
 import { sampleCover } from "../../lib/sample-cover"
-import { Icon } from "../icon"
+import { Icon } from "../icon/icon"
 
 type Support = ReturnType<typeof tiltSupport>
 type Status = "idle" | "asking" | "on" | "denied"

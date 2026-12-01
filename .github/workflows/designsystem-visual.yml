@@ -1,6 +1,6 @@
 name: designsystem-visual
 
-# Every story's picture against the reference CI keeps in `packages/designsystem/stories/**/__screenshots__` (`npm run test:visual`, `.storybook/visual.setup.ts`).
+# Every story's picture against the reference CI keeps in `__screenshots__` beside each story (`packages/designsystem/src/components/<name>/` and `stories/`) (`npm run test:visual`, `.storybook/visual.setup.ts`).
 # The references are drawn in this Linux: a new story gets its picture from the push to main that adds it (committed by the bot), and
 # changed pictures from a run by hand with «update» on (Actions → Visual → Run workflow), or before the push with
 # `npm run test:visual:docker -- --update`, which draws them in Playwright's image as here (a picture from a Mac itself differs by a few
@@ -46,21 +46,21 @@ jobs:
       - name: Compare with the references
         if: ${{ !inputs.update }}
         run: |
-          if [ -z "$(find stories -path '*__screenshots__*' -name '*.png' -print -quit)" ]; then
+          if [ -z "$(find stories src -path '*__screenshots__*' -name '*.png' -print -quit)" ]; then
             echo "::notice::No reference pictures yet: run this workflow by hand with «update» on to make them."
             exit 0
           fi
           # A story without a reference fails even under --update=new, which makes the picture: so a failed first pass is run again,
           # and only a difference from an existing reference (or a story that will not settle) fails the job.
           if npm run test:visual -- --update=new; then exit 0; fi
-          made=$(git ls-files --others --exclude-standard 'stories/**/__screenshots__/**' | grep -c '\.png$' || true)
+          made=$(git ls-files --others --exclude-standard '**/__screenshots__/**' | grep -c '\.png$' || true)
           [ "$made" -gt 0 ] || exit 1
           echo "::notice::$made new reference picture(s) for new stories; comparing again."
           npm run test:visual
           if [ "$GITHUB_EVENT_NAME" = push ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add 'stories/**/__screenshots__/**'
+            git add '**/__screenshots__/**'
             git commit -m "Visual: reference pictures for new stories from ${GITHUB_SHA::7}"
             git pull --rebase -q origin main && git push
           fi
@@ -71,7 +71,7 @@ jobs:
           npm run test:visual -- --update
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add 'stories/**/__screenshots__/**'
+          git add '**/__screenshots__/**'
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git commit -m "Visual: new reference pictures from ${GITHUB_SHA::7}"
           git pull --rebase -q origin "$GITHUB_REF_NAME" && git push
@@ -82,7 +82,7 @@ jobs:
         with:
           name: visual-differences
           path: |
-            packages/designsystem/stories/**/__screenshots__/**
+            packages/designsystem/**/__screenshots__/**
             packages/designsystem/.vitest-attachments/**
           if-no-files-found: ignore
           # The actual pictures and the differences are under `.vitest-attachments`, which v4 leaves out unless asked.

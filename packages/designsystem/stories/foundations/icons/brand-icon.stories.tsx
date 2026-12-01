@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
-import { BrandIcon } from "../../../src/components/brand-icon"
-import { Inline } from "../../../src/components/layout"
-import { Text } from "../../../src/components/text"
+import { BrandIcon } from "../../../src/components/brand-icon/brand-icon"
+import { Inline } from "../../../src/components/layout/layout"
+import { Text } from "../../../src/components/text/text"
 import { BRAND_MARKS, type BrandName } from "../../../src/lib/brand-marks"
 
 const meta = {

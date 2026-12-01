@@ -4,7 +4,7 @@ import { test } from "node:test"
 
 import { LAYOUT_REM, PANE_COLUMN, READING_COLUMN, WIDTH_CLASSES } from "./page-width.ts"
 
-const layout = readFileSync(new URL("../components/detail-layout.tsx", import.meta.url), "utf8")
+const layout = readFileSync(new URL("../components/detail-layout/detail-layout.tsx", import.meta.url), "utf8")
 
 test("a pane page holds the reading column, the gap and the widest pane, and the split begins where the main content still has a reading width", () => {
   const { reading, gap, paneMin, paneMax, panePage, splitAt } = LAYOUT_REM

@@ -1,4 +1,4 @@
-import { BrandIcon } from "../brand-icon"
+import { BrandIcon } from "../brand-icon/brand-icon"
 import { StretchedLink } from "./stretched-link"
 import type { BrandName } from "../../lib/brand-marks"
 import { LINKED_ROW } from "../../lib/link-style"

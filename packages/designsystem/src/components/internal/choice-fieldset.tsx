@@ -1,9 +1,9 @@
 import type { ReactNode } from "react"
 
 import type { IconName } from "../../lib/icons"
-import { FieldError } from "../field-error"
-import { Icon } from "../icon"
-import { Text } from "../text"
+import { FieldError } from "../field-error/field-error"
+import { Icon } from "../icon/icon"
+import { Text } from "../text/text"
 
 /** INTERNAL: one choice of `ChoiceFieldset`; `preview` is a picture of what it gives, only for the DS's own appearance choices. */
 export type ChoiceOption = {

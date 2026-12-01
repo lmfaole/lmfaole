@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { test } from "node:test"
 
-const source = readFileSync(join(import.meta.dirname, "components/markdown.tsx"), "utf8")
+const source = readFileSync(join(import.meta.dirname, "components/markdown/markdown.tsx"), "utf8")
 
 test("the text's HTML is never inserted: no dangerouslySetInnerHTML, no raw-HTML plugin", () => {
   assert.doesNotMatch(source, /dangerouslySetInnerHTML/)

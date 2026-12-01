@@ -37,9 +37,13 @@ const ROOT = join(dirname(fileURLToPath(import.meta.resolve('@lmfaole/designsyst
 /** The catalogue, the story files in Storybook's order, and the pages made of them. */
 export function readCatalogue(root = ROOT): Catalogue {
   const { version, components } = manifest(root) as { version: string; components: CataloguedComponent[] }
-  const stories = join(root, 'stories')
-  const paths = readdirSync(stories, { recursive: true, encoding: 'utf8' }).filter((path) => path.endsWith('.stories.tsx') && !path.includes('__screenshots__'))
-  const read = paths.map((path): StoryFileRead => ({ path: path.replaceAll('\\', '/'), ...storyFile(readFileSync(join(stories, path), 'utf8'), path) }))
+  // A component's stories stand beside it (`src/components/<name>/`), the rest in `stories/`; each is named by its path in the package.
+  const paths = ['stories', 'src/components'].flatMap((folder) =>
+    readdirSync(join(root, folder), { recursive: true, encoding: 'utf8' })
+      .filter((path) => path.endsWith('.stories.tsx') && !path.includes('__screenshots__'))
+      .map((path) => `${folder}/${path.replaceAll('\\', '/')}`),
+  )
+  const read = paths.map((path): StoryFileRead => ({ path, ...storyFile(readFileSync(join(root, path), 'utf8'), path) }))
   const order = storySortOf(readFileSync(join(root, '.storybook', 'preview.tsx'), 'utf8'))
   const titles = sortedByOrder(
     read.flatMap((file) => (file.title === undefined ? [] : [file.title])),
@@ -97,7 +101,7 @@ export function modules(read: Catalogue): Record<string, string> {
   return {
     [DATA]: `export const CATALOGUE = ${JSON.stringify(read)}`,
     [STORIES]: [
-      ...shown.map((path, at) => `import * as s${at} from ${JSON.stringify(`@lmfaole/designsystem/stories/${path}`)}`),
+      ...shown.map((path, at) => `import * as s${at} from ${JSON.stringify(`@lmfaole/designsystem/${path}`)}`),
       `export const MODULES = { ${shown.map((path, at) => `${JSON.stringify(path)}: s${at}`).join(', ')} }`,
     ].join('\n'),
     [COMPONENTS]: `export const LOADERS = { ${tried

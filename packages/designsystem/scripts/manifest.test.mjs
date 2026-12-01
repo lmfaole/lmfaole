@@ -25,15 +25,18 @@ const EXPORTS = {
   "./components/card": null,
   "./components/ui/*": null,
   "./components/internal/*": null,
-  "./components/*": "./src/components/*.tsx",
+  "./components/*": "./src/components/*/*.tsx",
 }
 
 test("an exports map resolves as Node resolves it: the exact key first, then the longest pattern, and null is private", () => {
   assert.equal(capture("./components/*", "./components/ui/table"), "ui/table")
   assert.equal(capture("./theme.css", "./theme.css"), "")
   assert.equal(capture("./theme.css", "./other.css"), null)
+  assert.equal(capture("./src/components/*/*.tsx", "./src/components/list/list.tsx"), "list", "every * is the same text")
+  assert.equal(capture("./src/components/*/*.tsx", "./src/components/list/badge.tsx"), null)
+  assert.equal(capture("./src/components/*/*.tsx", "./src/components/layout/grid.stories.tsx"), null)
 
-  assert.equal(resolveExport(EXPORTS, "./components/list"), "./src/components/list.tsx")
+  assert.equal(resolveExport(EXPORTS, "./components/list"), "./src/components/list/list.tsx")
   assert.equal(resolveExport(EXPORTS, "./components/table"), "./src/components/ui/table.tsx")
   assert.equal(resolveExport(EXPORTS, "./components/card"), null)
   assert.equal(resolveExport(EXPORTS, "./components/ui/table"), null, "the longer pattern wins over ./components/*")
@@ -42,9 +45,9 @@ test("an exports map resolves as Node resolves it: the exact key first, then the
 })
 
 test("the catalogue names a component once, by the specifier an app imports it with, and nothing the map keeps private", () => {
-  const files = ["./src/components/list.tsx", "./src/components/card.tsx", "./src/components/ui/table.tsx", "./src/components/internal/action.tsx"]
+  const files = ["./src/components/list/list.tsx", "./src/components/card/card.tsx", "./src/components/ui/table.tsx", "./src/components/internal/action.tsx"]
   assert.deepEqual(publicComponents(EXPORTS, files), [
-    { specifier: "./components/list", file: "./src/components/list.tsx" },
+    { specifier: "./components/list", file: "./src/components/list/list.tsx" },
     { specifier: "./components/table", file: "./src/components/ui/table.tsx" },
   ])
 })

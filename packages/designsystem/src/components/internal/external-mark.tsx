@@ -1,4 +1,4 @@
-import { Icon } from "../icon"
+import { Icon } from "../icon/icon"
 
 /**
  * INTERNAL: what says a link leaves the site, at the end of its text: the external symbol for the eye and «(eksternt nettsted)» for a

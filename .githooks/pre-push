@@ -12,7 +12,7 @@ changed=""
 while read -r _local_ref local_sha _remote_ref remote_sha; do
   [ "$local_sha" = "$zero" ] && continue
   if [ "$remote_sha" = "$zero" ]; then range="$local_sha"; else range="$remote_sha..$local_sha"; fi
-  changed+="$(git diff --name-only "$range" -- packages/designsystem/src packages/designsystem/stories packages/designsystem/.storybook package-lock.json packages/designsystem/vitest.config.ts ':!packages/designsystem/stories/**/__screenshots__/**' 2>/dev/null || true)"
+  changed+="$(git diff --name-only "$range" -- packages/designsystem/src packages/designsystem/stories packages/designsystem/.storybook package-lock.json packages/designsystem/vitest.config.ts ':!packages/designsystem/**/__screenshots__/**' 2>/dev/null || true)"
 done
 [ -z "$changed" ] && exit 0
 cd "$(git rev-parse --show-toplevel)/packages/designsystem"
@@ -24,7 +24,7 @@ fi
 
 echo "pre-push: sammenligner storyene med referansebildene i CIs Linux (npm run test:visual:docker) …" >&2
 log="${TMPDIR:-/tmp}/designsystem-visual.log"
-refs() { git ls-files --others --exclude-standard 'stories/**/__screenshots__/**' | grep '\.png$' | sort || true; }
+refs() { git ls-files --others --exclude-standard '**/__screenshots__/**' | grep '\.png$' | sort || true; }
 before=$(refs)
 made() { comm -13 <(echo "$before") <(refs) | grep -c . || true; }
 # A story without a reference fails the first pass even as it makes the picture (as in CI): compare once more only then.

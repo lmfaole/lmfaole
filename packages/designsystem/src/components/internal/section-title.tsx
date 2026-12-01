@@ -1,4 +1,4 @@
-import { Icon } from "../icon"
+import { Icon } from "../icon/icon"
 import type { IconName } from "../../lib/icons"
 
 /** INTERNAL: the title of a section, with the icon that says what it is in front of it (`PageSection`, `SectionSkeleton`), set like a letter of it (`.ds-title-icon` in `icon.css`). */

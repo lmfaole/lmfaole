@@ -3,7 +3,8 @@ import type { StorybookConfig } from "@storybook/react-vite"
 import remarkGfm from "remark-gfm"
 
 const config: StorybookConfig = {
-  stories: ["../stories/**/*.mdx", "../stories/**/*.stories.tsx"],
+  // A component's stories stand beside it; what is not one component (foundations, patterns, the overview) is in `stories/`.
+  stories: ["../stories/**/*.mdx", "../stories/**/*.stories.tsx", "../src/components/**/*.stories.tsx"],
   addons: [
     // remark-gfm: tables in the guides.
     { name: "@storybook/addon-docs", options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } } },

@@ -35,14 +35,18 @@ import ts from "typescript"
 // Every exported component of a module, not only the first: wordmark.tsx is `AppMark` and `Wordmark`, first-run.tsx `FirstRun` and `FirstRunFinish`.
 const RESOLVER = new builtinResolvers.FindExportedDefinitionsResolver()
 
-/** What `pattern` captures of `value` at its `*` (`""` where it has none and the two are equal), or null where it does not match. */
+/**
+ * What `pattern` captures of `value` at its `*` (`""` where it has none and the two are equal), or null where it does not match. A target
+ * may have more than one `*`, each standing for the same text, as Node fills them in (`./components/list` to `./src/components/list/list.tsx`).
+ */
 export function capture(pattern, value) {
-  const star = pattern.indexOf("*")
-  if (star < 0) return pattern === value ? "" : null
-  const before = pattern.slice(0, star)
-  const after = pattern.slice(star + 1)
-  if (!value.startsWith(before) || !value.endsWith(after) || value.length < before.length + after.length) return null
-  return value.slice(before.length, value.length - after.length)
+  const parts = pattern.split("*")
+  if (parts.length === 1) return pattern === value ? "" : null
+  const fixed = parts.reduce((sum, part) => sum + part.length, 0)
+  const length = (value.length - fixed) / (parts.length - 1)
+  if (!Number.isInteger(length) || length < 0) return null
+  const rest = value.slice(parts[0].length, parts[0].length + length)
+  return parts.join(rest) === value ? rest : null
 }
 
 /**
@@ -62,13 +66,13 @@ export function resolveExport(exports, specifier) {
     best = { before, target, rest }
   }
   if (best === null || best.target === null) return null
-  return best.target.replace("*", best.rest)
+  return best.target.replaceAll("*", best.rest)
 }
 
 /**
  * The component modules an app may import, as `{ specifier, file }` sorted by specifier: every entry of `exports` under `./components/`
  * whose target is one of `files`, and which still resolves to that file (so a more specific `null` pattern keeps its own out). `files` are
- * package-relative with the `./` the map writes, as `./src/components/list.tsx`.
+ * package-relative with the `./` the map writes, as `./src/components/list/list.tsx`.
  */
 export function publicComponents(exports, files) {
   const found = []
@@ -77,7 +81,7 @@ export function publicComponents(exports, files) {
     for (const file of files) {
       const rest = capture(target, file)
       if (rest === null) continue
-      const specifier = key.includes("*") ? key.replace("*", rest) : key
+      const specifier = key.includes("*") ? key.replaceAll("*", rest) : key
       if (resolveExport(exports, specifier) === file) found.push({ specifier, file })
     }
   }
@@ -272,12 +276,14 @@ function parameterType(sourceFile, name) {
   return found
 }
 
-/** Every `.tsx` under `directory`, deepest last, as paths relative to it with `/` on every platform. */
+/** Every `.tsx` under `directory` but a story and its pictures, deepest last, as paths relative to it with `/` on every platform. */
 function sources(directory, prefix = "") {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
     entry.isDirectory()
-      ? sources(join(directory, entry.name), posix.join(prefix, entry.name))
-      : entry.name.endsWith(".tsx")
+      ? entry.name === "__screenshots__"
+        ? []
+        : sources(join(directory, entry.name), posix.join(prefix, entry.name))
+      : entry.name.endsWith(".tsx") && !entry.name.endsWith(".stories.tsx")
         ? [posix.join(prefix, entry.name)]
         : [],
   )
