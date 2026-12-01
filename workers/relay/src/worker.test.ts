@@ -27,10 +27,11 @@ const ask = (path: string, init: RequestInit & { key?: string | null } = {}, env
 }
 const sent = (call: { init: RequestInit | undefined } | undefined): Headers => new Headers(call?.init?.headers)
 
-test("without the key, a wrong one or only part of it, nothing is asked", async () => {
+// Which keys match, and which GraphQL documents only read, is src/guard.test.ts; here, that the handler refuses before it asks anything.
+test("without the key or with a wrong one, nothing is asked", async () => {
   const calls = spy()
   assert.equal((await ask("/api.trakt.tv/users/me/history/movies", { key: null })).status, 403)
-  for (const key of ["guess", "shard", "share", "shared2", ""]) assert.equal((await ask("/api.met.no/x", { key })).status, 403, key)
+  assert.equal((await ask("/api.met.no/x", { key: "shard" })).status, 403)
   assert.equal((await ask("/api.met.no/x", { key: "" }, { UPSTREAM_KEY: "" })).status, 403)
   assert.equal((await ask("/api.met.no/x", {}, {})).status, 403)
   assert.equal(calls.length, 0)
@@ -171,30 +172,21 @@ test("Entur and Oslo Bysykkel are told who asks; the other open sources are let 
   }
 })
 
-test("GraphQL: queries go through, also with the words in strings and comments; mutations, subscriptions, bad and large bodies do not", async () => {
+test("GraphQL: a query goes through as it was sent; a mutation, a bad and a large body do not", async () => {
   const calls = spy()
   const post = (body: unknown, path = "/api.github.com/graphql") => ask(path, { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body) })
   assert.equal(
     (await post({ query: "query ($q: String!) { search(query: $q) { nodes { id } } } # no mutation here", variables: { q: "mutation" } })).status,
     200,
   )
-  assert.equal((await post({ query: '{ search(query: "mutation subscription") { issueCount } viewer { login } }' })).status, 200)
   assert.equal((JSON.parse(String(calls[0]?.init?.body)) as { variables: { q: string } }).variables.q, "mutation")
-  assert.equal(calls.length, 2)
-  for (const query of [
-    'mutation { addStar(input: {starrableId: "x"}) { clientMutationId } }',
-    "mutation($id: ID!){deleteIssue(input:{issueId:$id}){clientMutationId}}",
-    "query { a } mutation B { c }",
-    "subscription { x }",
-    '{ a(s: "\\"") } mutation { b }',
-  ]) {
-    assert.equal((await post({ query })).status, 400, query)
-  }
+  assert.equal(calls.length, 1)
+  assert.equal((await post({ query: 'mutation { addStar(input: {starrableId: "x"}) { clientMutationId } }' })).status, 400)
   assert.equal((await post({ query: "mutation { x }" }, "/api.entur.io/journey-planner/v3/graphql")).status, 400)
   assert.equal((await post("not json")).status, 400)
   assert.equal((await post("null")).status, 400)
   assert.equal((await post({ variables: {} })).status, 400)
   assert.equal((await post({ query: `{ a } #${"x".repeat(70_000)}` })).status, 413)
   assert.equal((await post({ query: "{ a }" }, "/api.github.com/user")).status, 405)
-  assert.equal(calls.length, 2)
+  assert.equal(calls.length, 1)
 })
