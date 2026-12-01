@@ -70,6 +70,9 @@ test("a mutation or a subscription anywhere in the document, or no query at all,
     '{ a(s: "\\"") } mutation { b }',
     // A string that does not end on its line is no string, so what follows it is read.
     '{ a(s: "x\nmutation { b }") }',
+    // GraphQL ends a line at \r too, so a comment or a string ends there.
+    "# x\rmutation { b }",
+    '{ a(s: "x\rmutation { b }") }',
   ]) {
     assert.equal(readOnlyQuery(query), false, query)
   }

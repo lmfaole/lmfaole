@@ -40,9 +40,10 @@ export async function smallBody(request: Request): Promise<string | null> {
   return new TextEncoder().encode(text).length > BODY_MAX ? null : text
 }
 
-/** Whether a GraphQL query only reads: no mutation or subscription outside its strings and comments (GitHub's token could otherwise write). */
+/** Whether a GraphQL query only reads: no mutation or subscription outside its strings and comments (GitHub's token could otherwise write).
+ * A line ends at `\n` or `\r`, as GraphQL says, so neither a comment nor a string hides what follows a lone `\r`. */
 export function readOnlyQuery(query: unknown): boolean {
   if (typeof query !== "string") return false
-  const code = query.replace(/"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|#[^\n]*/g, " ")
+  const code = query.replace(/"""[\s\S]*?"""|"(?:\\.|[^"\\\n\r])*"|#[^\n\r]*/g, " ")
   return !/(^|[^A-Za-z0-9_])(mutation|subscription)(?![A-Za-z0-9_])/.test(code)
 }
