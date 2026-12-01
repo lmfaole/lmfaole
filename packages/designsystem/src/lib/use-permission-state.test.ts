@@ -7,7 +7,7 @@ import { test } from "node:test"
 import { createElement } from "react"
 import { renderToString } from "react-dom/server"
 
-import type { PermissionCardState } from "../components/permission-card/permission-card.tsx"
+import type { PermissionCardState } from "./vocabulary.ts"
 import { usePermissionState, type PermissionKind } from "./use-permission-state.ts"
 
 test("on the server every kind is still being checked", () => {
