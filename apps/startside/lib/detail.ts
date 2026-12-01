@@ -1,9 +1,9 @@
-import { truncateMarkdown } from "./digest"
-import { env, mocking } from "./env"
-import { isPublicRepository } from "./github-query"
-import type { Ref } from "./links"
-import type { DiscussionComment, GitHubActor, Timeline, TimelineItem } from "./timeline"
-import { throughRelay, upstream } from "./upstream"
+import { truncateMarkdown } from "./digest.ts"
+import { env, mocking } from "./env.ts"
+import { isPublicRepository } from "./github-query.ts"
+import type { Ref } from "./links.ts"
+import type { DiscussionComment, GitHubActor, Timeline, TimelineItem } from "./timeline.ts"
+import { throughRelay, upstream } from "./upstream.ts"
 
 /** A person's text under a pull request, an issue or a discussion, in Markdown. */
 export interface Comment {

@@ -6,9 +6,9 @@ import { moonUrl, parseMoon, type Moon } from "./moon.ts"
 import { nowcastUrl, parseNowcast, type Nowcast } from "./nowcast.ts"
 import type { Position } from "./position.ts"
 import { parsePrices, priceAreaFor, pricesUrl, type PriceArea, type PriceHour } from "./power.ts"
-import { upstream } from "./upstream"
+import { upstream } from "./upstream.ts"
 import { byUrgency, parseAvalanche, parseMetAlerts, parseNveWarnings, type Warning } from "./warnings.ts"
-import { weatherPosition } from "./yr"
+import { weatherPosition } from "./yr.ts"
 
 // The sources around the weather: warnings, the radar, the air, the moon, the price of power and the city bikes. Each answers nothing rather than
 // failing the page: outside its area (the radar, the air, the bikes) or when it is down, the page simply has less to say.

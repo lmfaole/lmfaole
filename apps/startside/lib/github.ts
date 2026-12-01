@@ -1,11 +1,11 @@
-import { ciFailures, fromOthers, type CiFailure, type InvolvedNode, type RepoNode, type Reply } from "./alerts"
-import { osloDateDaysAgo } from "./day"
-import { discussionNodes, type DiscussionItem } from "./discussions"
-import { githubUser, isPublicRepository, isWatched, parseRepos, publicSearch, repliesQuery, userQueries } from "./github-query"
-import { env, mocking } from "./env"
-import { readStatuses, withStatus, type PullStatus, type Statuses } from "./pr-status"
-import { repoIssuesUrl, repoUrl } from "./snapshot"
-import { throughRelay, upstream } from "./upstream"
+import { ciFailures, fromOthers, type CiFailure, type InvolvedNode, type RepoNode, type Reply } from "./alerts.ts"
+import { osloDateDaysAgo } from "./day.ts"
+import { discussionNodes, type DiscussionItem } from "./discussions.ts"
+import { githubUser, isPublicRepository, isWatched, parseRepos, publicSearch, repliesQuery, userQueries } from "./github-query.ts"
+import { env, mocking } from "./env.ts"
+import { readStatuses, withStatus, type PullStatus, type Statuses } from "./pr-status.ts"
+import { repoIssuesUrl, repoUrl } from "./snapshot.ts"
+import { throughRelay, upstream } from "./upstream.ts"
 
 /** The user the page is about: `GITHUB_USER`, else lmfaole. Fixed, the same for every visitor. */
 export const githubLogin = (): string => githubUser(env("GITHUB_USER") ?? "lmfaole")

@@ -1,10 +1,10 @@
 import type { Day } from "./day.ts"
-import { env } from "./env"
+import { env } from "./env.ts"
 import { pickHours, type Timeseries } from "./forecast.ts"
-import { placeName } from "./place"
+import { placeName } from "./place.ts"
 import { coarsePosition, type Position } from "./position.ts"
-import { forecastUrl } from "./snapshot"
-import { upstream } from "./upstream"
+import { forecastUrl } from "./snapshot.ts"
+import { upstream } from "./upstream.ts"
 
 export interface Hour {
   time: string

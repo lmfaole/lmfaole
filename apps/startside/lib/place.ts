@@ -1,4 +1,4 @@
-import { upstream } from "./upstream"
+import { upstream } from "./upstream.ts"
 
 interface Reverse {
   address?: { city?: string; town?: string; village?: string; suburb?: string; municipality?: string; county?: string }

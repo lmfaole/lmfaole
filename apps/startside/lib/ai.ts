@@ -1,8 +1,8 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare"
 
-import { env } from "./env"
-import { mockSummary } from "./mock"
-import { readSummaries, summaryRef, SUMMARIES_KEY, type StoredSummary, type SummaryStore } from "./summaries"
+import { env } from "./env.ts"
+import { mockSummary } from "./mock.ts"
+import { readSummaries, summaryRef, SUMMARIES_KEY, type StoredSummary, type SummaryStore } from "./summaries.ts"
 
 /**
  * The AI summary of a pull request, an issue or a discussion, or nothing. Only read here: the scheduled job makes them (`lib/summaries.ts`)

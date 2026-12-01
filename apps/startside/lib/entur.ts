@@ -1,6 +1,6 @@
-import { upstream } from "./upstream"
-import type { Position } from "./position"
-import { isJourneyId, modeOf, noticeOf, type Departure, type Stop, type TripStop } from "./transit"
+import { upstream } from "./upstream.ts"
+import type { Position } from "./position.ts"
+import { isJourneyId, modeOf, noticeOf, type Departure, type Stop, type TripStop } from "./transit.ts"
 
 const JOURNEY_PLANNER = "https://api.entur.io/journey-planner/v3/graphql"
 const HEADERS = { "ET-Client-Name": "lmfaole-startside" }

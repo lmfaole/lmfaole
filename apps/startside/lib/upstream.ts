@@ -1,10 +1,10 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare"
 
-import { freshSeconds, STALE_SECONDS, verdict } from "./cache-policy"
-import { env, mocking } from "./env"
-import { mockFetch } from "./mock"
-import { askSource, type Fetcher, type Relay } from "./relay"
-import { isFresh, readIndex, readSnapshot, requestKey, type Snapshot, type SnapshotIndex, type Store } from "./snapshot"
+import { freshSeconds, STALE_SECONDS, verdict } from "./cache-policy.ts"
+import { env, mocking } from "./env.ts"
+import { mockFetch } from "./mock.ts"
+import { askSource, type Fetcher, type Relay } from "./relay.ts"
+import { isFresh, readIndex, readSnapshot, requestKey, type Snapshot, type SnapshotIndex, type Store } from "./snapshot.ts"
 
 /** The relay as this Worker has it: the service binding `UPSTREAM`, the address `UPSTREAM_URL`, the shared key `UPSTREAM_KEY` (`lib/relay.ts`). */
 function relay(): Relay {

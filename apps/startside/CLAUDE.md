@@ -30,7 +30,7 @@ Before building or changing anything a person sees, use the skills in `.claude/s
 - The project writes **no styling of its own**: no `className`, `style` or stylesheet. When nothing fits, add a component to the design
   system (a minor version), then use it here.
 - Pages are in `app/`, data in `lib/`, shared parts in `components/`. Logic that can be pure is pure, in `lib/`, with a test
-  (`npm test`, node's runner; a module that imports `env`, `upstream` or the design system's components cannot be imported by a test).
+  (`npm test`, node's runner; imports in `lib/` keep their `.ts` ending, so node loads them; only a module that imports the design system's components cannot be imported by a test).
 - Plain `<a>` links in the design system's components do not get the base path: write `/start/...` (`withBase` in `lib/links.ts`).
 - A row links to the app's own page for the thing; a link out to GitHub is the last action on the detail page.
 - The design system is the workspace `packages/designsystem` of this repository (`"@lmfaole/designsystem": "*"`); after a change to its skills, `npm run skills` brings them in step.

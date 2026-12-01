@@ -1,6 +1,6 @@
 import { parseKp, type KpSlot } from "./aurora.ts"
-import { KP_URL } from "./snapshot"
-import { upstream } from "./upstream"
+import { KP_URL } from "./snapshot.ts"
+import { upstream } from "./upstream.ts"
 
 /** The Kp index every three hours, measured for the last days and forecast for the next three, from NOAA's Space Weather Prediction Center. */
 export async function getKp(): Promise<KpSlot[]> {
