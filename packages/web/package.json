@@ -20,8 +20,8 @@
     "./d1": "./src/d1.ts",
     "./conventions": "./src/conventions.ts",
     "./testing": "./src/testing.ts",
-    "./Document.astro": "./src/Document.astro",
-    "./NotFound.astro": "./src/NotFound.astro",
+    "./document.astro": "./src/document.astro",
+    "./not-found.astro": "./src/not-found.astro",
     "./styles.css": "./src/styles.css",
     "./env": {
       "types": "./src/env.d.ts"

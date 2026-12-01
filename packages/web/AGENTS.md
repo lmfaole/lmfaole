@@ -15,7 +15,7 @@
 - The conventions of an app's Worker (zone, routes, `compatibility_date`, no workers.dev or preview address, observability) live in
   `packages/worker/src/conventions.ts` (`src/conventions.ts` hands them on) and are checked for every app by `src/apps.test.ts`; a newer
   `compatibility_date` is set there and in every `wrangler.jsonc` at once.
-- Code comments in English and say why; anything on screen (`NotFound.astro`) is Norwegian bokmål and built from the design system's components.
+- Code comments in English and say why; anything on screen (`not-found.astro`) is Norwegian bokmål and built from the design system's components.
 - CI: `.github/workflows/web.yml`. The apps' own workflows run on a change here too (`packages/web/**` in their paths), except `medier.yml`.
 
 ## Git: work on main

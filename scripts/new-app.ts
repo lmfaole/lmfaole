@@ -146,7 +146,7 @@ testHeadersFile(new URL('../public/_headers', import.meta.url), '${base}/*')
 export const prerender = true
 // \`${base}/\`: the front page of ${title}. Built ahead of time.
 import { PageHeader } from '@lmfaole/designsystem/components/page-header'
-import Document from '@lmfaole/web/Document.astro'
+import Document from '@lmfaole/web/document.astro'
 
 const TITLE = ${quoted(title)}
 const DESCRIPTION = ${quoted(description)}
@@ -158,7 +158,7 @@ const DESCRIPTION = ${quoted(description)}
 `,
     "src/pages/404.astro": `---
 // An address under \`${base}/\` that no page owns, back to the front page of the app.
-import NotFound from '@lmfaole/web/NotFound.astro'
+import NotFound from '@lmfaole/web/not-found.astro'
 ---
 
 <NotFound app={${quoted(title)}} />

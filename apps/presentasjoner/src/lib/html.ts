@@ -8,7 +8,7 @@ export const escapeHtml = (text: string): string =>
   text.replace(/[&<>"']/g, (mark) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[mark] ?? mark)
 
 /**
- * One file: the head `Document.astro` has, with the stylesheet inline instead of linked and nothing of the link preview (the file has no
+ * One file: the head `document.astro` has, with the stylesheet inline instead of linked and nothing of the link preview (the file has no
  * address), and the markup in `<body>`. Opened from the net the fonts are there; opened from the disk the `url()`s of `@font-face` find
  * nothing and the reader's own font is used, which is the one thing about the file that is not as the page.
  */
