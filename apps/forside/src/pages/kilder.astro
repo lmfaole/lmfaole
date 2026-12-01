@@ -3,9 +3,9 @@ export const prerender = true
 // `/kilder`: where the media pages' content comes from; the next fetch is worked out in the browser, so the sections hydrate when the browser is idle.
 import { PageHeader } from '@lmfaole/designsystem/components/page-header'
 
-import Document from '../layouts/Document.astro'
+import Document from '../layouts/document.astro'
 import { pageHead } from '../lib/profile'
-import { Kilder } from '../views/Kilder'
+import { Kilder } from '../components/kilder'
 
 const page = pageHead('/kilder')
 ---

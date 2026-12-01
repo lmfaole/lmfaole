@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { TextLink } from '@lmfaole/designsystem/components/text'
 import type { IconName } from '@lmfaole/designsystem/lib/icons'
 
-import { nearest, nextText, useNow } from '../components/NextSync'
+import { nearest, nextText, useNow } from './next-sync'
 import { ACCOUNTS, APP_LABELS, KIND_LABELS, SOURCES, type AppId } from '../lib/sources'
 
 const APP_ICONS: Record<AppId, IconName> = { music: 'music', film: 'film', tv: 'tv', games: 'game' }
