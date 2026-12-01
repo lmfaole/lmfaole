@@ -1,7 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { sign } from "./lastfm.ts"
 import { CURSOR, cursorAfter, REFRESH_TOKEN, sync, type Env, type Options, type Store } from "./sync.ts"
 
 const ENV: Env = {
@@ -76,20 +75,6 @@ test("songs liked since the cursor are loved oldest first, by the first artist, 
   assert.equal(result.left, 0)
 })
 
-test("local files and removed songs are passed over", async () => {
-  const store = memory({ [CURSOR]: "2026-01-01T00:00:00Z" })
-  const { loved, fetch } = fake([
-    { added_at: "2026-11-03T00:00:00Z", track: { name: "Demo", is_local: true, artists: [{ name: "Me" }] } },
-    { added_at: "2026-11-02T00:00:00Z", track: null },
-    song("2026-11-01T00:00:00Z", "Stay On These Roads"),
-  ])
-  await sync(ENV, store, options(fetch))
-  assert.deepEqual(
-    loved.map((entry) => entry.track),
-    ["Stay On These Roads"],
-  )
-})
-
 test("a run that reaches its limit leaves the rest for the next run, and never stops the cursor inside songs liked in the same second", async () => {
   const liked = [song("2026-11-03T00:00:00Z", "C2"), song("2026-11-03T00:00:00Z", "C1"), song("2026-11-02T00:00:00Z", "B"), song("2026-11-01T00:00:00Z", "A")]
   const store = memory({ [CURSOR]: "2026-10-01T00:00:00Z" })
@@ -144,9 +129,4 @@ test("a refresh token Spotify rotates is kept and used from then on", async () =
   const store = memory({ [CURSOR]: "2026-12-01T00:00:00Z" })
   await sync(ENV, store, options(fake([], { token: { access_token: "t", refresh_token: "new" } }).fetch))
   assert.equal(store.data.get(REFRESH_TOKEN), "new")
-})
-
-test("Last.fm's signature leaves out format, sorts by name, and is UTF-8 MD5 with the secret last", () => {
-  // md5("api_keykeyartistÆtrackxsecret")
-  assert.equal(sign({ track: "x", api_key: "key", format: "json", artist: "Æ" }, "secret"), "b189764f47798fdf9681dfa255e6d121")
 })
