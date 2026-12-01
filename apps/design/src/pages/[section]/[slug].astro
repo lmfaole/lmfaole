@@ -4,6 +4,9 @@ export const prerender = true
 // Its examples are the components themselves, rendered on the server. The menu is the tree of every guide (`SideNav`), the guide's
 // `h2`s are its contents («På denne siden», in the pane beside the text) and its foot is the way to the guides before and after in its
 // section (`Pager`). Built ahead of time.
+//
+// The patterns' section also has the components that cannot stand alone (`patternReason`), each a component's page
+// (`ComponentPage`), so the patterns are one list in the menu and one place in the addresses.
 import { Breadcrumbs } from '@lmfaole/designsystem/components/breadcrumbs'
 import { PageContents } from '@lmfaole/designsystem/components/page-contents'
 import { PageHeader } from '@lmfaole/designsystem/components/page-header'
@@ -13,20 +16,26 @@ import { SideNav } from '@lmfaole/designsystem/components/side-nav'
 import Document from '@lmfaole/web/Document.astro'
 import type { GetStaticPaths } from 'astro'
 import { getCollection, render } from 'astro:content'
+import { CATALOGUE } from 'virtual:catalogue'
+
+import ComponentPage from '../../components/ComponentPage.astro'
+import { catalogueNav, type ComponentPage as Page } from '../../lib/catalogue'
 
 import { guideKey, guidePath, navGroups, neighbours, SECTIONS } from '../../lib/guides'
 
-export const getStaticPaths = (() =>
-  SECTIONS.flatMap((section) => section.guides.map((slug) => ({ params: { section: section.slug, slug }, props: { label: section.label } })))) satisfies GetStaticPaths
+export const getStaticPaths = (() => [
+  ...SECTIONS.flatMap((section) => section.guides.map((slug) => ({ params: { section: section.slug, slug }, props: { label: section.label } }))),
+  ...CATALOGUE.pages.flatMap((page) => (page.pattern === undefined ? [] : [{ params: { section: 'patterns', slug: page.slug }, props: { label: 'Patterns', page } }])),
+]) satisfies GetStaticPaths
 
 const { section, slug } = Astro.params as { section: string; slug: string }
-const { label } = Astro.props as { label: string }
+const { label, page } = Astro.props as { label: string; page?: Page }
 const guides = await getCollection('guides')
 const titles = new Map(guides.map((guide) => [guide.id, guide.data.title]))
 const key = guideKey(section, slug)
 const entry = guides.find((guide) => guide.id === key)
-if (entry === undefined) throw new Error(`no guide ${key}`)
-const { Content, headings } = await render(entry)
+if (entry === undefined && page === undefined) throw new Error(`no guide ${key}`)
+const { Content, headings } = entry === undefined ? { Content: undefined, headings: [] } : await render(entry)
 const base = import.meta.env.BASE_URL
 const here = `${base}${guidePath(section, slug)}`
 const link = (other: string | undefined) =>
@@ -34,8 +43,10 @@ const link = (other: string | undefined) =>
 const { previous, next } = neighbours(section, slug)
 ---
 
+{page !== undefined && <ComponentPage page={page} />}
+{entry !== undefined && Content !== undefined && (
 <Document title={`${entry.data.title} – Designsystem`} description={entry.data.summary} url={new URL(here, Astro.site).href} lang="en" width="pane">
-  <SideNav slot="nav" title="Designsystem" home={base} groups={navGroups(titles, base, key)} />
+  <SideNav slot="nav" title="Designsystem" home={base} groups={navGroups(titles, base, key, catalogueNav(CATALOGUE.pages))} />
   <Breadcrumbs items={[{ href: `${base}#${section}`, label }, { href: here, label: entry.data.title }]} />
   <PageHeader title={entry.data.title} description={entry.data.summary} />
   <PageContents items={headings.filter((heading) => heading.depth === 2).map((heading) => ({ id: heading.slug, label: heading.text }))}>
@@ -45,3 +56,4 @@ const { previous, next } = neighbours(section, slug)
   </PageContents>
   <Pager previous={link(previous)} next={link(next)} />
 </Document>
+)}

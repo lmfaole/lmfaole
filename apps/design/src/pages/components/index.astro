@@ -1,0 +1,42 @@
+---
+export const prerender = true
+// `/design/components/`: every component that is not a pattern, by its group in the stories' order (`groupsOf`), each with the first
+// sentence it says of itself. The menu's «Components» links to each group here (`#<group>`). Built ahead of time.
+import { PageHeader } from '@lmfaole/designsystem/components/page-header'
+import { PageSection } from '@lmfaole/designsystem/components/page-section'
+import { SideNav } from '@lmfaole/designsystem/components/side-nav'
+import { SubPages } from '@lmfaole/designsystem/components/sub-pages'
+import Document from '@lmfaole/web/Document.astro'
+import { getCollection } from 'astro:content'
+import { CATALOGUE } from 'virtual:catalogue'
+
+import { catalogueNav, componentPath, firstSentence, groupsOf } from '../../lib/catalogue'
+import { navGroups } from '../../lib/guides'
+
+const TITLE = 'Components'
+const DESCRIPTION = 'Every component of the design system, by what it is for, each with its props, a playground and its examples.'
+const base = import.meta.env.BASE_URL
+const titles = new Map((await getCollection('guides')).map((guide) => [guide.id, guide.data.title]))
+const descriptions = new Map(CATALOGUE.components.map((component) => [component.name, firstSentence(component.description)]))
+const groups = groupsOf(CATALOGUE.pages)
+---
+
+<Document title={`${TITLE} – Designsystem`} description={DESCRIPTION} url={new URL(`${base}components/`, Astro.site).href} lang="en">
+  <SideNav slot="nav" title="Designsystem" home={base} groups={navGroups(titles, base, undefined, catalogueNav(CATALOGUE.pages))} />
+  <PageHeader title={TITLE} description={DESCRIPTION} />
+  {
+    groups.map((group) => (
+      <PageSection id={group.slug} title={group.label} icon="package">
+        <SubPages
+          label={group.label}
+          pages={group.pages.map((page) => ({
+            href: `${base}${componentPath(page)}`,
+            label: page.name,
+            icon: 'code' as const,
+            ...(descriptions.get(page.name) === undefined ? {} : { description: descriptions.get(page.name) }),
+          }))}
+        />
+      </PageSection>
+    ))
+  }
+</Document>

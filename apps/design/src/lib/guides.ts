@@ -23,7 +23,16 @@ export const SECTIONS: readonly Section[] = [
     slug: 'patterns',
     label: 'Patterns',
     icon: 'document',
-    guides: ['pages-and-navigation', 'reading-and-hierarchy', 'wide-screens', 'lists-and-tables', 'states-and-messages', 'forms', 'data-visualisation', 'accessible-charts'],
+    guides: [
+      'pages-and-navigation',
+      'reading-and-hierarchy',
+      'wide-screens',
+      'lists-and-tables',
+      'states-and-messages',
+      'forms',
+      'data-visualisation',
+      'accessible-charts',
+    ],
   },
   {
     slug: 'engineering',
@@ -39,20 +48,46 @@ export const guidePath = (section: string, slug: string): string => `${section}/
 /** A guide's key in the collection and in `titles` below: `<section>/<slug>`. */
 export const guideKey = (section: string, slug: string): string => `${section}/${slug}`
 
+/** What the menu shows of the component pages: their groups (each a link to its place on the list) and the patterns (each a page). */
+export interface CatalogueNav {
+  groups: readonly { label: string; slug: string }[]
+  patterns: readonly { label: string; slug: string }[]
+}
+
 /**
  * The portal's menu (`SideNav`): every section a group, every guide in it a page by its title, the guide `current` (a key, or none on
  * the front page) marked. `titles` is each guide's title by its key; a guide without one is a mistake in the collection, not a gap.
+ *
+ * The components come after Foundations, as their groups, not their 100 pages: each group is a link to its place on the list of
+ * components (`components/#<group>`), which is never marked, because no page is that place. The patterns come after the pattern guides,
+ * each a page, marked where `current` is its key (`patterns/<slug>`), as a guide's is.
  */
-export function navGroups(titles: ReadonlyMap<string, string>, base: string, current?: string) {
-  return SECTIONS.map((section) => ({
+export function navGroups(titles: ReadonlyMap<string, string>, base: string, current?: string, catalogue?: CatalogueNav) {
+  const groups = SECTIONS.map((section) => ({
     label: section.label,
-    items: section.guides.map((slug) => {
-      const key = guideKey(section.slug, slug)
-      const label = titles.get(key)
-      if (label === undefined) throw new Error(`no title for the guide ${key}`)
-      return { href: `${base}${guidePath(section.slug, slug)}`, label, current: key === current }
-    }),
+    items: [
+      ...section.guides.map((slug) => {
+        const key = guideKey(section.slug, slug)
+        const label = titles.get(key)
+        if (label === undefined) throw new Error(`no title for the guide ${key}`)
+        return { href: `${base}${guidePath(section.slug, slug)}`, label, current: key === current }
+      }),
+      ...(section.slug === 'patterns' && catalogue !== undefined
+        ? catalogue.patterns.map((pattern) => ({
+            href: `${base}${guidePath(section.slug, pattern.slug)}`,
+            label: pattern.label,
+            current: guideKey(section.slug, pattern.slug) === current,
+          }))
+        : []),
+    ],
   }))
+  if (catalogue === undefined) return groups
+  const components = {
+    label: 'Components',
+    items: catalogue.groups.map((group) => ({ href: `${base}components/#${group.slug}`, label: group.label, current: false })),
+  }
+  const after = SECTIONS.findIndex((section) => section.slug === 'foundations') + 1
+  return [...groups.slice(0, after), components, ...groups.slice(after)]
 }
 
 /** The guide before and the guide after in its section, the way a section is read: the first has no `previous`, the last no `next`. */

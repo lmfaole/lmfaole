@@ -1,0 +1,156 @@
+---
+// One component's page, for `components/<slug>/` and, for a pattern, `patterns/<slug>/`: what it is for (its JSDoc and its story's
+// prose), a playground of its simple props (not for a pattern, which cannot stand alone: its reason is said instead), its props and the
+// named types they take as tables, and then every story as a fixed example with its code. All of it comes from the catalogue and the
+// stories (`virtual:catalogue`, `…/stories`), drawn on the server; only the playground is sent as a script, and only its own component.
+import { Banner } from '@lmfaole/designsystem/components/banner'
+import { Breadcrumbs } from '@lmfaole/designsystem/components/breadcrumbs'
+import { CodeExample } from '@lmfaole/designsystem/components/code-example'
+import { Markdown } from '@lmfaole/designsystem/components/markdown'
+import { PageContents } from '@lmfaole/designsystem/components/page-contents'
+import { PageHeader } from '@lmfaole/designsystem/components/page-header'
+import { PageSection } from '@lmfaole/designsystem/components/page-section'
+import { PropsTable } from '@lmfaole/designsystem/components/props-table'
+import { SideNav } from '@lmfaole/designsystem/components/side-nav'
+import { controlsOf } from '@lmfaole/designsystem/lib/playground'
+import Document from '@lmfaole/web/Document.astro'
+import { getCollection } from 'astro:content'
+import { CATALOGUE } from 'virtual:catalogue'
+import { MODULES } from 'virtual:catalogue/stories'
+
+import { catalogueNav, componentPath, firstSentence, groupSlug, lifted, sendable, storyTitle, type ComponentPage } from '../lib/catalogue'
+import { argsOf, codeOf, drawn, type StoryObject } from '../lib/examples'
+import { guideKey, navGroups } from '../lib/guides'
+import PlaygroundIsland from './PlaygroundIsland'
+
+interface Props {
+  page: ComponentPage
+}
+
+const { page } = Astro.props
+const base = import.meta.env.BASE_URL
+const here = `${base}${componentPath(page)}`
+const titles = new Map((await getCollection('guides')).map((guide) => [guide.id, guide.data.title]))
+const nav = navGroups(titles, base, page.pattern === undefined ? undefined : guideKey('patterns', page.slug), catalogueNav(CATALOGUE.pages))
+
+const byName = new Map(CATALOGUE.components.map((component) => [component.name, component]))
+const components = page.components.flatMap((name) => byName.get(name) ?? [])
+const component = components[0]
+if (component === undefined) throw new Error(`no component ${page.name} in the catalogue`)
+const types = [...new Map(components.flatMap((each) => each.types).map((type) => [type.name, type])).values()]
+
+const file = CATALOGUE.files.find((each) => each.path === page.story)
+const module = page.story === undefined ? undefined : MODULES[page.story]
+const meta = module?.default ?? {}
+const prose = meta.parameters?.docs?.description?.component
+const stories = (file?.stories ?? []).flatMap((read) => {
+  const story = module?.[read.name] as StoryObject | undefined
+  if (story === undefined) return []
+  const id = `example-${read.name.toLowerCase()}`
+  const result = drawn(meta, story, read.name, `${id}-`)
+  if ('failed' in result) console.warn(`${page.name}: the story ${read.name} is not drawn on the server: ${result.failed}`)
+  return [{ id, title: storyTitle(read.name), description: read.description, code: codeOf(file!, read, page.name, argsOf(meta, story)), result }]
+})
+
+const first = file?.stories[0] === undefined ? undefined : (module?.[file.stories[0].name] as StoryObject | undefined)
+const controls = page.pattern === undefined ? controlsOf(component.props, component.types) : []
+const args = sendable(first === undefined ? (meta.args ?? {}) : argsOf(meta, first))
+
+const typeText = (type: (typeof types)[number]): string =>
+  [
+    type.description,
+    type.values === undefined ? undefined : `One of ${type.values} values.`,
+    type.type === undefined ? undefined : `\`${type.type}\``,
+  ]
+    .filter((line) => line !== undefined)
+    .join('\n\n')
+
+const sections = [
+  { id: 'usage', label: 'Usage' },
+  ...(page.pattern !== undefined ? [{ id: 'pattern', label: 'A pattern' }] : controls.length > 0 ? [{ id: 'playground', label: 'Playground' }] : []),
+  { id: 'props', label: 'Props' },
+  ...(types.length > 0 ? [{ id: 'types', label: 'Types' }] : []),
+  ...stories.map((story) => ({ id: story.id, label: story.title })),
+]
+const crumbs =
+  page.pattern === undefined
+    ? [
+        { href: `${base}components/`, label: 'Components' },
+        { href: `${base}components/#${groupSlug(page.group)}`, label: page.group },
+      ]
+    : [{ href: `${base}#patterns`, label: 'Patterns' }]
+---
+
+<Document
+  title={`${page.name} – Designsystem`}
+  description={firstSentence(component.description)}
+  url={new URL(here, Astro.site).href}
+  lang="en"
+  width="pane"
+>
+  <SideNav slot="nav" title="Designsystem" home={base} groups={nav} />
+  <Breadcrumbs items={[...crumbs, { href: here, label: page.name }]} />
+  <PageHeader title={page.name} description={firstSentence(component.description)} />
+  <PageContents items={sections}>
+    <PageSection id="usage" title="Usage" icon="info">
+      <Markdown source={component.description ?? ''} />
+      {prose !== undefined && <Markdown source={lifted(prose)} />}
+    </PageSection>
+    {
+      page.pattern !== undefined ? (
+        <PageSection id="pattern" title="A pattern" icon="view">
+          <Markdown source={page.pattern} />
+        </PageSection>
+      ) : (
+        controls.length > 0 && (
+          <PageSection id="playground" title="Playground" icon="edit">
+            <PlaygroundIsland client:load name={page.name} controls={controls} args={args} />
+          </PageSection>
+        )
+      )
+    }
+    <PageSection id="props" title="Props" icon="settings">
+      {
+        components.map((each) =>
+          each.props.length === 0 ? (
+            <Markdown source={`\`${each.name}\` takes no props of its own.`} />
+          ) : (
+            <PropsTable caption={`Props of ${each.name}`} rows={each.props} />
+          ),
+        )
+      }
+    </PageSection>
+    {
+      types.length > 0 && (
+        <PageSection id="types" title="Types" icon="code">
+          {types.map((type) => (
+            <>
+              {type.description !== undefined && (type.fields !== undefined || type.shapes !== undefined) && <Markdown source={`**${type.name}**: ${type.description}`} />}
+              {type.fields !== undefined && <PropsTable caption={type.name} rows={type.fields} />}
+              {type.shapes?.map((shape, at) => (
+                <PropsTable caption={`${type.name}, shape ${at + 1}`} rows={shape} />
+              ))}
+              {type.fields === undefined && type.shapes === undefined && <Markdown source={`**${type.name}**\n\n${typeText(type)}`} />}
+            </>
+          ))}
+        </PageSection>
+      )
+    }
+    {
+      stories.map((story) => (
+        <PageSection id={story.id} title={story.title} icon="view">
+          {story.description !== undefined && <Markdown source={story.description} />}
+          {'html' in story.result ? (
+            <CodeExample code={story.code}>
+              <Fragment set:html={story.result.html} />
+            </CodeExample>
+          ) : (
+            <Banner title="Not drawn on this page">
+              <Markdown source={`It needs a browser to be drawn at all (${story.result.failed}). Its code:\n\n\`\`\`tsx\n${story.code}\n\`\`\``} size="sm" />
+            </Banner>
+          )}
+        </PageSection>
+      ))
+    }
+  </PageContents>
+</Document>

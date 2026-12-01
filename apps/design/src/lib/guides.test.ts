@@ -54,3 +54,18 @@ test('the menu has every guide, in its section, by its title, and marks only the
   )
   assert.throws(() => navGroups(new Map(), '/design/'), /no title/)
 })
+
+test('with the catalogue, the menu has the component groups after Foundations, never marked, and the patterns after their guides', () => {
+  const titles = new Map(SECTIONS.flatMap(({ slug, guides }) => guides.map((name) => [guideKey(slug, name), name] as const)))
+  const catalogue = { groups: [{ label: 'Actions', slug: 'actions' }], patterns: [{ label: 'NavBar', slug: 'nav-bar' }] }
+  const groups = navGroups(titles, '/design/', 'patterns/nav-bar', catalogue)
+  const labels = groups.map((group) => group.label)
+  assert.equal(labels[labels.indexOf('Foundations') + 1], 'Components')
+  assert.deepEqual(groups.find((group) => group.label === 'Components')?.items, [{ href: '/design/components/#actions', label: 'Actions', current: false }])
+  const patterns = groups.find((group) => group.label === SECTIONS.find((section) => section.slug === 'patterns')?.label)?.items ?? []
+  assert.deepEqual(patterns.at(-1), { href: '/design/patterns/nav-bar/', label: 'NavBar', current: true })
+  assert.deepEqual(
+    groups.flatMap((group) => group.items).filter((item) => item.current),
+    [{ href: '/design/patterns/nav-bar/', label: 'NavBar', current: true }],
+  )
+})

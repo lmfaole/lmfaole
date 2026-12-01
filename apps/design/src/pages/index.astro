@@ -9,6 +9,9 @@ import { SubPages } from '@lmfaole/designsystem/components/sub-pages'
 import Document from '@lmfaole/web/Document.astro'
 import { getCollection } from 'astro:content'
 
+import { CATALOGUE } from 'virtual:catalogue'
+
+import { catalogueNav } from '../lib/catalogue'
 import { guideKey, guidePath, navGroups, SECTIONS } from '../lib/guides'
 
 const TITLE = 'Designsystem'
@@ -28,7 +31,7 @@ const titles = new Map([...guides].map(([key, guide]) => [key, guide.title]))
 ---
 
 <Document title={TITLE} description={DESCRIPTION} url={new URL(base, Astro.site).href} lang="en">
-  <SideNav slot="nav" title={TITLE} home={base} groups={navGroups(titles, base)} />
+  <SideNav slot="nav" title={TITLE} home={base} groups={navGroups(titles, base, undefined, catalogueNav(CATALOGUE.pages))} />
   <PageHeader title={TITLE} description={DESCRIPTION} />
   {
     sections.map((section) => (
