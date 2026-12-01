@@ -7,7 +7,7 @@ declare module 'virtual:catalogue' {
 }
 
 declare module 'virtual:catalogue/stories' {
-  import type { StoryModule } from './lib/examples.tsx'
+  import type { StoryModule } from './lib/examples.ts'
 
   export const MODULES: Readonly<Record<string, StoryModule>>
 }

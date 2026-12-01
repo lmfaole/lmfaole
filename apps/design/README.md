@@ -16,7 +16,7 @@ The design system behind lmfaole's apps: its tokens, its guides and a page for e
   (`src/integrations/catalogue.ts`) og gitt til sidene som virtuelle moduler, fordi forhåndsrenderingen kjører i Workerens kjøretid uten
   filsystem og uten TypeScript. En side har, i denne rekkefølgen: bruk (komponentens JSDoc og historiens tekst), en `Playground` med de enkle
   egenskapene (øya `PlaygroundIsland`, som laster bare sin egen komponent), egenskapene som `PropsTable`, de navngitte typene, og hver historie
-  som et fast eksempel med koden (`CodeExample`, tegnet på serveren av `src/lib/examples.tsx`, uten Storybook).
+  som et fast eksempel med koden (`CodeExample`, tegnet på serveren av `src/lib/examples.ts`, uten Storybook).
 - En komponent som ikke kan stå alene i et eksempel (den tegner `<main>`, ligger fast mot en kant av skjermen, spiller gjennom sidens ene
   spiller, eller er et mønster i Storybook allerede) er et mønster: siden ligger på `/design/patterns/<navn>/` ved mønsterguidene, uten
   playground og med grunnen (`patternReason`). Listen regnes ut; `catalogue.test.ts` holder den.

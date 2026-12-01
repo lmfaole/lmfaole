@@ -48,7 +48,7 @@ export function drawn(meta: StoryModule['default'], story: StoryObject, name: st
   }
   const Story = () => draw()
   try {
-    return { html: renderToString(<Story />, { identifierPrefix: prefix }) }
+    return { html: renderToString(createElement(Story), { identifierPrefix: prefix }) }
   } catch (error) {
     return { failed: error instanceof Error ? error.message : String(error) }
   }
