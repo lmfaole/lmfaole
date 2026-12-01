@@ -306,24 +306,33 @@ is the current place. It is **navigation, not tabs**: tabs switch between views 
 "switch views within a page", service navigation "links across a service"; Material 3: a navigation bar and a rail for top-level
 places, tabs for secondary content), and the design system hides no content in tabs, so there is no tabs component.
 
+**A tree, for an app with more pages than places.** `SideNav` instead of the `NavBar`, never both: every page in groups, all open, the
+current one marked; a column at the left from 64rem, and narrower a bar at the top with «Meny», which opens the tree in a sheet
+(Carbon's and Primer's side navigation). A long page there has `PageContents` («På denne siden»: its `h2`s, a pane beside the text in
+`PageLayout width="pane"`, a list above it narrower), and a page of a sequence a `Pager` at its foot, the page before and after named.
+
 **Where an app's pages are shown (one model for every app).** Under the hub there are three levels: the app's front page → a page →
 a subpage or a detail.
 
 | Where | What |
 | --- | --- |
 | An app's top-level pages (front page, Status, AdGuard …) | `NavBar` (bar at the foot on a phone, rail from tablet width); five or so, «Innstillinger» last |
+| Every page of an app with more pages than places (the documentation portal) | `SideNav` (a column from 64rem, a sheet behind «Meny» narrower), in place of the `NavBar` |
 | Every page that has a parent (a subpage, a detail, and a page of an app that belongs to a group) | `Breadcrumbs` at the top: the whole trail from tablet width, the parent alone as a way back on a phone. A page with nothing above it (a standalone app's front page) has none |
 | A page that has subpages | `SubPages` under the title of a page that is nothing but its subpages (a settings overview): a list in ONE column (icon, name, one line of what is on it), never cards or buttons |
 | A section that is an excerpt of a subpage | `PageSection` with `continues`: a card, the first few rows, and one full-width link to the subpage at its foot («Se hele historikken») |
 | Moving between apps | The first crumb is the group (`Hjem`, `Medier`) and links to the page that lists its apps |
 
-The breadcrumbs say *where*, the title says *what*: do not repeat a page's title in a second heading. There is no side menu and no
+The breadcrumbs say *where*, the title says *what*: do not repeat a page's title in a second heading. There is one menu per app, and no
 grid of cards for pages.
 
 | Component | For |
 | --- | --- |
 | `SummaryBar` | The state of a place in counts that are links; first on a front page |
 | `NavBar` | The way between the top-level places: a bar at the foot on a phone, a rail at the left from tablet width |
+| `SideNav` | Every page of an app with more pages than places, as a tree: a column from 64rem, a sheet behind «Meny» narrower |
+| `PageContents` | «På denne siden»: the `h2`s of a long page, a pane beside the text or a list above it |
+| `Pager` | The page before and the page after, named, at the foot of a page in a sequence |
 | `Breadcrumbs` | Where the page is, on every page below the top level; the parent alone as a way back on a phone |
 | `SubPages` | The pages under this page, as a list (icon, name, one line) under the title of a settings overview |
 | `continues` on `PageSection` | A section as a card with one link to the subpage it is an excerpt of at its foot |
@@ -520,7 +529,10 @@ npx designsystem-app-icons --hue amber --glyph play    # favicon.svg, favicon.pn
 
 - **`Prose` og `PROSE`** (`components/prose`): en guide i dokumentasjonsportalen (`apps/design`), skrevet i MDX, tegnet i designsystemets egne former. `##` er en seksjonstittel og `###` et punkt i den; ingen `h1`, for tittelen er sidens `PageHeader`. Ikke det samme som `Markdown`, som er tekst inne i en seksjon.
 - **Guidene har flyttet** fra Storybook til **https://lmfaole.party/design/**; Storybook har bare historiene.
-- **For appene:** ingen kodeendring.
+- **`SideNav`** (`components/side-nav`; `{ label?, title, home, groups: { label, items: { href, label, current }[] }[] }`): menyen til en app med flere sider enn steder, som portalen. Alle sidene ligger i et tre av grupper som alltid er åpne, og den du står på er markert. Fra 64rem er den en kolonne til venstre. Smalere er den en linje øverst med «Meny», som åpner treet i et ark (`Overlay`, med nettleserens egne kommandoer, uten skript). Den gis til `PageLayout` som `nav`, og siden setter av plass selv. **En app har én meny**, `NavBar` eller `SideNav`, aldri begge. Regelen om «ingen meny i en kolonne til» er tatt bort.
+- **`PageContents`** (`components/page-contents`; `{ items: { id, label }[], children }`): «På denne siden», med lenker til `h2`-ene på en lang side. Fra 56rem plass står den i en rute ved siden av teksten som følger med når du blar. Smalere er den en liste over teksten. Den brukes med `PageLayout width="pane"`. En side med færre enn tre seksjoner får bare teksten.
+- **`Pager`** (`components/pager`; `{ previous?, next? }`): siden før og siden etter, med navn, nederst på en side i en rekke som leses i rekkefølge.
+- **For appene:** ingen kodeendring. En app som bytter til `SideNav`, gir den til `PageLayout` som `nav`, slik den gjør med `NavBar` i dag.
 
 ## 10.1.0
 

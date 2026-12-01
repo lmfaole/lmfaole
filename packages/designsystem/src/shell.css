@@ -143,6 +143,13 @@
   }
 }
 
+/* `SideNav`'s bar stays at the top below 64rem: a jump to a heading («På denne siden») lands under it, not behind it. */
+@media (width < 64rem) {
+  :root:has([data-side-nav]) {
+    scroll-padding-block-start: 4rem;
+  }
+}
+
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;

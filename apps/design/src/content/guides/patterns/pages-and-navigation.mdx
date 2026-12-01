@@ -107,6 +107,12 @@ Under the hub there are three levels: the app's front page → a page → a subp
 - **An app's top-level pages** are in the **`NavBar`**, given to `PageLayout` as `nav`: a bar at the foot of the screen on a phone (an icon
   over a one-word label, in the reach of the thumb) and a rail down the left side from tablet width. Five or so (more scroll sideways on a phone), «Innstillinger» last, the same order on
   every page, the current one marked. A detail page marks the section it belongs to.
+- **An app with more pages than places** (these pages: four sections of guides) has the **`SideNav`** in its place: every page in a tree of
+  groups, all open, the current one marked; a column at the left from 64rem, and narrower a bar at the top whose «Meny» opens the tree in a
+  sheet. An app has **one menu**, the bar or the tree, never both: which one is decided by the number of pages, not by taste.
+- **A long page** has **`PageContents`** («På denne siden»), its `h2`s as links: a pane beside the text that stays in view on a wide
+  screen, a list above the text narrower. **A page of a sequence read in order** (a guide in its section) ends with a **`Pager`**, the
+  page before and the page after, each named.
 - **Every page below a place in the `NavBar`** (a subpage, a detail) has **`Breadcrumbs`** at the top: the whole trail from tablet width, and only the parent, as a way
   back, on a phone. **A place in the `NavBar` itself** (the front page, «Musikk», «Innstillinger») has none: the bar already marks where the reader is. The breadcrumbs say *where*, the title says *what*: never repeat the title in a second heading.
 - **A section that is an excerpt of a subpage is a card** (`PageSection` with `continues`): the title, the first few of what the subpage

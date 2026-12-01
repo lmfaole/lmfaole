@@ -60,6 +60,10 @@ keeps), and the `<title>` names the thing first, then the app («Hades II – Me
 - **`NavBar`** between the top-level places, as `nav` on `PageLayout`: a bar at the foot of the screen on a phone, a rail at the left from
   tablet width. Three to five places is best (more scroll sideways on a phone), one-word labels, the same order on every page, the current one marked (on a detail page: the
   list it belongs to). «Innstillinger» (the `settings` icon) is the last place in every app.
+- **`SideNav`** instead, for an app with **more pages than places** (the documentation portal: four sections of guides): every page in a tree of
+  groups, all open, the current one marked; a column at the left from 64rem, a sheet behind «Meny» narrower. **An app has ONE menu**, the
+  `NavBar` or the `SideNav`, never both. A long page in such an app has `PageContents` («På denne siden», its `h2`s; in `PageLayout width="pane"`),
+  and a page of a sequence read in order has a `Pager` at its foot (the page before and after, named).
 - **Settings are an overview and subpages** when there are more than a few kinds: «Innstillinger» is a `SubPages` list with each kind's
   current `value` («Mørkt · effekter av»); each subpage has `Breadcrumbs`, its own small form with «Lagre» (a `PendingButton`, «Lagrer …» while it is sent), and after the save a
   `Banner tone="success"` («Lagret», `role="status"`) under the title.
@@ -73,7 +77,7 @@ keeps), and the `<title>` names the thing first, then the app («Hades II – Me
 - **A section that is an excerpt of a subpage is a card**: `PageSection` with `continues={{ href, label, icon?, count? }}`. The title, the first
   few rows (with their own links), and at the foot one full-width link to the subpage that names where it goes («Se hele historikken»,
   «Se månedens Wrapped», never «Se alle» or «Mer» alone). Each way on stands at the foot of what it continues, never gathered at the top;
-  no `more` as well, and no one-item `SubPages` under the list. Top-level pages are in the `NavBar` (five or so); everything else is a subpage or a detail.
+  no `more` as well, and no one-item `SubPages` under the list. Top-level pages are in the `NavBar` (five or so), or every page in the `SideNav`; everything else is a subpage or a detail.
 - A count in `SummaryBar` is a link to what it counts.
 - **Never hide or disable a place in the `NavBar`** because it is empty or a source is down: the place opens and says why
   (`EmptyState`, `ErrorMessage`). A moving bar is a bar no one learns (Apple HIG, tab bars). A `NavBar` `count` is only for what is new
