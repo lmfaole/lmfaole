@@ -1,33 +1,34 @@
 ---
 export const prerender = true
-// `/design/`: the front page of the portal, the guides by section (`lib/guides.ts`), each with the line it says of itself. Built ahead of time.
+// `/design/`: the front page of the portal, the guides by section (`lib/guides.ts`), each with the line it says of itself, and the
+// same guides in the menu (`SideNav`) as on every guide. Built ahead of time.
 import { PageHeader } from '@lmfaole/designsystem/components/page-header'
 import { PageSection } from '@lmfaole/designsystem/components/page-section'
+import { SideNav } from '@lmfaole/designsystem/components/side-nav'
 import { SubPages } from '@lmfaole/designsystem/components/sub-pages'
 import Document from '@lmfaole/web/Document.astro'
-import { getEntry } from 'astro:content'
+import { getCollection } from 'astro:content'
 
-import { guidePath, SECTIONS } from '../lib/guides'
+import { guideKey, guidePath, navGroups, SECTIONS } from '../lib/guides'
 
 const TITLE = 'Designsystem'
 const DESCRIPTION = "The design system behind lmfaole's apps: its tokens, its guides and a page for every component, built from the system itself."
 const base = import.meta.env.BASE_URL
 
-const sections = await Promise.all(
-  SECTIONS.map(async (section) => ({
-    ...section,
-    pages: await Promise.all(
-      section.guides.map(async (slug) => {
-        const entry = await getEntry('guides', `${section.slug}/${slug}`)
-        if (entry === undefined) throw new Error(`no guide ${section.slug}/${slug}`)
-        return { href: `${base}${guidePath(section.slug, slug)}`, label: entry.data.title, icon: entry.data.icon, description: entry.data.summary }
-      }),
-    ),
-  })),
-)
+const guides = new Map((await getCollection('guides')).map((guide) => [guide.id, guide.data]))
+const sections = SECTIONS.map((section) => ({
+  ...section,
+  pages: section.guides.map((slug) => {
+    const guide = guides.get(guideKey(section.slug, slug))
+    if (guide === undefined) throw new Error(`no guide ${section.slug}/${slug}`)
+    return { href: `${base}${guidePath(section.slug, slug)}`, label: guide.title, icon: guide.icon, description: guide.summary }
+  }),
+}))
+const titles = new Map([...guides].map(([key, guide]) => [key, guide.title]))
 ---
 
 <Document title={TITLE} description={DESCRIPTION} url={new URL(base, Astro.site).href} lang="en">
+  <SideNav slot="nav" title={TITLE} home={base} groups={navGroups(titles, base)} />
   <PageHeader title={TITLE} description={DESCRIPTION} />
   {
     sections.map((section) => (

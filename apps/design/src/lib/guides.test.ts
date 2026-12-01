@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
-import { SECTIONS } from './guides.ts'
+import { guideKey, navGroups, neighbours, SECTIONS } from './guides.ts'
 
 const root = join(import.meta.dirname, '..', 'content', 'guides')
 const guide = (section: string, slug: string): string => readFileSync(join(root, section, `${slug}.mdx`), 'utf8')
@@ -30,4 +30,27 @@ test('nothing of Storybook is left in a guide', () => {
 test('the guides say what the design system checks', () => {
   assert.match(guide('foundations', 'light-and-shadow'), /## \d+\. Where the light goes/)
   assert.match(guide('foundations', 'tokens'), /36 and 24 %/)
+})
+
+test('a guide leads to the one before and after it in its section, and no further', () => {
+  assert.deepEqual(neighbours('start', 'welcome'), { next: 'status-and-contributing' })
+  assert.deepEqual(neighbours('foundations', 'icons'), { previous: 'tokens', next: 'typography' })
+  assert.deepEqual(neighbours('engineering', 'accessibility-testing'), { previous: 'performance-and-sustainability' })
+  assert.deepEqual(neighbours('start', 'nowhere'), {})
+})
+
+test('the menu has every guide, in its section, by its title, and marks only the current one', () => {
+  const titles = new Map(SECTIONS.flatMap(({ slug, guides }) => guides.map((name) => [guideKey(slug, name), name.toUpperCase()] as const)))
+  const groups = navGroups(titles, '/design/', 'foundations/icons')
+  assert.deepEqual(
+    groups.map((group) => group.label),
+    SECTIONS.map((section) => section.label),
+  )
+  const items = groups.flatMap((group) => group.items)
+  assert.equal(items.length, titles.size)
+  assert.deepEqual(
+    items.filter((item) => item.current),
+    [{ href: '/design/foundations/icons/', label: 'ICONS', current: true }],
+  )
+  assert.throws(() => navGroups(new Map(), '/design/'), /no title/)
 })
