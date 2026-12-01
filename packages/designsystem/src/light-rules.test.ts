@@ -40,11 +40,6 @@ test("a visitor who turned the effects off gets no WebGL context: every part tha
   }
 })
 
-test("the guide says where the light goes", () => {
-  const guide = readFileSync(join(import.meta.dirname, "..", "stories", "foundations", "Light-and-shadow.mdx"), "utf8")
-  assert.match(guide, /## \d+\. Where the light goes/)
-})
-
 test("the head of a page of a thing is the page's h1 with the lit main picture and a backdrop that draws only when the light changes", () => {
   const header = source("detail-header.tsx")
   assert.match(header, /<Heading level=\{1\}/)

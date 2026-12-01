@@ -419,6 +419,22 @@ never by the text. It is the one way to show Markdown: **do not convert it to HT
 - `size="sm"` for a comment. Not for text the app writes itself: that is `Text`.
 - Cut a long text at a paragraph, not in the middle of a construct, and say where the rest is.
 
+## Prose
+
+`Prose` and `PROSE` (`components/prose`) draw a page that *is* written text: a guide of the documentation portal (`apps/design`),
+written in MDX. `PROSE` is the elements, handed to the renderer, and `Prose` the room between them:
+
+```astro
+<Prose>
+  <Content components={PROSE} />
+</Prose>
+```
+
+- **It is not `Markdown`.** `Markdown` is text inside a section: its headings are demoted and it is set a step smaller. A guide is
+  the page: its `##` is a section's title (`look="part"`), its `###` a point in it, and its text is body text. There is no `h1`; the
+  title is the page's `PageHeader`.
+- **The same safeguards:** links out are marked as external, code and tables scroll in their own box, a block of code is one box.
+
 ## Icons
 
 **Use an icon wherever it makes something quicker to find or to understand.** The design system makes it the easy way: an
@@ -497,6 +513,14 @@ where the brand goes and never goes, a brand platform template with a proposed d
 ```sh
 npx designsystem-app-icons --hue amber --glyph play    # favicon.svg, favicon.png, apple-touch-icon.png, icons/icon-192|512, maskable-192|512
 ```
+
+## 10.2.0
+
+**Sider som er skrevet tekst.**
+
+- **`Prose` og `PROSE`** (`components/prose`): en guide i dokumentasjonsportalen (`apps/design`), skrevet i MDX, tegnet i designsystemets egne former. `##` er en seksjonstittel og `###` et punkt i den; ingen `h1`, for tittelen er sidens `PageHeader`. Ikke det samme som `Markdown`, som er tekst inne i en seksjon.
+- **Guidene har flyttet** fra Storybook til **https://lmfaole.party/design/**; Storybook har bare historiene.
+- **For appene:** ingen kodeendring.
 
 ## 10.1.0
 

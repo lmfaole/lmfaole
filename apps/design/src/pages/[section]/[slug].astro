@@ -1,0 +1,32 @@
+---
+export const prerender = true
+// `/design/<section>/<slug>/`: one guide, its MDX drawn in the design system's own forms (`PROSE`), so the page has no look of its own.
+// Its examples are the components themselves, rendered on the server. Built ahead of time.
+import { Breadcrumbs } from '@lmfaole/designsystem/components/breadcrumbs'
+import { PageHeader } from '@lmfaole/designsystem/components/page-header'
+import { Prose, PROSE } from '@lmfaole/designsystem/components/prose'
+import Document from '@lmfaole/web/Document.astro'
+import type { GetStaticPaths } from 'astro'
+import { getEntry, render } from 'astro:content'
+
+import { guidePath, SECTIONS } from '../../lib/guides'
+
+export const getStaticPaths = (() =>
+  SECTIONS.flatMap((section) => section.guides.map((slug) => ({ params: { section: section.slug, slug }, props: { label: section.label } })))) satisfies GetStaticPaths
+
+const { section, slug } = Astro.params as { section: string; slug: string }
+const { label } = Astro.props as { label: string }
+const entry = await getEntry('guides', `${section}/${slug}`)
+if (entry === undefined) throw new Error(`no guide ${section}/${slug}`)
+const { Content } = await render(entry)
+const base = import.meta.env.BASE_URL
+const here = `${base}${guidePath(section, slug)}`
+---
+
+<Document title={`${entry.data.title} – Designsystem`} description={entry.data.summary} url={new URL(here, Astro.site).href} lang="en">
+  <Breadcrumbs items={[{ href: `${base}#${section}`, label }, { href: here, label: entry.data.title }]} />
+  <PageHeader title={entry.data.title} description={entry.data.summary} />
+  <Prose>
+    <Content components={PROSE} />
+  </Prose>
+</Document>

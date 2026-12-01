@@ -184,14 +184,12 @@ for (const [mode, tokens] of Object.entries(MODES)) {
   })
 }
 
-test("the lightest steps that used to be defaults, and the chart ramp, are known to be weak, and the guides say so", () => {
+test("the lightest steps that used to be defaults, and the chart ramp, are known to be weak", () => {
   // 36 % and 24 % of the foreground, and `chart-1` on a light page, `chart-3` to `chart-5` on a dark one: marks are never told apart by these alone.
   const behind = surface(light, "background")
   assert.ok(contrast(onto({ ...token(light, "foreground"), a: 0.36 }, behind), behind) < 3)
   assert.ok(ratio(light, "chart-1", "background") < 3)
   assert.ok(ratio(dark, "chart-5", "background") < 3)
-  const tokensMdx = readFileSync(join(import.meta.dirname, "..", "stories", "foundations", "tokens", "Tokens.mdx"), "utf8")
-  assert.match(tokensMdx, /36 and 24 %/)
 })
 
 /** The brand's tokens on `:root` (none chosen) and for each `data-brand`: the light value and the dark one of each `light-dark()`. */

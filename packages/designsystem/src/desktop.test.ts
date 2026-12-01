@@ -32,6 +32,7 @@ const ALLOWED_MAX_W: Readonly<Record<string, readonly string[]>> = {
   "components/internal/empty-frame.tsx": ["max-w-[30ch]", "max-w-[42ch]"],
   "components/logos.tsx": ["max-w-44"],
   "components/markdown.tsx": ["max-w-full"],
+  "components/prose.tsx": ["max-w-full"],
   // A place's name is cut at the width of its place in the bar (long titles).
   "components/nav-bar.tsx": ["max-w-full"],
   "components/page-header.tsx": ["max-w-prose"],

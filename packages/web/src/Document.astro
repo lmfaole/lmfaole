@@ -22,15 +22,20 @@ interface Props {
   favicon?: boolean
   /** More attributes of `<html>` (the design system's `brandAttributes`, `transitionAttributes`). */
   attributes?: Record<string, string> | undefined
+  /**
+   * The language the page is written in (WCAG 3.1.1): `nb` for every app a reader uses, the default. `en` is for the documentation
+   * portal, whose guides are written in English for whoever builds with the design system.
+   */
+  lang?: 'nb' | 'en'
 }
-const { title, description, url, width = 'reading', image, appleTouchIcon = false, jsonLd, favicon = true, attributes = {} } = Astro.props
+const { title, description, url, width = 'reading', image, appleTouchIcon = false, jsonLd, favicon = true, attributes = {}, lang = 'nb' } = Astro.props
 const base = import.meta.env.BASE_URL
 const imageUrl = image === undefined ? undefined : new URL(`${base}${image.file}`, Astro.site).href
 const json = jsonLd === undefined ? null : JSON.stringify(jsonLd).replaceAll('<', '\\u003c')
 ---
 
 <!doctype html>
-<html lang="nb" {...attributes}>
+<html lang={lang} {...attributes}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -45,7 +50,7 @@ const json = jsonLd === undefined ? null : JSON.stringify(jsonLd).replaceAll('<'
           <link rel="canonical" href={url} />
           <meta property="og:type" content="website" />
           <meta property="og:site_name" content="lmfaole.party" />
-          <meta property="og:locale" content="nb_NO" />
+          <meta property="og:locale" content={lang === 'en' ? 'en_GB' : 'nb_NO'} />
           <meta property="og:url" content={url} />
           <meta property="og:title" content={title} />
           {description === undefined ? null : <meta property="og:description" content={description} />}

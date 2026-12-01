@@ -9,6 +9,7 @@ originals, backups) and KV (small state), never on a machine at home.
 | `packages/web` | What every Astro app shares (`@lmfaole/web`): Astro config, security headers, edge page cache, D1 reading, document, 404, tsconfig | – |
 | `packages/worker` | What every Worker shares (`@lmfaole/worker`): the conventions of a `wrangler.jsonc`, the D1 types, fetch, the cron's helpers, the strict tsconfig, the D1 stand-in for tests | – |
 | `apps/cv` | The CV, from a checked-in snapshot (Astro on Workers, the Worker `work`) | lmfaole.party/cv |
+| `apps/design` | The design system's documentation: its guides, its tokens and a page for every component, built from the design system itself (Astro on Workers) | lmfaole.party/design |
 | `apps/forside` | The front page and `/kilder` (Astro on Workers) | lmfaole.party |
 | `apps/medier` | What I listen to and watch (Astro on Workers) | lmfaole.party/medier |
 | `apps/presentasjoner` | My talks, slide by slide with notes, and each as PDF from R2 (Astro on Workers; the content is `content/*/presentasjon.json`) | lmfaole.party/presentasjoner |

@@ -1,0 +1,39 @@
+---
+export const prerender = true
+// `/design/`: the front page of the portal, the guides by section (`lib/guides.ts`), each with the line it says of itself. Built ahead of time.
+import { PageHeader } from '@lmfaole/designsystem/components/page-header'
+import { PageSection } from '@lmfaole/designsystem/components/page-section'
+import { SubPages } from '@lmfaole/designsystem/components/sub-pages'
+import Document from '@lmfaole/web/Document.astro'
+import { getEntry } from 'astro:content'
+
+import { guidePath, SECTIONS } from '../lib/guides'
+
+const TITLE = 'Designsystem'
+const DESCRIPTION = "The design system behind lmfaole's apps: its tokens, its guides and a page for every component, built from the system itself."
+const base = import.meta.env.BASE_URL
+
+const sections = await Promise.all(
+  SECTIONS.map(async (section) => ({
+    ...section,
+    pages: await Promise.all(
+      section.guides.map(async (slug) => {
+        const entry = await getEntry('guides', `${section.slug}/${slug}`)
+        if (entry === undefined) throw new Error(`no guide ${section.slug}/${slug}`)
+        return { href: `${base}${guidePath(section.slug, slug)}`, label: entry.data.title, icon: entry.data.icon, description: entry.data.summary }
+      }),
+    ),
+  })),
+)
+---
+
+<Document title={TITLE} description={DESCRIPTION} url={new URL(base, Astro.site).href} lang="en">
+  <PageHeader title={TITLE} description={DESCRIPTION} />
+  {
+    sections.map((section) => (
+      <PageSection id={section.slug} title={section.label} icon={section.icon}>
+        <SubPages label={section.label} pages={section.pages} />
+      </PageSection>
+    ))
+  }
+</Document>

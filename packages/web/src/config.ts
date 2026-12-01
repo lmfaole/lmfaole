@@ -20,9 +20,14 @@ export interface AppOptions {
   /** `always` by default: every page is a directory. */
   trailingSlash?: 'always' | 'never'
   build?: AstroUserConfig['build']
+  /**
+   * What this app needs beyond React, after it: `apps/design` writes its guides in MDX (`@astrojs/mdx`). The integration is the app's own
+   * dependency, so an app that does not need one does not carry it.
+   */
+  integrations?: AstroUserConfig['integrations']
 }
 
-export function appConfig({ base, imageService = 'passthrough', trailingSlash = 'always', build }: AppOptions = {}): AstroUserConfig {
+export function appConfig({ base, imageService = 'passthrough', trailingSlash = 'always', build, integrations = [] }: AppOptions = {}): AstroUserConfig {
   return defineConfig({
     site: SITE,
     ...(base === undefined ? {} : { base }),
@@ -31,7 +36,10 @@ export function appConfig({ base, imageService = 'passthrough', trailingSlash = 
     session: false,
     ...(build === undefined ? {} : { build }),
     trailingSlash,
-    integrations: [react()],
+    // Code in a page is drawn by the design system (`Markdown`, `PROSE`), so Shiki is off: it would otherwise put its own colours
+    // inline on every code block, which is the one thing no app may do.
+    markdown: { syntaxHighlight: false },
+    integrations: [react(), ...integrations],
     vite: { plugins: [tailwindcss()] },
   })
 }

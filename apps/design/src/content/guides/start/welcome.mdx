@@ -1,0 +1,54 @@
+---
+title: "Welcome"
+summary: "What the design system is, how a project gets it, how to read these pages, and where an agent finds the same thing as data."
+icon: "idea"
+---
+
+The design system of lmfaole's apps: the **tokens** (colours, radius, fonts, motion), the **building blocks** a page is put together from,
+and the **components** built on them. React 19 and Tailwind 4, shipped as source. The text a reader sees is Norwegian bokmål; these pages
+are written in English, for whoever builds with it.
+
+These pages are built from the design system itself: the examples below are the components running, and every component's page is generated
+from its source, so nothing here can say something the code does not.
+
+## Use it in a project
+
+```jsonc
+// package.json of an app in the lmfaole repository: a workspace
+"@lmfaole/designsystem": "*"
+```
+
+```css
+/* the project's stylesheet */
+@import "@lmfaole/designsystem/theme.css";
+```
+
+`npm run skills` (`designsystem-skills`) installs the **skills** (`designsystem-ux`, `-ui`, `-hierarchy`,
+`-accessibility`, `-content`, `-components`, `-review`): the same rules as these pages, for Claude Code.
+
+## Read these pages
+
+There are five parts, in the order you need them:
+
+- **Start**: this page, and how the system is kept (status, contributing, versions).
+- **Foundations**: the tokens (colour, type, radius, motion), the icons, and the guides on typography, colour and state, grouping and
+  spacing, motion, light and shadow, brand and haptics.
+- **[Components](../../components/)**, by what they are for: layout, text, links, actions, navigation, lists, tables, charts, media, forms,
+  status, states, overlays and motion. Each has a page of its own: what it is for, its props as they are written, and its examples running.
+- **Patterns**: how a page is put together from them (three levels, the front page as a digest, links and navigation), reading and
+  hierarchy, wide screens, lists and tables, states and messages, forms and charts.
+- **Engineering**: server rendering, charts on the server, fresh data and offline, installed apps, performance and sustainability, and how
+  accessibility is tested.
+
+## For an agent
+
+- The catalogue as data: [`manifests/components.json`](../../manifests/components.json) - every component the package exports, by the
+  specifier an app imports it with, and every prop with its type as it is written in the source.
+- In the repository, `npm run manifest -w packages/designsystem` prints the same catalogue, and **Storybook** is the workbench the
+  components are built and tested in (`npm run storybook` there): its controls, its accessibility panel and its interaction tests are for
+  building, and it is never published.
+
+## Elsewhere
+
+The rules every project follows (no styling of its own, closed props, tokens only) and the changes of each version are in the
+[README](https://github.com/lmfaole/lmfaole/tree/main/packages/designsystem#readme).

@@ -36,7 +36,7 @@ the page is not of an album or a film (an artist, a person), or the cover is Spo
 - Nothing moves by itself: it tilts only with the pointer or the phone and spins only when dragged, and not at all under \`prefers-reduced-motion\` ([2.2.2 Pause, Stop, Hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide), [2.3.3 Animation from Interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions)).
 - The gleam is a soft highlight that moves at the pace of a hand: nothing flashes ([2.3.1 Three Flashes or Below Threshold](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold)).
 - The spin is a decoration a pointer may play with, not a function: nothing is reached only by dragging, so it needs no single-pointer alternative ([2.5.7 Dragging Movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements)). A drag on a spinning record does not count as a click that stops it.
-- A page has a few WebGL surfaces at most; with none to spare it is the CSS cover ([«Light and shadow»](?path=/docs/foundations-light-and-shadow--docs)).
+- A page has a few WebGL surfaces at most; with none to spare it is the CSS cover ([«Light and shadow»](https://lmfaole.party/design/foundations/light-and-shadow/)).
 
 **You check**
 
