@@ -3,7 +3,7 @@
 import { DetailLayout } from '@lmfaole/designsystem/components/detail-layout'
 import { PageHeader } from '@lmfaole/designsystem/components/page-header'
 
-import { CvSections } from '../components/cv-sections'
+import { CvSections } from './cv-sections'
 import type { Cv } from '../lib/cv'
 
 export function Work({ cv }: { cv: Cv }) {
