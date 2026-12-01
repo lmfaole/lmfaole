@@ -1,19 +1,9 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { matches } from "@lmfaole/worker/cron"
-import { JOBS } from "./jobs.ts"
 import { tick, type Env } from "./worker.ts"
 
+// What a tick does with the jobs that are due; what the jobs are is src/jobs.test.ts.
 const at = (iso: string) => new Date(`${iso}Z`)
-
-test("every job runs as often as its cron says on the quarter-hour ticks", () => {
-  const runs = new Map<string, number>()
-  const week = Date.UTC(2026, 10, 23)
-  for (let t = week; t < week + 7 * 86_400_000; t += 900_000) {
-    for (const job of JOBS) if (matches(job.cron, new Date(t))) runs.set(job.binding, (runs.get(job.binding) ?? 0) + 1)
-  }
-  assert.deepEqual(Object.fromEntries(runs), { ACTIVITY: 56, LIKES_SYNC: 1, STARTSIDE: 672, CATALOG: 28 })
-})
 
 function env(fail: string[] = []) {
   const calls: { binding: string; cron: string; scheduledTime: number }[] = []
