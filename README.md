@@ -11,6 +11,7 @@ originals, backups) and KV (small state), never on a machine at home.
 | `apps/cv` | The CV, from a checked-in snapshot (Astro on Workers, the Worker `work`) | lmfaole.party/cv |
 | `apps/design` | The design system's documentation: its guides, its tokens and a page for every component, built from the design system itself (Astro on Workers) | lmfaole.party/design |
 | `apps/forside` | The front page and `/kilder` (Astro on Workers) | lmfaole.party |
+| `apps/jobb` | What I did on GitHub: the pull requests and issues I opened, a year at a time, each linking out to GitHub (Astro on Workers, D1 `site`) | lmfaole.party/jobb |
 | `apps/medier` | What I listen to and watch (Astro on Workers) | lmfaole.party/medier |
 | `apps/presentasjoner` | My talks, slide by slide with notes, and each as PDF from R2 (Astro on Workers; the content is `content/*/presentasjon.json`) | lmfaole.party/presentasjoner |
 | `apps/startside` | The start page of the working day: open, read-only, public data only (Next.js on Workers, KV) | lmfaole.party/start |

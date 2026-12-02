@@ -1,0 +1,22 @@
+---
+// `/jobb/`: a year of what the owner opened on GitHub (`?for=2024`, this year without it), from the D1 database `site` (`lib/runtime`), or «Ingen bidrag
+// ennå» while it has none. Drawn when asked and kept at the edge for a few minutes, a copy per year (`src/middleware.ts`). A year the page does not have
+// (before 2018, after this one, not a year) is the 404. It sends no script.
+import Document from '@lmfaole/web/document.astro'
+
+import { currentItems } from '../lib/runtime'
+import { windowOf, yearFor, yearHref } from '../lib/stream'
+import { Jobb } from '../components/jobb'
+
+const base = import.meta.env.BASE_URL
+const now = new Date()
+const year = yearFor(Astro.url.searchParams.get('for'), now)
+if (year === null) return Astro.rewrite('/404')
+const items = await currentItems(windowOf(year))
+const title = 'Jobb'
+const description = `Pull requests og issues jeg har åpnet på GitHub i ${year}, nyeste først. Hver lenker til saken på GitHub.`
+---
+
+<Document title={yearHref(base, year, now) === base ? title : `${title} i ${year}`} description={description} url={new URL(yearHref(base, year, now), Astro.site).href}>
+  <Jobb title={title} description={description} year={year} items={items} now={now} base={base} />
+</Document>
