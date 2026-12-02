@@ -20,9 +20,9 @@ test("the length is counted in characters a reader sees, so letters outside the 
 })
 
 test("a head's title is never cut, a row's is clamped, and both break a word that has nowhere to break", () => {
-  assert.doesNotMatch(HEAD_TITLE, /line-clamp|truncate/)
-  assert.match(ROW_TITLE, /line-clamp-2/)
-  assert.match(ROW_META, /truncate/)
-  for (const classes of [HEAD_TITLE, ROW_TITLE]) assert.match(classes, /\[overflow-wrap:anywhere\]/)
-  for (const classes of [HEAD_TITLE, ROW_TITLE, ROW_META]) assert.match(classes, /\bmin-w-0\b/, "it shrinks in a flex row instead of widening the page")
+  assert.doesNotMatch(HEAD_TITLE, /line-clamp|truncate/u)
+  assert.match(ROW_TITLE, /line-clamp-2/u)
+  assert.match(ROW_META, /truncate/u)
+  for (const classes of [HEAD_TITLE, ROW_TITLE]) assert.match(classes, /\[overflow-wrap:anywhere\]/u)
+  for (const classes of [HEAD_TITLE, ROW_TITLE, ROW_META]) assert.match(classes, /\bmin-w-0\b/u, "it shrinks in a flex row instead of widening the page")
 })

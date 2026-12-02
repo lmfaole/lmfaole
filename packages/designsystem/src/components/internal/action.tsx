@@ -86,7 +86,8 @@ export function ActionButton({
   value?: string | undefined
   disabled?: boolean
   ariaLabel?: string | undefined
-  /** What it does when pressed (a client component's handler). */ onSelect?: (() => void) | undefined
+  /** What it does when pressed (a client component's handler). */
+  onSelect?: (() => void) | undefined
   icon?: IconName | undefined
   look: ActionLook
   central?: boolean

@@ -33,7 +33,7 @@ const media = (value: unknown): string | null => {
 export function retroTime(value: unknown): number | null {
   const written = text(value)
   if (written === null) return null
-  const iso = /[zZ]|[+-]\d\d:\d\d$/.test(written) ? written : `${written.replace(' ', 'T')}Z`
+  const iso = /[zZ]|[+-]\d\d:\d\d$/u.test(written) ? written : `${written.replace(' ', 'T')}Z`
   const ms = Date.parse(iso)
   return Number.isNaN(ms) ? null : Math.floor(ms / 1000)
 }

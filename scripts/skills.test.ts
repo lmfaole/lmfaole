@@ -9,6 +9,8 @@ import { join } from "node:path"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
 
+import { field, isFields, list, text } from "@lmfaole/worker/json"
+
 const ROOT = fileURLToPath(new URL("..", import.meta.url))
 const SKILLS = join(ROOT, ".claude/skills")
 const DESIGNSYSTEM_SKILLS = join(ROOT, "packages/designsystem/.claude/skills")
@@ -21,24 +23,23 @@ const skills = readdirSync(SKILLS, { withFileTypes: true })
   .toSorted()
 const read = (name: string): string => readFileSync(join(SKILLS, name, "SKILL.md"), "utf8")
 
-interface Manifest {
-  workspaces?: string[]
-  scripts?: Record<string, string>
+const manifest = (dir: string): unknown => JSON.parse(readFileSync(join(ROOT, dir, "package.json"), "utf8"))
+/** The names of a package.json's npm scripts. */
+const scriptsOf = (dir: string): string[] => {
+  const found = field(manifest(dir), "scripts")
+  return isFields(found) ? Object.keys(found) : []
 }
-const manifest = (dir: string): Manifest => JSON.parse(readFileSync(join(ROOT, dir, "package.json"), "utf8")) as Manifest
 
 /** Every npm script of the repository: the root's and every workspace's. */
-const scripts = new Set<string>()
-for (const pattern of manifest(".").workspaces ?? []) {
-  const parent = pattern.replace(/\/\*$/, "")
-  for (const name of readdirSync(join(ROOT, parent))) {
-    if (existsSync(join(ROOT, parent, name, "package.json"))) for (const script of Object.keys(manifest(`${parent}/${name}`).scripts ?? {})) scripts.add(script)
-  }
+const scripts = new Set<string>(scriptsOf("."))
+for (const pattern of list(field(manifest("."), "workspaces"))) {
+  const parent = (text(pattern) ?? "").replace(/\/\*$/u, "")
+  const dirs = readdirSync(join(ROOT, parent)).filter((name) => existsSync(join(ROOT, parent, name, "package.json")))
+  for (const name of dirs) for (const script of scriptsOf(`${parent}/${name}`)) scripts.add(script)
 }
-for (const script of Object.keys(manifest(".").scripts ?? {})) scripts.add(script)
 
 /** What is written in backticks in a skill, with the punctuation a sentence leaves on the end taken off. */
-const quoted = (text: string): string[] => [...text.matchAll(/`([^`\n]+)`/g)].map((match) => (match[1] ?? "").replace(/[.,;:)]+$/, ""))
+const quoted = (source: string): string[] => [...source.matchAll(/`([^`\n]+)`/gu)].map((match) => (match[1] ?? "").replace(/[.,;:)]+$/u, ""))
 
 test("there are skills for designing, building and reviewing a change", () => {
   assert.deepEqual(skills, ["lmfaole-design", "lmfaole-implement", "lmfaole-review"])
@@ -46,11 +47,11 @@ test("there are skills for designing, building and reviewing a change", () => {
 
 test("each skill has a header with its name and a description that says when to use it", () => {
   for (const name of skills) {
-    const header = /^---\nname: (.+)\ndescription: (.+)\n---\n/.exec(read(name))
+    const header = /^---\nname: (.+)\ndescription: (.+)\n---\n/u.exec(read(name))
     assert.ok(header !== null, `${name}: a header with name and description`)
     assert.equal(header[1], name, `${name}: the name is the folder's`)
     const description = header[2] ?? ""
-    assert.match(description, /^Use (?:when|after)\b/, `${name}: the description starts with when to use it`)
+    assert.match(description, /^Use (?:when|after)\b/u, `${name}: the description starts with when to use it`)
     assert.ok(description.length >= 60 && description.length <= 1200, `${name}: a description of a sensible length (${description.length})`)
   }
 })
@@ -60,7 +61,7 @@ test("every file a skill names is in the repository", () => {
   for (const name of skills) {
     for (const path of quoted(read(name))) {
       // A pattern (`packages/web/src/*.ts`) or a stand-in for a name (`workers/<name>`) names no one file.
-      if (!DIRECTORIES.some((directory) => path.startsWith(directory)) || /[*<>\s…]/.test(path)) continue
+      if (!DIRECTORIES.some((directory) => path.startsWith(directory)) || /[*<>\s…]/u.test(path)) continue
       if (!existsSync(join(ROOT, path))) missing.push(`${name}: ${path}`)
     }
   }
@@ -70,7 +71,7 @@ test("every file a skill names is in the repository", () => {
 test("every npm script a skill names is in a package.json", () => {
   const missing: string[] = []
   for (const name of skills) {
-    for (const match of read(name).matchAll(/npm run ([a-z][\w:-]*)/g)) {
+    for (const match of read(name).matchAll(/npm run ([a-z][\w:-]*)/gu)) {
       const script = match[1] ?? ""
       if (!scripts.has(script)) missing.push(`${name}: npm run ${script}`)
     }
@@ -84,7 +85,7 @@ test("each skill points to the others it relies on, and those exist", () => {
     .map((entry) => entry.name)
   const all = [...skills, ...designsystem]
   for (const name of skills) {
-    const pointers = [...read(name).matchAll(/\*\*((?:lmfaole|designsystem)-[a-z]+)\*\*/g)].map((match) => match[1] ?? "")
+    const pointers = [...read(name).matchAll(/\*\*((?:lmfaole|designsystem)-[a-z]+)\*\*/gu)].map((match) => match[1] ?? "")
     for (const pointer of pointers) assert.ok(all.includes(pointer), `${name} points to ${pointer}, which does not exist`)
     assert.ok(pointers.length > 0, `${name} points to no other skill`)
   }

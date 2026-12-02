@@ -9,8 +9,8 @@
  */
 import type { PictureSource } from '@lmfaole/designsystem/lib/picture-sources'
 
-const TMDB = /^(https:\/\/image\.tmdb\.org\/t\/p\/)[^/]+(\/.+)$/
-const LASTFM = /^(https:\/\/[^/]*lastfm[^/]*\/i\/u\/)[^/]+(\/.+)$/
+const TMDB = /^(https:\/\/image\.tmdb\.org\/t\/p\/)[^/]+(\/.+)$/u
+const LASTFM = /^(https:\/\/[^/]*lastfm[^/]*\/i\/u\/)[^/]+(\/.+)$/u
 
 /** A picture's address at a width through Image Transformations, `null` where it cannot be transformed (`cloudflareImages` in `cloudflare-images.ts`). */
 export type Transform = (src: string, width: number) => string | null

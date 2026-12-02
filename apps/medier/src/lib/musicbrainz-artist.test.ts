@@ -32,7 +32,7 @@ test('the search for the newest releases asks for albums, singles and EPs with n
     query,
     `arid:${MBID} AND status:official AND (primarytype:album OR primarytype:single OR primarytype:ep) AND firstreleasedate:[2024 TO *] AND NOT secondarytype:[* TO *]`,
   )
-  assert.match(new URL(latestReleasesUrl('A "B"', null, TODAY)).searchParams.get('query') ?? '', /^artist:"A \\"B\\"" AND/)
+  assert.match(new URL(latestReleasesUrl('A "B"', null, TODAY)).searchParams.get('query') ?? '', /^artist:"A \\"B\\"" AND/u)
 })
 
 test('the newest release is the latest one out or coming, an album before a single on the same day, credited to the artist and with no secondary type', () => {
@@ -125,7 +125,7 @@ test("the artist's links: one of each kind we show, in our order, ended ones lef
 })
 
 test("Wikipedia from Wikidata: bokmål first, then nynorsk, then English, put after the artist's own site", () => {
-  assert.match(wikipediaLinksUrl('Q193218'), /^https:\/\/www\.wikidata\.org\/w\/api\.php\?.*sitefilter=nowiki%7Cnnwiki%7Cenwiki&ids=Q193218$/)
+  assert.match(wikipediaLinksUrl('Q193218'), /^https:\/\/www\.wikidata\.org\/w\/api\.php\?.*sitefilter=nowiki%7Cnnwiki%7Cenwiki&ids=Q193218$/u)
   const site = (language: string) => ({ site: `${language}wiki`, url: `https://${language}.wikipedia.org/wiki/X` })
   const answer = (sites: string[]) => ({ entities: { Q1: { sitelinks: Object.fromEntries(sites.map((one) => [`${one}wiki`, site(one)])) } } })
   assert.equal(parseWikipedia(answer(['en', 'nn', 'no']), 'Q1')?.language, 'no')

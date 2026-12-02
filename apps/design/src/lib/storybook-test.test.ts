@@ -14,12 +14,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.resolve('@lmfaole/designsyst
 
 /** The names a source imports from `storybook/test`, its types left out (they are gone before the stub is asked for anything). */
 const importedNames = (source: string): string[] =>
-  [...source.matchAll(/import\s+(?!type\b)\{([^}]*)\}\s*from\s*['"]storybook\/test['"]/g)].flatMap((match) =>
+  [...source.matchAll(/import\s+(?!type\b)\{([^}]*)\}\s*from\s*['"]storybook\/test['"]/gu)].flatMap((match) =>
     (match[1] ?? '')
       .split(',')
       .map((name) => name.trim())
       .filter((name) => name !== '' && !name.startsWith('type '))
-      .map((name) => name.split(/\s+as\s+/)[0]!),
+      .map((name) => name.split(/\s+as\s+/u)[0]!),
   )
 
 test('every name a drawn story imports from storybook/test is in the stub', () => {
@@ -30,5 +30,5 @@ test('every name a drawn story imports from storybook/test is in the stub', () =
 })
 
 test('each of them fails if it is run', () => {
-  for (const [name, unused] of Object.entries(stub)) assert.throws(() => unused(), /storybook\/test is not run in the portal/, name)
+  for (const [name, unused] of Object.entries(stub)) assert.throws(() => unused(), /storybook\/test is not run in the portal/u, name)
 })

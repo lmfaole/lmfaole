@@ -13,11 +13,16 @@ export function TimeField({
   hint,
   error,
 }: {
-  /** The name it is sent under, and its id, so a `FormErrorSummary` can link to it. */ name: string
-  /** The field's name, always shown above it. */ label: string
-  /** The time it holds when the page is drawn, as `HH:MM`. */ value?: string
-  /** Help with the time, under the label and read with the field. */ hint?: string
-  /** What is wrong and how to fix it, shown above the field and read with it. */ error?: string
+  /** The name it is sent under, and its id, so a `FormErrorSummary` can link to it. */
+  name: string
+  /** The field's name, always shown above it. */
+  label: string
+  /** The time it holds when the page is drawn, as `HH:MM`. */
+  value?: string
+  /** Help with the time, under the label and read with the field. */
+  hint?: string
+  /** What is wrong and how to fix it, shown above the field and read with it. */
+  error?: string
 }) {
   const hintId = `${name}-hint`
   const errorId = `${name}-error`

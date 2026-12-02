@@ -97,9 +97,12 @@ export function Markdown({
   size = "base",
   from = "h3",
 }: {
-  /** The Markdown text as it was written. */ source: string
-  /** `sm` for text beside other things (a comment), `base` for text read on its own. */ size?: keyof typeof SIZES
-  /** The element of the text's first-level heading: `h3` inside a section (the default), `h4` inside a subsection. */ from?: keyof typeof HEADINGS
+  /** The Markdown text as it was written. */
+  source: string
+  /** `sm` for text beside other things (a comment), `base` for text read on its own. */
+  size?: keyof typeof SIZES
+  /** The element of the text's first-level heading: `h3` inside a section (the default), `h4` inside a subsection. */
+  from?: keyof typeof HEADINGS
 }) {
   if (source.trim() === "") return null
   return (

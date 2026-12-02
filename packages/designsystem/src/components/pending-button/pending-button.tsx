@@ -11,8 +11,10 @@ export function PendingLabel({
   children,
   pendingLabel,
 }: {
-  /** The button's label while it does not wait. */ children: ReactNode
-  /** Shown in its place while the button is busy: the verb going on, «Sjekker …». */ pendingLabel: string
+  /** The button's label while it does not wait. */
+  children: ReactNode
+  /** Shown in its place while the button is busy: the verb going on, «Sjekker …». */
+  pendingLabel: string
 }) {
   return (
     <span className="inline-grid">
@@ -39,9 +41,12 @@ export function PendingButton({
   pendingLabel,
   reach = false,
 }: {
-  /** What the form does, in a verb («Lagre»). */ children: string
-  /** Said while it waits: the verb going on, «Lagrer …». */ pendingLabel: string
-  /** Its target reaches 0.25rem above and below it, for a button in a row of others. */ reach?: boolean
+  /** What the form does, in a verb («Lagre»). */
+  children: string
+  /** Said while it waits: the verb going on, «Lagrer …». */
+  pendingLabel: string
+  /** Its target reaches 0.25rem above and below it, for a button in a row of others. */
+  reach?: boolean
 }) {
   return (
     <>

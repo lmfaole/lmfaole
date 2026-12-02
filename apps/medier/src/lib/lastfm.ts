@@ -125,11 +125,11 @@ const count = (value: unknown): number | null => {
 function wikiText(wiki: unknown): string | null {
   const summary = object(wiki)['summary']
   // The summary ends with a link to Last.fm («Read more on Last.fm») and a licence line: only the text before them is the text.
-  const raw = typeof summary === 'string' ? (summary.split(/<a\s/i)[0] ?? '') : ''
+  const raw = typeof summary === 'string' ? (summary.split(/<a\s/iu)[0] ?? '') : ''
   const text = raw
-    .replace(/<[^>]+>/g, '')
-    .replace(/&(?:amp|quot|#39|lt|gt|nbsp);/g, (entity) => ENTITIES[entity] ?? entity)
-    .replace(/\s+/g, ' ')
+    .replace(/<[^>]+>/gu, '')
+    .replace(/&(?:amp|quot|#39|lt|gt|nbsp);/gu, (entity) => ENTITIES[entity] ?? entity)
+    .replace(/\s+/gu, ' ')
     .trim()
   return text.length < 40 ? null : firstSentences(text, 420)
 }
@@ -165,7 +165,7 @@ export function parseArtistInfo(answer: unknown): ArtistInfo {
     listeners: count(stats['listeners']),
     userPlays: count(stats['userplaycount']),
     bio: wikiText(info['bio']),
-    mbid: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(mbid) ? mbid : null,
+    mbid: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u.test(mbid) ? mbid : null,
   }
 }
 

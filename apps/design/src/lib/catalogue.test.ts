@@ -10,11 +10,11 @@ import { SECTIONS } from './guides.ts'
 const catalogue = readCatalogue()
 
 test('each criterion of a pattern, and what is not one', () => {
-  assert.match(patternReason('return <main id="innhold">{children}</main>') ?? '', /<main>/)
-  assert.match(patternReason('<nav className="fixed inset-x-0 bottom-0">') ?? '', /edge of the screen/)
-  assert.match(patternReason('import { usePlayer } from "../lib/use-player"') ?? '', /one player/)
-  assert.match(patternReason('import { usePlayer } from "../../lib/use-player"') ?? '', /one player/, 'from a component in its own folder')
-  assert.match(patternReason('', 'Patterns/Error pages/NotFound') ?? '', /whole page/)
+  assert.match(patternReason('return <main id="innhold">{children}</main>') ?? '', /<main>/u)
+  assert.match(patternReason('<nav className="fixed inset-x-0 bottom-0">') ?? '', /edge of the screen/u)
+  assert.match(patternReason('import { usePlayer } from "../lib/use-player"') ?? '', /one player/u)
+  assert.match(patternReason('import { usePlayer } from "../../lib/use-player"') ?? '', /one player/u, 'from a component in its own folder')
+  assert.match(patternReason('', 'Patterns/Error pages/NotFound') ?? '', /whole page/u)
   assert.equal(patternReason('<div className="fixed inset-0">'), undefined)
   assert.equal(patternReason('<button>', 'Components/Actions/Button'), undefined)
 })
@@ -95,7 +95,7 @@ test('every relative link in a guide reaches a page the portal builds', () => {
   for (const section of SECTIONS)
     for (const slug of section.guides) {
       const text = readFileSync(join(root, section.slug, `${slug}.mdx`), 'utf8')
-      for (const [, link] of text.matchAll(/\]\((\.{1,2}\/[^)\s#]*)/g)) {
+      for (const [, link] of text.matchAll(/\]\((\.{1,2}\/[^)\s#]*)/gu)) {
         const target = new URL(link ?? '', `https://lmfaole.party/design/${section.slug}/${slug}/`).pathname
         assert.ok(built.has(target), `${section.slug}/${slug} links to ${link}, which is no page`)
       }
@@ -126,5 +126,5 @@ test('the server bundles ahead what the stories and components import', () => {
   const deps = serverDependencies()
   for (const specifier of ['react', 'react-dom/server', '@tanstack/charts/scales/point', 'radix-ui', 'react-markdown'])
     assert.ok(deps.includes(specifier), specifier)
-  for (const specifier of deps) assert.doesNotMatch(specifier, /^(node:|storybook|@storybook\/|@lmfaole\/)/)
+  for (const specifier of deps) assert.doesNotMatch(specifier, /^(node:|storybook|@storybook\/|@lmfaole\/)/u)
 })

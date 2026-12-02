@@ -14,5 +14,5 @@ export const UNCACHED_CACHE_CONTROL = 'no-cache'
 export function cacheableRequest(method: string, pathname: string, base = '/'): boolean {
   if (method !== 'GET' || !pathname.startsWith(base)) return false
   if (pathname.startsWith(`${base}api/`) || pathname.startsWith(`${base}_astro/`)) return false
-  return !/\.[a-z0-9]+$/i.test(pathname)
+  return !/\.[a-z0-9]+$/iu.test(pathname)
 }

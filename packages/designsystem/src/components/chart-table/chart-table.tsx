@@ -12,9 +12,12 @@ export function ChartTable({
   columns,
   rows,
 }: {
-  /** What the table holds, for a screen reader: usually the chart's name. */ caption: string
-  /** The column headings, the category's first. */ columns: readonly string[]
-  /** One row per category: its name, then its values in the order of `columns`. */ rows: readonly ChartRow[]
+  /** What the table holds, for a screen reader: usually the chart's name. */
+  caption: string
+  /** The column headings, the category's first. */
+  columns: readonly string[]
+  /** One row per category: its name, then its values in the order of `columns`. */
+  rows: readonly ChartRow[]
 }) {
   return (
     <Disclosure summary="Vis tallene">

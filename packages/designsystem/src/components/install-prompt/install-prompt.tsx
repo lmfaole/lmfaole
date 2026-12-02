@@ -41,11 +41,16 @@ export function InstallPrompt({
   id = "install",
   preview,
 }: {
-  /** The app's name, in the title «Installer …». */ appName: string
-  /** Whether the reader has answered it before, read on the server from the `seen` cookie; nothing is shown when it is. */ seen: boolean
-  /** The path the `seen` cookie is written under, the app's own. */ cookiePath: string
-  /** The name its answer is recorded under in the `seen` cookie. */ id?: string
-  /** A mode shown at once, without asking the browser: for the docs only. */ preview?: Mode
+  /** The app's name, in the title «Installer …». */
+  appName: string
+  /** Whether the reader has answered it before, read on the server from the `seen` cookie; nothing is shown when it is. */
+  seen: boolean
+  /** The path the `seen` cookie is written under, the app's own. */
+  cookiePath: string
+  /** The name its answer is recorded under in the `seen` cookie. */
+  id?: string
+  /** A mode shown at once, without asking the browser: for the docs only. */
+  preview?: Mode
 }) {
   const [mode, setMode] = useState<Mode | null>(preview ?? null)
   const deferred = useRef<BeforeInstallPromptEvent | null>(null)

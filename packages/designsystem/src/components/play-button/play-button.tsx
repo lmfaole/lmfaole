@@ -15,8 +15,10 @@ export function PlayButton({
   episode,
   position,
 }: {
-  /** The episode it plays: its audio, and its title for the button's name. */ episode: Episode
-  /** Where the reader left off, in seconds (saved by the app from `PodcastPlayer`'s `onProgress`). */ position?: number
+  /** The episode it plays: its audio, and its title for the button's name. */
+  episode: Episode
+  /** Where the reader left off, in seconds (saved by the app from `PodcastPlayer`'s `onProgress`). */
+  position?: number
 }) {
   const state = usePlayer()
   const current = state.episode?.id === episode.id

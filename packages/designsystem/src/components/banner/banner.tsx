@@ -17,9 +17,12 @@ export function Banner({
   title,
   children,
 }: {
-  /** `success` for what the reader did that has worked, `info` (the default) for a notice that holds for the page. */ tone?: "success" | "info"
-  /** What the message is, first: for `success` the deed in the past tense, «Lagret». */ title: string
-  /** A sentence or two under the title, where the title alone does not say it. */ children?: ReactNode
+  /** `success` for what the reader did that has worked, `info` (the default) for a notice that holds for the page. */
+  tone?: "success" | "info"
+  /** What the message is, first: for `success` the deed in the past tense, «Lagret». */
+  title: string
+  /** A sentence or two under the title, where the title alone does not say it. */
+  children?: ReactNode
 }) {
   return (
     <div role="status">

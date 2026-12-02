@@ -22,9 +22,9 @@ const side = (value: number): number => Math.max(1, Math.min(MAX_SIDE, Math.roun
 /** Whether Cloudflare can transform the picture: an `http(s)` address or a path on the site, not `data:`, `blob:`, an SVG or one already transformed. */
 export function canTransform(src: string): boolean {
   if (src.startsWith("/cdn-cgi/") || src.includes("/cdn-cgi/image/")) return false
-  if (!src.startsWith("/") && !/^https?:\/\//i.test(src)) return false
-  const path = src.split(/[?#]/, 1)[0] ?? ""
-  return !/\.svg$/i.test(path)
+  if (!src.startsWith("/") && !/^https?:\/\//iu.test(src)) return false
+  const path = src.split(/[?#]/u, 1)[0] ?? ""
+  return !/\.svg$/iu.test(path)
 }
 
 /**
@@ -55,6 +55,6 @@ export const WEB_ANALYTICS_CSP = { script: "https://static.cloudflareinsights.co
 /** The beacon's `data-cf-beacon`: the site's token, counting page changes in a single-page app too. `null` without a token. */
 export function webAnalyticsBeacon(token: string | undefined): string | null {
   const clean = token?.trim() ?? ""
-  if (!/^[a-f0-9]{32}$/i.test(clean)) return null
+  if (!/^[a-f0-9]{32}$/iu.test(clean)) return null
   return JSON.stringify({ token: clean, spa: true })
 }

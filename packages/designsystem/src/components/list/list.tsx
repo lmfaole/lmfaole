@@ -92,7 +92,13 @@ export interface ListRow {
   /** This row's kind where it differs from the list's: a song among albums. */
   kind?: PictureKind
   /** A place: a small map in front (a city bike station). In a row without `href`, the map's link is the row's target. */
-  map?: { at: LatLon; from?: LatLon; label: string; /** Where the tiles come from (OpenStreetMap's own by default). */ tiles?: TileSource }
+  map?: {
+    at: LatLon
+    from?: LatLon
+    label: string
+    /** Where the tiles come from (OpenStreetMap's own by default). */
+    tiles?: TileSource
+  }
   /** The kind of a row that is not media (a pull request, a kind of weather), as an icon in front. */
   icon?: IconName
   /** What the icon means to a screen reader («Pull request»), where the kind is not in the words; without it the icon is hidden. */

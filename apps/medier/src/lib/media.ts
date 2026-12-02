@@ -36,8 +36,8 @@ export const titleHref = (base: string, slug: string, kind: 'film' | 'episode'):
 export function oldAddress(base: string, pathname: string, search: string): string | null {
   const rest = pathname.startsWith(base) ? pathname.slice(base.length) : null
   if (rest === null) return null
-  if (/^film-og-tv\/?$/.test(rest)) return `${mediumHref(base, 'film')}${search}`
-  const match = /^(film-og-tv\/)?(historikk|uke|maned)(?:\/([^/]+))?\/?$/.exec(rest)
+  if (/^film-og-tv\/?$/u.test(rest)) return `${mediumHref(base, 'film')}${search}`
+  const match = /^(film-og-tv\/)?(historikk|uke|maned)(?:\/([^/]+))?\/?$/u.exec(rest)
   if (match === null) return null
   const [, film, page, id] = match
   return `${mediumHref(base, film === undefined ? 'music' : 'film', `${page}/` as 'historikk/' | 'uke/' | 'maned/', id)}${search}`

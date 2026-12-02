@@ -9,8 +9,8 @@ import type { Watch } from './trakt.ts'
 
 /** A name as a part of an address: lower case, Norwegian letters spelled out, anything else a dash. */
 export function slugify(text: string): string {
-  const plain = text.toLowerCase().replaceAll('æ', 'ae').replaceAll('ø', 'o').normalize('NFKD').replace(/[̀-ͯ]/g, '')
-  return plain.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'uten-navn'
+  const plain = text.toLowerCase().replaceAll('æ', 'ae').replaceAll('ø', 'o').normalize('NFKD').replaceAll(/[̀-ͯ]/gu, '')
+  return plain.replace(/[^a-z0-9]+/gu, '-').replace(/^-+|-+$/gu, '') || 'uten-navn'
 }
 
 export interface TitlePage {
@@ -27,7 +27,7 @@ export interface TitlePage {
   viewings: Watch[]
 }
 
-const TRAKT = /^https:\/\/trakt\.tv\/(movies|shows)\/([^/]+)/
+const TRAKT = /^https:\/\/trakt\.tv\/(movies|shows)\/([^/]+)/u
 
 /** Trakt's own slug where the address has one, so a page keeps its address; a film and a show with the same slug are two pages, one under Film and one under TV. */
 export function titlePages(items: readonly Watch[]): TitlePage[] {
@@ -171,7 +171,7 @@ export function gameHref(base: string, appId: number, name: string): string {
 
 /** The id in a person's address, or `null` where it is not one. */
 export function personId(slug: string): number | null {
-  const match = /^(\d{1,9})(?:-|$)/.exec(slug)
+  const match = /^(\d{1,9})(?:-|$)/u.exec(slug)
   return match === null ? null : Number(match[1])
 }
 

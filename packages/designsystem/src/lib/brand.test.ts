@@ -7,7 +7,7 @@ import { APP_GLYPHS, BRAND_HUES, brandAttributes } from "./brand.ts"
 test("a hue is set on <html> as data-brand, and the set is closed and has no repeats", () => {
   assert.deepEqual(brandAttributes("violet"), { "data-brand": "violet" })
   assert.equal(new Set(BRAND_HUES).size, BRAND_HUES.length)
-  for (const hue of BRAND_HUES) assert.match(hue, /^[a-z]+$/, "a hue is named for its colour, one word")
+  for (const hue of BRAND_HUES) assert.match(hue, /^[a-z]+$/u, "a hue is named for its colour, one word")
 })
 
 test("every glyph has paths, each with a path and a fill that follows the text colour or is none", () => {
@@ -16,7 +16,7 @@ test("every glyph has paths, each with a path and a fill that follows the text c
   for (const [name, paths] of entries) {
     assert.ok(paths.length > 0, `${name} has no paths`)
     for (const path of paths) {
-      assert.match(path.d, /^M/, `${name}: a path starts with a move`)
+      assert.match(path.d, /^M/u, `${name}: a path starts with a move`)
       assert.ok(["currentColor", "none"].includes(path.fill), `${name}: fill ${path.fill} is a colour of its own`)
       if (path.stroke !== undefined) assert.ok(["currentColor", "none"].includes(path.stroke), `${name}: stroke ${path.stroke} is a colour of its own`)
     }

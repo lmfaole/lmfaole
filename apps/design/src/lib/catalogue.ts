@@ -6,72 +6,72 @@ import type { CataloguedProp } from '@lmfaole/designsystem/lib/playground'
 
 /** A named type as the catalogue opens it: an object's fields, a union's shapes, a vocabulary's size, or what it stands for. */
 export interface CataloguedType {
-  name: string
-  description?: string
-  fields?: readonly CataloguedProp[]
-  shapes?: readonly (readonly CataloguedProp[])[]
-  values?: number
-  type?: string
+  readonly name: string
+  readonly description?: string
+  readonly fields?: readonly Readonly<CataloguedProp>[]
+  readonly shapes?: readonly (readonly Readonly<CataloguedProp>[])[]
+  readonly values?: number
+  readonly type?: string
 }
 
 /** A component as the catalogue gives it. */
 export interface CataloguedComponent {
-  name: string
-  description?: string
-  props: readonly CataloguedProp[]
-  types: readonly CataloguedType[]
+  readonly name: string
+  readonly description?: string
+  readonly props: readonly Readonly<CataloguedProp>[]
+  readonly types: readonly CataloguedType[]
   /** What an app imports it from: `@lmfaole/designsystem/components/button`. */
-  specifier: string
+  readonly specifier: string
   /** Its source file in the package: `src/components/button/button.tsx`. */
-  file: string
+  readonly file: string
 }
 
 /** A story's render as its source writes it (`scripts/stories.mjs`). */
-export type StoryRender = { code: string; args?: string } | { from: string }
+export type StoryRender = { readonly code: string; readonly args?: string } | { readonly from: string }
 
 /** A story as its source writes it. */
 export interface StoryRead {
-  name: string
-  description?: string | undefined
-  render?: StoryRender | undefined
+  readonly name: string
+  readonly description?: string | undefined
+  readonly render?: StoryRender | undefined
 }
 
 /** A story file as its source writes it, with its path in the package (`src/components/list/list.stories.tsx`, `stories/patterns/…`). */
 export interface StoryFileRead {
-  path: string
-  title?: string | undefined
-  component?: string | undefined
-  render?: StoryRender | undefined
-  stories: readonly StoryRead[]
+  readonly path: string
+  readonly title?: string | undefined
+  readonly component?: string | undefined
+  readonly render?: StoryRender | undefined
+  readonly stories: readonly StoryRead[]
 }
 
 /** One page of the portal for a component: the component, the ones of its file without a page of their own, and the stories that show it. */
 export interface ComponentPage {
   /** Its address under `components/` or `patterns/`: the file's name (`nav-bar`). */
-  slug: string
+  readonly slug: string
   /** The component the page is about. */
-  name: string
+  readonly name: string
   /** Its group in the menu and on the list of components (`Navigation`). */
-  group: string
+  readonly group: string
   /** Every component on the page: its own first, then the ones of its file that no story is about (`ButtonGroupText`). */
-  components: readonly string[]
+  readonly components: readonly string[]
   /** The story file, where it has one. */
-  story?: string
+  readonly story?: string
   /** Why it is shown as a pattern, where it is one: it cannot stand alone in an example. */
-  pattern?: string
+  readonly pattern?: string
 }
 
 /** A group's id on the list of components, and in the menu's link to it: `Error pages` → `error-pages`. */
-export const groupSlug = (group: string): string => group.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-')
+export const groupSlug = (group: string): string => group.toLowerCase().replaceAll(/[^a-z0-9]+/gu, '-')
 
 /** The group of the components no story is about, which only their props describe. */
 export const WITHOUT_STORY = 'Without a story'
 
 /** A component's file's name, without its folder or ending: `src/components/ui/button-group.tsx` → `button-group`. */
-const fileSlug = (file: string): string => file.replace(/^.*\//, '').replace(/\.tsx?$/, '')
+const fileSlug = (file: string): string => file.replace(/^.*\//u, '').replace(/\.tsx?$/u, '')
 
 /** The fixed positions that dock a frame to an edge of the screen, which an example in a box cannot show. */
-const DOCKED = /\bfixed (?:inset-[xy]-0|right-0|left-0|bottom-0|top-0)\b/
+const DOCKED = /\bfixed (?:inset-[xy]-0|right-0|left-0|bottom-0|top-0)\b/u
 
 /**
  * Why a component is a pattern, where it is one: it cannot stand alone in an example, so the portal shows it with its stories but without
@@ -84,9 +84,9 @@ const DOCKED = /\bfixed (?:inset-[xy]-0|right-0|left-0|bottom-0|top-0)\b/
  * - its story is under Patterns in Storybook already (the error pages).
  */
 export function patternReason(source: string, title?: string): string | undefined {
-  if (/<main[\s>]/.test(source)) return 'It draws the page’s `<main>`: it is a whole page, not a part of one.'
+  if (/<main[\s>]/u.test(source)) return 'It draws the page’s `<main>`: it is a whole page, not a part of one.'
   if (DOCKED.test(source)) return 'It is fixed to an edge of the screen, which an example in a box cannot show.'
-  if (/from "(?:\.\.\/)+lib\/use-player"/.test(source)) return 'It plays through the page’s one player, so two examples on a page would be the same player.'
+  if (/from "(?:\.\.\/)+lib\/use-player"/u.test(source)) return 'It plays through the page’s one player, so two examples on a page would be the same player.'
   if (title?.startsWith('Patterns/') === true) return 'It is a whole page, shown as a pattern in Storybook too.'
   return undefined
 }
@@ -104,6 +104,19 @@ export function groupOf(title: string): string {
  * `patternReason`.
  */
 export function pagesOf(components: readonly CataloguedComponent[], files: readonly StoryFileRead[], sources: ReadonlyMap<string, string>): ComponentPage[] {
+  const told = storyPages(components, files, sources)
+  const placed = new Set(told.flatMap((page) => page.components))
+  return [
+    ...told,
+    ...restPages(
+      components.filter((component) => !placed.has(component.name)),
+      sources,
+    ),
+  ]
+}
+
+/** The pages of the story files that are about a component of the catalogue, each component on one of them only. */
+function storyPages(components: readonly CataloguedComponent[], files: readonly StoryFileRead[], sources: ReadonlyMap<string, string>): ComponentPage[] {
   const byName = new Map(components.map((component) => [component.name, component]))
   const told = new Set(files.flatMap((file) => (file.component !== undefined && byName.has(file.component) ? [file.component] : [])))
   const pages: ComponentPage[] = []
@@ -116,7 +129,7 @@ export function pagesOf(components: readonly CataloguedComponent[], files: reado
       .map((other) => other.name)
     const pattern = patternReason(sources.get(own.file) ?? '', file.title)
     pages.push({
-      slug: file.path.replace(/^.*\//, '').replace(/\.stories\.tsx$/, ''),
+      slug: file.path.replace(/^.*\//u, '').replace(/\.stories\.tsx$/u, ''),
       name: own.name,
       group: groupOf(file.title),
       components: [own.name, ...companions],
@@ -125,15 +138,18 @@ export function pagesOf(components: readonly CataloguedComponent[], files: reado
     })
     for (const name of [own.name, ...companions]) placed.add(name)
   }
-  const rest = components.filter((component) => !placed.has(component.name))
-  for (const file of new Set(rest.map((component) => component.file))) {
+  return pages
+}
+
+/** One page per file of the components no story is about, under `WITHOUT_STORY`. */
+function restPages(rest: readonly CataloguedComponent[], sources: ReadonlyMap<string, string>): ComponentPage[] {
+  return [...new Set(rest.map((component) => component.file))].flatMap((file) => {
     const names = rest.filter((component) => component.file === file).map((component) => component.name)
     const first = names[0]
-    if (first === undefined) continue
+    if (first === undefined) return []
     const pattern = patternReason(sources.get(file) ?? '')
-    pages.push({ slug: fileSlug(file), name: first, group: WITHOUT_STORY, components: names, ...(pattern === undefined ? {} : { pattern }) })
-  }
-  return pages
+    return [{ slug: fileSlug(file), name: first, group: WITHOUT_STORY, components: names, ...(pattern === undefined ? {} : { pattern }) }]
+  })
 }
 
 /** The groups of the component pages that are not patterns, in the order their first page comes. */
@@ -150,8 +166,8 @@ export const componentPath = (page: Pick<ComponentPage, 'slug' | 'pattern'>): st
 /** The first sentence of a description, for a list of pages: up to its first full stop before a space, or all of it. */
 export function firstSentence(text: string | undefined): string | undefined {
   if (text === undefined) return undefined
-  const flat = text.replaceAll(/\s+/g, ' ').trim()
-  const end = /[.!?](?=\s|$)/.exec(flat)
+  const flat = text.replaceAll(/\s+/gu, ' ').trim()
+  const end = /[.!?](?=\s|$)/u.exec(flat)
   return end === null ? flat : flat.slice(0, end.index + 1)
 }
 
@@ -163,8 +179,8 @@ export function firstSentence(text: string | undefined): string | undefined {
 export function sendable(args: Readonly<Record<string, unknown>>): Record<string, unknown> {
   const plain = (value: unknown): boolean => {
     if (value === null || ['string', 'number', 'boolean'].includes(typeof value)) return true
-    if (Array.isArray(value)) return value.every(plain)
-    if (typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) return Object.values(value).every(plain)
+    if (Array.isArray(value)) return value.every((item) => plain(item))
+    if (typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) return Object.values(value).every((item) => plain(item))
     return false
   }
   return Object.fromEntries(Object.entries(args).filter(([, value]) => value !== undefined && plain(value)))
@@ -173,10 +189,12 @@ export function sendable(args: Readonly<Record<string, unknown>>): Record<string
 /** A story's name as a heading: its export's words (`InAForm` → `In a form`). */
 export function storyTitle(name: string): string {
   const words = name
-    .replaceAll(/([a-z0-9])([A-Z])/g, '$1 $2')
-    .replaceAll(/([A-Z])([A-Z][a-z]{2,})/g, '$1 $2')
+    .replaceAll(/([a-z0-9])([A-Z])/gu, '$1 $2')
+    .replaceAll(/([A-Z])([A-Z][a-z]{2,})/gu, '$1 $2')
     .split(' ')
-  return words.map((word, at) => (at === 0 ? word : /^[A-Z][a-z]*$/.test(word) ? word.toLowerCase() : word)).join(' ')
+  // The first word keeps its capital; after it, a plain capitalised word is lower-cased and an acronym (`URL`) is kept.
+  const later = (word: string): string => (/^[A-Z][a-z]*$/u.test(word) ? word.toLowerCase() : word)
+  return words.map((word, at) => (at === 0 ? word : later(word))).join(' ')
 }
 
 /** What the menu shows of the pages (`navGroups`): the groups of the components, and each pattern by its name. */
@@ -196,8 +214,8 @@ export function lifted(markdown: string): string {
   let fenced = false
   const levels: number[] = []
   for (const line of lines) {
-    if (/^(```|~~~)/.test(line)) fenced = !fenced
-    const hashes = fenced ? undefined : /^(#{1,6}) /.exec(line)?.[1]
+    if (/^(```|~~~)/u.test(line)) fenced = !fenced
+    const hashes = fenced ? undefined : /^(#{1,6}) /u.exec(line)?.[1]
     if (hashes !== undefined) levels.push(hashes.length)
   }
   const by = levels.length === 0 ? 0 : Math.min(...levels) - 1
@@ -205,8 +223,8 @@ export function lifted(markdown: string): string {
   fenced = false
   return lines
     .map((line) => {
-      if (/^(```|~~~)/.test(line)) fenced = !fenced
-      return !fenced && /^#{1,6} /.test(line) ? line.slice(by) : line
+      if (/^(```|~~~)/u.test(line)) fenced = !fenced
+      return !fenced && /^#{1,6} /u.test(line) ? line.slice(by) : line
     })
     .join('\n')
 }

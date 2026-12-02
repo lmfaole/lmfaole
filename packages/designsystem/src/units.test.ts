@@ -7,14 +7,14 @@ import { toRem } from "./lib/units.ts"
 // The owner's rule: no length is in pixels. Lengths are rem, em, ch, %, vw/dvh, cqi, lh, clamp() or Tailwind's scale, so they follow
 // the reader's text size and the screen. Pixel maths in numbers (a canvas, WebGL, a measured box) is fine; a CSS string is not.
 const ROOT = new URL("..", import.meta.url).pathname
-const PIXELS = /\d+(?:\.\d+)?px(?![a-z])/i
+const PIXELS = /\d+(?:\.\d+)?px(?![a-z])/iu
 const SELF = join("src", "units.test.ts")
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name)
     if (statSync(path).isDirectory()) return name === "__screenshots__" || name === "node_modules" ? [] : files(path)
-    return /\.(ts|tsx|css|mdx)$/.test(name) ? [path] : []
+    return /\.(ts|tsx|css|mdx)$/u.test(name) ? [path] : []
   })
 }
 

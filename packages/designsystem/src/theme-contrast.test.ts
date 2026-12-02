@@ -18,7 +18,7 @@ const forcedBlock = css.slice(css.indexOf(FORCED_AT), css.indexOf("@layer base")
 const read = (block: string): Record<string, Oklch> =>
   // A token that a brand can take over (`--ring: var(--brand-ring, oklch(…))`) is read by its own value.
   Object.fromEntries(
-    [...block.matchAll(/--([a-z0-9-]+):\s*(?:var\(--[a-z0-9-]+,\s*)?(oklch\([^)]*\))/g)].map((match) => [match[1] ?? "", parseOklch(match[2] ?? "")]),
+    [...block.matchAll(/--([a-z0-9-]+):\s*(?:var\(--[a-z0-9-]+,\s*)?(oklch\([^)]*\))/gu)].map((match) => [match[1] ?? "", parseOklch(match[2] ?? "")]),
   )
 
 const light = read(lightBlock)
@@ -221,7 +221,7 @@ const brandBlock = (selector: string): Record<"light" | "dark", Record<string, O
   const start = starts.find((match) => match.groups?.["selector"] === selector)?.index ?? -1
   assert.ok(start !== -1, `${selector} has no brand block in theme.css`)
   const block = css.slice(start, css.indexOf("}", start))
-  const pairs = [...block.matchAll(/--(brand[a-z-]*):\s*light-dark\((oklch\([^)]*\)),\s*(oklch\([^)]*\))\)/g)]
+  const pairs = [...block.matchAll(/--(brand[a-z-]*):\s*light-dark\((oklch\([^)]*\)),\s*(oklch\([^)]*\))\)/gu)]
   return {
     light: Object.fromEntries(pairs.map((match) => [match[1] ?? "", parseOklch(match[2] ?? "")])),
     dark: Object.fromEntries(pairs.map((match) => [match[1] ?? "", parseOklch(match[3] ?? "")])),
@@ -229,7 +229,7 @@ const brandBlock = (selector: string): Record<"light" | "dark", Record<string, O
 }
 
 test("each brand hue that lib/brand offers has its block in theme.css, and no other", () => {
-  const inCss = [...css.matchAll(/\[data-brand="([a-z]+)"\]/g)].map((match) => match[1] ?? "")
+  const inCss = [...css.matchAll(/\[data-brand="([a-z]+)"\]/gu)].map((match) => match[1] ?? "")
   assert.deepEqual([...new Set(inCss)].toSorted(), [...BRAND_HUES].toSorted())
 })
 

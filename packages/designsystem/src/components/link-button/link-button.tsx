@@ -14,10 +14,14 @@ export function LinkButton({
   icon,
   children,
 }: {
-  /** Where it goes. */ href: string
-  /** A link out to another site. */ external?: boolean
-  /** A symbol before the words, where it says the action faster. */ icon?: IconName
-  /** What the action does, in a verb or two («Åpne på GitHub»). */ children: string
+  /** Where it goes. */
+  href: string
+  /** A link out to another site. */
+  external?: boolean
+  /** A symbol before the words, where it says the action faster. */
+  icon?: IconName
+  /** What the action does, in a verb or two («Åpne på GitHub»). */
+  children: string
 }) {
   return (
     <ActionLink href={href} external={external} icon={icon} look="outline">

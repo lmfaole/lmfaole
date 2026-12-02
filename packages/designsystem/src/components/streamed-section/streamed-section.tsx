@@ -15,10 +15,14 @@ export function StreamedSection({
   lines,
   children,
 }: {
-  /** The title of the `PageSection` that arrives, and its icon: the skeleton shows them where they will stand. */ title: string
-  /** The section's icon, shown in the skeleton beside the title. */ icon: IconName
-  /** How many lines the skeleton holds, so it is as high as the part that replaces it. */ lines?: number
-  /** The part that is waited for, usually an async server component that renders the `PageSection`. */ children: ReactNode
+  /** The title of the `PageSection` that arrives, and its icon: the skeleton shows them where they will stand. */
+  title: string
+  /** The section's icon, shown in the skeleton beside the title. */
+  icon: IconName
+  /** How many lines the skeleton holds, so it is as high as the part that replaces it. */
+  lines?: number
+  /** The part that is waited for, usually an async server component that renders the `PageSection`. */
+  children: ReactNode
 }) {
   return <Suspense fallback={<SectionSkeleton title={title} icon={icon} {...(lines === undefined ? {} : { lines })} />}>{children}</Suspense>
 }

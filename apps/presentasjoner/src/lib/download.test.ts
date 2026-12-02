@@ -1,6 +1,6 @@
 // `download.ts` imports `cloudflare:workers` and `content.ts` (Vite's globs), which node has neither of, so it is not imported here: these
 // tests hold what it sends to what is there. Each talk's PDF and PowerPoint link reaches a key (`fileKey`) whose file is in the talk's
-// `nedlasting/`, which `scripts/downloads.mjs` copies to the static files the Worker reads first, so a link never depends on the bucket.
+// `nedlasting/`, which `scripts/downloads.ts` copies to the static files the Worker reads first, so a link never depends on the bucket.
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'

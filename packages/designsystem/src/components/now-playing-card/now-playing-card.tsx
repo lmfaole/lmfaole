@@ -21,11 +21,16 @@ export function NowPlayingCard({
   detail,
   disc = true,
 }: {
-  /** The cover. */ picture?: string | null
-  /** The same cover in the widths its source offers, for the disc and the stage's colours. */ sources?: readonly PictureSource[]
-  /** What plays: the song's name. */ title: string
-  /** Under the title: by whom, from which album. */ detail?: ReactNode
-  /** A disc (the default), or the cover as it is, sharp and still: for a cover that may not be cropped or have anything on it (Spotify's). */ disc?: boolean
+  /** The cover. */
+  picture?: string | null
+  /** The same cover in the widths its source offers, for the disc and the stage's colours. */
+  sources?: readonly PictureSource[]
+  /** What plays: the song's name. */
+  title: string
+  /** Under the title: by whom, from which album. */
+  detail?: ReactNode
+  /** A disc (the default), or the cover as it is, sharp and still: for a cover that may not be cropped or have anything on it (Spotify's). */
+  disc?: boolean
 }) {
   return (
     <Stage picture={picture ?? null} {...(sources === undefined ? {} : { sources })}>

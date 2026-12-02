@@ -33,7 +33,7 @@ export interface Ways {
   key: string | undefined
 }
 
-const through = (base: string, target: URL): string => `${base.replace(/\/$/, '')}/${target.host}${target.pathname}${target.search}`
+const through = (base: string, target: URL): string => `${base.replace(/\/$/u, '')}/${target.host}${target.pathname}${target.search}`
 
 export function routeOf(url: string, ways: Ways): Route {
   const target = new URL(url)

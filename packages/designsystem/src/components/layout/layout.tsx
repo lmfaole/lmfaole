@@ -25,9 +25,12 @@ export function Stack({
   id,
   children,
 }: {
-  /** The space between the things: `tight` for lines that belong together, `default` for blocks. */ gap?: Gap
-  /** A place to link to (`#tider`). */ id?: string
-  /** The things, top to bottom. */ children?: ReactNode
+  /** The space between the things: `tight` for lines that belong together, `default` for blocks. */
+  gap?: Gap
+  /** A place to link to (`#tider`). */
+  id?: string
+  /** The things, top to bottom. */
+  children?: ReactNode
 }) {
   return (
     <div id={id} className={`grid min-w-0 content-start ${GAPS[gap]}`}>
@@ -47,11 +50,16 @@ export function Inline({
   children,
   items,
   label,
-}: { /** Where the row's things sit: packed at the start, or `between` to push the last to the far end. */ justify?: keyof typeof JUSTIFY } & (
+}: {
+  /** Where the row's things sit: packed at the start, or `between` to push the last to the far end. */
+  justify?: keyof typeof JUSTIFY
+} & (
   | { children?: ReactNode; items?: undefined; label?: undefined }
   | {
-      /** Things of one kind (tags, links), read as a list. */ items: readonly ReactNode[]
-      /** What the list is, for a screen reader («Sjangre»). */ label: string
+      /** Things of one kind (tags, links), read as a list. */
+      items: readonly ReactNode[]
+      /** What the list is, for a screen reader («Sjangre»). */
+      label: string
       children?: undefined
     }
 )) {
@@ -77,14 +85,21 @@ export function Grid({
   columns,
   children,
 }: {
-  /** What is in it, which sets how wide a column is: `charts` or `tiles`. */ columns: keyof typeof COLUMNS
-  /** The pictures or charts, in reading order. */ children?: ReactNode
+  /** What is in it, which sets how wide a column is: `charts` or `tiles`. */
+  columns: keyof typeof COLUMNS
+  /** The pictures or charts, in reading order. */
+  children?: ReactNode
 }) {
   return <div className={`grid min-w-0 gap-4 ${COLUMNS[columns]}`}>{children}</div>
 }
 
 /** The column every page stands in (`PAGE_COLUMN`), with the page's parts under each other in the reading column, as `PageLayout`. */
-export function PageColumn({ children }: { /** The page's parts, top to bottom. */ children?: ReactNode }) {
+export function PageColumn({
+  children,
+}: {
+  /** The page's parts, top to bottom. */
+  children?: ReactNode
+}) {
   return (
     <div className={`${PAGE_COLUMN} ${PAGE_PADDING_Y}`}>
       <div className={`grid content-start gap-6 ${READING_COLUMN}`}>{children}</div>

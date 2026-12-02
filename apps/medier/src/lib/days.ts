@@ -20,9 +20,9 @@ const MONTH_YEAR = new Intl.DateTimeFormat('nb-NO', { month: 'long', year: 'nume
 
 /** When something came out, as far as it is known: `2023-05-12` is «12. mai 2023», `2023-05` is «mai 2023» and `2023` is «2023»; anything else is nothing. */
 export function releaseText(released: string): string | null {
-  if (/^\d{4}-\d{2}-\d{2}$/.test(released)) return longDay(released)
-  if (/^\d{4}-\d{2}$/.test(released)) return MONTH_YEAR.format(new Date(`${released}-15T12:00:00Z`))
-  return /^\d{4}$/.test(released) ? released : null
+  if (/^\d{4}-\d{2}-\d{2}$/u.test(released)) return longDay(released)
+  if (/^\d{4}-\d{2}$/u.test(released)) return MONTH_YEAR.format(new Date(`${released}-15T12:00:00Z`))
+  return /^\d{4}$/u.test(released) ? released : null
 }
 
 /** A length in seconds as «3:35» (minutes and two-digit seconds), or «1:02:03» when it is an hour or more. */

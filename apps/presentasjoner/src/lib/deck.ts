@@ -80,7 +80,7 @@ const textOf = (paragraph: Paragraph): string => (typeof paragraph === 'string' 
 const levelOf = (paragraph: Paragraph): number => (typeof paragraph === 'string' ? 0 : paragraph[1])
 
 /** Text written by someone else, safe in Markdown: every ASCII punctuation mark is escaped, so it is read as the words it is. */
-export const escapeMarkdown = (text: string): string => text.replace(/[!-/:-@[-`{-~]/g, (mark) => `\\${mark}`)
+export const escapeMarkdown = (text: string): string => text.replace(/[!-/:-@[-`{-~]/gu, (mark) => `\\${mark}`)
 
 /**
  * A text's paragraphs as one Markdown list, nested by their levels. A level is never more than one deeper than the one before it
@@ -113,7 +113,7 @@ export const boxText = (paragraphs: readonly Paragraph[]): string =>
     .join(' ')
 
 /** A text box that credits a picture («Foto: …»): shown with the pictures, not as the slide's text. */
-export const isCredit = (paragraphs: readonly Paragraph[]): boolean => /^(foto|bilde|illustrasjon|video|grafikk)\s*:/i.test(boxText(paragraphs))
+export const isCredit = (paragraphs: readonly Paragraph[]): boolean => /^(foto|bilde|illustrasjon|video|grafikk)\s*:/iu.test(boxText(paragraphs))
 
 /**
  * The speaker's notes as Markdown: the time the notes start with («[0:40–1:10]», the slide has it already) is left out, a line «- …»
@@ -121,8 +121,8 @@ export const isCredit = (paragraphs: readonly Paragraph[]): boolean => /^(foto|b
  */
 export function notesMarkdown(notes: string): string {
   const lines = notes
-    .replace(/\r\n?/g, '\n')
-    .replace(/^\s*\[[^\]\n]*\]\s*\n/, '')
+    .replace(/\r\n?/gu, '\n')
+    .replace(/^\s*\[[^\]\n]*\]\s*\n/u, '')
     .split('\n')
   const blocks: string[] = []
   let list: string[] = []
@@ -136,13 +136,13 @@ export function notesMarkdown(notes: string): string {
       flush()
       continue
     }
-    const point = /^[-•–]\s+(.*)$/.exec(line)
+    const point = /^[-•–]\s+(.*)$/u.exec(line)
     if (point !== null) {
       list.push(`- ${escapeMarkdown(point[1] ?? '')}`)
       continue
     }
     flush()
-    const label = /^([A-ZÆØÅ][A-ZÆØÅ ]*[A-ZÆØÅ]):\s*(.*)$/.exec(line)
+    const label = /^([A-ZÆØÅ][A-ZÆØÅ ]*[A-ZÆØÅ]):\s*(.*)$/u.exec(line)
     blocks.push(label === null ? escapeMarkdown(line) : `**${escapeMarkdown(label[1] ?? '')}:** ${escapeMarkdown(label[2] ?? '')}`)
   }
   flush()
@@ -175,7 +175,7 @@ export const DOWNLOADS = {
 export type DownloadFormat = keyof typeof DOWNLOADS
 
 /** A talk's file name in one of the formats: the .pptx's name, with that ending. */
-export const deckFileName = (deck: Pick<Deck, 'file'>, format: DownloadFormat): string => `${deck.file.replace(/\.pptx$/i, '')}.${format}`
+export const deckFileName = (deck: Pick<Deck, 'file'>, format: DownloadFormat): string => `${deck.file.replace(/\.pptx$/iu, '')}.${format}`
 
 /** Each download of a talk: what to call it, and where it is (`/<slug>/<file>`, under `base`). */
 export const talkDownloads = (deck: Pick<Deck, 'file'>, here: string): { label: string; href: string }[] =>
@@ -207,7 +207,7 @@ export type Disposition = 'attachment' | 'inline'
 
 /** A file under its own name, kept for an hour. A name that is not ASCII is sent both ways round, as RFC 6266 has it. */
 function headers(file: string, format: DownloadFormat, more: Record<string, string>, disposition: Disposition = 'attachment'): Headers {
-  const ascii = file.replace(/[^\x20-\x7e]|["\\]/g, '_')
+  const ascii = file.replace(/[^\x20-\x7e]|["\\]/gu, '_')
   return new Headers({
     'Content-Type': DOWNLOADS[format].type,
     'Content-Disposition': `${disposition}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(file)}`,

@@ -56,8 +56,8 @@ export function readCatalogue(root = ROOT): Catalogue {
 
 /** The packages a source imports at run time (not `import type`), with their subpath (`@tanstack/charts/scales/point`). */
 export function bareImports(source: string): string[] {
-  const statics = [...source.matchAll(/^\s*(?:import|export)\s+(?!type\b)[^'"]*?from\s+['"]([^'"]+)['"]/gm)]
-  const dynamics = [...source.matchAll(/\bimport\(\s*['"]([^'"]+)['"]\s*\)/g)]
+  const statics = [...source.matchAll(/^\s*(?:import|export)\s+(?!type\b)[^'"]*?from\s+['"]([^'"]+)['"]/gmu)]
+  const dynamics = [...source.matchAll(/\bimport\(\s*['"]([^'"]+)['"]\s*\)/gu)]
   return [...statics, ...dynamics]
     .map((match) => match[1] ?? '')
     .filter((specifier) => specifier !== '' && !specifier.startsWith('.') && !specifier.startsWith('/'))
@@ -82,7 +82,7 @@ export function serverDependencies(root = ROOT): string[] {
   const allowed = new Set([...Object.keys(own.dependencies ?? {}), ...Object.keys(own.peerDependencies ?? {})])
   const sources = ['src/components', 'src/lib', 'stories'].flatMap((folder) =>
     readdirSync(join(root, folder), { recursive: true, encoding: 'utf8' })
-      .filter((path) => /\.tsx?$/.test(path) && !/\.test\.tsx?$/.test(path) && !path.includes('__screenshots__'))
+      .filter((path) => /\.tsx?$/u.test(path) && !/\.test\.tsx?$/u.test(path) && !path.includes('__screenshots__'))
       .map((path) => readFileSync(join(root, folder, path), 'utf8')),
   )
   const found = sources.flatMap(bareImports).filter((specifier) => allowed.has(packageOf(specifier)))

@@ -10,8 +10,10 @@ export function FieldError({
   id,
   children,
 }: {
-  /** What the field's `aria-describedby` points to: `<name>-error`. */ id: string
-  /** What is wrong and how to put it right, in the server's words. */ children: ReactNode
+  /** What the field's `aria-describedby` points to: `<name>-error`. */
+  id: string
+  /** What is wrong and how to put it right, in the server's words. */
+  children: ReactNode
 }) {
   return (
     <p id={id} data-error="" className="text-destructive flex items-start gap-1 text-sm font-medium">

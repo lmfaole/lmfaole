@@ -23,7 +23,7 @@ const text = (value: unknown): string => (typeof value === 'string' ? value : ''
 export const coverArtUrl = (id: string): string => `https://coverartarchive.org/release-group/${encodeURIComponent(id)}/front-250`
 
 /** A name inside quotes in MusicBrainz's search (Lucene): a quote or a backslash in it is escaped. */
-const quoted = (name: string): string => `"${name.replace(/["\\]/g, '\\$&')}"`
+const quoted = (name: string): string => `"${name.replace(/["\\]/gu, '\\$&')}"`
 
 /**
  * The search for an artist's official albums: by its MusicBrainz id where Last.fm gave one, else by its name (the answer is then checked against the name, `parseStudioAlbums`).
@@ -63,7 +63,7 @@ export function parseStudioAlbums(answer: unknown, artist: string, mbid: string 
       continue
     seen.add(plain(title))
     const released = text(group['first-release-date'])
-    albums.push({ id, title, released: /^\d{4}(-\d{2}(-\d{2})?)?$/.test(released) ? released : null })
+    albums.push({ id, title, released: /^\d{4}(-\d{2}(-\d{2})?)?$/u.test(released) ? released : null })
   }
   if (albums.length === 0) return null
   return albums.sort((a, b) => (a.released ?? '9999').localeCompare(b.released ?? '9999'))

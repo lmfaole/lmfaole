@@ -44,13 +44,20 @@ export function PermissionCard({
   deniedHelp,
   fallback,
 }: {
-  /** What is asked for, in a few words («Bruk posisjonen din»). */ title: string
-  /** What the app does with it, in a sentence. */ description: string
-  /** Where the asking is, which sets the line the card adds and which of `action` and `fallback` show. */ state: PermissionCardState
-  /** The symbol of what is asked for; the place pin by default. */ icon?: IconName
-  /** The app's button that asks, shown while the browser can be asked and to try again. */ action?: ReactNode
-  /** What to say when the permission is denied, where the app knows more than `PERMISSION_TEXT.denied`. */ deniedHelp?: string
-  /** Another way without the permission (choose a place, search), shown when it cannot be had. */ fallback?: ReactNode
+  /** What is asked for, in a few words («Bruk posisjonen din»). */
+  title: string
+  /** What the app does with it, in a sentence. */
+  description: string
+  /** Where the asking is, which sets the line the card adds and which of `action` and `fallback` show. */
+  state: PermissionCardState
+  /** The symbol of what is asked for; the place pin by default. */
+  icon?: IconName
+  /** The app's button that asks, shown while the browser can be asked and to try again. */
+  action?: ReactNode
+  /** What to say when the permission is denied, where the app knows more than `PERMISSION_TEXT.denied`. */
+  deniedHelp?: string
+  /** Another way without the permission (choose a place, search), shown when it cannot be had. */
+  fallback?: ReactNode
 }) {
   const stateIcon = STATE_ICONS[state]
   const text = state === "denied" ? (deniedHelp ?? PERMISSION_TEXT.denied) : PERMISSION_TEXT[state]

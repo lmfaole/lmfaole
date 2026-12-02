@@ -24,7 +24,7 @@ test("the new entry is added to what the seen cookie held, under the app's path"
   withCookie("theme=dark; seen=intro-transport@1; other=1")
   markSeen("install", 1, "/medier/")
   assert.equal(page.cookie, seenCookieString(addSeen("intro-transport@1", "install", 1), "/medier/"))
-  assert.match(page.cookie, /^seen=intro-transport%401%2Cinstall%401; path=\/medier\//)
+  assert.match(page.cookie, /^seen=intro-transport%401%2Cinstall%401; path=\/medier\//u)
 })
 
 test("a value it wrote before, URL-encoded, is read back and kept", () => {

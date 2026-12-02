@@ -6,7 +6,12 @@ import type { ReactNode } from "react"
  */
 
 /** The frame an example is drawn in: the page's background, a border, the example in its middle. */
-export function SpecimenFrame({ children }: { /** The example itself. */ children: ReactNode }) {
+export function SpecimenFrame({
+  children,
+}: {
+  /** The example itself. */
+  children: ReactNode
+}) {
   return <div className="border-border bg-background flex min-h-40 min-w-0 items-center justify-center rounded-xl border p-6">{children}</div>
 }
 
@@ -14,7 +19,12 @@ export function SpecimenFrame({ children }: { /** The example itself. */ childre
  * The code of an example, as `Prose` draws a block of code, named «Kode». A long line scrolls inside the box, so the box is reached with Tab
  * and scrolled with the arrows.
  */
-export function CodeBlock({ code }: { /** The code, as it is written. */ code: string }) {
+export function CodeBlock({
+  code,
+}: {
+  /** The code, as it is written. */
+  code: string
+}) {
   return (
     <figure className="grid gap-1">
       <figcaption className="text-sm font-semibold">Kode</figcaption>

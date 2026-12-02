@@ -28,10 +28,14 @@ export function AmbientBackdrop({
   palette,
   page = false,
 }: {
-  /** The picture whose four colours are drawn; none, and the stage keeps its plain tinted ground. */ src?: string | null
-  /** The same picture in the widths its source offers, where there is no `src`. */ sources?: readonly PictureSource[]
-  /** Four colours to draw as they are, instead of taking them from a picture (`WeatherStage`). */ palette?: Palette
-  /** Behind the whole page, not one stage: fixed to the screen, weaker (`PAGE_BACKDROP_OPACITY`, so muted text holds 4.5:1 on it too). */ page?: boolean
+  /** The picture whose four colours are drawn; none, and the stage keeps its plain tinted ground. */
+  src?: string | null
+  /** The same picture in the widths its source offers, where there is no `src`. */
+  sources?: readonly PictureSource[]
+  /** Four colours to draw as they are, instead of taking them from a picture (`WeatherStage`). */
+  palette?: Palette
+  /** Behind the whole page, not one stage: fixed to the screen, weaker (`PAGE_BACKDROP_OPACITY`, so muted text holds 4.5:1 on it too). */
+  page?: boolean
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [ready, setReady] = useState(false)

@@ -6,6 +6,11 @@ import { EmptyFrame } from "../internal/empty-frame"
  * arrives. No axes are drawn. `what` is a plural noun («avspillinger»); a chart given no data says «Ingen data å vise.», and a `ChartCard`
  * says it with its own word (`empty`).
  */
-export function ChartEmpty({ what }: { /** What there is none of, a plural noun: «avspillinger» makes «Ingen avspillinger å vise.». */ what: string }) {
+export function ChartEmpty({
+  what,
+}: {
+  /** What there is none of, a plural noun: «avspillinger» makes «Ingen avspillinger å vise.». */
+  what: string
+}) {
   return <EmptyFrame picture="nothing-yet" title={`Ingen ${what} å vise.`} chart />
 }

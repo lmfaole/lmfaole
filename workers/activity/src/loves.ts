@@ -2,6 +2,7 @@
 
 import type { Database, Statement } from "@lmfaole/worker/d1"
 import type { Fetch } from "@lmfaole/worker/fetch"
+import { count, text } from "@lmfaole/worker/json"
 
 export interface LovesOptions {
   user: string
@@ -46,8 +47,8 @@ const LOVE = "INSERT INTO loves (artist, track, loved_at, track_mbid, artist_mbi
 const STATE = "INSERT INTO state (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value"
 
 export async function syncLoves(db: Database, options: LovesOptions): Promise<number> {
-  const newest = (await db.prepare("SELECT MAX(loved_at) AS at FROM loves").first<{ at: number | null }>())?.at ?? 0
-  const state = await db.prepare("SELECT value FROM state WHERE key = 'loves_backfill_page'").first<{ value: string }>()
+  const newest = count((await db.prepare("SELECT MAX(loved_at) AS at FROM loves").first())?.at) ?? 0
+  const state = await db.prepare("SELECT value FROM state WHERE key = 'loves_backfill_page'").first()
   const seen: Loved[] = []
   for (let n = 1; n <= options.maxPages; n++) {
     const got = await page(n, options)
@@ -55,7 +56,7 @@ export async function syncLoves(db: Database, options: LovesOptions): Promise<nu
     if (n >= got.totalPages || got.loves.some((love) => Number(love.date?.uts ?? 0) <= newest)) break
   }
   const writes: Statement[] = []
-  const next = Number(state?.value ?? 1)
+  const next = Number(text(state?.value) ?? 1)
   if (next > 0) {
     let n = next
     for (; n < next + options.backfillPages; n++) {

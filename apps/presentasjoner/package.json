@@ -7,8 +7,8 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "node scripts/downloads.mjs && astro dev",
-    "build": "node scripts/downloads.mjs && astro build",
+    "dev": "node scripts/downloads.ts && astro dev",
+    "build": "node scripts/downloads.ts && astro build",
     "preview": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
     "test": "node --test && python3 scripts/check.py",

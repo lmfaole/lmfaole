@@ -10,15 +10,23 @@ export const TREND_LENGTH = 12
 
 /** The `count` weeks that end with `week`, oldest first. */
 export function weeksUpTo(week: Week, count: number): Week[] {
+  let first = week
   const weeks = [week]
-  while (weeks.length < count) weeks.unshift(previousWeek(weeks[0] as Week))
+  while (weeks.length < count) {
+    first = previousWeek(first)
+    weeks.unshift(first)
+  }
   return weeks
 }
 
 /** The `count` months that end with `month`, oldest first. */
-export function monthsUpTo(month: Month, count: number): Month[] {
-  const months = [month]
-  while (months.length < count) months.unshift(previousMonth(months[0] as Month))
+export function monthsUpTo(month: Readonly<Month>, count: number): Month[] {
+  let first: Month = month
+  const months: Month[] = [month]
+  while (months.length < count) {
+    first = previousMonth(first)
+    months.unshift(first)
+  }
   return months
 }
 

@@ -24,5 +24,5 @@ test("a planned name is not there yet: the group that adds it takes it off PLANN
 })
 
 test("every use case names a component", () => {
-  for (const { when, use } of USE_CASES) assert.match(use, /`[A-Z]/, when)
+  for (const { when, use } of USE_CASES) assert.match(use, /`[A-Z]/u, when)
 })

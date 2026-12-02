@@ -17,13 +17,20 @@ export function ListField({
   optional = false,
   placeholder,
 }: {
-  /** What the list is, above the field («Repoer»). */ label: string
-  /** The form field's name, which the server reads it back by; also the field's id. */ name: string
-  /** The lines it starts with, one to a line. */ values?: readonly string[]
-  /** The format, under the label («Én per linje, som eier/navn»). */ hint?: string
-  /** What is wrong, naming the line, under the hint; the field is marked invalid. */ error?: string
-  /** The list may be left empty: «(valgfritt)» after the label. */ optional?: boolean
-  /** An example in the empty field, never the only place the format is said. */ placeholder?: string
+  /** What the list is, above the field («Repoer»). */
+  label: string
+  /** The form field's name, which the server reads it back by; also the field's id. */
+  name: string
+  /** The lines it starts with, one to a line. */
+  values?: readonly string[]
+  /** The format, under the label («Én per linje, som eier/navn»). */
+  hint?: string
+  /** What is wrong, naming the line, under the hint; the field is marked invalid. */
+  error?: string
+  /** The list may be left empty: «(valgfritt)» after the label. */
+  optional?: boolean
+  /** An example in the empty field, never the only place the format is said. */
+  placeholder?: string
 }) {
   const hintId = `${name}-hint`
   const errorId = `${name}-error`

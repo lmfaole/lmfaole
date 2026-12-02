@@ -7,17 +7,17 @@
  */
 
 export interface Setting {
-  name: string
+  readonly name: string
   /** `worker` for the site's Worker, `github` for the repository's Actions secrets. */
-  where: 'worker' | 'github'
+  readonly where: 'worker' | 'github'
   /** What it is and where to get one. */
-  about: string
+  readonly about: string
   /** The site works without it: the part that needs it is left out. */
-  optional?: boolean
+  readonly optional?: boolean
   /** Kept as a secret of this GitHub repository, and uploaded with the deploy as the Worker's (`.github/workflows/medier.yml` at the repository's root), not with `wrangler secret put`. */
-  deploy?: true
+  readonly deploy?: true
   /** Not the push's: set by the relay's key rotation (`workers/relay`), on every Worker that shares it at once. */
-  rotated?: true
+  readonly rotated?: true
 }
 
 export const SETTINGS: readonly Setting[] = [
@@ -88,10 +88,10 @@ export const SETTINGS: readonly Setting[] = [
 export function parseEnvFile(text: string): Map<string, string> {
   const values = new Map<string, string>()
   for (const line of text.split('\n')) {
-    const match = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/.exec(line)
+    const match = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/u.exec(line)
     if (match === null || line.trimStart().startsWith('#')) continue
     const [, name = '', raw = ''] = match
-    values.set(name, raw.replace(/^(['"])(.*)\1$/, '$2'))
+    values.set(name, raw.replace(/^(['"])(.*)\1$/u, '$2'))
   }
   return values
 }

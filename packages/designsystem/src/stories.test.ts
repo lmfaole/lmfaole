@@ -17,7 +17,7 @@ test("every component's docs page has the sections of the template, as headings 
     const text = readFileSync(file, "utf8")
     const path = relative(pkg, file)
     // The token pages and the icon catalogue show values, not a component.
-    if (path.startsWith("stories/foundations/tokens/") || path === "stories/foundations/icons/catalogue.stories.tsx" || !/^\s+component: [A-Z]/m.test(text))
+    if (path.startsWith("stories/foundations/tokens/") || path === "stories/foundations/icons/catalogue.stories.tsx" || !/^\s+component: [A-Z]/mu.test(text))
       continue
     for (const section of SECTIONS) if (!text.includes(`### ${section}\n`)) missing.push(`${path}: ${section}`)
   }
@@ -28,9 +28,9 @@ test("every component's docs page has the sections of the template, as headings 
 const idOf = (title: string) =>
   title
     .toLowerCase()
-    .replace(/[ ’–—―′¿'`~!@#$%^&*()_|+\-=?;:",.<>{}[\]\\/]/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "")
+    .replace(/[ ’–—―′¿'`~!@#$%^&*()_|+\-=?;:",.<>{}[\]\\/]/gu, "-")
+    .replace(/-+/gu, "-")
+    .replace(/^-|-$/gu, "")
 
 type Order = readonly (string | Order)[]
 const placed = (order: Order, prefix = ""): string[] => {
@@ -44,7 +44,7 @@ const placed = (order: Order, prefix = ""): string[] => {
 }
 
 const titles = everything.map((file) => {
-  const match = /title: "([^"]+)"|<Meta title="([^"]+)"/.exec(readFileSync(file, "utf8"))
+  const match = /title: "([^"]+)"|<Meta title="([^"]+)"/u.exec(readFileSync(file, "utf8"))
   return { file: relative(pkg, file), title: match?.[1] ?? match?.[2] ?? "" }
 })
 const preview = readFileSync(join(root, "..", ".storybook", "preview.tsx"), "utf8")
@@ -86,7 +86,7 @@ test("the components overview links every component, and every link between docs
     "add it to stories/components/overview.mdx",
   )
   const broken = everything.flatMap((file) =>
-    [...readFileSync(file, "utf8").matchAll(/\(\?path=\/docs\/([a-z0-9-]+)--docs\)/g)].map((m) => m[1] ?? "").filter((id) => !ids.has(id)),
+    [...readFileSync(file, "utf8").matchAll(/\(\?path=\/docs\/([a-z0-9-]+)--docs\)/gu)].map((m) => m[1] ?? "").filter((id) => !ids.has(id)),
   )
   assert.deepEqual(broken, [])
 })

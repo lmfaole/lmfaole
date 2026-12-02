@@ -3,8 +3,10 @@ import { Text } from "../text/text"
 import "../../lib/css-variables"
 
 export type ToggleMatrixAxis = {
-  /** What is sent for it: a row's id is a box's value, a column's is in the box's name. */ id: string
-  /** Its name, as shown and read. */ label: string
+  /** What is sent for it: a row's id is a box's value, a column's is in the box's name. */
+  id: string
+  /** Its name, as shown and read. */
+  label: string
 }
 
 /**
@@ -25,13 +27,20 @@ export function ToggleMatrix({
   hint,
   error,
 }: {
-  /** The start of every box's name (`<name>.<columnId>`), and the fieldset's id, so a `FormErrorSummary` can link to it. */ name: string
-  /** What the whole matrix is for, the fieldset's legend. */ legend: string
-  /** The things to turn on, down the side (the sections). */ rows: readonly ToggleMatrixAxis[]
-  /** The groups each thing is on in, across the top (the parts of the day). */ columns: readonly ToggleMatrixAxis[]
-  /** The ids of the rows ticked in each column when the page is drawn, by column id. */ values?: Readonly<Record<string, readonly string[]>>
-  /** Help with the choice, under the legend and read with the boxes. */ hint?: string
-  /** What is wrong and how to fix it, under the legend and read with the boxes. */ error?: string
+  /** The start of every box's name (`<name>.<columnId>`), and the fieldset's id, so a `FormErrorSummary` can link to it. */
+  name: string
+  /** What the whole matrix is for, the fieldset's legend. */
+  legend: string
+  /** The things to turn on, down the side (the sections). */
+  rows: readonly ToggleMatrixAxis[]
+  /** The groups each thing is on in, across the top (the parts of the day). */
+  columns: readonly ToggleMatrixAxis[]
+  /** The ids of the rows ticked in each column when the page is drawn, by column id. */
+  values?: Readonly<Record<string, readonly string[]>>
+  /** Help with the choice, under the legend and read with the boxes. */
+  hint?: string
+  /** What is wrong and how to fix it, under the legend and read with the boxes. */
+  error?: string
 }) {
   const hintId = `${name}-hint`
   const errorId = `${name}-error`

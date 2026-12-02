@@ -20,15 +20,24 @@ export function TextField({
   placeholder,
   verbatim = true,
 }: {
-  /** The field's name, always shown above it. */ label: string
-  /** The name it is sent under, and its id, so a `FormErrorSummary` can link to it. */ name: string
-  /** Help with the format, under the label and read with the field. */ hint?: string | undefined
-  /** What is wrong and how to fix it, shown above the field and read with it. */ error?: string | undefined
-  /** Writes «(valgfritt)» after the label, where most fields are required. */ optional?: boolean
-  /** What the field holds when the page is drawn. */ value?: string | undefined
-  /** What the browser may fill in (`username`, `email`), as the `autocomplete` attribute. */ autoComplete?: string | undefined
-  /** An example of the format, shown in the empty field; never the label. */ placeholder?: string | undefined
-  /** For what is typed exactly (a username, a code): no capital at the start and no spelling check; off for words. */ verbatim?: boolean
+  /** The field's name, always shown above it. */
+  label: string
+  /** The name it is sent under, and its id, so a `FormErrorSummary` can link to it. */
+  name: string
+  /** Help with the format, under the label and read with the field. */
+  hint?: string | undefined
+  /** What is wrong and how to fix it, shown above the field and read with it. */
+  error?: string | undefined
+  /** Writes «(valgfritt)» after the label, where most fields are required. */
+  optional?: boolean
+  /** What the field holds when the page is drawn. */
+  value?: string | undefined
+  /** What the browser may fill in (`username`, `email`), as the `autocomplete` attribute. */
+  autoComplete?: string | undefined
+  /** An example of the format, shown in the empty field; never the label. */
+  placeholder?: string | undefined
+  /** For what is typed exactly (a username, a code): no capital at the start and no spelling check; off for words. */
+  verbatim?: boolean
 }) {
   const hintId = `${name}-hint`
   const errorId = `${name}-error`

@@ -7,14 +7,14 @@ type Service = 'lastfm' | 'trakt' | 'listenbrainz' | 'steam' | 'retroachievement
 
 /** The usernames, `null` for a service that has none. */
 export interface Users {
-  lastfm: string | null
-  trakt: string | null
+  readonly lastfm: string | null
+  readonly trakt: string | null
   /** The music's other source: used where there is no Last.fm username (`hasMusic`). */
-  listenbrainz: string | null
+  readonly listenbrainz: string | null
   /** A Steam profile's custom name or its SteamID (17 digits). */
-  steam: string | null
+  readonly steam: string | null
   /** A username on RetroAchievements: the old console games played in an emulator. */
-  retroachievements: string | null
+  readonly retroachievements: string | null
 }
 
 /** The setting each username is (`vars` in `wrangler.jsonc`). */

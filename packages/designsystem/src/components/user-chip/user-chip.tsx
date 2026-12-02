@@ -11,8 +11,10 @@ export function UserChip({
   user,
   href,
 }: {
-  /** The username whose data is shown. */ user: string
-  /** The page with the `UsernameForm`, where «Bytt» leads. */ href: string
+  /** The username whose data is shown. */
+  user: string
+  /** The page with the `UsernameForm`, where «Bytt» leads. */
+  href: string
 }) {
   return (
     <p

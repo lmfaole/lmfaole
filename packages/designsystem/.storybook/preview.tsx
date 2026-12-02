@@ -120,7 +120,7 @@ const preview: Preview = {
     },
     // Required props first and every prop's description open: the props table is the component's API.
     // Handlers, refs and aria attributes are not choices a reader makes on a page: out of the controls (Carbon, Spectrum).
-    controls: { sort: "requiredFirst", expanded: true, exclude: /^(on[A-Z].*|ref|key|aria-.*)$/, matchers: { color: /(background|color)$/i } },
+    controls: { sort: "requiredFirst", expanded: true, exclude: /^(on[A-Z].*|ref|key|aria-.*)$/u, matchers: { color: /(background|color)$/iu } },
     // The sidebar: the stories only, by what they are of (the tokens and icons, components by purpose, the pages a pattern is drawn on); the
     // guides are the documentation portal's (`apps/design`). In a group the most used first, not the alphabet. Inline JSON, because Storybook reads it without running
     // this file; every title has a place here (`src/stories.test.ts`), so a new component gets one on purpose.

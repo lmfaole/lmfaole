@@ -11,25 +11,25 @@ const guide = (section: string, slug: string): string => readFileSync(join(root,
 test('every guide on disk has its place in a section, and every place has its guide', () => {
   const onDisk = readdirSync(root, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
-    .flatMap((section) => readdirSync(join(root, section.name)).map((file) => `${section.name}/${file.replace(/\.mdx$/, '')}`))
+    .flatMap((section) => readdirSync(join(root, section.name)).map((file) => `${section.name}/${file.replace(/\.mdx$/u, '')}`))
     .toSorted()
   const placed = SECTIONS.flatMap(({ slug, guides }) => guides.map((name) => `${slug}/${name}`)).toSorted()
   assert.deepEqual(onDisk, placed)
 })
 
 test('a guide starts at h2: its title is the page header', () => {
-  for (const { slug, guides } of SECTIONS) for (const name of guides) assert.doesNotMatch(guide(slug, name), /^# /m, `${slug}/${name}`)
+  for (const { slug, guides } of SECTIONS) for (const name of guides) assert.doesNotMatch(guide(slug, name), /^# /mu, `${slug}/${name}`)
 })
 
 test('nothing of Storybook is left in a guide', () => {
   for (const { slug, guides } of SECTIONS)
-    for (const name of guides) assert.doesNotMatch(guide(slug, name), /@storybook|<Meta\b|\?path=\/docs\/|sb-unstyled|className=/, `${slug}/${name}`)
+    for (const name of guides) assert.doesNotMatch(guide(slug, name), /@storybook|<Meta\b|\?path=\/docs\/|sb-unstyled|className=/u, `${slug}/${name}`)
 })
 
 // The numbers are checked in the design system (`theme-contrast.test.ts`, `light-rules.test.ts`); these are the words the guides use for them.
 test('the guides say what the design system checks', () => {
-  assert.match(guide('foundations', 'light-and-shadow'), /## \d+\. Where the light goes/)
-  assert.match(guide('foundations', 'tokens'), /36 and 24 %/)
+  assert.match(guide('foundations', 'light-and-shadow'), /## \d+\. Where the light goes/u)
+  assert.match(guide('foundations', 'tokens'), /36 and 24 %/u)
 })
 
 test('a guide leads to the one before and after it in its section, and no further', () => {
@@ -52,7 +52,7 @@ test('the menu has every guide, in its section, by its title, and marks only the
     items.filter((item) => item.current),
     [{ href: '/design/foundations/icons/', label: 'ICONS', current: true }],
   )
-  assert.throws(() => navGroups(new Map(), '/design/'), /no title/)
+  assert.throws(() => navGroups(new Map(), '/design/'), /no title/u)
 })
 
 test('with the catalogue, the menu has the component groups after Foundations, never marked, and the patterns after their guides', () => {

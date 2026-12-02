@@ -42,7 +42,8 @@ export function CommandButton({
   commandFor: string
   label: string
   look: keyof typeof LOOKS
-  /** What else a tap does, before the command (`MediaGallery`: which item the dialog shows). */ onInvoke?: () => void
+  /** What else a tap does, before the command (`MediaGallery`: which item the dialog shows). */
+  onInvoke?: () => void
   children: ReactNode
 }) {
   return (

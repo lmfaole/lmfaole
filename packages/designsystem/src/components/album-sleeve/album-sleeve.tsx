@@ -54,12 +54,14 @@ export function AlbumSleeve({
   size = "hero",
   kind = "record",
 }: {
-  /** The cover (or the poster), as `Picture` takes it. */ src: string | null
-  /** The same cover in the widths its source offers, so the browser takes the smallest that is sharp. */ sources?: readonly PictureSource[]
-  /** `feature`: as wide as its cell, the cover about two thirds of it (the large head of an album's page); `hero` the hero's height. */ size?:
-    | "hero"
-    | "feature"
-  /** `dvd`: a film's poster in a DVD case with a disc, in place of a record's sleeve; `cd`: an album's CD in its jewel case; `cartridge`: a handheld game's case with its game card; `nes`, `snes`, `n64`, `gameboy`, `gba`, `genesis`, `psx`: an old console's game in its box with its cartridge (or disc). */ kind?: SleeveKind
+  /** The cover (or the poster), as `Picture` takes it. */
+  src: string | null
+  /** The same cover in the widths its source offers, so the browser takes the smallest that is sharp. */
+  sources?: readonly PictureSource[]
+  /** `feature`: as wide as its cell, the cover about two thirds of it (the large head of an album's page); `hero` the hero's height. */
+  size?: "hero" | "feature"
+  /** `dvd`: a film's poster in a DVD case with a disc, in place of a record's sleeve; `cd`: an album's CD in its jewel case; `cartridge`: a handheld game's case with its game card; `nes`, `snes`, `n64`, `gameboy`, `gba`, `genesis`, `psx`: an old console's game in its box with its cartridge (or disc). */
+  kind?: SleeveKind
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [lit, setLit] = useState(false)

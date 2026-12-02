@@ -36,5 +36,5 @@ export function componentSources(): string[] {
 
 /** Every story, docs page and what they share, absolute: all of `stories/` (foundations, patterns, the overview) and the stories beside each component. */
 export function storyFiles(): string[] {
-  return [...walk(join(ROOT, "stories"), (name) => /\.(?:tsx|mdx)$/.test(name)), ...walk(COMPONENTS, (name) => name.endsWith(".stories.tsx"))]
+  return [...walk(join(ROOT, "stories"), (name) => /\.(?:tsx|mdx)$/u.test(name)), ...walk(COMPONENTS, (name) => name.endsWith(".stories.tsx"))]
 }

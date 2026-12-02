@@ -49,23 +49,23 @@ const VISUAL: readonly string[] = ["components/layout/layout.tsx", "components/t
 
 test("the page frame has no maximum width, and what is read stands in a reading column of 48rem, centred", () => {
   const widths = read("lib/page-width.ts")
-  const frame = widths.match(/PAGE_COLUMN\s*=\s*"([^"]*)"/)?.[1]
+  const frame = widths.match(/PAGE_COLUMN\s*=\s*"([^"]*)"/u)?.[1]
   assert.ok(frame !== undefined, "PAGE_COLUMN is a string")
-  assert.doesNotMatch(frame, /max-w|max-inline|container\b|\bmx-auto\b/, "the frame fills the page area; the measure is the reading column's")
-  assert.match(frame, /\bw-full\b/)
+  assert.doesNotMatch(frame, /max-w|max-inline|container\b|\bmx-auto\b/u, "the frame fills the page area; the measure is the reading column's")
+  assert.match(frame, /\bw-full\b/u)
   assert.match(
     widths,
-    /READING_COLUMN\s*=\s*"[^"]*\bmax-w-3xl\b[^"]*\bmx-auto\b|READING_COLUMN\s*=\s*"[^"]*\bmx-auto\b[^"]*\bmax-w-3xl\b/,
+    /READING_COLUMN\s*=\s*"[^"]*\bmax-w-3xl\b[^"]*\bmx-auto\b|READING_COLUMN\s*=\s*"[^"]*\bmx-auto\b[^"]*\bmax-w-3xl\b/u,
     "READING_COLUMN is 48rem and centred",
   )
-  assert.match(read("components/page-layout/page-layout.tsx"), /width = "reading"/, "a page is in the reading column unless it says it is wide")
-  assert.match(read("components/layout/layout.tsx"), /export function PageColumn\b[\s\S]*?READING_COLUMN/, "PageColumn is always in it")
+  assert.match(read("components/page-layout/page-layout.tsx"), /width = "reading"/u, "a page is in the reading column unless it says it is wide")
+  assert.match(read("components/layout/layout.tsx"), /export function PageColumn\b[\s\S]*?READING_COLUMN/u, "PageColumn is always in it")
 })
 
 test("a max-width in a component is only a measure for text or the size of a mark, and only where it is listed", () => {
   const found: Record<string, string[]> = {}
   for (const file of files(src)) {
-    const classes = [...new Set(readFileSync(file, "utf8").match(/(?<![\w-])max-(?:w|inline)-[^\s"'`}]+/g) ?? [])].toSorted()
+    const classes = [...new Set(readFileSync(file, "utf8").match(/(?<![\w-])max-(?:w|inline)-[^\s"'`}]+/gu) ?? [])].toSorted()
     if (classes.length > 0) found[relative(src, file)] = classes
   }
   assert.deepEqual(
@@ -78,24 +78,24 @@ test("a max-width in a component is only a measure for text or the size of a mar
 test("every list of text is ONE column, under each other: no CSS columns, no grid of columns", () => {
   for (const file of ["list", "fact-list", "internal/source-list"]) {
     const source = readFileSync(componentFile(file), "utf8")
-    assert.doesNotMatch(source, /(?<![\w-])(?:\w+:)?columns-\d/, `${file}: a list in CSS columns is read down and then across`)
-    assert.doesNotMatch(source, /(?<![\w-])(?:\w+:)?grid-cols-\[repeat\(auto-/, `${file}: a list in a grid of columns is read across and then down`)
+    assert.doesNotMatch(source, /(?<![\w-])(?:\w+:)?columns-\d/u, `${file}: a list in CSS columns is read down and then across`)
+    assert.doesNotMatch(source, /(?<![\w-])(?:\w+:)?grid-cols-\[repeat\(auto-/u, `${file}: a list in a grid of columns is read across and then down`)
   }
-  assert.doesNotMatch(read("lib/page-width.ts"), /LIST_COLUMNS/, "there is no longer a list in columns to ask for")
+  assert.doesNotMatch(read("lib/page-width.ts"), /LIST_COLUMNS/u, "there is no longer a list in columns to ask for")
 })
 
 test("the sections of a page stand under each other: no side-by-side grid of sections, no group that spreads its parts", () => {
   const layout = read("components/layout/layout.tsx")
-  const columns = layout.match(/const COLUMNS = \{([\s\S]*?)\} as const/)?.[1] ?? ""
-  assert.doesNotMatch(columns, /\bsections:/, "Grid has no `sections`: parts of a page are not placed side by side")
+  const columns = layout.match(/const COLUMNS = \{([\s\S]*?)\} as const/u)?.[1] ?? ""
+  assert.doesNotMatch(columns, /\bsections:/u, "Grid has no `sections`: parts of a page are not placed side by side")
   const section = read("components/page-section/page-section.tsx")
-  assert.doesNotMatch(section, /export function (SectionGroup|SubSection)\b/, "no groups of sections: a part of a part is a page of its own")
-  assert.doesNotMatch(section, /GROUP_WIDTHS|col-span-full|width\??:/)
+  assert.doesNotMatch(section, /export function (SectionGroup|SubSection)\b/u, "no groups of sections: a part of a part is a page of its own")
+  assert.doesNotMatch(section, /GROUP_WIDTHS|col-span-full|width\??:/u)
 })
 
 test("columns are only for what is looked at: pictures, charts, small cards, figures", () => {
   const found = files(src)
-    .filter((file) => /(?<![\w-])(?:\w+:)?grid-cols-\[repeat\(auto-/.test(readFileSync(file, "utf8")))
+    .filter((file) => /(?<![\w-])(?:\w+:)?grid-cols-\[repeat\(auto-/u.test(readFileSync(file, "utf8")))
     .map((file) => relative(src, file))
     .toSorted()
   assert.deepEqual(
@@ -107,17 +107,17 @@ test("columns are only for what is looked at: pictures, charts, small cards, fig
 
 test("a Grid fits as many columns as there is room for, for what is looked at", () => {
   const layout = read("components/layout/layout.tsx")
-  const columns = layout.match(/const COLUMNS = \{([\s\S]*?)\} as const/)?.[1] ?? ""
+  const columns = layout.match(/const COLUMNS = \{([\s\S]*?)\} as const/u)?.[1] ?? ""
   for (const name of ["tiles", "charts"])
     assert.match(columns, new RegExp(`\\b${name}: "[^"]*auto-(?:fill|fit)`), `Grid columns="${name}" fits as many as there is room for`)
   assert.match(
     read("components/detail-layout/detail-layout.tsx"),
-    /export function DetailLayout\b/,
+    /export function DetailLayout\b/u,
     "DetailLayout: a rail of reference beside the content on a wide screen, for the detail page's layout",
   )
 })
 
 test("galleries fit by room, not by a fixed count", () => {
-  assert.match(read("components/tiles/tiles.tsx"), /auto-fill/)
-  assert.doesNotMatch(read("components/tiles/tiles.tsx"), /2xl:grid-cols-\d/, "a fixed count stops growing")
+  assert.match(read("components/tiles/tiles.tsx"), /auto-fill/u)
+  assert.doesNotMatch(read("components/tiles/tiles.tsx"), /2xl:grid-cols-\d/u, "a fixed count stops growing")
 })

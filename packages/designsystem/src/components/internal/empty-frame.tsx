@@ -26,7 +26,8 @@ export function EmptyFrame({
   description?: string | undefined
   role?: "alert" | undefined
   action?: ReactNode
-  /** In a chart's place: a section's frame, the chart's height. */ chart?: boolean
+  /** In a chart's place: a section's frame, the chart's height. */
+  chart?: boolean
   children?: ReactNode
 }) {
   return (

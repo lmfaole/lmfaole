@@ -1,5 +1,7 @@
 /** Posters from TMDB (https://www.themoviedb.org): which address to ask for a film's or a show's, and what to keep of the answer. Pure, so a test pins it. */
 
+import { type Fields, field as fieldOf, isFields } from '@lmfaole/web/json'
+
 const API = 'https://api.themoviedb.org/3'
 const IMAGES = 'https://image.tmdb.org/t/p/w185'
 
@@ -17,13 +19,13 @@ export function authorize(key: string, url: string): { url: string; headers: Rec
 }
 
 /** `/mock/…` (under the site's base, `/medier/mock/…`) is a picture of this site's own (`src/lib/mock.ts`, `MOCK_DATA=1`), not one of TMDB's (`/<file>`). */
-export const isMockPicture = (path: string): boolean => /^\/(?:[^/]+\/)*mock\//.test(path)
+export const isMockPicture = (path: string): boolean => /^\/(?:[^/]+\/)*mock\//u.test(path)
 
 /** The poster's address from TMDB's answer, or `null` where it has none. */
 export function parsePoster(answer: unknown): string | null {
-  if (typeof answer !== 'object' || answer === null) return null
-  const path = (answer as Record<string, unknown>)['poster_path']
-  return typeof path === 'string' && path.startsWith('/') ? (isMockPicture(path) ? path : `${IMAGES}${path}`) : null
+  const path = pathOf(fieldOf(answer, 'poster_path'))
+  if (path === null) return null
+  return isMockPicture(path) ? path : `${IMAGES}${path}`
 }
 
 /** What the site keeps of a film or a show beyond its poster: a few lines to know it by. Anything TMDB has not got is `null` (or none). */
@@ -65,8 +67,9 @@ const JOBS: Readonly<Record<string, string>> = {
   Creator: 'Skaper',
 }
 
-const record = (value: unknown): Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {}
+const record = (value: unknown): Fields => (isFields(value) ? value : {})
+/** TMDB's path to a picture (`/abc.jpg`), or `null` where the value is none. */
+const pathOf = (value: unknown): string | null => (typeof value === 'string' && value.startsWith('/') ? value : null)
 const positive = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null)
 
 export function parseInfo(answer: unknown): TitleInfo {
@@ -99,12 +102,16 @@ function credit(value: unknown, field: 'character' | 'job' | null, fixed?: strin
   const id = positive(person['id'])
   const name = typeof person['name'] === 'string' ? person['name'].trim() : ''
   if (id === null || !Number.isInteger(id) || name === '') return []
-  const raw = field === null ? null : person[field]
-  const role =
-    fixed ?? (field === 'job' ? (typeof raw === 'string' ? (JOBS[raw] ?? null) : null) : typeof raw === 'string' && raw.trim() !== '' ? raw.trim() : null)
+  const role = fixed ?? roleOf(field === null ? null : person[field], field)
   if (field === 'job' && role === null) return []
-  const profile = typeof person['profile_path'] === 'string' && person['profile_path'].startsWith('/') ? person['profile_path'] : null
-  return [{ id, name, profile, role }]
+  return [{ id, name, profile: pathOf(person['profile_path']), role }]
+}
+
+/** The role a credit names: a job only where a page names it (in Norwegian), a part as TMDB wrote it. */
+function roleOf(raw: unknown, field: 'character' | 'job' | null): string | null {
+  if (typeof raw !== 'string') return null
+  if (field === 'job') return JOBS[raw] ?? null
+  return raw.trim() === '' ? null : raw.trim()
 }
 
 /** Each person once for each role (a writer who also directed is two lines), in the order they came. */
@@ -153,7 +160,7 @@ const DEPARTMENTS: Readonly<Record<string, string>> = {
   Editing: 'Klipper',
   Creator: 'Skaper',
 }
-const DAY = /^\d{4}-\d{2}-\d{2}$/
+const DAY = /^\d{4}-\d{2}-\d{2}$/u
 
 export function parsePerson(answer: unknown): Person | null {
   const person = record(answer)
@@ -172,6 +179,6 @@ export function parsePerson(answer: unknown): Person | null {
     deathday: day('deathday'),
     place: text('place_of_birth'),
     department: department === null ? null : (DEPARTMENTS[department] ?? null),
-    profile: typeof person['profile_path'] === 'string' && person['profile_path'].startsWith('/') ? person['profile_path'] : null,
+    profile: pathOf(person['profile_path']),
   }
 }

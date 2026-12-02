@@ -18,7 +18,7 @@ export const asRateLimit = (value: unknown): RateLimit | null =>
 
 /** The limits a request counts against: none for a built file, the islands' for an island, the pages' for the rest; the paths under the site's `base`. */
 export function limitersFor(pathname: string, base = '/'): LimiterName[] {
-  if (pathname.startsWith(`${base}_astro/`) || /\.[a-z0-9]+$/i.test(pathname)) return []
+  if (pathname.startsWith(`${base}_astro/`) || /\.[a-z0-9]+$/iu.test(pathname)) return []
   return pathname.startsWith(`${base}_server-islands/`) ? ['ISLAND_LIMITER'] : ['LIMITER']
 }
 

@@ -19,11 +19,16 @@ export function Stage({
   palette,
   children,
 }: {
-  /** The element it is: `header` for a page's head, which gets the hairline frame. */ as?: "div" | "header" | "section"
-  /** The picture whose colours the backdrop takes; none, and the ground is plainly tinted. */ picture?: string | null
-  /** The same picture in the widths its source offers, so a small one is read for the colours. */ sources?: readonly PictureSource[]
-  /** Four colours to draw instead of a picture's (`WeatherStage`): upper left, upper right, lower left, lower right. */ palette?: readonly [Rgb, Rgb, Rgb, Rgb]
-  /** What stands on it. */ children: ReactNode
+  /** The element it is: `header` for a page's head, which gets the hairline frame. */
+  as?: "div" | "header" | "section"
+  /** The picture whose colours the backdrop takes; none, and the ground is plainly tinted. */
+  picture?: string | null
+  /** The same picture in the widths its source offers, so a small one is read for the colours. */
+  sources?: readonly PictureSource[]
+  /** Four colours to draw instead of a picture's (`WeatherStage`): upper left, upper right, lower left, lower right. */
+  palette?: readonly [Rgb, Rgb, Rgb, Rgb]
+  /** What stands on it. */
+  children: ReactNode
 }) {
   return (
     <Tag

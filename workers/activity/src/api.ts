@@ -1,6 +1,7 @@
 /** The read-only API. Every answer is cached for a while: D1's free plan counts every row a query reads. */
 
 import type { Database } from "@lmfaole/worker/d1"
+import { count } from "@lmfaole/worker/json"
 
 const json = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body, null, 2), {
@@ -171,9 +172,9 @@ export async function handle(request: Request, { music: db, games, watching }: D
           "SELECT listened_at, artist, track, album, duration_ms, spotify_id, recording_mbid, release_mbid, artist_mbids, client FROM listens WHERE listened_at >= ? AND listened_at < ? ORDER BY listened_at LIMIT ?",
         )
         .bind(from, to, limit(q.get("limit"), 1000, 1000))
-        .all<{ listened_at: number }>()
-      const last = rows.results.at(-1)
-      return json({ listens: rows.results, next: last === undefined ? null : last.listened_at + 1 })
+        .all()
+      const last = count(rows.results.at(-1)?.listened_at)
+      return json({ listens: rows.results, next: last === undefined ? null : last + 1 })
     }
     default:
       return json({ error: "not found" }, 404)

@@ -24,8 +24,10 @@ export function SubPages({
   label,
   pages,
 }: {
-  /** What the links are, for a screen reader: the name of the `<nav>` («Innstillinger»). */ label: string
-  /** The pages under this page, in the order they matter; none draws nothing. */ pages: readonly SubPage[]
+  /** What the links are, for a screen reader: the name of the `<nav>` («Innstillinger»). */
+  label: string
+  /** The pages under this page, in the order they matter; none draws nothing. */
+  pages: readonly SubPage[]
 }) {
   if (pages.length === 0) return null
   return (

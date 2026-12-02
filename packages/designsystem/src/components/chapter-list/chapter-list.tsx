@@ -14,8 +14,10 @@ export function ChapterList({
   chapters,
   episode,
 }: {
-  /** The episode's chapters, in the order they start. */ chapters: Chapter[]
-  /** The episode the chapters belong to; without it, the one in the player. */ episode?: Episode
+  /** The episode's chapters, in the order they start. */
+  chapters: Chapter[]
+  /** The episode the chapters belong to; without it, the one in the player. */
+  episode?: Episode
 }) {
   const state = usePlayer()
   const mine = episode === undefined || state.episode?.id === episode.id

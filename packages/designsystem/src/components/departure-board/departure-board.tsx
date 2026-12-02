@@ -71,9 +71,12 @@ export function LineDestination({
   href,
   children,
 }: {
-  /** The line and destination, which name the link: «Buss 31 mot Fornebu». */ line: LineRef
-  /** The line's page; none, and the destination is plain text. */ href: string | undefined
-  /** What is shown, in place of the destination's name alone. */ children?: ReactNode
+  /** The line and destination, which name the link: «Buss 31 mot Fornebu». */
+  line: LineRef
+  /** The line's page; none, and the destination is plain text. */
+  href: string | undefined
+  /** What is shown, in place of the destination's name alone. */
+  children?: ReactNode
 }) {
   if (href === undefined) return children ?? line.destination
   return (
@@ -255,7 +258,12 @@ function LaterTime({ departure }: { departure: TimedDeparture }) {
 }
 
 /** The timetable's time struck and the delay («+3 min»), as a screen reader hears it: «Rutetid 14:32, forsinket +3 min». */
-export function DepartureDelay({ departure }: { /** The departure whose timetable time and delay are said. */ departure: TimedDeparture }) {
+export function DepartureDelay({
+  departure,
+}: {
+  /** The departure whose timetable time and delay are said. */
+  departure: TimedDeparture
+}) {
   return (
     <span className="inline-flex items-baseline gap-1 tabular-nums">
       <span className="sr-only">Rutetid </span>

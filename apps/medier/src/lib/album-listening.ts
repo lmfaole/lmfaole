@@ -168,7 +168,7 @@ export function albumFigures(plays: number | null, listened: number | null, arti
   const share = plays === null || artistPlays === null || artistPlays <= 0 || plays > artistPlays ? null : plays / artistPlays
   return [
     plays === null ? null : { value: plays.toLocaleString('nb-NO'), label: plays === 1 ? 'avspilling' : 'avspillinger' },
-    listened === null ? null : { value: aboutText(listened).replace(/^omtrent /, ''), label: 'lyttetid, omtrent' },
+    listened === null ? null : { value: aboutText(listened).replace(/^omtrent /u, ''), label: 'lyttetid, omtrent' },
     share === null ? null : { value: `${Math.round(share * 100).toLocaleString('nb-NO')} %`, label: 'av avspillingene av artisten' },
   ].filter((one) => one !== null)
 }

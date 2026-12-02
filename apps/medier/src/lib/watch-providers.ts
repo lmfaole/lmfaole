@@ -3,6 +3,8 @@
  * page of the title's providers (which links on to JustWatch). Pure, with a test.
  */
 
+import { type Fields, isFields } from '@lmfaole/web/json'
+
 import { isMockPicture } from './tmdb.ts'
 
 const API = 'https://api.themoviedb.org/3'
@@ -29,23 +31,27 @@ export interface WatchProviders {
   buy: Provider[]
 }
 
-const record = (value: unknown): Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {}
+const record = (value: unknown): Fields => (isFields(value) ? value : {})
+
+/** A provider's logo: TMDB's own, or a picture of the mock data's (`/mock/…`); `null` where it has none. */
+function logoOf(path: unknown): string | null {
+  if (typeof path !== 'string' || !path.startsWith('/')) return null
+  return isMockPicture(path) ? path : `${LOGOS}${path}`
+}
 
 function providers(value: unknown): Provider[] {
   if (!Array.isArray(value)) return []
   const seen = new Set<string>()
   return value
-    .map(record)
+    .map((one) => record(one))
     .filter((one) => typeof one['provider_name'] === 'string' && one['provider_name'] !== '')
     .map((one, index) => ({ one, index, priority: typeof one['display_priority'] === 'number' ? one['display_priority'] : Number.POSITIVE_INFINITY }))
-    .sort((a, b) => a.priority - b.priority || a.index - b.index)
+    .toSorted((a, b) => a.priority - b.priority || a.index - b.index)
     .flatMap(({ one }) => {
       const name = String(one['provider_name'])
       if (seen.has(name)) return []
       seen.add(name)
-      const path = one['logo_path']
-      return [{ name, logo: typeof path === 'string' && path.startsWith('/') ? (isMockPicture(path) ? path : `${LOGOS}${path}`) : null }]
+      return [{ name, logo: logoOf(one['logo_path']) }]
     })
 }
 

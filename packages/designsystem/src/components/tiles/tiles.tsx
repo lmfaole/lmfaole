@@ -27,8 +27,10 @@ export function Tiles({
   tiles,
   kind,
 }: {
-  /** The tiles, in the order they are shown. */ tiles: readonly Tile[]
-  /** What kind of thing the gallery is of: the shape of every picture. */ kind: PictureKind
+  /** The tiles, in the order they are shown. */
+  tiles: readonly Tile[]
+  /** What kind of thing the gallery is of: the shape of every picture. */
+  kind: PictureKind
 }) {
   const { ratio, corners } = shapeOf(kind, "tile")
   return (

@@ -259,7 +259,7 @@ const STEPS = [HOUR, 3 * HOUR, 6 * HOUR, 12 * HOUR, DAY, 2 * DAY, 7 * DAY, 14 * 
 /** How far Oslo is ahead of UTC at a moment, in milliseconds. */
 function osloOffset(at: number): number {
   const name = offsetName.formatToParts(at).find((part) => part.type === "timeZoneName")?.value ?? "GMT"
-  const match = /GMT([+-])(\d{2}):(\d{2})/.exec(name)
+  const match = /GMT([+-])(\d{2}):(\d{2})/u.exec(name)
   if (match === null) return 0
   return (match[1] === "-" ? -1 : 1) * (Number(match[2]) * 60 + Number(match[3])) * MINUTE
 }

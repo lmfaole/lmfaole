@@ -11,7 +11,7 @@ const CONTENT = new URL('../../content/', import.meta.url)
 const SLUGS = readdirSync(CONTENT, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? [entry.name] : []))
 
 /** The endings of `content.ts`'s picture glob, read off its source, so this test follows the glob. */
-const ENDINGS = /bilder\/\*\.\{([^}]+)\}/.exec(readFileSync(new URL('content.ts', import.meta.url), 'utf8'))?.[1]?.split(',') ?? []
+const ENDINGS = /bilder\/\*\.\{([^}]+)\}/u.exec(readFileSync(new URL('content.ts', import.meta.url), 'utf8'))?.[1]?.split(',') ?? []
 
 const deckOf = (slug: string): Deck => JSON.parse(readFileSync(new URL(`${slug}/presentasjon.json`, CONTENT), 'utf8')) as Deck
 
@@ -19,7 +19,7 @@ test('every folder of content/ is a talk, with a slug that is an address', () =>
   assert.ok(SLUGS.length > 0)
   for (const slug of SLUGS) {
     assert.ok(existsSync(new URL(`${slug}/presentasjon.json`, CONTENT)), `${slug} has no presentasjon.json`)
-    assert.match(slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+    assert.match(slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/u)
   }
 })
 
@@ -29,7 +29,7 @@ test('every picture a slide shows is a file in the talk’s bilder/ that the glo
     for (const slide of deckOf(slug).slides) {
       for (const picture of slide.pictures ?? []) {
         const where = `${slug}, slide ${slide.n}: ${picture.file}`
-        assert.match(picture.file, /^bilder\/[^/]+$/, where)
+        assert.match(picture.file, /^bilder\/[^/]+$/u, where)
         assert.ok(ENDINGS.includes(picture.file.split('.').at(-1) ?? ''), `${where}: the glob does not take its ending`)
         assert.ok(existsSync(new URL(`${slug}/${picture.file}`, CONTENT)), `${where}: no such file`)
         if (picture.decorative !== true) assert.notEqual(picture.alt.trim(), '', `${where}: no alt text`)

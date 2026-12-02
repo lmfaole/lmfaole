@@ -20,7 +20,7 @@ test("a series in order says what it counts, the highest, the lowest and how it 
 test("categories say the highest and the lowest, and not how they moved", () => {
   const text = summariseSeries(months, { kind: "Søylediagram", valueLabel: "Avspillinger" })
   assert.ok(!text?.includes("Økte"))
-  assert.match(text ?? "", /Høyest mar/)
+  assert.match(text ?? "", /Høyest mar/u)
 })
 
 test("a flat series is «omtrent uendret», and equal values are said once", () => {
@@ -35,7 +35,7 @@ test("a flat series is «omtrent uendret», and equal values are said once", () 
       ],
       { kind: "K", valueLabel: "V", ordered: true },
     ) ?? "",
-    /Omtrent uendret/,
+    /Omtrent uendret/u,
   )
   assert.match(
     summariseSeries(
@@ -45,7 +45,7 @@ test("a flat series is «omtrent uendret», and equal values are said once", () 
       ],
       { kind: "K", valueLabel: "V", ordered: true },
     ) ?? "",
-    /Alle er 5\. Omtrent uendret\./,
+    /Alle er 5\. Omtrent uendret\./u,
   )
 })
 

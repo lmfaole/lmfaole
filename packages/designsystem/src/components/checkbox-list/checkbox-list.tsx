@@ -2,9 +2,12 @@ import { FieldError } from "../field-error/field-error"
 import { Text } from "../text/text"
 
 export type CheckboxListOption = {
-  /** What is sent for it when it is ticked. */ value: string
-  /** Its name, the row's label. */ label: string
-  /** A line under the label on what it is. */ description?: string
+  /** What is sent for it when it is ticked. */
+  value: string
+  /** Its name, the row's label. */
+  label: string
+  /** A line under the label on what it is. */
+  description?: string
 }
 
 /**
@@ -21,12 +24,18 @@ export function CheckboxList({
   hint,
   error,
 }: {
-  /** The field sent once per ticked box, and the list's `id`. */ name: string
-  /** What the list is of, over it: «Vis på forsiden». */ legend: string
-  /** The ones ticked when the page is drawn. */ values?: readonly string[]
-  /** The boxes, in the order shown. */ options: readonly CheckboxListOption[]
-  /** A line under the legend that helps choose. */ hint?: string
-  /** The server's word on what is wrong, under the legend (`FieldError`). */ error?: string
+  /** The field sent once per ticked box, and the list's `id`. */
+  name: string
+  /** What the list is of, over it: «Vis på forsiden». */
+  legend: string
+  /** The ones ticked when the page is drawn. */
+  values?: readonly string[]
+  /** The boxes, in the order shown. */
+  options: readonly CheckboxListOption[]
+  /** A line under the legend that helps choose. */
+  hint?: string
+  /** The server's word on what is wrong, under the legend (`FieldError`). */
+  error?: string
 }) {
   const hintId = `${name}-hint`
   const errorId = `${name}-error`

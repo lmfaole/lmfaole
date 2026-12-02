@@ -20,7 +20,7 @@ const skills = readdirSync(skillsDir, { withFileTypes: true })
 const files = (directory: string): string[] =>
   readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = join(directory, entry.name)
-    return entry.isDirectory() ? files(path) : /\.tsx?$/.test(entry.name) ? [path] : []
+    return entry.isDirectory() ? files(path) : /\.tsx?$/u.test(entry.name) ? [path] : []
   })
 
 /** Everything the components and the libraries export, by name. */
@@ -29,13 +29,13 @@ const exported = new Set(
     .filter((file) => !file.endsWith(".test.ts"))
     .flatMap((file) => {
       const source = readFileSync(file, "utf8")
-      const direct = [...source.matchAll(/export (?:async )?(?:function|const|class|interface|type) ([A-Za-z0-9_]+)/g)].map((match) => match[1] ?? "")
-      const listed = [...source.matchAll(/export \{([^}]*)\}/g)].flatMap((match) =>
+      const direct = [...source.matchAll(/export (?:async )?(?:function|const|class|interface|type) ([A-Za-z0-9_]+)/gu)].map((match) => match[1] ?? "")
+      const listed = [...source.matchAll(/export \{([^}]*)\}/gu)].flatMap((match) =>
         (match[1] ?? "").split(",").map(
           (name) =>
             name
               .trim()
-              .split(/\s+as\s+/)
+              .split(/\s+as\s+/u)
               .pop() ?? "",
         ),
       )
@@ -64,11 +64,11 @@ test("there are skills for ux, ui, hierarchy, accessibility, content, components
 test("each skill has a header with its name and a description that says when to use it", () => {
   for (const name of skills) {
     const text = readFileSync(join(skillsDir, name, "SKILL.md"), "utf8")
-    const header = /^---\nname: (.+)\ndescription: (.+)\n---\n/.exec(text)
+    const header = /^---\nname: (.+)\ndescription: (.+)\n---\n/u.exec(text)
     assert.ok(header !== null, `${name}: a header with name and description`)
     assert.equal(header[1], name, `${name}: the name is the folder's`)
     const description = header[2] ?? ""
-    assert.match(description, /^Use (?:when|after)\b/, `${name}: the description starts with when to use it`)
+    assert.match(description, /^Use (?:when|after)\b/u, `${name}: the description starts with when to use it`)
     assert.ok(description.length >= 60 && description.length <= 600, `${name}: a description of a sensible length (${description.length})`)
   }
 })
@@ -77,7 +77,7 @@ test("every component a skill names exists in the design system", () => {
   const missing: string[] = []
   for (const name of skills) {
     const text = readFileSync(join(skillsDir, name, "SKILL.md"), "utf8")
-    for (const match of text.matchAll(/`([A-Z][a-z][A-Za-z0-9]*)(?=[`\s<(])/g)) {
+    for (const match of text.matchAll(/`([A-Z][a-z][A-Za-z0-9]*)(?=[`\s<(])/gu)) {
       const word = match[1] ?? ""
       if (!exported.has(word) && !NOT_OURS.has(word) && !(word in PLANNED)) missing.push(`${name}: ${word}`)
     }
@@ -88,7 +88,7 @@ test("every component a skill names exists in the design system", () => {
 test("each skill points to the others it relies on, and those exist", () => {
   for (const name of skills) {
     const text = readFileSync(join(skillsDir, name, "SKILL.md"), "utf8")
-    for (const match of text.matchAll(/\*\*(designsystem-[a-z]+)\*\*/g))
+    for (const match of text.matchAll(/\*\*(designsystem-[a-z]+)\*\*/gu))
       assert.ok(skills.includes(match[1] ?? ""), `${name} points to ${match[1]}, which does not exist`)
   }
 })

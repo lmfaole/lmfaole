@@ -36,12 +36,18 @@ export function UsernameForm({
   fields,
   headingLevel = 2,
 }: {
-  /** The form's heading, the question it asks. */ title: string
-  /** A line under the title: that only public data is shown and where the name is kept. */ description?: string
-  /** The app's endpoint the form is posted to. */ action: string
-  /** Where the endpoint sends the reader after, sent in a hidden field. */ back: string
-  /** The names the page needs, a field each. */ fields: readonly UsernameField[]
-  /** The heading's level in the page's outline; 2 by default, 3 inside a section. */ headingLevel?: 2 | 3
+  /** The form's heading, the question it asks. */
+  title: string
+  /** A line under the title: that only public data is shown and where the name is kept. */
+  description?: string
+  /** The app's endpoint the form is posted to. */
+  action: string
+  /** Where the endpoint sends the reader after, sent in a hidden field. */
+  back: string
+  /** The names the page needs, a field each. */
+  fields: readonly UsernameField[]
+  /** The heading's level in the page's outline; 2 by default, 3 inside a section. */
+  headingLevel?: 2 | 3
 }) {
   const titleId = useId()
   return (

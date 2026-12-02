@@ -11,12 +11,12 @@ export function Time({
   now,
   format = "auto",
 }: {
-  /** The moment (ISO); shown as it is when it cannot be read. */ value: string
-  /** The time now, passed in so the server and the browser draw the same: what is recent is told relative to it. */ now: Date
-  /** `auto` tells a recent moment relative and an older one by its date; `datetime` always shows the date and clock. */ format?: Extract<
-    TimeFormat,
-    "auto" | "datetime"
-  >
+  /** The moment (ISO); shown as it is when it cannot be read. */
+  value: string
+  /** The time now, passed in so the server and the browser draw the same: what is recent is told relative to it. */
+  now: Date
+  /** `auto` tells a recent moment relative and an older one by its date; `datetime` always shows the date and clock. */
+  format?: Extract<TimeFormat, "auto" | "datetime">
 }) {
   const time = describeTime(value, now, format)
   if (time === null) return <span>{value}</span>

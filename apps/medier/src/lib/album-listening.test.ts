@@ -140,10 +140,10 @@ test('the chart of the discography says where this album is among them, what is 
   const most = discographyChartText(albums, 'Melody A.M.', 'Röyksopp')
   assert.equal(most?.title, 'Melody A.M. er det mest spilte albumet av Röyksopp')
   assert.equal(most?.highlight, 'Melody A.M.')
-  assert.match(most?.description ?? '', /3 studioalbumene, 2001–2009, eldste først/)
+  assert.match(most?.description ?? '', /3 studioalbumene, 2001–2009, eldste først/u)
   assert.equal(discographyChartText(albums, 'Junior (Deluxe)', 'Röyksopp')?.title, 'Junior er det nest mest spilte albumet av Röyksopp')
   assert.equal(discographyChartText(albums, 'The Understanding', 'Röyksopp')?.title, 'The Understanding er ikke spilt, men Melody A.M. er spilt mest')
-  assert.match(discographyChartText(albums, 'Junior', 'Röyksopp')?.summary ?? '', /Junior: 90 avspillinger, nummer 2 av 3/)
+  assert.match(discographyChartText(albums, 'Junior', 'Röyksopp')?.summary ?? '', /Junior: 90 avspillinger, nummer 2 av 3/u)
   assert.equal(discographyChartText(albums.slice(0, 2), 'Melody A.M.', 'Röyksopp'), null)
   assert.equal(discographyChartText(albums, 'Senior', 'Röyksopp'), null)
   assert.equal(
@@ -195,7 +195,7 @@ test('the days an album was played are counted on their date in Oslo, every day 
 
   const text = albumDaysText(days, 'Junior')
   assert.equal(text?.title, 'Junior er spilt 2 dager i det siste')
-  assert.match(text?.description ?? '', /fra 1\. januar 2026 til 10\. februar 2026: 3 avspillinger i alt/)
+  assert.match(text?.description ?? '', /fra 1\. januar 2026 til 10\. februar 2026: 3 avspillinger i alt/u)
   assert.equal(
     albumDaysText(
       days.map((day) => ({ ...day, value: 0 })),

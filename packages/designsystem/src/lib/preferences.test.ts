@@ -30,7 +30,7 @@ test("sections are trimmed, emptied of blanks and repeats, and an empty list is 
 test("the cookie is for a year on the base path, lax and secure", () => {
   const cookie = prefsCookieString("theme=dark&tilt=on", "/medier")
   assert.equal(cookie, `${PREFS_COOKIE}=theme%3Ddark%26tilt%3Don; Path=/medier; Max-Age=31536000; SameSite=Lax; Secure`)
-  assert.match(prefsCookieString("", ""), /Path=\/;/)
+  assert.match(prefsCookieString("", ""), /Path=\/;/u)
 })
 
 test("the html attributes say only what differs from the page's own default, and always the tilt", () => {

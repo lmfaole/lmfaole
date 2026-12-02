@@ -19,14 +19,22 @@ export function Button({
   icon,
   children,
 }: {
-  /** `submit` in a form, sending `name` and `value`; a plain button by default. */ type?: "button" | "submit"
-  /** The field it sends in a form, with `value`, so the server knows which button was pressed. */ name?: string
-  /** What it sends as `name` in a form. */ value?: string
-  /** It is shown but cannot be pressed. */ disabled?: boolean
-  /** Its full name, where the visible words lean on the row around it. */ ariaLabel?: string
-  /** What it does when pressed, in a client component (an island). */ onClick?: () => void
-  /** A symbol before the words, where it says the action faster. */ icon?: IconName
-  /** The words on the button: a verb, as in «Nullstill». */ children: string
+  /** `submit` in a form, sending `name` and `value`; a plain button by default. */
+  type?: "button" | "submit"
+  /** The field it sends in a form, with `value`, so the server knows which button was pressed. */
+  name?: string
+  /** What it sends as `name` in a form. */
+  value?: string
+  /** It is shown but cannot be pressed. */
+  disabled?: boolean
+  /** Its full name, where the visible words lean on the row around it. */
+  ariaLabel?: string
+  /** What it does when pressed, in a client component (an island). */
+  onClick?: () => void
+  /** A symbol before the words, where it says the action faster. */
+  icon?: IconName
+  /** The words on the button: a verb, as in «Nullstill». */
+  children: string
 }) {
   return (
     <ActionButton type={type} name={name} value={value} disabled={disabled} ariaLabel={ariaLabel} onSelect={onClick} icon={icon} look="outline">

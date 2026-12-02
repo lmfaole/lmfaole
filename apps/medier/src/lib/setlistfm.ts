@@ -3,6 +3,8 @@
  * linked back to it, so the names are kept as setlist.fm writes them (a city in English, a song with its own spelling). Pure, with a test.
  */
 
+import { isFields, list, type Fields } from '@lmfaole/web/json'
+
 const API = 'https://api.setlist.fm/rest/1.0'
 
 /** The first page (twenty) of an artist's setlists, newest first; one coming is among them, with no songs yet. */
@@ -37,14 +39,12 @@ export interface Setlists {
   concerts: Concert[]
 }
 
-const record = (value: unknown): Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {}
-const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : [])
+const record = (value: unknown): Fields => (isFields(value) ? value : {})
 const text = (value: unknown): string => (typeof value === 'string' ? value.trim() : '')
 
 /** setlist.fm's `dd-MM-yyyy` as `YYYY-MM-DD`; `null` for anything else. */
 export function concertDate(value: unknown): string | null {
-  const match = /^(\d{2})-(\d{2})-(\d{4})$/.exec(text(value))
+  const match = /^(\d{2})-(\d{2})-(\d{4})$/u.exec(text(value))
   return match === null ? null : `${match[3]}-${match[2]}-${match[1]}`
 }
 
@@ -78,17 +78,17 @@ function concert(value: unknown): Concert | null {
 /** The concerts in setlist.fm's answer that have been (on or before `today`, `YYYY-MM-DD`), newest first; `null` where there are none. */
 export function parseSetlists(answer: unknown, today: string): Setlists | null {
   const concerts = list(record(answer)['setlist'])
-    .map(concert)
+    .map((one) => concert(one))
     .filter((one): one is Concert => one !== null && one.date <= today)
-    .sort((a, b) => b.date.localeCompare(a.date))
+    .toSorted((a, b) => b.date.localeCompare(a.date))
   if (concerts.length === 0) return null
   const artist = text(record(record(list(record(answer)['setlist'])[0])['artist'])['url'])
   return { url: artist.startsWith('https://') ? artist : 'https://www.setlist.fm', concerts }
 }
 
 /** The newest concert whose songs are written down: the setlist a page shows. */
-export const latestSetlist = (setlists: Setlists): Concert | null => setlists.concerts.find((one) => one.songs.length > 0) ?? null
+export const latestSetlist = (setlists: Readonly<Setlists>): Concert | null => setlists.concerts.find((one) => one.songs.length > 0) ?? null
 
 /** Where a concert was, as setlist.fm names it: «Royal Arena, Copenhagen, Denmark», leaving out what it has not got. */
-export const placeOf = (concert: Pick<Concert, 'venue' | 'city' | 'country'>): string =>
-  [concert.venue, concert.city, concert.country].filter((part) => part !== '').join(', ')
+export const placeOf = (where: Readonly<Pick<Concert, 'venue' | 'city' | 'country'>>): string =>
+  [where.venue, where.city, where.country].filter((part) => part !== '').join(', ')

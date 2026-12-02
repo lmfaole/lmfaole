@@ -1,3 +1,4 @@
 {
-  "extends": "@lmfaole/web/tsconfig.app.json"
+  "extends": "@lmfaole/web/tsconfig.app.json",
+  "include": ["src", "scripts", "astro.config.ts", ".astro/types.d.ts"]
 }

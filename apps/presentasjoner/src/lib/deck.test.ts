@@ -112,8 +112,8 @@ test('a made file is as long as its bytes, not its characters', () => {
 test('a file is saved unless it is asked for to be read here, and then it is the same file under the same name', () => {
   const saved = textHeaders('løsninger.html', 'html', '<p>Løsninger</p>')
   const shown = textHeaders('løsninger.html', 'html', '<p>Løsninger</p>', 'inline')
-  assert.match(saved.get('Content-Disposition') ?? '', /^attachment; filename="l_sninger.html"/)
-  assert.match(shown.get('Content-Disposition') ?? '', /^inline; filename="l_sninger.html"/)
+  assert.match(saved.get('Content-Disposition') ?? '', /^attachment; filename="l_sninger.html"/u)
+  assert.match(shown.get('Content-Disposition') ?? '', /^inline; filename="l_sninger.html"/u)
   assert.equal(shown.get('Content-Length'), saved.get('Content-Length'))
   assert.equal(shown.get('Content-Type'), saved.get('Content-Type'))
 })

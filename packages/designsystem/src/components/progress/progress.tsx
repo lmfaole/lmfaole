@@ -12,10 +12,14 @@ export function Progress({
   max = 100,
   valueText,
 }: {
-  /** What is measured, above the bar and the meter's name («Lyttemål»). */ label: string
-  /** How far it has come, from 0 to `max`. */ value: number
-  /** The goal or the limit; 100 by default, so `value` is a percentage. */ max?: number
-  /** The value in words, as it is shown («93 % full», «12 av 40»). Without it the percentage is shown. */ valueText?: string
+  /** What is measured, above the bar and the meter's name («Lyttemål»). */
+  label: string
+  /** How far it has come, from 0 to `max`. */
+  value: number
+  /** The goal or the limit; 100 by default, so `value` is a percentage. */
+  max?: number
+  /** The value in words, as it is shown («93 % full», «12 av 40»). Without it the percentage is shown. */
+  valueText?: string
 }) {
   const clamped = Math.min(Math.max(value, 0), max)
   const percent = percentOf(value, max)

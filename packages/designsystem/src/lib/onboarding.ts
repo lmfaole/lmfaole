@@ -12,8 +12,8 @@ export type Seen = ReadonlyMap<string, number>
 
 const MAX_ENTRIES = 60
 const MAX_LENGTH = 1500
-const ID = /^[a-z0-9][a-z0-9_-]{0,63}$/
-const ENTRY = /^([^@]+)@(\d{1,6})$/
+const ID = /^[a-z0-9][a-z0-9_-]{0,63}$/u
+const ENTRY = /^([^@]+)@(\d{1,6})$/u
 
 const decode = (value: string): string => {
   if (!value.includes("%")) return value

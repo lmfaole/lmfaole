@@ -71,8 +71,8 @@ test("a disc's rim is a ring of quads, a cartridge's its four sides, each corner
 
 test("every uniform the renderer looks up is declared in a shader of the file", () => {
   const source = readFileSync(join(import.meta.dirname, "sleeve-shader.ts"), "utf8")
-  const declared = new Set([...source.matchAll(/uniform\s+\w+\s+(\w+)\s*;/g)].map((match) => match[1]))
-  const asked = new Set([...source.matchAll(/\bat\(\w+, "(\w+)"\)/g)].map((match) => match[1]))
+  const declared = new Set([...source.matchAll(/uniform\s+\w+\s+(\w+)\s*;/gu)].map((match) => match[1]))
+  const asked = new Set([...source.matchAll(/\bat\(\w+, "(\w+)"\)/gu)].map((match) => match[1]))
   assert.ok(asked.size > 10)
   for (const name of asked) assert.ok(declared.has(name), `${name} is looked up but not declared`)
 })

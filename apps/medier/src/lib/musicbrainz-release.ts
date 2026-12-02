@@ -11,8 +11,8 @@ type Json = Record<string, unknown>
 const object = (value: unknown): Json => (typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Json) : {})
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : [])
 const text = (value: unknown): string => (typeof value === 'string' ? value : '')
-const quoted = (name: string): string => `"${name.replace(/["\\]/g, '\\$&')}"`
-const DATE = /^\d{4}(-\d{2}(-\d{2})?)?$/
+const quoted = (name: string): string => `"${name.replace(/["\\]/gu, '\\$&')}"`
+const DATE = /^\d{4}(-\d{2}(-\d{2})?)?$/u
 
 const API = 'https://musicbrainz.org/ws/2'
 
@@ -68,7 +68,7 @@ export interface Release {
 /** What a date is sorted by: the earliest first, and of two in the same year the one with the day before the one with only the year. */
 const sortable = (date: string | null): string => (date === null ? '9999' : date.padEnd(10, '-99'))
 
-const NO_LABEL = /^\[no label\]$/i
+const NO_LABEL = /^\[no label\]$/iu
 
 export function parseReleases(answer: unknown): Release[] {
   return list(object(answer)['releases']).flatMap((value) => {
@@ -92,7 +92,7 @@ export function parseReleases(answer: unknown): Release[] {
         id,
         title: text(release['title']).trim(),
         date: DATE.test(date) ? date : null,
-        country: /^[A-Z]{2}$/.test(country) ? country : null,
+        country: /^[A-Z]{2}$/u.test(country) ? country : null,
         labels,
         disambiguation: text(release['disambiguation']).trim(),
         official: text(release['status']) === 'Official',
@@ -109,7 +109,7 @@ export function firstRelease(releases: readonly Release[]): Release | null {
 }
 
 /** Every kind of compact disc MusicBrainz names: «CD», «Enhanced CD», «SACD», «Hybrid SACD», «HDCD», «SHM-CD», «CD-R», «Copy Control CD». */
-const COMPACT_DISC = /CD/
+const COMPACT_DISC = /CD/u
 
 /**
  * What the album's sleeve in its head holds: a CD in its jewel case (`cd`) when its first release (`firstRelease`) came out on a compact disc of some kind, its first medium's format; else a
@@ -135,12 +135,12 @@ export function balanced(name: string): string {
     else if (char === ')' && open.pop() === undefined) kept[index] = ''
   })
   for (const index of open) kept[index] = ''
-  return kept.join('').replace(/\s+/g, ' ').trim()
+  return kept.join('').replace(/\s+/gu, ' ').trim()
 }
 /** How many years after the first a release with no other name is a new edition (a reissue), not just the album in another country. */
 const REISSUE_YEARS = 5
 /** What MusicBrainz sets an edition apart by, not just where or how it was made («Australian manufactured release», «club edition» is one). */
-const EDITION = /deluxe|remaster|anniversary|special|expanded|edition|bonus|reissue|limited|collector|legacy|super|jubileum|utgave/i
+const EDITION = /deluxe|remaster|anniversary|special|expanded|edition|bonus|reissue|limited|collector|legacy|super|jubileum|utgave/iu
 
 /**
  * The album's other editions, oldest first, each once (by name), at most `limit`: a release with a title of its own («Melody A.M. (Deluxe)»), one MusicBrainz tells apart as an edition («special edition», not «Australian manufactured release»), or

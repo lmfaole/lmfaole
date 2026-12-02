@@ -1,6 +1,6 @@
 // The endpoints that send a talk's file: the PDF and the PowerPoint are the same answer with another format, so they are the same code, each
 // endpoint naming only the format it is for. The file is first looked for among the site's own static files (`public/_nedlasting/`, copied from
-// `content/<slug>/nedlasting/` by `scripts/downloads.mjs` at every build), and then in the R2 bucket `presentasjoner` (binding `FILES`).
+// `content/<slug>/nedlasting/` by `scripts/downloads.ts` at every build), and then in the R2 bucket `presentasjoner` (binding `FILES`).
 import type { APIRoute } from 'astro'
 import { env } from 'cloudflare:workers'
 

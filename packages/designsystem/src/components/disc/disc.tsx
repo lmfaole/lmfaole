@@ -44,9 +44,12 @@ export function Disc({
   sources,
   size = "row",
 }: {
-  /** The cover of what plays; none, and the disc is the muted ground alone. */ src: string | null | undefined
-  /** The same cover in the widths its source offers, so the browser takes the smallest that is sharp. */ sources?: readonly PictureSource[]
-  /** `row` (the default) in a row, at 2.5rem; `hero` and `feature` as the page's main picture, lit on its frame; `fill` as wide as its cell. */ size?: Size
+  /** The cover of what plays; none, and the disc is the muted ground alone. */
+  src: string | null | undefined
+  /** The same cover in the widths its source offers, so the browser takes the smallest that is sharp. */
+  sources?: readonly PictureSource[]
+  /** `row` (the default) in a row, at 2.5rem; `hero` and `feature` as the page's main picture, lit on its frame; `fill` as wide as its cell. */
+  size?: Size
 }) {
   const drawn = DRAWN.square[size]
   const set = srcSetOf(sources, drawn)

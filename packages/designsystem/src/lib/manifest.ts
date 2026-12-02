@@ -21,7 +21,7 @@ export interface ManifestInput {
   theme: string
 }
 
-const OPAQUE = /^#[0-9a-f]{6}$/i
+const OPAQUE = /^#[0-9a-f]{6}$/iu
 
 /**
  * A web app manifest that meets what browsers need to offer installing, or an error that says what is wrong: an explicit `id`, a scope that
@@ -58,5 +58,5 @@ export function webManifest(input: ManifestInput) {
 
 /** Whether an address is inside a scope: the scope is a prefix that ends in a slash, so `/start` is the app and `/startfoo` is not. */
 export function inScope(path: string, scope: string): boolean {
-  return path === scope.replace(/\/$/, "") || path.startsWith(scope)
+  return path === scope.replace(/\/$/u, "") || path.startsWith(scope)
 }

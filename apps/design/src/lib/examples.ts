@@ -62,7 +62,7 @@ export function codeOf(file: StoryFileRead, story: StoryRead, component: string,
   const own = (render: StoryRender | undefined): string | undefined => {
     if (render === undefined) return undefined
     if ('code' in render) return render.args === undefined ? render.code : withArgs(render.code, render.args, args)
-    const borrowed = /^(\w+)\.render$/.exec(render.from)?.[1]
+    const borrowed = /^(\w+)\.render$/u.exec(render.from)?.[1]
     const from = file.stories.find((other) => other.name === borrowed)
     return from === undefined || from === story ? undefined : own(from.render)
   }

@@ -166,7 +166,7 @@ const FALLING: readonly (readonly [kind: string, noun: string, showers: string])
 
 /** What a `symbol_code` says, in words as Yr says them: «Klarvær», «Delvis skyet», «Lette regnbyger», «Kraftig snø og torden». */
 export function describeSymbol(code: string): string {
-  const base = code.replace(/_(day|night|polartwilight)$/, "")
+  const base = code.replace(/_(day|night|polartwilight)$/u, "")
   const plain = FIXED[base]
   if (plain !== undefined) return plain
   const thunder = base.includes("thunder")

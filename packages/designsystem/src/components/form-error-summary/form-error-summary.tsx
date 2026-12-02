@@ -13,7 +13,8 @@ import { Icon } from "../icon/icon"
 export function FormErrorSummary({
   errors,
 }: {
-  /** Each error with the `name` of its field, which the link goes to, and the same words as the message beside the field. */ errors: readonly {
+  /** Each error with the `name` of its field, which the link goes to, and the same words as the message beside the field. */
+  errors: readonly {
     field: string
     message: string
   }[]

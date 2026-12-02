@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  // The service worker (public/sw.js) is served as it is, with no build step: plain JavaScript, checked against the worker's own globals.
+  "extends": "@lmfaole/worker/tsconfig.base.json",
+  "compilerOptions": {
+    "target": "es2024",
+    "lib": ["es2024", "webworker"],
+    "allowJs": true,
+    "checkJs": true,
+    "types": []
+  },
+  "include": ["public/sw.js"]
+}

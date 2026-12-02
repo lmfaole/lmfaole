@@ -21,8 +21,10 @@ export function PageContents({
   items,
   children,
 }: {
-  /** The page's sections, in order. */ items: readonly ContentsItem[]
-  /** The text. */ children: ReactNode
+  /** The page's sections, in order. */
+  items: readonly ContentsItem[]
+  /** The text. */
+  children: ReactNode
 }) {
   const id = useId()
   const main = <div className="grid min-w-0 content-start gap-6 @4xl:col-start-1 @4xl:row-start-1">{children}</div>

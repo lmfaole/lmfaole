@@ -11,8 +11,10 @@ export function Disclosure({
   summary,
   children,
 }: {
-  /** The one line shown at rest, that opens it: «Vis tallene». */ summary: string
-  /** What is kept behind it. */ children: ReactNode
+  /** The one line shown at rest, that opens it: «Vis tallene». */
+  summary: string
+  /** What is kept behind it. */
+  children: ReactNode
 }) {
   return (
     <details data-motion="disclosure" className="text-sm">

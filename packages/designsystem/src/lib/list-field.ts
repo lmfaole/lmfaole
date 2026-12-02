@@ -5,7 +5,7 @@
 export function parseListField(value: string | null | undefined, max = Number.POSITIVE_INFINITY): string[] {
   if (value === null || value === undefined) return []
   const items = value
-    .split(/[\n\r,]+/)
+    .split(/[\n\r,]+/u)
     .map((item) => item.trim())
     .filter((item) => item !== "")
   return [...new Set(items)].slice(0, max)

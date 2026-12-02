@@ -2,6 +2,7 @@
 
 import { type Database, rowsWritten } from "@lmfaole/worker/d1"
 import type { Fetch } from "@lmfaole/worker/fetch"
+import { count, text } from "@lmfaole/worker/json"
 import { type Change, type Line, parseShelves, plan, SHELVES_QUERY, type Shelved } from "./hardcover.ts"
 
 export interface HardcoverOptions {
@@ -38,7 +39,15 @@ export async function shelves(options: HardcoverOptions): Promise<{ shelved: She
 
 export async function syncHardcover(db: Database, options: HardcoverOptions): Promise<void> {
   const { shelved, whole } = await shelves(options)
-  const lines = (await db.prepare("SELECT list, id, status, rating, on_date, source FROM books WHERE source LIKE 'hardcover:%'").all<Line>()).results
+  const rows = (await db.prepare("SELECT list, id, status, rating, on_date, source FROM books WHERE source LIKE 'hardcover:%'").all()).results
+  const lines: Line[] = rows.map((row) => ({
+    list: text(row.list) ?? "",
+    id: count(row.id) ?? 0,
+    status: text(row.status) ?? "",
+    rating: count(row.rating) ?? null,
+    on_date: text(row.on_date) ?? null,
+    source: text(row.source) ?? "",
+  }))
   const changes = plan(shelved, lines)
   const statement = (change: Change) => {
     switch (change.op) {
@@ -55,8 +64,8 @@ export async function syncHardcover(db: Database, options: HardcoverOptions): Pr
     }
   }
   const written = changes.length === 0 ? 0 : rowsWritten(await db.batch(changes.map(statement)))
-  const count = (op: Change["op"]) => changes.filter((c) => c.op === op).length
+  const howMany = (op: Change["op"]) => changes.filter((c) => c.op === op).length
   options.log(
-    `hardcover: ${shelved.length} shelved${whole ? "" : " (not all)"}, ${count("insert")} added, ${count("update")} changed, ${count("delete")} left the want list, ${written} rows`,
+    `hardcover: ${shelved.length} shelved${whole ? "" : " (not all)"}, ${howMany("insert")} added, ${howMany("update")} changed, ${howMany("delete")} left the want list, ${written} rows`,
   )
 }

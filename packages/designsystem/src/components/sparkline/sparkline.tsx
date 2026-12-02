@@ -14,8 +14,10 @@ export function Sparkline({
   data,
   ariaLabel,
 }: {
-  /** The values in order, oldest first. */ data: readonly number[]
-  /** Names the line and says how it moved, for a screen reader: «Avspillinger per dag: økte fra 4 til 14». */ ariaLabel: string
+  /** The values in order, oldest first. */
+  data: readonly number[]
+  /** Names the line and says how it moved, for a screen reader: «Avspillinger per dag: økte fra 4 til 14». */
+  ariaLabel: string
 }) {
   const points = sparklinePoints(data, WIDTH, HEIGHT)
   if (points === null) return null

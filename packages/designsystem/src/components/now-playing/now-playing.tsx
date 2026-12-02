@@ -123,8 +123,10 @@ export function NowPlaying({
   open,
   onClose,
 }: {
-  /** Whether it is open: the dialog opens and closes with it. */ open: boolean
-  /** Called when the reader closes it (the button, Esc, a drag, a tap outside on a wide screen, a change of page). */ onClose: () => void
+  /** Whether it is open: the dialog opens and closes with it. */
+  open: boolean
+  /** Called when the reader closes it (the button, Esc, a drag, a tap outside on a wide screen, a change of page). */
+  onClose: () => void
 }) {
   const state = usePlayer()
   const dialog = useRef<HTMLDialogElement>(null)

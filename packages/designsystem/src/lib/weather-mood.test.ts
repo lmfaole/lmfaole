@@ -103,5 +103,5 @@ test("behind a whole page, muted text keeps 4.5:1 on every weather's backdrop to
 test("a weather's accent is its own first colour toward the text colour, so each kind of weather has a different one", () => {
   const accents = new Set(["clearsky_day", "cloudy", "rain", "snow", "rainandthunder", "clearsky_night"].map(weatherAccent))
   assert.equal(accents.size, 6)
-  assert.match(weatherAccent("rain"), /^color-mix\(in oklab, color\(srgb [\d.]+ [\d.]+ [\d.]+\) 68%, var\(--foreground\)\)$/)
+  assert.match(weatherAccent("rain"), /^color-mix\(in oklab, color\(srgb [\d.]+ [\d.]+ [\d.]+\) 68%, var\(--foreground\)\)$/u)
 })

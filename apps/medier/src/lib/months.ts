@@ -42,7 +42,7 @@ function build(year: number, number: number): Month {
 
 /** The month with an id like `2026-11`, or `null` for anything that is no month (month 13, month 0, a year that is not four digits). */
 export function parseMonth(id: string): Month | null {
-  const match = /^(\d{4})-(\d{2})$/.exec(id)
+  const match = /^(\d{4})-(\d{2})$/u.exec(id)
   if (match === null) return null
   const number = Number(match[2])
   return number >= 1 && number <= 12 ? build(Number(match[1]), number) : null
@@ -78,7 +78,7 @@ export const monthShort = (month: Month): string =>
   new Intl.DateTimeFormat('nb-NO', { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, month.number - 1, 15)))
 
 /** «November 2026», for a title. */
-export const monthTitle = (month: Month): string => monthText(month).replace(/^./, (letter) => letter.toUpperCase())
+export const monthTitle = (month: Month): string => monthText(month).replace(/^./u, (letter) => letter.toUpperCase())
 
 /** «1.–30. november 2026»: the days a month covers. */
 export const monthRange = (month: Month): string => `1.–${month.days}. ${monthText(month)}`

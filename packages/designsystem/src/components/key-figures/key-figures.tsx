@@ -18,8 +18,10 @@ export function FigureList({
   figures,
   across,
 }: {
-  /** The numbers, in the order they are read. */ figures: readonly KeyFigure[]
-  /** Always side by side; otherwise under each other until the container is wide. */ across: boolean
+  /** The numbers, in the order they are read. */
+  figures: readonly KeyFigure[]
+  /** Always side by side; otherwise under each other until the container is wide. */
+  across: boolean
 }) {
   return (
     <dl className={across ? "flex flex-wrap gap-x-8 gap-y-3" : "grid content-center gap-3 @xl:flex @xl:flex-wrap @xl:gap-x-8"}>
@@ -45,7 +47,8 @@ export function FigureList({
 export function KeyFigures({
   figures,
 }: {
-  /** The two to four numbers, in the order they are read; nothing is drawn without one. */ figures: readonly KeyFigure[]
+  /** The two to four numbers, in the order they are read; nothing is drawn without one. */
+  figures: readonly KeyFigure[]
 }) {
   if (figures.length === 0) return null
   return (

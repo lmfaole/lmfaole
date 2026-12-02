@@ -14,9 +14,12 @@ export function Badge({
   icon,
   children,
 }: {
-  /** `muted` for what matters less, `destructive` only for what stops something; the text's own colour by default. */ tone?: Tone
-  /** A symbol before the word that repeats what it says. */ icon?: IconName
-  /** The one short word, in sentence case: «Utkast», «Feilet», «Ny». */ children: string
+  /** `muted` for what matters less, `destructive` only for what stops something; the text's own colour by default. */
+  tone?: Tone
+  /** A symbol before the word that repeats what it says. */
+  icon?: IconName
+  /** The one short word, in sentence case: «Utkast», «Feilet», «Ny». */
+  children: string
 }) {
   return (
     <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs whitespace-nowrap ${TONES[tone]}`}>

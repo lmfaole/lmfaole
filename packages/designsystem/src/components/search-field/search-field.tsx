@@ -13,10 +13,14 @@ export function SearchField({
   value = "",
   name = "q",
 }: {
-  /** What is searched, above the input («Søk i episodene»). */ label: string
-  /** The page the search is sent to, the list's own. */ action: string
-  /** The search that was sent, kept in the input on the page of results. */ value?: string
-  /** The query's name in the address, `q` by default. */ name?: string
+  /** What is searched, above the input («Søk i episodene»). */
+  label: string
+  /** The page the search is sent to, the list's own. */
+  action: string
+  /** The search that was sent, kept in the input on the page of results. */
+  value?: string
+  /** The query's name in the address, `q` by default. */
+  name?: string
 }) {
   return (
     <form role="search" method="get" action={action} className="grid gap-1">

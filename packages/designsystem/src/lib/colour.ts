@@ -14,7 +14,7 @@ export interface Oklch {
 
 /** `oklch(0.5 0.14 250)` or `oklch(1 0 0 / 10%)`. */
 export function parseOklch(value: string): Oklch {
-  const match = /oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+)(%?))?\s*\)/.exec(value)
+  const match = /oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+)(%?))?\s*\)/u.exec(value)
   if (match === null) throw new Error(`not an oklch colour: ${value}`)
   const alpha = match[4] === undefined ? 1 : match[5] === "%" ? Number(match[4]) / 100 : Number(match[4])
   return { l: Number(match[1]), c: Number(match[2]), h: Number(match[3]), a: alpha }

@@ -32,10 +32,10 @@ test("a row's picture is drawn exactly as wide as its intrinsic size, and no fra
 
 test("a frame's classes give it its ratio; a full-width frame fills its cell", () => {
   for (const size of ALL_SIZES) {
-    assert.match(FRAMES.poster[size], /aspect-\[2\/3\]/)
-    assert.match(FRAMES.wide[size], /aspect-\[460\/215\]/)
+    assert.match(FRAMES.poster[size], /aspect-\[2\/3\]/u)
+    assert.match(FRAMES.wide[size], /aspect-\[460\/215\]/u)
   }
-  for (const ratio of RATIOS) for (const size of ["feature", "fill"] as const) assert.match(FRAMES[ratio][size], /\bw-full\b/)
+  for (const ratio of RATIOS) for (const size of ["feature", "fill"] as const) assert.match(FRAMES[ratio][size], /\bw-full\b/u)
 })
 
 test("each shape of corners is its own, and only the page's main picture is lit", () => {

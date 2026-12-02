@@ -9,14 +9,14 @@ test('text of ours is never read as markup', () => {
 
 test('the document is one file: the head, the stylesheet inline and the markup', () => {
   const file = htmlDocument({ title: 'Gamle UU-feil', description: 'Om KI og UU', css: '.text-sm{font-size:1rem}', body: '<h1>Gamle UU-feil</h1>' })
-  assert.match(file, /^<!doctype html>\n<html lang="nb">\n/)
-  assert.match(file, /<title>Gamle UU-feil<\/title>/)
-  assert.match(file, /<meta name="description" content="Om KI og UU">/)
-  assert.match(file, /<style>\.text-sm\{font-size:1rem\}<\/style>/)
-  assert.match(file, /<body><h1>Gamle UU-feil<\/h1><\/body>/)
-  assert.doesNotMatch(file, /<link|<script/)
+  assert.match(file, /^<!doctype html>\n<html lang="nb">\n/u)
+  assert.match(file, /<title>Gamle UU-feil<\/title>/u)
+  assert.match(file, /<meta name="description" content="Om KI og UU">/u)
+  assert.match(file, /<style>\.text-sm\{font-size:1rem\}<\/style>/u)
+  assert.match(file, /<body><h1>Gamle UU-feil<\/h1><\/body>/u)
+  assert.doesNotMatch(file, /<link|<script/u)
 })
 
 test('a talk without a summary has no description', () => {
-  assert.doesNotMatch(htmlDocument({ title: 'Tale', css: '', body: '' }), /description/)
+  assert.doesNotMatch(htmlDocument({ title: 'Tale', css: '', body: '' }), /description/u)
 })

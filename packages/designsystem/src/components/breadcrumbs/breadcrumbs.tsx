@@ -19,7 +19,8 @@ export type Crumb = Omit<LinkTo, "icon">
 export function Breadcrumbs({
   items,
 }: {
-  /** The trail from the top, the group first and the page the reader is on last; fewer than two, and nothing is drawn. */ items: readonly Crumb[]
+  /** The trail from the top, the group first and the page the reader is on last; fewer than two, and nothing is drawn. */
+  items: readonly Crumb[]
 }) {
   if (items.length < 2) return null
   const parent = items[items.length - 2]

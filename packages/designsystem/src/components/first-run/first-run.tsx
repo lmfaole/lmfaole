@@ -43,16 +43,26 @@ export function FirstRun({
   finishLabel = "Alt er klart",
   validateUrl,
 }: {
-  /** Names the dialog for `FirstRunEnhancer`, and starts each step's anchor (`#<id>-<step>`). */ id?: string
-  /** Drawn open, on the first visit (the `seen` cookie lacks it). */ open: boolean
-  /** What the introduction is, over every step: «Velkommen til Musikk». */ title: string
-  /** The app's glyph, its mark before the title. */ glyph?: AppGlyph
-  /** The endpoint the one form posts to at the end. */ action: string
-  /** The page to go to when it is done, sent as the `back` field. */ back: string
-  /** The steps, in order. */ steps: readonly FirstRunStep[]
-  /** The `id` of the step it opens on, after the server found an error there; the first by default. */ initialStep?: string
-  /** Said as the form is sent from «Ferdig», over the check. */ finishLabel?: string
-  /** The endpoint each step is checked by before the next, with JavaScript. */ validateUrl?: string
+  /** Names the dialog for `FirstRunEnhancer`, and starts each step's anchor (`#<id>-<step>`). */
+  id?: string
+  /** Drawn open, on the first visit (the `seen` cookie lacks it). */
+  open: boolean
+  /** What the introduction is, over every step: «Velkommen til Musikk». */
+  title: string
+  /** The app's glyph, its mark before the title. */
+  glyph?: AppGlyph
+  /** The endpoint the one form posts to at the end. */
+  action: string
+  /** The page to go to when it is done, sent as the `back` field. */
+  back: string
+  /** The steps, in order. */
+  steps: readonly FirstRunStep[]
+  /** The `id` of the step it opens on, after the server found an error there; the first by default. */
+  initialStep?: string
+  /** Said as the form is sent from «Ferdig», over the check. */
+  finishLabel?: string
+  /** The endpoint each step is checked by before the next, with JavaScript. */
+  validateUrl?: string
 }) {
   const titleId = `${id}-title`
   return (
@@ -168,8 +178,10 @@ export function FirstRunFinish({
   glyph,
   label,
 }: {
-  /** The app's glyph, whose mark plays its gesture after the check. */ glyph?: AppGlyph
-  /** What is said over the check: «Alt er klart». */ label: string
+  /** The app's glyph, whose mark plays its gesture after the check. */
+  glyph?: AppGlyph
+  /** What is said over the check: «Alt er klart». */
+  label: string
 }) {
   return (
     <div className="grid justify-items-center gap-5 text-center [--motion-mark-delay:calc(var(--motion-duration-celebrate)/3)]">

@@ -197,7 +197,7 @@ export const NowPlaying: Story = {
   parameters: { layout: "fullscreen" },
   globals: { viewport: { value: "narrow", isRotated: false } },
   play: async () => {
-    const dialog = await within(document.body).findByRole("dialog", { name: /#412/ })
+    const dialog = await within(document.body).findByRole("dialog", { name: /#412/u })
     await expect(within(dialog).getByRole("link", { name: LONG })).toBeVisible()
   },
 }

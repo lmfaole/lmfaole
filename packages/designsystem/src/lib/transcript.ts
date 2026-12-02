@@ -104,8 +104,8 @@ export function markParts(text: string, item: number, matches: readonly Transcri
 /** A transcript without times, as paragraphs: split at blank lines, each paragraph's lines joined by a space. */
 export function paragraphsOf(text: string): string[] {
   return text
-    .split(/\n\s*\n/)
-    .map((paragraph) => paragraph.replace(/\s*\n\s*/g, " ").trim())
+    .split(/\n\s*\n/u)
+    .map((paragraph) => paragraph.replace(/\s*\n\s*/gu, " ").trim())
     .filter((paragraph) => paragraph !== "")
 }
 

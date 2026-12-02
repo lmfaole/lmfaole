@@ -11,7 +11,7 @@ export type WeatherPeriod = "day" | "night"
 /** What a `symbol_code` is: the kind of weather, and whether it is day or night (twilight counts as night: the sun is down). */
 export function readSymbol(code: string): { kind: WeatherKind; period: WeatherPeriod } {
   const period: WeatherPeriod = code.endsWith("_day") ? "day" : "night"
-  const base = code.replace(/_(day|night|polartwilight)$/, "")
+  const base = code.replace(/_(day|night|polartwilight)$/u, "")
   if (base.includes("thunder")) return { kind: "thunder", period }
   if (base.includes("sleet")) return { kind: "sleet", period }
   if (base.includes("snow")) return { kind: "snow", period }

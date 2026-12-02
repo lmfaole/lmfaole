@@ -47,16 +47,31 @@ export function PageSection({
   error,
   children,
 }: {
-  /** The heading's `id`, a place to link to and what names the section for a screen reader. */ id: string
-  /** The section's heading. */ title: string
-  /** What the section is about, in front of its title: a section is found at a glance. Every section has one. */ icon: IconName
-  /** Where the words in it come from («Tekst fra Last.fm»), drawn as a note under the content. */ source?: Source
-  /** What the section shows, in the words of «Kunne ikke hente {what}» («været», «pull requests»). */ what?: string
-  /** The failure its source returned as a value: given, the section shows an `ErrorMessage` instead of its content. */ error?: unknown
-  /** The section's content, under its heading. */ children: ReactNode
+  /** The heading's `id`, a place to link to and what names the section for a screen reader. */
+  id: string
+  /** The section's heading. */
+  title: string
+  /** What the section is about, in front of its title: a section is found at a glance. Every section has one. */
+  icon: IconName
+  /** Where the words in it come from («Tekst fra Last.fm»), drawn as a note under the content. */
+  source?: Source
+  /** What the section shows, in the words of «Kunne ikke hente {what}» («været», «pull requests»). */
+  what?: string
+  /** The failure its source returned as a value: given, the section shows an `ErrorMessage` instead of its content. */
+  error?: unknown
+  /** The section's content, under its heading. */
+  children: ReactNode
 } & (
-  | { /** The page with all of it, when the section shows only the first of a list. */ more?: More; continues?: undefined }
-  | { more?: undefined; /** The subpage this section is an excerpt of: the section becomes a card with the link at its foot. */ continues: Continuation }
+  | {
+      /** The page with all of it, when the section shows only the first of a list. */
+      more?: More
+      continues?: undefined
+    }
+  | {
+      more?: undefined
+      /** The subpage this section is an excerpt of: the section becomes a card with the link at its foot. */
+      continues: Continuation
+    }
 )) {
   const heading = (
     <Heading level={2} look="part" id={id}>
@@ -112,8 +127,10 @@ export function ContinuationLink({
   continues,
   edge,
 }: {
-  /** The page it goes to: its label, address, icon and count. */ continues: Continuation
-  /** The card's own corners, and the line above where the card has none of its own. */ edge: "rounded-b-2xl border-t border-border" | "w-full rounded-b-xl"
+  /** The page it goes to: its label, address, icon and count. */
+  continues: Continuation
+  /** The card's own corners, and the line above where the card has none of its own. */
+  edge: "rounded-b-2xl border-t border-border" | "w-full rounded-b-xl"
 }) {
   const { href, label, icon, count } = continues
   return (

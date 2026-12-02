@@ -4,6 +4,7 @@
 
 import { type Database, rowsWritten, type Statement } from "@lmfaole/worker/d1"
 import type { Fetch } from "@lmfaole/worker/fetch"
+import { text } from "@lmfaole/worker/json"
 import {
   CALENDAR_QUERY,
   commitsQuery,
@@ -178,9 +179,9 @@ async function syncCalendar(db: Database, github: Client, options: GithubOptions
  *  private (a token can see a private one); without, REST sees public repositories only and answers 404 for the rest. A repository whose
  *  request failed keeps the row it had; one with no public commit by the owner, or no longer in the CV, loses it. */
 async function syncProjectCommits(db: Database, github: Client, options: GithubOptions): Promise<string> {
-  const rows = (await db.prepare("SELECT DISTINCT repo FROM cv_project WHERE repo IS NOT NULL ORDER BY repo").all<{ repo: string }>()).results
+  const rows = (await db.prepare("SELECT DISTINCT repo FROM cv_project WHERE repo IS NOT NULL ORDER BY repo").all()).results
   const repos = rows
-    .map((r) => r.repo.trim())
+    .map((r) => (text(r.repo) ?? "").trim())
     .filter(isRepoName)
     .slice(0, options.maxProjects ?? 10)
   const found = new Map<string, ProjectCommit | null>()

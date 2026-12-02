@@ -41,7 +41,7 @@ test("the dumbbell summary names the biggest change in either direction", () => 
       "2024",
       "2025",
     ) ?? "",
-    /Størst endring: B \(−6\)/,
+    /Størst endring: B \(−6\)/u,
   )
 })
 
@@ -50,5 +50,5 @@ test("a count of one takes the singular when the unit has one", () => {
     summariseCalendar([{ date: "2026-11-16", value: 1 }], { one: "visning", many: "visninger" }),
     "Kalenderdiagram, 16. nov. til 16. nov.: 1 visning på 1 av 1 dager. Travleste dag: 16. nov. (1).",
   )
-  assert.match(summariseCalendar([{ date: "2026-11-16", value: 2 }], { one: "visning", many: "visninger" }) ?? "", /2 visninger/)
+  assert.match(summariseCalendar([{ date: "2026-11-16", value: 2 }], { one: "visning", many: "visninger" }) ?? "", /2 visninger/u)
 })

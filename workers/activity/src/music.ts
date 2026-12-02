@@ -2,6 +2,7 @@
 
 import type { Database } from "@lmfaole/worker/d1"
 import type { Fetch } from "@lmfaole/worker/fetch"
+import { text } from "@lmfaole/worker/json"
 import { listensAfter, row } from "./listenbrainz.ts"
 
 export interface Options {
@@ -23,8 +24,8 @@ ON CONFLICT (listened_at, artist, track) DO UPDATE SET ${COLUMNS.map((c) => `${c
 WHERE (${COLUMNS.map((c) => `listens.${c}`).join(", ")}) IS NOT (${COLUMNS.map((c) => `excluded.${c}`).join(", ")})`
 
 export async function sync(db: Database, options: Options): Promise<{ fetched: number; cursor: number }> {
-  const stored = await db.prepare("SELECT value FROM state WHERE key = 'cursor'").first<{ value: string }>()
-  let cursor = Number(stored?.value ?? 0)
+  const stored = await db.prepare("SELECT value FROM state WHERE key = 'cursor'").first()
+  let cursor = Number(text(stored?.value) ?? 0)
   let minTs = cursor < options.now - options.overlap ? Math.max(0, cursor - 1) : Math.max(0, cursor - options.overlap)
   let fetched = 0
   for (let page = 0; page < options.maxPages; page++) {

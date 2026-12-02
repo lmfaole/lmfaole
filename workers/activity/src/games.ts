@@ -2,6 +2,7 @@
 
 import type { Database, Statement } from "@lmfaole/worker/d1"
 import type { Fetch } from "@lmfaole/worker/fetch"
+import { count, text } from "@lmfaole/worker/json"
 import { earnedBetween, profile, recentGames, utc } from "./retroachievements.ts"
 import { achievements, mainPlatform, ownedGames } from "./steam.ts"
 
@@ -41,8 +42,20 @@ const ACHIEVEMENT = `INSERT INTO achievements (source, achievement_id, game_id, 
 ON CONFLICT (source, achievement_id, hardcore) DO NOTHING`
 
 export async function syncGames(db: Database, options: GamesOptions): Promise<{ events: number; achievements: number }> {
-  const rows = await db.prepare("SELECT source, game_id, minutes, last_played, achievements_checked FROM games").all<Stored>()
-  const stored = new Map(rows.results.map((row) => [`${row.source}:${row.game_id}`, row]))
+  const rows = await db.prepare("SELECT source, game_id, minutes, last_played, achievements_checked FROM games").all()
+  const stored = new Map<string, Stored>()
+  for (const row of rows.results) {
+    const source = text(row.source)
+    const gameId = text(row.game_id)
+    if (source === undefined || gameId === undefined) continue
+    stored.set(`${source}:${gameId}`, {
+      source,
+      game_id: gameId,
+      minutes: count(row.minutes) ?? null,
+      last_played: count(row.last_played) ?? null,
+      achievements_checked: count(row.achievements_checked) ?? null,
+    })
+  }
   const upsertGame = db.prepare(UPSERT_GAME),
     event = db.prepare(EVENT),
     achievement = db.prepare(ACHIEVEMENT)
@@ -100,8 +113,8 @@ export async function syncGames(db: Database, options: GamesOptions): Promise<{ 
   }
 
   // A day back from the last run, so unlocks that reach RetroAchievements late still come in; the key keeps them single.
-  const cursor = await db.prepare("SELECT value FROM state WHERE key = 'ra_unlocks'").first<{ value: string }>()
-  const from = cursor === null ? 0 : Number(cursor.value) - 86400
+  const cursor = await db.prepare("SELECT value FROM state WHERE key = 'ra_unlocks'").first()
+  const from = cursor === null ? 0 : Number(text(cursor.value) ?? 0) - 86400
   for (const unlock of await earnedBetween(options.ra.user, options.ra.key, from, options.now, options.fetch)) {
     writes.push(
       achievement.bind(

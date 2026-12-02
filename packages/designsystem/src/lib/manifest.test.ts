@@ -29,13 +29,13 @@ test("a valid manifest is standalone, Norwegian and dark", () => {
 })
 
 test("a scope without a closing slash, a start outside it and a transparent colour are errors", () => {
-  assert.throws(() => webManifest({ ...base, scope: "/start" }), /scope must start and end/)
-  assert.throws(() => webManifest({ ...base, startUrl: "/annet/" }), /startUrl must be inside scope/)
-  assert.throws(() => webManifest({ ...base, theme: "rgba(0,0,0,0.5)" }), /opaque/)
+  assert.throws(() => webManifest({ ...base, scope: "/start" }), /scope must start and end/u)
+  assert.throws(() => webManifest({ ...base, startUrl: "/annet/" }), /startUrl must be inside scope/u)
+  assert.throws(() => webManifest({ ...base, theme: "rgba(0,0,0,0.5)" }), /opaque/u)
 })
 
 test("both kinds of icon are needed, in two sizes", () => {
-  assert.throws(() => webManifest({ ...base, icons: icons.filter((icon) => icon.purpose === "any") }), /maskable at 192x192/)
+  assert.throws(() => webManifest({ ...base, icons: icons.filter((icon) => icon.purpose === "any") }), /maskable at 192x192/u)
 })
 
 test("a scope is a prefix on a whole segment", () => {

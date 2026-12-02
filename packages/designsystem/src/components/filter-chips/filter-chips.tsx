@@ -28,8 +28,10 @@ export function FilterChips({
   label,
   chips,
 }: {
-  /** What is chosen, for a screen reader and the select's label: «Dag», «Linje», «Periode». */ label: string
-  /** The choices, in the order shown, one of them `current`. */ chips: readonly FilterChip[]
+  /** What is chosen, for a screen reader and the select's label: «Dag», «Linje», «Periode». */
+  label: string
+  /** The choices, in the order shown, one of them `current`. */
+  chips: readonly FilterChip[]
 }) {
   const hint = useId()
   if (chips.length > MAX_CHIPS) {

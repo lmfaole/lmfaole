@@ -45,7 +45,7 @@ const FEWEST_CATEGORIES = 3
 /** The most numbers `KeyFigures` holds. */
 const MOST_FIGURES = 4
 
-const YEAR = /^(?:19|20)\d{2}$/
+const YEAR = /^(?:19|20)\d{2}$/u
 
 const words = (parts: readonly (string | undefined)[]): string => parts.filter((part) => part !== undefined && part !== '').join(', ')
 

@@ -80,8 +80,10 @@ export function WeatherParticles({
   symbol,
   page = false,
 }: {
-  /** Yr's `symbol_code`. */ symbol: string
-  /** Fixed to the screen, behind the whole page, instead of filling its parent. */ page?: boolean
+  /** Yr's `symbol_code`. */
+  symbol: string
+  /** Fixed to the screen, behind the whole page, instead of filling its parent. */
+  page?: boolean
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
 

@@ -15,9 +15,12 @@ export function WeatherStage({
   page = false,
   children,
 }: {
-  /** Yr's `symbol_code` for the weather shown: `clearsky_day`, `rain`, `heavysnow`. */ symbol: string
-  /** The ground of the whole page, behind everything, instead of a surface of its own. */ page?: boolean
-  /** What stands on the weather: the stage's content, or with `page` the whole page. */ children: ReactNode
+  /** Yr's `symbol_code` for the weather shown: `clearsky_day`, `rain`, `heavysnow`. */
+  symbol: string
+  /** The ground of the whole page, behind everything, instead of a surface of its own. */
+  page?: boolean
+  /** What stands on the weather: the stage's content, or with `page` the whole page. */
+  children: ReactNode
 }) {
   const palette = weatherPalette(symbol)
   // What is drawn on the weather in its colours: `--weather-accent` is this weather's, `--weather-rain` is always the rain's, for what falls.

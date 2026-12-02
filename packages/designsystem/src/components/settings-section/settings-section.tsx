@@ -14,10 +14,14 @@ export function SettingsSection({
   description,
   children,
 }: {
-  /** A place to link to (`#tema`), and the heading's id. */ id: string
-  /** The part's heading («Tema»). */ title: string
-  /** What it changes, in one sentence. */ description?: string
-  /** Its fields. */ children: ReactNode
+  /** A place to link to (`#tema`), and the heading's id. */
+  id: string
+  /** The part's heading («Tema»). */
+  title: string
+  /** What it changes, in one sentence. */
+  description?: string
+  /** Its fields. */
+  children: ReactNode
 }) {
   const titleId = `${id}-title`
   return (

@@ -13,18 +13,28 @@ export type { PictureSource } from "../../lib/picture-sources"
 /** One thing in a `MediaGallery`: a picture (a screenshot), or a video (a trailer) with its still. `label` is what it shows, in words. */
 export type MediaItem =
   | {
-      /** A picture. */ kind: "picture"
-      /** What tells it from the others, never shown. */ key: string
-      /** The full picture. */ src: string
-      /** The same picture in the widths its source offers (a small one for the thumbnail). */ sources?: readonly PictureSource[]
-      /** What it shows, its alt text. */ label: string
+      /** A picture. */
+      kind: "picture"
+      /** What tells it from the others, never shown. */
+      key: string
+      /** The full picture. */
+      src: string
+      /** The same picture in the widths its source offers (a small one for the thumbnail). */
+      sources?: readonly PictureSource[]
+      /** What it shows, its alt text. */
+      label: string
     }
   | {
-      /** A video, played only when asked. */ kind: "video"
-      /** What tells it from the others, never shown. */ key: string
-      /** The video (MP4 or WebM). */ src: string
-      /** Its still, shown before it plays and as the thumbnail. */ poster: string
-      /** What it shows, the name of its thumbnail and its player. */ label: string
+      /** A video, played only when asked. */
+      kind: "video"
+      /** What tells it from the others, never shown. */
+      key: string
+      /** The video (MP4 or WebM). */
+      src: string
+      /** Its still, shown before it plays and as the thumbnail. */
+      poster: string
+      /** What it shows, the name of its thumbnail and its player. */
+      label: string
     }
 
 /** How many are shown before «Se alle». */

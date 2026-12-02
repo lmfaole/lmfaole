@@ -22,8 +22,8 @@ test("a zero is a value", () => {
 
 test("the fact list stacks several values of one term under it, each on its own line, with the term once", () => {
   const source = readFileSync(join(import.meta.dirname, "..", "components/fact-list/fact-list.tsx"), "utf8")
-  assert.match(source, /grid-cols-subgrid/, "a group of one term and its values shares the columns of the list")
-  assert.match(source, /<dt[^>]*row-start-1/, "the term is on the first row of its group")
-  assert.match(source, /values\.map\(\(value, index\) => \(\s*<dd/, "each value is a <dd> of its own")
-  assert.doesNotMatch(source, /\.join\(/, "several values are never joined into one string")
+  assert.match(source, /grid-cols-subgrid/u, "a group of one term and its values shares the columns of the list")
+  assert.match(source, /<dt[^>]*row-start-1/u, "the term is on the first row of its group")
+  assert.match(source, /values\.map\(\(value, index\) => \(\s*<dd/u, "each value is a <dd> of its own")
+  assert.doesNotMatch(source, /\.join\(/u, "several values are never joined into one string")
 })

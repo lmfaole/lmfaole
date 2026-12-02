@@ -41,8 +41,8 @@ export function categoryWords(category: string): string {
 
 /** A feed's language (`no`, `nb-NO`, `en-us`) as the name of the language in Norwegian, with a capital: «Norsk», «Engelsk». */
 export function languageWords(code: string): string | null {
-  const base = code.trim().split(/[-_]/)[0]?.toLowerCase() ?? ""
-  if (!/^[a-z]{2,3}$/.test(base)) return null
+  const base = code.trim().split(/[-_]/u)[0]?.toLowerCase() ?? ""
+  if (!/^[a-z]{2,3}$/u.test(base)) return null
   let name: string | undefined
   try {
     name = new Intl.DisplayNames(["nb"], { type: "language" }).of(base)

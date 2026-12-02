@@ -26,9 +26,12 @@ export function ErrorMessage({
   error,
   retry,
 }: {
-  /** What could not be fetched, in the words of «Kunne ikke hente {what}» («været», «pull requests»). */ what: string
-  /** The failure, as the source returned it: its message is the detail. */ error: unknown
-  /** «Prøv igjen»: `true` reloads the page, a link goes to its address. */ retry?: LinkTo | true
+  /** What could not be fetched, in the words of «Kunne ikke hente {what}» («været», «pull requests»). */
+  what: string
+  /** The failure, as the source returned it: its message is the detail. */
+  error: unknown
+  /** «Prøv igjen»: `true` reloads the page, a link goes to its address. */
+  retry?: LinkTo | true
 }) {
   const words = detail(error)
   const action = retry === undefined ? null : <CentralAction action={retry === true ? { href: "", label: "Prøv igjen", icon: "refresh" } : retry} />

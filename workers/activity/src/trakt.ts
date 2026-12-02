@@ -2,6 +2,7 @@
 
 import type { Database, Statement } from "@lmfaole/worker/d1"
 import type { Fetch } from "@lmfaole/worker/fetch"
+import { text } from "@lmfaole/worker/json"
 
 const API = "https://api.trakt.tv"
 
@@ -96,7 +97,12 @@ WHERE ratings.raw IS NOT excluded.raw`
 const STATE = "INSERT INTO state (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value WHERE state.value IS NOT excluded.value"
 
 export async function syncTrakt(db: Database, options: TraktOptions): Promise<{ entries: number; ratings: number }> {
-  const state = new Map((await db.prepare("SELECT key, value FROM state").all<{ key: string; value: string }>()).results.map((row) => [row.key, row.value]))
+  const state = new Map<string, string>()
+  for (const row of (await db.prepare("SELECT key, value FROM state").all()).results) {
+    const key = text(row.key)
+    const value = text(row.value)
+    if (key !== undefined && value !== undefined) state.set(key, value)
+  }
   const page = (query: Record<string, string>, n: number) => ask<Entry[]>("history", { ...query, page: String(n), limit: String(options.pageSize) }, options)
   const entries: Entry[] = []
 

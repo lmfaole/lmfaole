@@ -8,16 +8,16 @@ const DAY = 86_400_000
 
 export interface Week {
   /** `2026-47`: the ISO year and the week, in the address. */
-  id: string
-  year: number
-  number: number
+  readonly id: string
+  readonly year: number
+  readonly number: number
   /** Unix seconds: the week begins at this moment. */
-  start: number
+  readonly start: number
   /** Unix seconds: the next week begins at this moment (the week does not include it). */
-  end: number
+  readonly end: number
   /** The calendar dates of its Monday and its Sunday, `YYYY-MM-DD`. */
-  monday: string
-  sunday: string
+  readonly monday: string
+  readonly sunday: string
 }
 
 const PARTS = new Intl.DateTimeFormat('en-US', {
@@ -70,6 +70,12 @@ export function osloMidnight(year: number, month: number, day: number): number {
 
 const iso = (ms: number): string => new Date(ms).toISOString().slice(0, 10)
 
+/** The year, month and day of a `YYYY-MM-DD` date (every date here is made by `iso`, so all three are there). */
+function partsOf(date: string): [number, number, number] {
+  const [year = 0, month = 0, day = 0] = date.split('-').map(Number)
+  return [year, month, day]
+}
+
 /** The Monday of week 1 of an ISO year, as UTC milliseconds of that calendar date: the week with 4 January in it. */
 function firstMonday(year: number): number {
   const jan4 = Date.UTC(year, 0, 4)
@@ -87,10 +93,8 @@ function weekOfDate(year: number, month: number, day: number): Week {
 
 function build(year: number, number: number): Week {
   const monday = firstMonday(year) + (number - 1) * 7 * DAY
-  const [y, m, d] = iso(monday).split('-').map(Number) as [number, number, number]
-  const [ny, nm, nd] = iso(monday + 7 * DAY)
-    .split('-')
-    .map(Number) as [number, number, number]
+  const [y, m, d] = partsOf(iso(monday))
+  const [ny, nm, nd] = partsOf(iso(monday + 7 * DAY))
   return {
     id: `${year}-${String(number).padStart(2, '0')}`,
     year,
@@ -104,10 +108,10 @@ function build(year: number, number: number): Week {
 
 /** The week with an id like `2026-47`, or `null` for anything that is no week (week 53 in a year that has 52, week 0, a made-up year). */
 export function parseWeek(id: string): Week | null {
-  const match = /^(\d{4})-(\d{2})$/.exec(id)
+  const match = /^(\d{4})-(\d{2})$/u.exec(id)
   if (match === null) return null
   const week = build(Number(match[1]), Number(match[2]))
-  return week.number >= 1 && weekOfDate(...(week.monday.split('-').map(Number) as [number, number, number])).id === week.id ? week : null
+  return week.number >= 1 && weekOfDate(...partsOf(week.monday)).id === week.id ? week : null
 }
 
 /** The calendar date a moment is on in Oslo. */
@@ -133,8 +137,12 @@ export const isComplete = (week: Week, ms: number): boolean => ms >= week.end * 
 
 /** The week `ms` is in and the `count` before it, newest first: the weeks to choose between. */
 export function recentWeeks(ms: number, count: number): Week[] {
-  const weeks = [weekAt(ms)]
-  while (weeks.length <= count) weeks.push(previousWeek(weeks[weeks.length - 1] as Week))
+  let last = weekAt(ms)
+  const weeks = [last]
+  while (weeks.length <= count) {
+    last = previousWeek(last)
+    weeks.push(last)
+  }
   return weeks
 }
 
@@ -148,8 +156,8 @@ const MONTH = new Intl.DateTimeFormat('nb-NO', { month: 'long', timeZone: 'UTC' 
 
 /** «16.–22. november 2026», «30. november – 6. desember 2026», «28. desember 2026 – 3. januar 2027»: the days a week covers. */
 export function rangeText(week: Week): string {
-  const [fy, fm, fd] = week.monday.split('-').map(Number) as [number, number, number]
-  const [ty, tm, td] = week.sunday.split('-').map(Number) as [number, number, number]
+  const [fy, fm, fd] = partsOf(week.monday)
+  const [ty, tm, td] = partsOf(week.sunday)
   const month = (y: number, m: number) => MONTH.format(new Date(Date.UTC(y, m - 1, 15)))
   if (fy !== ty) return `${fd}. ${month(fy, fm)} ${fy} – ${td}. ${month(ty, tm)} ${ty}`
   if (fm !== tm) return `${fd}. ${month(fy, fm)} – ${td}. ${month(ty, tm)} ${ty}`

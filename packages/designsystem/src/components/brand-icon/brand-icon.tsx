@@ -14,9 +14,12 @@ export function BrandIcon({
   size = "md",
   decorative = false,
 }: {
-  /** The service whose mark it is, also its name for a screen reader. */ name: BrandName
-  /** `md` beside a line of text (the default), `lg` beside larger words. */ size?: keyof typeof SIZES
-  /** The words beside it already name the service. */ decorative?: boolean
+  /** The service whose mark it is, also its name for a screen reader. */
+  name: BrandName
+  /** `md` beside a line of text (the default), `lg` beside larger words. */
+  size?: keyof typeof SIZES
+  /** The words beside it already name the service. */
+  decorative?: boolean
 }) {
   const pixels = SIZES[size]
   return (

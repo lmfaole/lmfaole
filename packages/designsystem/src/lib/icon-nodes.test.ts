@@ -29,7 +29,7 @@ test("every number is on the 24 × 24 grid", () => {
   for (const { name, tag, attributes } of shapes) {
     for (const [key, value] of attributes) {
       if (key === "d" || key === "points" || key === "fill") continue
-      assert.match(value, /^(?:\d+(?:\.\d+)?|\.\d+)$/, `${name}: ${tag} ${key}="${value}"`)
+      assert.match(value, /^(?:\d+(?:\.\d+)?|\.\d+)$/u, `${name}: ${tag} ${key}="${value}"`)
       assert.ok(Number(value) <= 24, `${name}: ${tag} ${key}="${value}" is off the grid`)
     }
   }

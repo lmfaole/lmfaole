@@ -11,9 +11,12 @@ export function PageHeader({
   description,
   actions,
 }: {
-  /** The page's name, its `<h1>`. */ title: string
-  /** One line on what is on the page, as text or with inline parts (a `Person` in a byline). */ description?: ReactNode
-  /** Buttons or menus shown alongside the title. */ actions?: ReactNode
+  /** The page's name, its `<h1>`. */
+  title: string
+  /** One line on what is on the page, as text or with inline parts (a `Person` in a byline). */
+  description?: ReactNode
+  /** Buttons or menus shown alongside the title. */
+  actions?: ReactNode
 }) {
   return (
     <header className="mb-8 grid min-w-0 gap-3 lg:mb-12">

@@ -17,7 +17,12 @@ export interface NavItem extends LinkTo {
   /** A mark beside the place, such as a `NewBadge` for a place that is new: over the icon on a phone, after the label on the rail. */
   badge?: ReactNode
   /** How many new things wait there (games on the wishlist that came on sale since the last visit): a number in a pill, in place of `badge`. `label` says it in words to a screen reader («2 nye tilbud»); 0 draws nothing. */
-  count?: { /** How many, in the pill. */ value: number; /** The same in words, for a screen reader («2 nye tilbud»). */ label: string }
+  count?: {
+    /** How many, in the pill. */
+    value: number
+    /** The same in words, for a screen reader («2 nye tilbud»). */
+    label: string
+  }
 }
 
 /** A count in a pill: the number to the eye (99+ above 99), the words to a screen reader, after the place's name. */

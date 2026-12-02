@@ -25,8 +25,10 @@ export function SummaryBar({
   label,
   items,
 }: {
-  /** What the counts are of, for a screen reader: the name of the `<nav>`. */ label: string
-  /** The counts, in the order they matter, without the ones that are zero; none draws nothing. */ items: readonly SummaryItem[]
+  /** What the counts are of, for a screen reader: the name of the `<nav>`. */
+  label: string
+  /** The counts, in the order they matter, without the ones that are zero; none draws nothing. */
+  items: readonly SummaryItem[]
 }) {
   if (items.length === 0) return null
   return (

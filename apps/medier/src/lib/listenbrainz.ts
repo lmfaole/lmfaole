@@ -22,7 +22,7 @@ type Json = Record<string, unknown>
 const object = (value: unknown): Json => (typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Json) : {})
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : [])
 const text = (value: unknown): string => (typeof value === 'string' ? value.trim() : '')
-const MBID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+const MBID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u
 
 /** The Cover Art Archive's front cover of a release, 250 pixels; `null` without the release's MusicBrainz id. */
 export const coverOf = (releaseMbid: string): string | null => (MBID.test(releaseMbid) ? `https://coverartarchive.org/release/${releaseMbid}/front-250` : null)

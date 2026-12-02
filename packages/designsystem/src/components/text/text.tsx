@@ -40,9 +40,12 @@ export function Text({
   id,
   children,
 }: {
-  /** What the words are, which gives their size, weight and colour: a paragraph by default. */ role?: TextRole
-  /** The words. */ children?: ReactNode
-  /** Its id, for a field's `aria-describedby` to point at. */ id?: string
+  /** What the words are, which gives their size, weight and colour: a paragraph by default. */
+  role?: TextRole
+  /** The words. */
+  children?: ReactNode
+  /** Its id, for a field's `aria-describedby` to point at. */
+  id?: string
 }) {
   const Tag = role === "figure" ? "span" : "p"
   return (
@@ -64,10 +67,14 @@ export function Heading({
   id,
   children,
 }: {
-  /** Its place in the page's outline, the element (`<h1>`-`<h3>`). */ level: 1 | 2 | 3
-  /** How it looks, chosen apart from `level`: the page's title for 1, a section's for 2 and a small label for 3 by default. */ look?: keyof typeof HEADINGS
-  /** Its id, for an `aria-labelledby` or a link to it. */ id?: string
-  /** The heading's words. */ children: ReactNode
+  /** Its place in the page's outline, the element (`<h1>`-`<h3>`). */
+  level: 1 | 2 | 3
+  /** How it looks, chosen apart from `level`: the page's title for 1, a section's for 2 and a small label for 3 by default. */
+  look?: keyof typeof HEADINGS
+  /** Its id, for an `aria-labelledby` or a link to it. */
+  id?: string
+  /** The heading's words. */
+  children: ReactNode
 }) {
   const Tag = `h${level}` as const
   return (
@@ -85,8 +92,10 @@ export function CardHeading({
   level,
   children,
 }: {
-  /** Its place in the page's outline, the element (`<h2>`-`<h4>`); the look stays the card title's. */ level: 2 | 3 | 4
-  /** The card's title. */ children: ReactNode
+  /** Its place in the page's outline, the element (`<h2>`-`<h4>`); the look stays the card title's. */
+  level: 2 | 3 | 4
+  /** The card's title. */
+  children: ReactNode
 }) {
   const Tag = `h${level}` as const
   return <Tag className="min-w-0 [overflow-wrap:anywhere] [font:inherit]">{children}</Tag>
@@ -103,9 +112,12 @@ export function TextLink({
   external = false,
   children,
 }: {
-  /** Where the link goes. */ href: string
-  /** A link out to another site. */ external?: boolean
-  /** The link's words. */ children: ReactNode
+  /** Where the link goes. */
+  href: string
+  /** A link out to another site. */
+  external?: boolean
+  /** The link's words. */
+  children: ReactNode
 }) {
   return (
     <a href={href} className={ENTITY_LINK} {...(external ? { rel: EXTERNAL_REL } : {})}>

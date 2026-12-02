@@ -30,5 +30,5 @@ test("red and green are close to each other for someone with deuteranopia", () =
 })
 
 test("something that is not oklch is refused", () => {
-  assert.throws(() => parseOklch("#fff"), /not an oklch/)
+  assert.throws(() => parseOklch("#fff"), /not an oklch/u)
 })

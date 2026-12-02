@@ -7,7 +7,8 @@ import { ErrorPage } from "../error-page/error-page"
 export function ServerErrorPage({
   home = "/",
 }: {
-  /** The app's front page, with its base path (`/start/`): the site's root is not always it. */ home?: string
+  /** The app's front page, with its base path (`/start/`): the site's root is not always it. */
+  home?: string
 }) {
   return (
     <ErrorPage

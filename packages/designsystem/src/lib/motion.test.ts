@@ -12,5 +12,5 @@ test("an app asks for transitions with data-motion on its <html>", () => {
 
 test("shell.css answers to that attribute's value", () => {
   const css = readFileSync(join(import.meta.dirname, "..", "shell.css"), "utf8")
-  assert.match(css, /:root\[data-motion~="transitions"\]/)
+  assert.match(css, /:root\[data-motion~="transitions"\]/u)
 })

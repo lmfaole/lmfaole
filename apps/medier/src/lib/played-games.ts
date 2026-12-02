@@ -110,14 +110,14 @@ const MONTHS_EN = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep'
 /** The store's day out («17. sep. 2020», «17 Sep, 2020») as an ISO day, so it is written as RetroAchievements' is; the store's words where they are not a day («Kommer snart», «2025»). */
 export function storeDay(written: string | null): string | null {
   if (written === null) return null
-  const match = /^(\d{1,2})\.?\s+([a-zæøå]{3})[a-zæøå]*\.?,?\s+(\d{4})$/i.exec(written.trim())
+  const match = /^(\d{1,2})\.?\s+([a-zæøå]{3})[a-zæøå]*\.?,?\s+(\d{4})$/iu.exec(written.trim())
   const name = match?.[2]?.toLowerCase() ?? ''
   const month = Math.max(MONTHS.indexOf(name), MONTHS_EN.indexOf(name))
   if (match === null || month < 0) return written
   return `${match[3]}-${String(month + 1).padStart(2, '0')}-${(match[1] ?? '').padStart(2, '0')}`
 }
 
-const yearOf = (released: string | null): string | undefined => released?.match(/\d{4}/)?.[0]
+const yearOf = (released: string | null): string | undefined => released?.match(/\d{4}/u)?.[0]
 const kindOf = (platform: string, released: string | null): string => [platform, yearOf(released)].filter(Boolean).join(' · ')
 
 /** A Steam game's page: the owner's time with it, the store's words of it, and their achievements. */

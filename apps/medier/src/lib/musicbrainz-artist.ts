@@ -13,7 +13,7 @@ type Json = Record<string, unknown>
 const object = (value: unknown): Json => (typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Json) : {})
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : [])
 const text = (value: unknown): string => (typeof value === 'string' ? value : '')
-const quoted = (name: string): string => `"${name.replace(/["\\]/g, '\\$&')}"`
+const quoted = (name: string): string => `"${name.replace(/["\\]/gu, '\\$&')}"`
 
 // ---- The newest release ----
 
@@ -81,7 +81,7 @@ export function parseLatestRelease(answer: unknown, artist: string, mbid: string
       type === undefined ||
       !credited ||
       list(group['secondary-types']).length > 0 ||
-      !/^\d{4}(-\d{2}(-\d{2})?)?$/.test(released)
+      !/^\d{4}(-\d{2}(-\d{2})?)?$/u.test(released)
     )
       continue
     const { first, last } = span(released)
@@ -118,7 +118,7 @@ export function latestReleaseText(release: LatestRelease, today: string): { kind
   const kind = KIND[release.type]
   if (!release.upcoming) return { kind: kind.out, when: dateText(release.released, false) }
   const when = dateText(release.released, release.released.slice(0, 4) === today.slice(0, 4))
-  return { kind: kind.coming, when: /^\d{4}$/.test(when) ? `Kommer i ${when}` : `Kommer ${when}` }
+  return { kind: kind.coming, when: /^\d{4}$/u.test(when) ? `Kommer i ${when}` : `Kommer ${when}` }
 }
 
 /** The covers the recent plays show, by album (`albumKey`) and by song: a few, for the server island's props. */
@@ -170,7 +170,7 @@ const ORDER: readonly LinkKind[] = ['official', 'wikipedia', 'bandcamp', 'youtub
 
 const hostOf = (url: string): string => {
   try {
-    return new URL(url).hostname.replace(/^www\./, '')
+    return new URL(url).hostname.replace(/^www\./u, '')
   } catch {
     return ''
   }
@@ -213,10 +213,10 @@ export function parseArtistUrls(answer: unknown): ArtistUrls | null {
     const relation = object(value)
     const url = text(object(relation['url'])['resource'])
     const host = hostOf(url)
-    if (relation['ended'] === true || !/^https?:\/\//.test(url) || host === '') continue
+    if (relation['ended'] === true || !/^https?:\/\//u.test(url) || host === '') continue
     const type = text(relation['type'])
     if (type === 'wikidata') {
-      wikidata ??= /\/(Q\d+)$/.exec(url)?.[1] ?? null
+      wikidata ??= /\/(Q\d+)$/u.exec(url)?.[1] ?? null
       continue
     }
     if (type === 'wikipedia') {
@@ -225,7 +225,7 @@ export function parseArtistUrls(answer: unknown): ArtistUrls | null {
       continue
     }
     const kind = kindOf(type, host)
-    if (kind !== null && !first.has(kind)) first.set(kind, url.replace(/^http:\/\//, 'https://'))
+    if (kind !== null && !first.has(kind)) first.set(kind, url.replace(/^http:\/\//u, 'https://'))
   }
   wikipedias.sort((a, b) => WIKIPEDIAS.indexOf(a.language) - WIKIPEDIAS.indexOf(b.language))
   return {

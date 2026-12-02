@@ -10,29 +10,29 @@ const files = componentNames()
 
 test("the page's main picture is lit, and carries the light's source with it (Foundations / Light and shadow, «Where the light goes»)", () => {
   const picture = source("internal/picture-frame")
-  assert.match(picture, /lit && ["']lit-frame["']/)
-  assert.match(picture, /const lit = LIT_SIZES\.includes\(size\)/)
-  assert.match(picture, /<LightSource \/>/)
+  assert.match(picture, /lit && ["']lit-frame["']/u)
+  assert.match(picture, /const lit = LIT_SIZES\.includes\(size\)/u)
+  assert.match(picture, /<LightSource \/>/u)
 })
 
 test("the main picture is lit on its frame, outside the picture: nothing of the light is painted over it, except by the disc", () => {
   const css = readFileSync(join(import.meta.dirname, "light.css"), "utf8")
-  const frame = css.match(/\.lit-frame \{([^}]*)\}/)?.[1] ?? ""
-  assert.match(frame, /box-shadow/)
-  assert.doesNotMatch(frame, /background|::after|::before|mix-blend/)
-  const painters = files.filter((name) => /light-sheen/.test(source(name)))
+  const frame = css.match(/\.lit-frame \{([^}]*)\}/u)?.[1] ?? ""
+  assert.match(frame, /box-shadow/u)
+  assert.doesNotMatch(frame, /background|::after|::before|mix-blend/u)
+  const painters = files.filter((name) => /light-sheen/u.test(source(name)))
   assert.deepEqual(painters, ["disc"], "a reflection over a picture is the disc's alone (a source's terms may forbid an overlay)")
 })
 
 test("the card of what plays now offers the tilt once, and the answer is kept so a reader is not asked at every visit", () => {
-  assert.match(source("now-playing-card"), /<TiltButton \/>/)
+  assert.match(source("now-playing-card"), /<TiltButton \/>/u)
   const input = readFileSync(join(import.meta.dirname, "lib", "light-input.ts"), "utf8")
-  assert.match(input, /resolveTiltPreference/, "the page's data-tilt first, then what the browser kept")
-  assert.match(input, /writeTiltPreference/)
+  assert.match(input, /resolveTiltPreference/u, "the page's data-tilt first, then what the browser kept")
+  assert.match(input, /writeTiltPreference/u)
 })
 
 test("a visitor who turned the effects off gets no WebGL context: every part that takes a slot asks first", () => {
-  const takers = files.filter((name) => /acquireGlSlot\(\)/.test(source(name)))
+  const takers = files.filter((name) => /acquireGlSlot\(\)/u.test(source(name)))
   assert.ok(takers.length >= 3)
   for (const name of takers) {
     const text = source(name)
@@ -43,17 +43,17 @@ test("a visitor who turned the effects off gets no WebGL context: every part tha
 
 test("the head of a page of a thing is the page's h1 with the lit main picture and a backdrop that draws only when the light changes", () => {
   const header = source("detail-header")
-  assert.match(header, /<Heading level=\{1\}/)
-  assert.match(header, /size="hero"/)
-  assert.match(header, /<Stage /)
-  assert.match(source("stage"), /<AmbientBackdrop/)
-  assert.match(source("now-playing-card"), /<Stage /)
-  assert.match(source("weather-stage"), /<Stage /)
+  assert.match(header, /<Heading level=\{1\}/u)
+  assert.match(header, /size="hero"/u)
+  assert.match(header, /<Stage /u)
+  assert.match(source("stage"), /<AmbientBackdrop/u)
+  assert.match(source("now-playing-card"), /<Stage /u)
+  assert.match(source("weather-stage"), /<Stage /u)
   const backdrop = source("ambient-backdrop")
-  assert.match(backdrop, /lightStore\.listeners\.add/)
+  assert.match(backdrop, /lightStore\.listeners\.add/u)
   // One frame for a change of light, and one that goes on only while the colours go over to a new picture's (`from !== null`): nothing else asks for a frame, so at rest nothing loops.
-  assert.equal(backdrop.match(/requestAnimationFrame\(/g)?.length, 2)
-  assert.match(backdrop, /if \(from !== null\) raf = requestAnimationFrame\(draw\)/)
+  assert.equal(backdrop.match(/requestAnimationFrame\(/gu)?.length, 2)
+  assert.match(backdrop, /if \(from !== null\) raf = requestAnimationFrame\(draw\)/u)
 })
 
 test("the backdrop's strength in the component is the one the contrast test measured", async () => {
@@ -65,37 +65,37 @@ test("the backdrop's strength in the component is the one the contrast test meas
 test("the sleeve in 3D is only drawn when the light changes (and once as the record slides out), has a slot in the WebGL budget, and falls back to the cover alone", () => {
   const sleeve = source("album-sleeve")
   assert.equal(
-    sleeve.match(/requestAnimationFrame\(/g)?.length,
+    sleeve.match(/requestAnimationFrame\(/gu)?.length,
     1,
     "the one frame it asks for is the draw the light asked for, and the slide out goes on through it",
   )
   assert.match(
     sleeve,
-    /if \(out < 1 \|\| spin\.moving\(\)\) schedule\(\)/,
+    /if \(out < 1 \|\| spin\.moving\(\)\) schedule\(\)/u,
     "the record slides out once and a hand's spin settles, and the frames stop when both are still",
   )
-  assert.match(sleeve, /acquireGlSlot\(\)/)
-  assert.match(sleeve, /lightStore\.listeners\.add/)
+  assert.match(sleeve, /acquireGlSlot\(\)/u)
+  assert.match(sleeve, /lightStore\.listeners\.add/u)
   assert.match(
     sleeve,
-    /<PictureFrame\s+ratio=\{dvd \? "poster" : "square"\}\s+size=\{cased && size === "hero" \? "fill" : size\}\s+corners="sharp"/,
+    /<PictureFrame\s+ratio=\{dvd \? "poster" : "square"\}\s+size=\{cased && size === "hero" \? "fill" : size\}\s+corners="sharp"/u,
     "the cover (or the poster) alone is the lit main picture, at the sleeve's size",
   )
-  assert.match(sleeve, /size\?:\s+(?:\|\s+)?"hero"\s+\|\s+"feature"/, "only the lit sizes")
-  assert.match(sleeve, /prefers-reduced-motion/)
+  assert.match(sleeve, /size\?:\s+(?:\|\s+)?"hero"\s+\|\s+"feature"/u, "only the lit sizes")
+  assert.match(sleeve, /prefers-reduced-motion/u)
   assert.match(
     source("detail-header"),
-    /const held = ratio === "poster" \? \(isGameCase\(disc\) \? disc : "dvd"\) : disc === "cd" \? "cd" : "record"/,
+    /const held = ratio === "poster" \? \(isGameCase\(disc\) \? disc : "dvd"\) : disc === "cd" \? "cd" : "record"/u,
     "a poster's sleeve is a DVD case (or a game's case), a square's a record's (or a CD's)",
   )
-  assert.match(source("detail-header"), /disc = "record"/, "a square's sleeve is a record's unless the page says it is a CD")
+  assert.match(source("detail-header"), /disc = "record"/u, "a square's sleeve is a record's unless the page says it is a CD")
 })
 
 test("the disc is a mesh with a thickness that reflects a studio, and it is still drawn with a slot and a CSS version", () => {
   const shader = readFileSync(join(import.meta.dirname, "lib", "disc-shader.ts"), "utf8")
-  assert.match(shader, /discMesh\(/)
-  assert.match(shader, /vec3 env\(vec3 d\)/)
-  assert.match(shader, /reflect\(-V,N\)/)
-  assert.match(source("disc"), /acquireGlSlot\(\)/)
-  assert.match(source("disc"), /light-sheen/)
+  assert.match(shader, /discMesh\(/u)
+  assert.match(shader, /vec3 env\(vec3 d\)/u)
+  assert.match(shader, /reflect\(-V,N\)/u)
+  assert.match(source("disc"), /acquireGlSlot\(\)/u)
+  assert.match(source("disc"), /light-sheen/u)
 })

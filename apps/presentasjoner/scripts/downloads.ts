@@ -16,4 +16,4 @@ for (const slug of readdirSync(join(root, 'content'))) {
   cpSync(from, join(target, slug), { recursive: true })
   count += readdirSync(from).length
 }
-console.log(`downloads: ${count} files in public/_nedlasting/`)
+process.stdout.write(`downloads: ${count} files in public/_nedlasting/\n`)

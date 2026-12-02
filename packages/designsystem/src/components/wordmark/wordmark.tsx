@@ -24,10 +24,14 @@ export function AppMark({
   reveal = false,
   loading = false,
 }: {
-  /** The app's glyph, drawn on the tile. */ glyph: AppGlyph
-  /** The tile's size: 1.5rem, 2rem or 3rem across. */ size?: MarkSize
-  /** Play the mark's gesture once as it appears: the first run's first step, an empty page. */ reveal?: boolean
-  /** A wait of more than a second: the glyph beats twice, then rests. */ loading?: boolean
+  /** The app's glyph, drawn on the tile. */
+  glyph: AppGlyph
+  /** The tile's size: 1.5rem, 2rem or 3rem across. */
+  size?: MarkSize
+  /** Play the mark's gesture once as it appears: the first run's first step, an empty page. */
+  reveal?: boolean
+  /** A wait of more than a second: the glyph beats twice, then rests. */
+  loading?: boolean
 }) {
   const motion = reveal ? "reveal" : loading ? "loading" : undefined
   const horizon = reveal ? HORIZON[glyph] : undefined
@@ -79,10 +83,14 @@ export function Wordmark({
   family,
   size = "md",
 }: {
-  /** The app's name, beside the mark. */ name: string
-  /** The app's glyph, drawn on the mark's tile. */ glyph: AppGlyph
-  /** The family the app belongs to, said after the name and quieter («Medier · lmfaole»). */ family?: string
-  /** The size of the mark and the name together. */ size?: MarkSize
+  /** The app's name, beside the mark. */
+  name: string
+  /** The app's glyph, drawn on the mark's tile. */
+  glyph: AppGlyph
+  /** The family the app belongs to, said after the name and quieter («Medier · lmfaole»). */
+  family?: string
+  /** The size of the mark and the name together. */
+  size?: MarkSize
 }) {
   return (
     <span className={`inline-flex min-w-0 items-center ${GAP[size]}`}>

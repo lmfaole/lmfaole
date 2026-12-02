@@ -90,7 +90,7 @@ function parts(type: string): string[] {
   return found.filter((part) => part !== "")
 }
 
-const LITERAL = /^"([^"]*)"$/
+const LITERAL = /^"([^"]*)"$/u
 
 /**
  * The controls for a component's props, in the catalogue's order (required first): `boolean` a checkbox, a union of words a choice, `string`
@@ -154,7 +154,7 @@ function literal(value: unknown, room = LONGEST): string {
   }
   if (typeof value === "object") {
     const fields = Object.entries(value).filter(([, field]) => field !== undefined)
-    const whole = `{ ${fields.map(([key, field]) => `${/^[A-Za-z_$][\w$]*$/.test(key) ? key : JSON.stringify(key)}: ${literal(field, room)}`).join(", ")} }`
+    const whole = `{ ${fields.map(([key, field]) => `${/^[A-Za-z_$][\w$]*$/u.test(key) ? key : JSON.stringify(key)}: ${literal(field, room)}`).join(", ")} }`
     return fields.length === 0 ? "{}" : whole
   }
   return String(value)
@@ -163,7 +163,7 @@ function literal(value: unknown, room = LONGEST): string {
 /** One prop as an attribute: `look="quiet"`, `disabled`, `count={3}`. A string with a quote or a line break goes between braces. */
 function attribute(name: string, value: unknown): string {
   if (value === true) return name
-  if (typeof value === "string" && !/["\n{}]/.test(value)) return `${name}="${value}"`
+  if (typeof value === "string" && !/["\n{}]/u.test(value)) return `${name}="${value}"`
   return `${name}={${literal(value)}}`
 }
 
@@ -179,7 +179,7 @@ export function jsxOf(name: string, args: Readonly<Record<string, unknown>>): st
   const inside =
     children === undefined || children === null || children === false
       ? ""
-      : typeof children === "string" && !/[<>{}]/.test(children)
+      : typeof children === "string" && !/[<>{}]/u.test(children)
         ? children
         : isElement(children) || Array.isArray(children)
           ? "…"
@@ -196,7 +196,7 @@ export function jsxOf(name: string, args: Readonly<Record<string, unknown>>): st
  * fallback). `param` is the name the render gives its args.
  */
 export function withArgs(code: string, param: string, args: Readonly<Record<string, unknown>>): string {
-  if (!/^[A-Za-z_$][\w$]*$/.test(param)) return code
+  if (!/^[A-Za-z_$][\w$]*$/u.test(param)) return code
   const given = Object.entries(args).filter(([key, value]) => key !== "children" && value !== undefined)
   return (
     code
@@ -211,7 +211,7 @@ export function withArgs(code: string, param: string, args: Readonly<Record<stri
       .replace(new RegExp(` ([\\w-]+)=\\{${param}\\.(\\w+)(?: \\?\\? ([^{}]+?))?\\}`, "g"), (_, name: string, key: string, fallback: string | undefined) => {
         if (args[key] !== undefined) return ` ${attribute(name, args[key])}`
         if (fallback === undefined) return ""
-        return /^"[^"\n{}]*"$/.test(fallback) ? ` ${name}=${fallback}` : ` ${name}={${fallback}}`
+        return /^"[^"\n{}]*"$/u.test(fallback) ? ` ${name}=${fallback}` : ` ${name}={${fallback}}`
       })
   )
 }
