@@ -52,7 +52,7 @@ Det jeg hører på, spiller og ser, lagret i Cloudflare D1, slik at det kan bruk
 
 ## Backup
 
-Workeren tar ikke backup selv. `.github/workflows/d1-backup.yml` eksporterer alle D1-basene repoet eier (`music`, `gameplay`, `watching`, `library`, `site`) søndager kl. 04:30 UTC med repoets ene API-token, og legger dem gzippet i R2 under `backup/<base>/<dato>.sql.gz`. De 4 nyeste av hver beholdes. D1 Time Travel gir uansett 7 dager tilbake.
+Workeren tar ikke backup selv. `.github/workflows/d1-backup.yml` eksporterer alle D1-basene repoet eier (`music`, `gameplay`, `watching`, `site`) søndager kl. 04:30 UTC med repoets ene API-token, og legger dem gzippet i R2 under `backup/<base>/<dato>.sql.gz`. De 4 nyeste av hver beholdes. D1 Time Travel gir uansett 7 dager tilbake.
 
 ## Gratiskvoter
 
