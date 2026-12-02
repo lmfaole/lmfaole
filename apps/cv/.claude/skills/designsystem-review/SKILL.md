@@ -28,9 +28,9 @@ text; with reduced motion; and, for an app, installed (no address bar, no back b
 - [ ] Back returns to the same row and state: no `unload` handler, no scroll-to-top on render, every late part at its final height.
 - [ ] Search: one per page, label says the scope, `?q=`, a count («5 treff»); no results is `EmptyState reason="no-results"` with «Tøm søket» and a way on.
 - [ ] Loading, empty, error and not-found are designed; one failing source does not take the page down; no toast.
-- [ ] Routine actions act at once and can be undone where they stand; only what cannot be undone is confirmed, naming the thing; no optimistic UI (`PendingButton`, then «Lagret»).
+- [ ] Routine actions act at once and can be undone where they stand; only what cannot be undone is confirmed, naming the thing; no optimistic UI (a busy submit, then «Lagret»).
 - [ ] A long list is one list with headings (day, season, letter), split by a natural group with an address; no pagination or infinite scroll.
-- [ ] First run asks only what the app cannot work without; a permission is asked from a tap where it is used (`PermissionCard`); every recommendation says why (`reason`).
+- [ ] First run asks only what the app cannot work without; a permission is asked from a tap where it is used; every recommendation says why (`reason`).
 - [ ] A notification is time-bound, asked for, and opens the thing's page.
 
 **Reading and hierarchy (designsystem-hierarchy)**
@@ -56,17 +56,17 @@ text; with reduced motion; and, for an app, installed (no address bar, no back b
 - [ ] Motion from the `--motion-*` tokens: entrances move, never fade text; no loop over five seconds; no scroll-driven entrances; a skeleton is still and at its final height, no spinner for a section.
 
 **Brand (designsystem-brand)**
-- [ ] `data-brand` once, on `<html>`, a hue from `BRAND_HUES`; `NavBar` has `glyph` and `family`, `FirstRun` its `glyph`.
+- [ ] `data-brand` once, on `<html>`, a hue from `BRAND_HUES`; `NavBar` has `glyph` and `family`.
 - [ ] The hue only where components put it (mark, current place, ring, primary button); never in content, charts, states or around a picture.
 - [ ] Icons only from `npx designsystem-app-icons`: no text, no effects, glyph inside the safe zone, readable at 16 px and tinted.
-- [ ] No splash, intro or logo in front of content; the brand is met in `FirstRun`, once.
-- [ ] Brand motion only in the signature moments (`FirstRun glyph`, `FirstRunFinish`, `EmptyState reason="first-run"`, `AppMark loading`), never replayed.
+- [ ] No splash, intro or logo in front of content; the brand is met in the `NavBar` and the icons.
+- [ ] Brand motion only in the signature moments (`EmptyState reason="first-run"`, `AppMark loading`), never replayed.
 - [ ] The app's name is the same in `<title>`, manifest, `Wordmark` and first run.
 
 **Haptics (designsystem-haptics)**
 - [ ] Every buzz answers a gesture, lands with its visible outcome, and has its sign on screen; none on hover, scroll, load, timer or live update.
 - [ ] Kinds for their meaning only; frequent actions none or `selection`; no milliseconds, no `navigator.vibrate` of the app's own.
-- [ ] `Haptics` once in the layout; «Vibrasjon» in `AppearanceSettings`; the page is complete with no haptics (iPhone, desktop).
+- [ ] `listenForHaptics()` once in the layout; the reader's «off» (`ds-haptics`) holds; the page is complete with no haptics (iPhone, desktop).
 
 **Accessibility (designsystem-accessibility)**
 - [ ] Storybook accessibility panel: no violations, light and dark.
@@ -76,7 +76,7 @@ text; with reduced motion; and, for an app, installed (no address bar, no back b
 - [ ] The `<title>` is unique and starts with the page's name; a passage in another language has `lang`.
 - [ ] 320 px / 200 % zoom / largest phone text: nothing cut off or sideways; orientation not locked; no `user-scalable=no`.
 - [ ] Live regions exist before they change; one status for a skeleton group; a renewal by itself is not announced.
-- [ ] Dragging has a tap alternative (`ReorderList` buttons, «Lukk» on a sheet); audio never starts by itself; a transcript is offered.
+- [ ] Dragging has a tap alternative (buttons to move, «Lukk» on a sheet); audio never starts by itself; a transcript is offered.
 - [ ] Forms: visible labels, validate on submit, `FormErrorSummary` with focus, «Feil: » in the title, no `disabled` without words why.
 
 **Content (designsystem-content)**
@@ -102,9 +102,9 @@ text; with reduced motion; and, for an app, installed (no address bar, no back b
 - [ ] Manifest from `webManifest()`: stable `id`, scope with a closing slash, `start_url` in scope, `short_name` ≤ 12, `lang: "nb"`.
 - [ ] Icons `any` and a separate `maskable` at 192 and 512 (never `"any maskable"`); `monochrome` only with push or a badge.
 - [ ] `theme-color` per colour scheme; no `orientation`, no `prefer_related_applications`.
-- [ ] No install button, banner or modal of the app's own: only `InstallPrompt` (once, on the front page) and `InstallSettings`.
+- [ ] No install button, banner or modal of the app's own: only `InstallPrompt` (once, on the front page, and in settings).
 - [ ] Service worker: pages network first with a kept copy, hashed files cache first, live data network only; no `POST`, login page or other person's page kept.
-- [ ] An offline page of components that links to what works; a kept copy shows `ConnectionBanner` and `Freshness`, not an error.
+- [ ] An offline page of components that links to what works; a kept copy shows `ConnectionBanner` and when it was made (`Time`), not an error.
 - [ ] A change made offline is never shown as done; downloads survive updates; a full disk says what to delete.
 - [ ] Updates wait; no `skipWaiting()` without notice, no reload under the reader.
 - [ ] Push and badges only for what the reader asked for, from a tap; sharing via `navigator.share`, a cancel is not an error.
@@ -112,8 +112,8 @@ text; with reduced motion; and, for an app, installed (no address bar, no back b
 
 **Live and server-rendered (designsystem-ux)**
 - [ ] Each source that can fail has its own error that names it and says whether old data is kept.
-- [ ] The page says when it was made (`Freshness`); a stale renewal becomes a warning in words; at most one banner.
-- [ ] A part on its way is a `StreamedSection` at its final height (never `null`); nothing jumps when it arrives.
+- [ ] The page says when it was made (`Time`); a stale renewal becomes a warning in words; at most one banner.
+- [ ] A part on its way has a skeleton at its final height (never `null`); nothing jumps when it arrives.
 - [ ] No clock, random number or `window` in render; a component with a hook starts with `"use client"`.
 - [ ] Auto-updating content can be paused, or says why it is essential; it refreshes no faster than the data changes.
 

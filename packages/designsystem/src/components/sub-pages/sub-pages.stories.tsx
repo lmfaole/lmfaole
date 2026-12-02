@@ -1,10 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
-import { IntroSettings, SourcesSettings } from "../app-settings/app-settings"
+import { SourcesSettings } from "../app-settings/app-settings"
 import { PageColumn } from "../layout/layout"
 import { PageHeader } from "../page-header/page-header"
 import { SubPages } from "./sub-pages"
-import { appearancePage, appPage } from "../../lib/settings-pages"
 
 const meta = {
   title: "Components/Navigation/SubPages",
@@ -50,11 +49,11 @@ one subpage continues a section (the history under «Siste avspillinger»): that
 
 One line says what is on the page, not what it is called. On a settings overview, \`value\` is what is chosen now in a few words («Mørkt · effekter av»), and the description may be left out.
 
-**The settings overview is the same in every app.** First «Utseende» (\`appearancePage(href, prefs)\`) and «App» (\`appPage(href, appName)\`), whatever order they are passed in; then the app's own pages in the order given; under the list \`IntroSettings\` (if the app has a first run) and \`SourcesSettings\` (if it shows data from others).
+**The settings overview is the same in every app.** The app's pages in the order given; under the list \`SourcesSettings\` (if it shows data from others).
 
 ### Related
 
-\`PageSection\` (\`continues\`), \`NavBar\`, \`Breadcrumbs\`, \`SummaryBar\`, \`AppearanceSettings\`, \`IntroSettings\`, \`SourcesSettings\``,
+\`PageSection\` (\`continues\`), \`NavBar\`, \`Breadcrumbs\`, \`SummaryBar\`, \`SourcesSettings\``,
       },
     },
   },
@@ -66,9 +65,7 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {}
 
 /**
- * The settings overview («Innstillinger»): «Utseende» and «App» first (`appearancePage`, `appPage`), then the app's own subpages, each
- * with what is chosen there now (`value`); under them «Introen» and «Kilder». Each subpage has its own small form (see
- * SettingsSection, «Settings subpage»).
+ * The settings overview («Innstillinger»): the app's own subpages, each with what is chosen there now (`value`); under them «Kilder».
  */
 export const SettingsOverview: Story = {
   args: {
@@ -79,15 +76,12 @@ export const SettingsOverview: Story = {
       { href: "#forside", label: "Forsiden", icon: "home", value: "Været, Avganger, GitHub · 2 skjult" },
       { href: "#tid", label: "Tid på døgnet", icon: "time", value: "Automatisk · 4 deler av døgnet" },
       { href: "#posisjon", label: "Posisjon", icon: "place", value: "Tillatt" },
-      appearancePage("#utseende", { theme: "dark", effects: "off", tilt: "off" }),
-      appPage("#app", "Startside"),
     ],
   },
   render: (args) => (
     <PageColumn>
       <PageHeader title="Innstillinger" description="Det du har valgt, i denne nettleseren." />
       <SubPages {...args} />
-      <IntroSettings action="#" back="#" />
       <SourcesSettings
         sources={[
           { name: "MET Norway", href: "https://api.met.no/", description: "Været akkurat nå og de neste dagene.", credit: "Værdata fra MET Norway, CC BY 4.0" },

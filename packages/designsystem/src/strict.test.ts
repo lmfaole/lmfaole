@@ -27,7 +27,7 @@ const name = (path: string): string => relative(src, path)
 const ALLOWED: Readonly<Record<string, readonly string[]>> = {}
 
 /** The components that draw a `Card`: a card is one item among its kind (a picture, a stop among stops), or a frame around a chart. */
-const CARD_USERS: readonly string[] = ["components/chart-card/chart-card.tsx", "components/departure-board/departure-board.tsx"]
+const CARD_USERS: readonly string[] = ["components/chart-card/chart-card.tsx"]
 
 test("no component has an open className, style or ComponentProps prop beyond ALLOWED", () => {
   const found: Record<string, string[]> = {}
@@ -54,15 +54,9 @@ const APPEARANCE_ALLOWED: Readonly<Record<string, readonly string[]>> = {
   "components/brand-icon/brand-icon.tsx#BrandIcon": ["size"],
   "components/wordmark/wordmark.tsx#AppMark": ["size"],
   "components/wordmark/wordmark.tsx#Wordmark": ["size"],
-  "components/line-badge/line-badge.tsx#LineBadge": ["size"],
   "components/disc/disc.tsx#Disc": ["size"],
-  "components/reveal/reveal.tsx#Reveal": ["as"],
-  "components/reveal/reveal.tsx#Stagger": ["as"],
-  "components/stage/stage.tsx#Stage": ["as"],
   "components/overlay/overlay.tsx#Overlay": ["variant"],
   "components/markdown/markdown.tsx#Markdown": ["size"],
-  "components/play-button/play-button.tsx#PlayButton": ["position"],
-  "components/album-sleeve/album-sleeve.tsx#AlbumSleeve": ["size"],
   // B: kept on purpose. A badge's tone is what the word means (the shared Tone vocabulary), as a status's in StatusLine
   "components/badge/badge.tsx#Badge": ["tone"],
   // C: links, actions, states

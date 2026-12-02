@@ -5,9 +5,7 @@
 import { PageSection } from "../components/page-section/page-section"
 import { Stack } from "../components/layout/layout"
 import { List } from "../components/list/list"
-import { Tiles } from "../components/tiles/tiles"
 import { Banner } from "../components/banner/banner"
-import { DetailHeader } from "../components/detail-header/detail-header"
 import { DetailLayout } from "../components/detail-layout/detail-layout"
 import { Button } from "../components/button/button"
 import { EmptyState } from "../components/empty-state/empty-state"
@@ -42,8 +40,6 @@ export const RULES = [
   <List key="lead" lead="poster" rows={[{ key: "a", title: "A" }]} />,
   // @ts-expect-error: List has no `ratio`
   <List key="ratio" ratio="square" rows={[{ key: "a", title: "A" }]} />,
-  // @ts-expect-error: Tiles has no `ratio`
-  <Tiles key="tiles" ratio="poster" kind="film" tiles={[{ key: "a", title: "A" }]} />,
   // 2. An empty state says why, and its action follows: required for a first run, none when all is done.
   // @ts-expect-error: first-run requires `action`
   <EmptyState key="first-action" reason="first-run" what="podkaster" description="Finn podkaster du liker." />,
@@ -78,13 +74,7 @@ export const RULES = [
   // A banner is never a failure.
   // @ts-expect-error: Banner has no `warning`
   <Banner key="warning" tone="warning" title="Data kan være gamle" />,
-  // D. A detail page's head says what the thing is, and its shape follows; its body has one rail in one place.
-  // @ts-expect-error: DetailHeader has no `ratio`
-  <DetailHeader key="ratio" kind="film" label="Film" title="Heat" ratio="poster" />,
-  // @ts-expect-error: DetailHeader has no `size`
-  <DetailHeader key="size" kind="artist" label="Artist" title="Röyksopp" size="large" />,
-  // @ts-expect-error: DetailHeader's `kind` is a PictureKind, not words
-  <DetailHeader key="kind" kind="Film · 1995" label="Film" title="Heat" />,
+  // D. A detail page's body has one rail in one place.
   // @ts-expect-error: DetailLayout has no `position`
   <DetailLayout key="position" position="end">
     innhold

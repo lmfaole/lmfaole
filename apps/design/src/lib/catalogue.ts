@@ -78,8 +78,7 @@ const DOCKED = /\bfixed (?:inset-[xy]-0|right-0|left-0|bottom-0|top-0)\b/u
  * a playground, under Patterns. One of four things decides it, each the reason that is shown:
  *
  * - it draws `<main>`: it is a whole page (`PageLayout`);
- * - it docks to an edge of the screen (`NavBar`, `SideNav`, the `PodcastPlayer`); a backdrop that is fixed only as a page's (`AmbientBackdrop`
- *   in `page` mode) or covers it (`inset-0`) is not docked, and stays a component;
+ * - it docks to an edge of the screen (`NavBar`, `SideNav`); a backdrop that covers it (`inset-0`) is not docked, and stays a component;
  * - it plays through the page's one player (`lib/use-player`): two examples on a page would be one player;
  * - its story is under Patterns in Storybook already (the error pages).
  */

@@ -22,18 +22,12 @@ export const PLANNED: Readonly<Record<string, "B" | "C" | "D" | "E" | "F">> = {}
 
 export const USE_CASES: readonly UseCase[] = [
   { when: "A page and its title", use: "`PageLayout` + `PageHeader` (via the app Shell)", note: "Section gap is fixed; no `Stack` around sections" },
-  {
-    when: "One thing with a picture (album, film, artist, podcast, episode, game)",
-    use: "`DetailHeader` + `DetailLayout`",
-    note: "Picture shape comes from `kind`",
-  },
-  { when: "One thing without a picture (PR, issue, stop, line, station)", use: "`PageHeader` + `DetailLayout`", note: "Same rail anatomy as above" },
+  { when: "One thing (PR, issue, stop, podcast, game)", use: "`PageHeader` + `DetailLayout`", note: "The same rail on every detail page" },
   {
     when: "A titled part of a page",
     use: "`PageSection` (`icon` **required**)",
     note: "`more` = a «see all» link in the header; `continues` = an excerpt of a subpage; `source` = «Tekst fra …»; `what` + `error` = it could not be fetched",
   },
-  { when: "A part of a page that arrives late", use: "`StreamedSection` (`title`, `icon`)", note: "Draws the section's skeleton at its place" },
   {
     when: "Any list of things that link somewhere",
     use: "`List` (one row shape, data rows)",
@@ -42,7 +36,7 @@ export const USE_CASES: readonly UseCase[] = [
   {
     when: "Episodes of a podcast",
     use: '`List kind="episode"` (row `episode: { season, number, type }`)',
-    note: "«S2 E14» first in the meta, «Trailer» / «Bonus» as the badge; on the episode's page `DetailHeader episode`",
+    note: "«S2 E14» first in the meta, «Trailer» / «Bonus» as the badge",
   },
   {
     when: "The people of a podcast or an episode (hosts, guests)",
@@ -53,11 +47,6 @@ export const USE_CASES: readonly UseCase[] = [
     when: "Recommendations (a podroll, «Anbefalt for deg», «Mer fra samme utgiver»)",
     use: '`List kind="podcast"` (row `reason`: `by`, `follows`, `with`)',
     note: "The reason is a line of its own in fixed words: «Anbefalt av …», «Fordi du følger …», «Med …»",
-  },
-  {
-    when: "A game's page (Steam)",
-    use: '`DetailHeader kind="game" backdrop` + `DetailLayout facts={gameFacts(…)}` (`components/game-facts`)',
-    note: "The hero art across the top, decorative, nothing on it; the rail's facts in a fixed order: «Anmeldelser» (Steam's words, icon by sentiment), «Spiller nå», «Steam Deck», «Spillere», «Kontroller», «Utvikler», «Utgiver», «Utgitt», «Pris»",
   },
   {
     when: "A game's screenshots and trailers",
@@ -75,22 +64,10 @@ export const USE_CASES: readonly UseCase[] = [
     note: "«Oppdatering» / «Hendelse» as the badge; the date in `meta` as a `Time`",
   },
   {
-    when: "Where a person is now (in a game, online)",
-    use: "`DetailHeader presence` (`presenceOf()` in `lib/games`)",
-    note: "A live dot and «Spiller Hades II» (a link to the game), «På nett», «Borte», «Frakoblet · sist på nett …» under the name",
-  },
-  { when: "A level and how far to the next", use: "`Progress` (`levelProgress()` in `lib/games`)", note: "«312 av 500 XP til nivå 43» in words" },
-  {
     when: "New things waiting in a place of the app (sales since the last visit)",
     use: "`NavBar` item `count: { value, label }`",
     note: "A number in a pill, its words to a screen reader; 0 draws nothing",
   },
-  {
-    when: "An episode's transcript",
-    use: "`Transcript` (`cues` or `text`; `currentTime` + `onSeek`, or `episode`)",
-    note: "Marks and follows the line said now, a tap seeks, speakers in turns, search; `EmptyState` / `ErrorMessage` by itself",
-  },
-  { when: "A gallery of pictures (cast, albums of an artist)", use: "`Tiles` (`kind`)", note: "Only when the picture *is* the content" },
   { when: "A picture of a thing", use: "`Picture` (`kind`, `context`)", note: "Shape and size come from `kind` and `context`" },
   {
     when: "Terms and values about one thing",
@@ -126,40 +103,30 @@ export const USE_CASES: readonly UseCase[] = [
   { when: "Things looked at in columns", use: "`Grid` (`tiles` or `charts`)", note: "Never for text, lists or sections" },
   { when: "A link inside running text", use: "`TextLink` (`external` for other sites)", note: "`ExternalLink` is gone" },
   { when: "An action that goes to a page or to another site", use: "`LinkButton` (`external` for out)", note: "Always outline; no variant" },
-  { when: "An action that submits a form", use: "`PendingButton`", note: "Primary; the only filled button" },
-  { when: "A secondary form action (reset, re-run)", use: "`Button` (DS wrapper)", note: "Always outline; no variant or size" },
+  {
+    when: "An action on the page, or the submit of a form",
+    use: '`Button` (DS wrapper; `type="submit"` in a form)',
+    note: "Always outline; no variant or size",
+  },
   {
     when: "Switching between views of the same page (Day, Line, Period)",
     use: "`FilterChips`",
     note: "More than 6 options becomes a navigating `NativeSelect` automatically",
   },
-  { when: "One of N in settings", use: "`ChoiceCards`", note: "Words only; theme, effects and tilt are `ThemeChoice` / `EffectsChoice` / `TiltChoice`" },
-  { when: "Several of N", use: "`CheckboxList`; a grid of groups × options: `ToggleMatrix`", note: "—" },
-  { when: "Free text, a time, a typed list, a search", use: "`TextField`, `TimeField`, `ListField`, `SearchField`", note: "—" },
-  {
-    when: "Appearance settings (theme, effects, tilt, haptics)",
-    use: "`AppearanceSettings`",
-    note: "Identical in all apps; the first run uses `ThemeChoice` / `EffectsChoice` / `TiltChoice`",
-  },
-  {
-    when: "Re-running the intro / showing sources / installing",
-    use: "`IntroSettings` / `SourcesSettings` / `InstallSettings`",
-    note: "Identical in all apps",
-  },
-  {
-    when: "The settings overview",
-    use: "`SubPages`",
-    note: "`appearancePage` + `appPage` first, app-specific after; `IntroSettings` + `SourcesSettings` under the list",
-  },
+  { when: "One of N in settings", use: "`ChoiceCards`", note: "Words, or a picture when the picture is the choice" },
+  { when: "Several of N", use: "`CheckboxList`", note: "—" },
+  { when: "Free text, a search", use: "`TextField`, `SearchField`", note: "—" },
+  { when: "Where the data comes from", use: "`SourcesSettings`", note: "Identical in all apps" },
+  { when: "The settings overview", use: "`SubPages`", note: "The app's pages in its order; `SourcesSettings` under the list" },
   {
     when: "A chart",
-    use: "`ChartCard` + one of `ColumnChart`, `AreaChart`, `DumbbellChart`, `CalendarHeatmap`, `AuroraChart`",
+    use: "`ChartCard` + one of `ColumnChart`, `AreaChart`",
     note: "One height and colour; table always on; `empty` names what is missing",
   },
   { when: "A number's shape in a row", use: "`Sparkline`", note: "—" },
   {
-    when: "Domain screens",
-    use: "`DepartureBoard`, `DepartureList`, `StopSequence`, `HazardList`, `Meteogram`, `DurationBars`, `WeatherStage`, `PodcastPlayer`, `ChapterList`, `Timeline`, `StateSteps`",
+    when: "What happened, newest first; the steps a thing goes through",
+    use: "`Timeline`, `StateSteps`",
     note: "Unchanged; they are the only fit",
   },
 ]

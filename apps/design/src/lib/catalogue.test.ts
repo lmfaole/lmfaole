@@ -22,19 +22,7 @@ test('each criterion of a pattern, and what is not one', () => {
 // The list is computed; holding it here means a component that starts or stops being a pattern is seen in the diff of this test.
 test('the patterns, as the catalogue decides them', () => {
   const patterns = catalogue.pages.filter((page) => page.pattern !== undefined).map((page) => page.name)
-  assert.deepEqual(patterns, [
-    'PageLayout',
-    'NavBar',
-    'SideNav',
-    'PodcastPlayer',
-    'PlayButton',
-    'ChapterList',
-    'Transcript',
-    'ErrorPage',
-    'NotFoundPage',
-    'ServerErrorPage',
-    'NowPlaying',
-  ])
+  assert.deepEqual(patterns, ['PageLayout', 'NavBar', 'SideNav', 'ErrorPage', 'NotFoundPage'])
 })
 
 test('every component has one page, and every address is its own', () => {

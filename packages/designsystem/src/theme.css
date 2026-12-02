@@ -6,7 +6,6 @@
 @import "./shell.css";
 @import "./icon.css";
 @import "./overlay.css";
-@import "./first-run.css";
 
 /*
  * Tailwind's automatic content detection skips anything under `node_modules`, which is where a project that uses

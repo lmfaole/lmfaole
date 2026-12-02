@@ -29,9 +29,7 @@ component to fix accessibility: fix the component (see **designsystem-components
 - **External links** carry the external symbol and a hidden «(eksternt nettsted)» (`TextLink external`, `LinkButton external`).
 - **Tables** keep their roles; `SrTableHead` gives a header row that is read, never drawn; `List` is a table for a screen reader.
 - **Focus** is visible (`focus-visible` ring from the `ring` token); targets are at least 24 px, 44 px or more on touch.
-- **Native patterns before ARIA ones:** `Disclosure` is `<details>`, `Overlay` a `<dialog>`, `NativeSelect` and `FilterChips` (over six) a `<select>`, `SearchField` a GET form, `FilterChips` links that change the page (said in advance, WCAG 3.2.2), `ReorderList` buttons «Flytt opp»/«Flytt ned» beside the drag handle (WCAG 2.5.7) with a polite «flyttet til plass 2 av 5».
-- **Sound** plays only when asked (`PodcastPlayer`, `PlayButton`): a landmark «Avspiller», native controls named in Norwegian, a scrubber that says the time in words («12 min 5 s av 1 t 2 min»), no keys of the page taken, «Spilles nå» (`NowPlaying`) a modal `<dialog>` that takes focus to play and gives it back to the bar, closed by «Lukk» and Esc (a drag down is never the only way), and the page leaves room under the docked player so nothing focused hides under it. The lock screen and a headset's buttons work through Media Session.
-- **Transcripts** (`Transcript`): the line said now is marked, a tap seeks, search says the count, and it stops following when the reader scrolls.
+- **Native patterns before ARIA ones:** `Disclosure` is `<details>`, `Overlay` a `<dialog>`, `NativeSelect` and `FilterChips` (over six) a `<select>`, `SearchField` a GET form, `FilterChips` links that change the page (said in advance, WCAG 3.2.2). Dragging always has buttons beside it («Flytt opp»/«Flytt ned», WCAG 2.5.7).
 - **Motion** is off under `prefers-reduced-motion`; entrances never fade text.
 
 ## What a page must do
@@ -67,19 +65,19 @@ component to fix accessibility: fix the component (see **designsystem-components
 ## Live and offline
 
 - Offline pages, kept copies and the service worker are **designsystem-pwa**'s; what they say to a screen reader is here.
-- A live region exists **before** it changes (`LiveRegion`; MDN: in the first markup, or some screen readers miss it). It is read as plain text: a link or button inside it is not announced as one. `polite` for a status, `assertive`/`alert` only for what stops something. A renewal that happens by itself is not announced; offline, back and a failure are, once.
+- A live region exists **before** it changes (MDN: in the first markup, or some screen readers miss it). It is read as plain text: a link or button inside it is not announced as one. `polite` for a status, `assertive`/`alert` only for what stops something. A renewal that happens by itself is not announced; offline, back and a failure are, once.
 - Say the result, not the process: «5 treff», «Lagret», «Kunne ikke hente episodene»; not «Laster …» for what arrives within a second (**designsystem-ux**, Loading).
 - `navigator.onLine` is a hint, never a gate: it says a network exists, not that a source can be reached.
 - Content that updates by itself next to other content can be paused, stopped or hidden, or its rate controlled, unless it is essential (WCAG 2.2.2).
-- A retry control keeps focus and uses `aria-busy` while it runs. Push is asked for from a tap (`PermissionCard`).
+- A retry control keeps focus and uses `aria-busy` while it runs. Push is asked for from a tap, where it is used.
 - A skeleton group is **one** status with a hidden label, not one announcement per bar.
 - After a client-side page change the new `<title>` is announced (the route announcer of Next.js and of Astro's client router; never turn it off) and focus starts at the top of the new page, not on the link that was pressed.
 
 ## Media: audio, video, transcripts
 
 - **Audio never starts by itself** (1.4.2); a video in `MediaGallery` waits for play and has the browser's controls.
-- **A podcast episode is prerecorded audio: offer its transcript** where the feed has one (`Transcript`, linked beside the player, 1.2.1). A transcript that a machine made is labelled as such. A video with speech gets its captions as `<track kind="captions" srclang="nb">` when the source has them.
-- **Every control has a keyboard way and a name:** play and pause is one button whose name changes («Spill av», «Pause»), skips say how far («15 sekunder tilbake», «30 sekunder fram»), speed is a native choice. Chapters (`ChapterList`) are a list of buttons with the time in words.
+- **A podcast episode is prerecorded audio: offer its transcript** where the feed has one (linked beside the player, 1.2.1). A transcript that a machine made is labelled as such. A video with speech gets its captions as `<track kind="captions" srclang="nb">` when the source has them.
+- **Every control has a keyboard way and a name:** play and pause is one button whose name changes («Spill av», «Pause»), skips say how far («15 sekunder tilbake», «30 sekunder fram»), speed is a native choice. Chapters are a list of buttons with the time in words.
 - **Media Session metadata is the episode's title, the show and the artwork**, and the actions are the same as on the screen, so a lock screen, a watch or a car is an equivalent control.
 - Speed and position are kept; a reader with a tremor should never have to scrub to find their place again.
 

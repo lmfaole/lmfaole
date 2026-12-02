@@ -45,11 +45,10 @@ repository does (`scripts/design-tokens.ts` there).
 | `src/theme.css` | The tokens (`--background`, `--primary`, `--radius`, `--series-*` …), light and dark, the fonts and the base styles. Imports `motion.css`, `shell.css` and `overlay.css`. |
 | `src/components/layout/`, `text/` | The building blocks: `Stack`, `Inline`, `Grid`, `PageColumn`; `Text`, `Heading`, `TextLink`. |
 | `src/components/page-layout/`, `page-header/`, `page-section/` | The frame and the parts of a page. |
-| `src/components/ui/` | Generated shadcn/ui (button, button-group, card, native-select, separator, skeleton, table). Button, button-group, native-select, skeleton and table are exported as `components/<name>`; card and separator are internal building blocks (every card an app sees comes from a component). `components/ui/*` and `components/internal/*` cannot be imported by an app. Add one with `npx shadcn@latest add <component>`; never hand-edit one. |
+| `src/components/ui/` | Generated shadcn/ui (button, card, native-select, separator, table). Native-select and table are exported as `components/<name>`; card and separator are internal building blocks (every card an app sees comes from a component). `components/ui/*` and `components/internal/*` cannot be imported by an app. Add one with `npx shadcn@latest add <component>`; never hand-edit one. |
 | `src/components/nav-bar/`, `breadcrumbs/`, `sub-pages/`, `summary-bar/`, `link-button/` | Navigation between and into pages. See «Pages and navigation» below. |
 | `src/components/icon/`, `status-line/`, `src/lib/icons.ts` | Icons: `Icon` (a meaning from `ICONS`), `StatusLine` (statuses with a symbol), and the register of meanings; `brand-icon.tsx`, `src/lib/brand-marks.ts`: `BrandIcon`, the mark of GitHub, Spotify, Bluesky, Mastodon, Steam or PlayStation for a link there. See «Icons» below. |
 | `src/components/wordmark/`, `src/lib/brand.ts`, `src/lib/motion.ts`, `scripts/app-icons.mjs` | The app's brand: `Wordmark` and `AppMark` (with `reveal`, `loading`), `transitionAttributes()` for view transitions, the hues (`BRAND_HUES`, `data-brand`) and glyphs, and `npx designsystem-app-icons` for its icons. See «Brand» below. |
-| `src/components/podcast-player/`, `now-playing/`, `play-button/`, `chapter-list/`, `src/lib/podcast-player.ts` | Podcasts: the app's one player, docked at the foot (`PodcastPlayer`) and over the whole screen (`NowPlaying`, `now-playing.tsx`), the button that plays an episode (`PlayButton`), its chapters (`ChapterList`), and the store they share (`player`, `usePlayer`). See «Pages and navigation» below. |
 | `src/components/*-chart/`, `chart-frame/` | Charts on TanStack Charts, themed through `chart-frame.tsx`. |
 | `src/components/*/` (the rest) | Rows, lists, cards, covers, links, overlays, error pages. |
 | `src/lib/` | What the components share: `cn` (`utils`), icons, the page column and the columns of a list (`page-width`), link style, small pure helpers with tests. |
@@ -73,7 +72,7 @@ repository does (`scripts/design-tokens.ts` there).
    makes the reader read across and then down (a Z-pattern): a row of equal columns puts the order in doubt, hides what comes
    first and gives the eye more to do. The page has a **reading column** (`PageLayout` `width="reading"`, the default: 48rem,
    centred); on a wide screen the rest is **margin, not more columns**. Columns are for what is **looked at and not read**:
-   pictures (`Tiles`), charts (`Grid columns="charts"`), cards of equal weight, a few figures and chips, and the rail of
+   pictures (`Grid columns="tiles"`), charts (`Grid columns="charts"`), cards of equal weight, a few figures and chips, and the rail of
    *reference* of a detail page (a cover and its facts) beside the main content; such a page can be `width="wide"`. Do not bring back a list
    in columns, `Grid columns="sections"` or a group that spreads its parts: `src/desktop.test.ts` fails on it. Check a page at
    400, 1440 and 2560 px. See «Reading and hierarchy» below.
@@ -112,23 +111,16 @@ repository does (`scripts/design-tokens.ts` there).
 | When you show … | Use | Fixed look / note |
 | --- | --- | --- |
 | A page and its title | `PageLayout` + `PageHeader` (via the app Shell) | Section gap is fixed; no `Stack` around sections |
-| One thing with a picture (album, film, artist, podcast, episode, game) | `DetailHeader` + `DetailLayout` | Picture shape comes from `kind` |
-| One thing without a picture (PR, issue, stop, line, station) | `PageHeader` + `DetailLayout` | Same rail anatomy as above |
+| One thing (PR, issue, stop, podcast, game) | `PageHeader` + `DetailLayout` | The same rail on every detail page |
 | A titled part of a page | `PageSection` (`icon` **required**) | `more` = a «see all» link in the header; `continues` = an excerpt of a subpage; `source` = «Tekst fra …»; `what` + `error` = it could not be fetched |
-| A part of a page that arrives late | `StreamedSection` (`title`, `icon`) | Draws the section's skeleton at its place |
 | Any list of things that link somewhere | `List` (one row shape, data rows) | `kind` gives the lead picture; `icon` for non-media, `map` for a place; `ranked` for top lists; `meta` is the line under the title, `action` a button of its own |
-| Episodes of a podcast | `List kind="episode"` (row `episode: { season, number, type }`) | «S2 E14» first in the meta, «Trailer» / «Bonus» as the badge; on the episode's page `DetailHeader episode` |
+| Episodes of a podcast | `List kind="episode"` (row `episode: { season, number, type }`) | «S2 E14» first in the meta, «Trailer» / «Bonus» as the badge |
 | The people of a podcast or an episode (hosts, guests) | `List kind="person"` (row `role`; `personRole()` reads `podcast:person`) | Grouped by role in a fixed order under «Verter», «Gjester» …; round pictures |
 | Recommendations (a podroll, «Anbefalt for deg», «Mer fra samme utgiver») | `List kind="podcast"` (row `reason`: `by`, `follows`, `with`) | The reason is a line of its own in fixed words: «Anbefalt av …», «Fordi du følger …», «Med …» |
-| A game's page (Steam) | `DetailHeader kind="game" backdrop` + `DetailLayout facts={gameFacts(…)}` (`components/game-facts`) | The hero art across the top, decorative, nothing on it; the rail's facts in a fixed order: «Anmeldelser» (Steam's words, icon by sentiment), «Spiller nå», «Steam Deck», «Spillere», «Kontroller», «Utvikler», «Utgiver», «Utgitt», «Pris» |
 | A game's screenshots and trailers | `MediaGallery` (`items`: `picture` or `video` with `poster`) | 16:9 thumbnails, the first six and «Se alle N»; a dialog with «Forrige» / «Neste», arrow keys and «3 av 24»; a video never plays by itself |
 | Things with a price (a wishlist, DLC) | `List` (row `price`: `final`, `initial`, `newSale`) | The value column: «−40 %», the price, and the price before struck through; `newSale` is «Nytt tilbud» beside the title (`newSales()` in `lib/games`) |
 | A game's news and patch notes | `List` (row `news`: `patch-notes` or `event`; `external`) | «Oppdatering» / «Hendelse» as the badge; the date in `meta` as a `Time` |
-| Where a person is now (in a game, online) | `DetailHeader presence` (`presenceOf()` in `lib/games`) | A live dot and «Spiller Hades II» (a link to the game), «På nett», «Borte», «Frakoblet · sist på nett …» under the name |
-| A level and how far to the next | `Progress` (`levelProgress()` in `lib/games`) | «312 av 500 XP til nivå 43» in words |
 | New things waiting in a place of the app (sales since the last visit) | `NavBar` item `count: { value, label }` | A number in a pill, its words to a screen reader; 0 draws nothing |
-| An episode's transcript | `Transcript` (`cues` or `text`; `currentTime` + `onSeek`, or `episode`) | Marks and follows the line said now, a tap seeks, speakers in turns, search; `EmptyState` / `ErrorMessage` by itself |
-| A gallery of pictures (cast, albums of an artist) | `Tiles` (`kind`) | Only when the picture *is* the content |
 | A picture of a thing | `Picture` (`kind`, `context`) | Shape and size come from `kind` and `context` |
 | Terms and values about one thing | `FactList` | In the `DetailLayout` rail, or as section content for stats; a podcast's are `podcastFacts()` (`lib/podcast-facts`), a game's stats `statFacts()` (`lib/games`) |
 | 2–4 headline numbers for a section | `KeyFigures` | First in the section, above its chart |
@@ -144,18 +136,16 @@ repository does (`scripts/design-tokens.ts` there).
 | Things looked at in columns | `Grid` (`tiles` or `charts`) | Never for text, lists or sections |
 | A link inside running text | `TextLink` (`external` for other sites) | `ExternalLink` is gone |
 | An action that goes to a page or to another site | `LinkButton` (`external` for out) | Always outline; no variant |
-| An action that submits a form | `PendingButton` | Primary; the only filled button |
-| A secondary form action (reset, re-run) | `Button` (DS wrapper) | Always outline; no variant or size |
+| An action on the page, or the submit of a form | `Button` (DS wrapper; `type="submit"` in a form) | Always outline; no variant or size |
 | Switching between views of the same page (Day, Line, Period) | `FilterChips` | More than 6 options becomes a navigating `NativeSelect` automatically |
-| One of N in settings | `ChoiceCards` | Words only; theme, effects and tilt are `ThemeChoice` / `EffectsChoice` / `TiltChoice` |
-| Several of N | `CheckboxList`; a grid of groups × options: `ToggleMatrix` | — |
-| Free text, a time, a typed list, a search | `TextField`, `TimeField`, `ListField`, `SearchField` | — |
-| Appearance settings (theme, effects, tilt, haptics) | `AppearanceSettings` | Identical in all apps; the first run uses `ThemeChoice` / `EffectsChoice` / `TiltChoice` |
-| Re-running the intro / showing sources / installing | `IntroSettings` / `SourcesSettings` / `InstallSettings` | Identical in all apps |
-| The settings overview | `SubPages` | `appearancePage` + `appPage` first, app-specific after; `IntroSettings` + `SourcesSettings` under the list |
-| A chart | `ChartCard` + one of `ColumnChart`, `AreaChart`, `DumbbellChart`, `CalendarHeatmap`, `AuroraChart` | One height and colour; table always on; `empty` names what is missing |
+| One of N in settings | `ChoiceCards` | Words, or a picture when the picture is the choice |
+| Several of N | `CheckboxList` | — |
+| Free text, a search | `TextField`, `SearchField` | — |
+| Where the data comes from | `SourcesSettings` | Identical in all apps |
+| The settings overview | `SubPages` | The app's pages in its order; `SourcesSettings` under the list |
+| A chart | `ChartCard` + one of `ColumnChart`, `AreaChart` | One height and colour; table always on; `empty` names what is missing |
 | A number's shape in a row | `Sparkline` | — |
-| Domain screens | `DepartureBoard`, `DepartureList`, `StopSequence`, `HazardList`, `Meteogram`, `DurationBars`, `WeatherStage`, `PodcastPlayer`, `ChapterList`, `Timeline`, `StateSteps` | Unchanged; they are the only fit |
+| What happened, newest first; the steps a thing goes through | `Timeline`, `StateSteps` | Unchanged; they are the only fit |
 
 <!-- use-cases:end -->
 
@@ -239,9 +229,9 @@ sier om melatonin, skjermbruk og søvnhygiene (med professor …)», «Episode_2
 one way per context (`lib/long-titles`, Storybook **Patterns / Long titles**, checked in `rules.test.ts`). An app never sets a clamp, a
 size or a `title=` tooltip.
 
-1. **Rows, tiles, the compact player, chapters, sub-pages, departures:** the title is cut at two lines (`line-clamp-2`), the line
+1. **Rows and sub-pages:** the title is cut at two lines (`line-clamp-2`), the line
    under it at one, with an ellipsis. The whole text stays in the page, and a row's link is named by the whole title.
-2. **Heads** (`PageHeader`, `DetailHeader`, `NowPlayingCard`, «Spilles nå»): the title is never cut. It wraps in balanced lines
+2. **Heads** (`PageHeader`): the title is never cut. It wraps in balanced lines
    (`text-wrap: balance`), hyphenates (`hyphens: auto`; `<html lang="nb">`), breaks a word with no place to break
    (`overflow-wrap: anywhere`), and is set one step smaller past 60 characters and two steps smaller past 120 (`titleStep`).
 3. **Everywhere:** what holds text in a flex or grid row has `min-w-0`, so it shrinks instead of widening the page; a word with no
@@ -263,7 +253,7 @@ without being reminded:
 | `designsystem-content` | The words: Norwegian bokmål, titles, controls, states, dates and numbers |
 | `designsystem-components` | Which component for what, and how to add or release one |
 | `designsystem-brand` | The app's brand: its hue, mark, icons and brand platform, and where the brand never goes |
-| `designsystem-haptics` | Vibration: which kind for what, `Haptics` and `data-haptic`, the reader's off switch, and the don'ts |
+| `designsystem-haptics` | Vibration: which kind for what, `listenForHaptics` and `data-haptic`, the reader's off switch, and the don'ts |
 | `designsystem-pwa` | Installed apps: the manifest, the install offer, the service worker and offline, updates, downloads, push and badges, sharing, platform differences |
 | `designsystem-review` | A checklist across all of them, run before work is called done |
 
@@ -338,52 +328,9 @@ grid of cards for pages.
 | `Breadcrumbs` | Where the page is, on every page below the top level; the parent alone as a way back on a phone |
 | `SubPages` | The pages under this page, as a list (icon, name, one line) under the title of a settings overview |
 | `continues` on `PageSection` | A section as a card with one link to the subpage it is an excerpt of at its foot |
-| `Person` | A person's name with their round picture beside it: in a list of facts (several reviewers), a comment, a row |
 | `more` on `PageSection` | «Se alle 14» in a section's title row |
 | `LinkButton` | An action that goes somewhere, always outline; `external` for a link out |
 | `TextLink` | A link in running text; `external` for a link out, always marked |
-
-**A player that plays on between pages (podcasts).** An app that plays sound has one `PodcastPlayer`, in its root layout (in
-Next.js, `app/layout.tsx`, outside the page's `PageLayout`; or as `PageLayout`'s `player` where the frame itself is shared), so the sound
-goes on while the reader moves between pages. It draws nothing until an episode is played, then docks at the foot: **above the
-`NavBar`'s bar on a phone, at the foot of the content column beside the rail from tablet width**. The page leaves room under it by
-itself (`--player-room`, set by the player and read by `PageLayout`; `--nav-bar-room` and `--nav-rail-room` in `shell.css` are where it
-docks). Episodes are played from a `PlayButton` («Spill av», «Fortsett», «Pause») or a `ChapterList`, or from the app's code:
-
-```tsx
-// app/layout.tsx (a server component): the player is a client component, and the one store is shared by every page.
-import { PodcastPlayer } from "@lmfaole/designsystem/components/podcast-player"
-<body>{children}<PodcastPlayer onProgress={save} /></body>
-
-// A client component: play, and read the state.
-import { player, usePlayer } from "@lmfaole/designsystem/components/podcast-player"
-player.play(episode, 725)
-const { episode, playing, position } = usePlayer()
-```
-
-`onProgress(episode, position, duration)` is where the app saves where the reader is: every `progressEvery` seconds (15) while it
-plays, at a pause and at the end, when another episode takes over, and when the page is hidden or left. The types and the pure parts
-(`Episode`, `Chapter`, `currentChapter`, `formatClock`, `spokenTime`, `timeLeft`, `SKIP_BACK`, `SKIP_FORWARD`) are in `lib/podcast-player`, safe on the server.
-
-The docked bar is a media app's bar: the artwork, the title and the show or chapter, play and pause (+30 s where there is room) and a
-thin line of how far it has come. A tap on it opens **«Spilles nå»** (`NowPlaying`, exported from the same module and drawn by
-`PodcastPlayer`): a native modal `<dialog>` over the whole screen on a phone and a large sheet in the middle of a wide one, with the
-artwork large on its own colours (`AmbientBackdrop`), a scrubber with the time gone and left, −15 s, play, +30 s, previous and next
-chapter, the speed and the chapters. Esc, «Lukk», a drag down, Android's back button and a change of page close it, and focus goes back
-to the bar. `defaultOpen` opens it at once.
-
-### A game section (Steam)
-
-Three levels, no tabs and no menu inside a page: **Spill** (a digest: «Spiller nå» when the reader is in a game, «På tilbud», «Nylig spilt»,
-«Nyheter», «Mest spilt», «Profil», each a `PageSection`, the long ones `continues` to their page) → **a game's page**, **Ønskeliste**,
-**Nyheter** or **Profil**, each with `Breadcrumbs` back. A game's page is `DetailHeader kind="game" backdrop` over `DetailLayout`: the rail
-has `gameFacts()` and «Åpne i Steam-butikken»; the sections in a fixed order are «Om spillet», «Bilder og videoer» (`MediaGallery`),
-«Prestasjoner», «Statistikk» (`FactList` of `statFacts()`), «Nyheter» (three, `continues`), «Tilleggsinnhold» (`List` with `price`). The
-wishlist is one `List` with `price`, under `FilterChips` («Alle», «På tilbud»), what came on sale since the last visit first («Nye
-tilbud», `newSales()`), and the menu's «Spill» carries the count (`NavItem.count`). The profile is `DetailHeader kind="person" presence`,
-the level as `Progress` (`levelProgress()`) and the badges as a `List` with the `award` icon. A part that could not be fetched is its
-section's `what` + `error`; one with nothing is left out, or an `EmptyState` where it is the page's whole content («Ønskelisten er tom»:
-`nothing-yet`; no sales: `all-done`).
 
 ## Description lists
 
@@ -502,7 +449,6 @@ What a page says when it has nothing, is old, is loading or has failed. Research
 | `Badge` | One short word about a thing, next to its name in a row. Words and symbol, never colour alone |
 | `Time` | A moment: relative under seven days, a date after, the exact time always in `title` and `datetime`; `now` is passed in |
 | `Disclosure` | Longer content out of the way, a native `<details>`; never what matters |
-| `Progress` | One value against a goal or a limit, as a meter with its label and value in words; never colour |
 | `TextField` | One native text input with its label above, a hint and an error tied to it; `optional` marks the minority |
 | `SearchField` | A search that goes to the same page with `?q=`, with its label and button in words |
 | `FormErrorSummary` | The errors of a sent form at the top of the page, with focus, each a link to its field |
@@ -518,12 +464,22 @@ where the brand goes and never goes, a brand platform template with a proposed d
 ```tsx
 <html lang="nb" data-brand="amber">            {/* rose, amber, teal, blue or violet (BRAND_HUES) */}
 <NavBar label="Hovedmeny" title="Medier" glyph="play" family="lmfaole" items={items} />
-<FirstRun glyph="play" … />
 ```
 
 ```sh
 npx designsystem-app-icons --hue amber --glyph play    # favicon.svg, favicon.png, apple-touch-icon.png, icons/icon-192|512, maskable-192|512
 ```
+
+## 11.0.0
+
+**Bare det som brukes, står igjen.** Hver komponent er søkt etter i `apps/*` og `packages/*`; de ingen app eller dokumentasjonsportalens egne sider bruker, er tatt bort, med historiene, referansebildene, radene i «Which component» og koden i `src/lib` som bare de brukte. Hele lista, og hva du bruker i stedet, står i «Migrating to 11.0.0» nedenfor.
+
+- **Borte:** spillerne og mediene (`PodcastPlayer`, `NowPlaying`, `PlayButton`, `ChapterList`, `Transcript`, `NowPlayingCard`, `AlbumSleeve`, `Stage`, `AmbientBackdrop`, `TiltButton`, `ImageLightbox`, `Logo`, `Logos`, `LogoList`, `Person`, `Tiles`), hodet med bilde (`DetailHeader`) og spillets fakta (`gameFacts`), kollektivtrafikken og været (`DepartureBoard`, `DepartureList`, `StopSequence`, `LineBadge`, `HazardList`, `Meteogram`, `WeatherStage`, `WeatherParticles`), diagrammene ingen bruker (`CalendarHeatmap`, `DumbbellChart`, `AuroraChart`, `DurationBars`), førstegangsbesøket og innstillingene (`FirstRun`, `FirstRunEnhancer`, `FirstRunFinish`, `UsernameForm`, `UserChip`, `IntroCallout`, `PermissionCard`, `MarkSeen`, `AppearanceSettings`, `ThemeChoice`, `EffectsChoice`, `TiltChoice`, `InstallSettings`, `IntroSettings`), skjemadelene (`TimeField`, `ToggleMatrix`, `ReorderList`, `ListField`, `PendingButton`, `PendingForms`, `ButtonGroup`), tilstandene (`Freshness`, `Progress`, `LiveRegion`, `Skeleton`, `SectionSkeleton`, `StreamedSection`, `ServerErrorPage`), bevegelsen (`Reveal`, `Stagger`), `Lines` og `Haptics`.
+- **Borte fra `src/lib`:** `podcast-player`, `use-player`, `transcript`, `preferences` (`prefs`-informasjonskapselen), `settings-pages`, `first-run`, `use-permission-state`, `freshness`, `progress`, `reorder`, `list-field`, `pending-forms`, `departures`, `meteogram`, `weather-mood`, `weather-particles`, `aurora-chart`, `heatmap`, `dumbbell`, `chart-summary-complex`, `ambient-shader`, `sleeve-shader` og `sample-cover`, med testene sine; og stilarket `first-run.css` (eksporten `./first-run.css`).
+- **`SettingsSection` er intern:** den er delen `SourcesSettings` står i, ikke noe en app setter sammen selv.
+- **`SubPages` viser sidene i den rekkefølgen de gis.** «Utseende» og «App» flyttes ikke lenger først; de radene fantes bare for `AppearanceSettings` og `InstallSettings`.
+- **Ingen avhengighet er tatt bort:** skyggeleggerne var skrevet for hånd i WebGL, og resten brukes fortsatt.
+- **For appene:** ingen kodeendring. Ingen av appene i repoet brukte noe av det som er borte; en app utenfor finner hvert kall med `npm run typecheck`.
 
 ## 10.3.0
 
@@ -1096,6 +1052,39 @@ A component that uses a hook or a handler starts with `"use client"`, and none r
 ## Documentation of a component
 
 Every component's story has the same sections in its description (Storybook, **Docs**): **Use it when**, **Do not use it when** (naming the component to use instead), **Accessibility**, **Content** (the Norwegian wording) and **Related**. A new component is not added without them (see the guide «Status and contributing»). The tokens and the icon catalogue are documented in their own guides.
+
+## Migrating to 11.0.0
+
+11.0.0 removes every component that no app (`apps/*`), shared package (`packages/*`) or page of the documentation portal of its own used
+(the portal's generic page per component, drawn from the catalogue, does not count). Nothing in this repository used any of them, so no
+app changes; an app elsewhere finds each use with `grep -rnE "<Name\b|components/<name>" src` and `npm run typecheck`.
+
+| Removed export | Instead |
+| --- | --- |
+| `components/podcast-player` (`PodcastPlayer`, `NowPlaying`, `player`, `usePlayer`), `components/now-playing`, `components/play-button`, `components/chapter-list`, `components/transcript`, `lib/podcast-player`, `lib/use-player`, `lib/transcript` | Nothing used them. A native `<audio controls>` |
+| `components/now-playing-card`, `components/album-sleeve`, `components/stage`, `components/ambient-backdrop`, `components/tilt-button`, `lib/ambient-shader`, `lib/sleeve-shader`, `lib/sample-cover` | Nothing used them. `Picture` for the main picture; a live `List` row keeps its `Disc`, and the light stays (`LightSource`, `lib/light-input`) |
+| `components/detail-header` (`DetailHeader`) | `PageHeader` above `DetailLayout` |
+| `components/game-facts` (`gameFacts`) | Nothing used it. `DetailLayout facts` as `[term, value]` pairs; `statFacts` and the row helpers stay in `lib/games` |
+| `components/tiles` (`Tiles`) | Nothing used it. `List` with `kind`, or `Grid columns="tiles"` |
+| `components/image-lightbox`, `components/logos` (`Logo`, `Logos`, `LogoList`), `components/person` | Nothing used them. `MediaGallery` for pictures opened large; `BrandIcon` for a service's mark; a `List kind="person"` row |
+| `components/departure-board`, `components/departure-list`, `components/stop-sequence`, `components/line-badge`, `components/hazard-list`, `lib/departures` | Nothing used them |
+| `components/meteogram`, `components/weather-stage`, `components/weather-particles`, `lib/meteogram`, `lib/weather-mood`, `lib/weather-particles` | Nothing used them |
+| `components/calendar-heatmap`, `components/dumbbell-chart`, `components/aurora-chart`, `components/duration-bars`, `lib/heatmap`, `lib/dumbbell`, `lib/aurora-chart`, `lib/chart-summary-complex` | Nothing used them. `ChartCard` with `AreaChart` or `ColumnChart`; a ranking a `List` that is `ranked` |
+| `components/first-run` (`FirstRun`, `FirstRunStep`, `FirstRunFinish`), `components/first-run-enhancer`, `lib/first-run`, `./first-run.css` | Nothing used them (the start page is gone). An app shows its value first and asks nothing |
+| `components/username-form`, `components/user-chip`, `components/intro-callout`, `components/permission-card`, `components/mark-seen`, `lib/use-permission-state` | Nothing used them. `NewBadge`, `InstallPrompt` and the `seen` cookie (`lib/onboarding`) stay |
+| `components/appearance-settings` (`AppearanceSettings`, `ThemeChoice`, `EffectsChoice`, `TiltChoice`), `InstallSettings` and `IntroSettings` in `components/app-settings`, `lib/preferences`, `lib/settings-pages` (`appearancePage`, `appPage`) | Nothing used them. `SourcesSettings` stays; `InstallPrompt` for installing; `writeHapticsPreference` (`lib/haptics`) for a «Vibrasjon» switch of the app's own |
+| `components/settings-section` (`SettingsSection`) | Internal now: the part `SourcesSettings` stands in |
+| `components/time-field`, `components/toggle-matrix`, `components/reorder-list`, `components/list-field`, `lib/reorder`, `lib/list-field` | Nothing used them. `TextField`, `CheckboxList` |
+| `components/pending-button`, `components/pending-forms`, `lib/pending-forms`, `components/button-group` (`ButtonGroup`) | Nothing used them. `Button type="submit"` in a form; buttons side by side in an `Inline` |
+| `components/freshness`, `components/progress`, `lib/freshness`, `lib/progress` | Nothing used them. `Time` for when a page was made |
+| `components/live-region` | Nothing used it. A `role="status"` element in the first markup |
+| `components/skeleton`, `components/section-skeleton`, `components/streamed-section` | Nothing used them (the Astro apps render whole pages) |
+| `components/server-error-page` | Nothing used it. `ErrorPage`, `NotFoundPage` stay |
+| `components/reveal` (`Reveal`, `Stagger`) | Nothing used them. The view transition of `transitionAttributes()` (`lib/motion`) |
+| `components/lines` (`Lines`) | Nothing used it. `Stack gap="tight"` |
+| `components/haptics` (`Haptics`) | `listenForHaptics()` from `lib/haptics` in a `<script>` in the layout, as Medier does |
+
+`SubPages` no longer moves rows labelled «Utseende» and «App» first: it shows the pages in the order given.
 
 ## Migrating to 10.0.0
 

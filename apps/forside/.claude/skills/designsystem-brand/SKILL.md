@@ -24,7 +24,6 @@ the family follows its name quietly («Medier · lmfaole»). The full guide, wit
 
 - `data-brand="<hue>"` once, on `<html>` (`brandAttributes(hue)` from `lib/brand`). Never on a section to colour it; never two hues on a page.
 - `NavBar` with `title`, `glyph` and `family` («lmfaole»): the rail opens with the app's `Wordmark`, and the current place takes the hue.
-- `FirstRun` with `glyph`: the first meeting is where the mark is learned (Apple: onboarding, not a launch screen).
 - Icons from the same drawing: `npx designsystem-app-icons --hue <hue> --glyph <glyph>` (favicon.svg, 64 px PNG, apple-touch-icon, 192 and 512,
   maskable 192 and 512). Keep `theme-color` and the manifest's `background_color` the page's colour; the icon carries the hue. The manifest itself (`webManifest()`) and where the icons go: **designsystem-pwa**.
 - The app's name is said the same in the `<title>`, the manifest's `name`, the `Wordmark` and the first run.
@@ -50,15 +49,15 @@ manifest, the files and `theme-color` are **designsystem-pwa**'s; what the icon 
 
 A launch is not a brand moment (Apple: the launch screen is the first screen, empty, not an ad). An installed app opens on its
 own page, painted by the server; the system's splash comes from the manifest's name, icon and `background_color`. Never a
-splash drawn in HTML, a logo in front of content or an intro that delays the first page. The brand is met in `FirstRun`, once,
-and is skippable.
+splash drawn in HTML, a logo in front of content or an intro that delays the first page. The brand is met in the `NavBar`
+and the icons, never in front of content.
 
 ## Where the brand goes, and never goes
 
 - **Goes (through the components only):** the mark, the current place in the `NavBar`, the focus ring, the one primary `Button`, a ticked
   checkbox or radio, the first run's header, the icons.
 - **Never:** text, headings or links in the content; charts (`series-*`, `chart-*`); states (`destructive`, `Badge`, events, `transit-*`,
-  temperatures); the background of a page, card or header; over or around a cover, poster or a maker's logo (`Logo`, `BrandIcon` are theirs).
+  temperatures); the background of a page, card or header; over or around a cover, poster or a maker's logo (`BrandIcon` is theirs).
 - An app never writes `bg-brand`, `text-brand` or a colour of its own (rule 1). If the brand is needed somewhere new, it is a change to a
   component here.
 
@@ -90,8 +89,7 @@ Every app moves on the same productive tokens; the hue also sets the app's **acc
 moment. `amber` (Medier) is rhythmic: the play mark beats twice on the light spring. `teal` (Start) is calm and rising: the sun clears its
 horizon, with no overshoot. The guide is «Foundations / Motion», section 9.
 
-- **Use it** only through these: `FirstRun glyph` (the mark's gesture on the first step, once), `FirstRunFinish` (shown by the enhancer as
-  «Ferdig» sends the form: the check, then the mark), `EmptyState reason="first-run"` (an app's first, empty start: its «+» in the hue), and `AppMark loading`
+- **Use it** only through these: `EmptyState reason="first-run"` (an app's first, empty start: its «+» in the hue), and `AppMark loading`
   (a wait of over a second for the app itself, with words beside it). Use `AppMark reveal` alone only on a page about the app.
 - **Page changes:** `transitionAttributes()` from `lib/motion` on `<html>`, beside `brandAttributes`, slides the `NavBar`'s current place
   and lets `<main>` rise in. An Astro MPA needs nothing more. A Next.js app wraps its `children` in React's `<ViewTransition>` (see the guide).
@@ -102,10 +100,10 @@ horizon, with no overshoot. The guide is «Foundations / Motion», section 9.
 ## Checklist
 
 - [ ] `data-brand` is on `<html>` only, with a hue from `BRAND_HUES`.
-- [ ] The `NavBar` has the app's `glyph` and `family`; the `FirstRun` its `glyph`.
+- [ ] The `NavBar` has the app's `glyph` and `family`.
 - [ ] The icons and favicon come from `npx designsystem-app-icons` with the same hue and glyph; no text, no effects, the glyph
       inside the safe zone, recognisable tinted and in one tone, readable at 16 px in a light and a dark tab.
-- [ ] No splash or intro of the app's own; the brand is met in `FirstRun`.
+- [ ] No splash or intro of the app's own; the brand is met in the `NavBar` and the icons.
 - [ ] No brand colour in content, charts, states or around pictures; no `className` for it.
 - [ ] The app's name is the same everywhere; the words follow the app's voice.
 - [ ] Brand motion only in the signature moments above, each once. Nothing new moves in the everyday, and nothing plays under reduced motion.

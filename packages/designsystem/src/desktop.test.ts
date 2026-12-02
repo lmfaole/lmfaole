@@ -33,19 +33,15 @@ const ALLOWED_MAX_W: Readonly<Record<string, readonly string[]>> = {
   "components/breadcrumbs/breadcrumbs.tsx": ["max-w-[16ch]", "max-w-full"],
   "components/error-page/error-page.tsx": ["max-w-prose"],
   "components/internal/empty-frame.tsx": ["max-w-[30ch]", "max-w-[42ch]"],
-  "components/logos/logos.tsx": ["max-w-44"],
   "components/markdown/markdown.tsx": ["max-w-full"],
   "components/prose/prose.tsx": ["max-w-full"],
   // A place's name is cut at the width of its place in the bar (long titles).
   "components/nav-bar/nav-bar.tsx": ["max-w-full"],
   "components/page-header/page-header.tsx": ["max-w-prose"],
-  "components/now-playing/now-playing.tsx": ["max-w-[min(22rem,38dvh)]", "max-w-md"],
-  // A transcript without times is read as paragraphs, at the measure of text.
-  "components/transcript/transcript.tsx": ["max-w-prose"],
 }
 
 /** The components whose columns hold things that are looked at (pictures, charts, small cards, figures), not read. */
-const VISUAL: readonly string[] = ["components/layout/layout.tsx", "components/tiles/tiles.tsx"]
+const VISUAL: readonly string[] = ["components/layout/layout.tsx"]
 
 test("the page frame has no maximum width, and what is read stands in a reading column of 48rem, centred", () => {
   const widths = read("lib/page-width.ts")
@@ -115,9 +111,4 @@ test("a Grid fits as many columns as there is room for, for what is looked at", 
     /export function DetailLayout\b/u,
     "DetailLayout: a rail of reference beside the content on a wide screen, for the detail page's layout",
   )
-})
-
-test("galleries fit by room, not by a fixed count", () => {
-  assert.match(read("components/tiles/tiles.tsx"), /auto-fill/u)
-  assert.doesNotMatch(read("components/tiles/tiles.tsx"), /2xl:grid-cols-\d/u, "a fixed count stops growing")
 })

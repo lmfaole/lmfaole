@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
 import { List } from "./list"
-import { PlayButton } from "../play-button/play-button"
+import { Button } from "../button/button"
 import { Time } from "../time/time"
 import { deckStatus } from "../../lib/games"
-import { episode, poster, square, wide } from "../../../stories/sample"
+import { poster, square, wide } from "../../../stories/sample"
 
 const NOW = new Date("2025-11-12T12:00:00Z")
 
@@ -236,7 +236,7 @@ export const Action: Story = {
         picture: { src: square(60, "1") },
         meta: ["Ekko", "32 min igjen"],
         progress: 0.4,
-        action: <PlayButton episode={episode({ id: "ep-1", title: "Hva skjer med strømprisen?" })} />,
+        action: <Button ariaLabel="Spill av Hva skjer med strømprisen?">Spill av</Button>,
       },
       {
         key: "2",
@@ -244,7 +244,7 @@ export const Action: Story = {
         title: "Lørdagsrevyen 8. november",
         picture: { src: square(160, "2") },
         meta: ["Lørdagsrevyen", "44 min"],
-        action: <PlayButton episode={episode({ id: "ep-2", title: "Lørdagsrevyen 8. november" })} />,
+        action: <Button ariaLabel="Spill av Lørdagsrevyen 8. november">Spill av</Button>,
       },
     ],
     columns: { action: "Spill av" },

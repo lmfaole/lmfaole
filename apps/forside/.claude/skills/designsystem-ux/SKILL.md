@@ -65,7 +65,7 @@ keeps), and the `<title>` names the thing first, then the app («Hades II – Me
   `NavBar` or the `SideNav`, never both. A long page in such an app has `PageContents` («På denne siden», its `h2`s; in `PageLayout width="pane"`),
   and a page of a sequence read in order has a `Pager` at its foot (the page before and after, named).
 - **Settings are an overview and subpages** when there are more than a few kinds: «Innstillinger» is a `SubPages` list with each kind's
-  current `value` («Mørkt · effekter av»); each subpage has `Breadcrumbs`, its own small form with «Lagre» (a `PendingButton`, «Lagrer …» while it is sent), and after the save a
+  current `value` («Mørkt · effekter av»); each subpage has `Breadcrumbs`, its own small form with «Lagre» (a `Button type="submit"`), and after the save a
   `Banner tone="success"` («Lagret», `role="status"`) under the title.
 - **Navigation is not tabs.** Tabs switch views of the same content on one page; navigation goes to another page. Never build navigation
   as a row of tabs under the title, and never hide content in tabs: the design system has no tabs component.
@@ -93,7 +93,7 @@ the view they left, in the state they left it** (GOV.UK, question pages; Apple H
 1. **Keep the page bfcache-able:** no `unload` handler, and nothing left open when the page is hidden (a socket, a lock). Then back is
    instant, with the scroll and the open fold as they were. Renew the data on `pageshow` with `persisted` (section 9), never by reloading.
 2. **Leave `history.scrollRestoration` at `auto`;** never scroll to the top on render, and give every late part its final height
-   (`StreamedSection`, `Skeleton`) so the restored position lands on the same row.
+   (a skeleton) so the restored position lands on the same row.
 3. **List → detail → back lands on the same row,** with the same search and filter (they are in the address, section 1). Never a list
    that loads more as it scrolls: its position is lost on back (NN/g, infinite scrolling).
 4. **The `NavBar` keeps each place's own state:** going to another place and back opens the page, not a reset of the app.
@@ -121,14 +121,14 @@ Every page that fetches has all four states, designed:
 
 | State | Do |
 | --- | --- |
-| Loading | Show the page frame at once; a part that waits is `Skeleton`, not a blank. |
+| Loading | Show the page frame at once; a part that waits is a skeleton, not a blank. |
 | Empty | `EmptyState`: what would be here, why it is empty if the reader can change that, and one next step if there is one. It replaces the whole empty structure (no table headers over no rows). |
 | Error | `ErrorMessage` **in the part that failed**, with what went wrong. One failing source never takes the page down: each part asks for its data and shows its own error. |
 | Not found | `notFound()` and `NotFoundPage`; check an address before it goes into a query. |
 
 State is told **in form** (a symbol and words), and `destructive` is only for what stops something.
 
-**Loading.** Show nothing for a part that arrives within a second (a flash feels slower); use `Skeleton` for what takes longer and for whole regions; announce a group of skeletons once, not each one, with a hidden label («Henter pull requests»). A skeleton has the **shape of what comes** (rows, a title line, a picture's box): a frame with an empty middle is a spinner by another name (NN/g). No spinner over a page; a wait inside a control is the control's own (`PendingButton`: «Lagrer …»).
+**Loading.** Show nothing for a part that arrives within a second (a flash feels slower); use a skeleton for what takes longer and for whole regions; announce a group of skeletons once, not each one, with a hidden label («Henter pull requests»). A skeleton has the **shape of what comes** (rows, a title line, a picture's box): a frame with an empty middle is a spinner by another name (NN/g). No spinner over a page; a wait inside a control is the control's own («Lagrer …»).
 
 **Errors keep the reader's work.** A form that failed keeps what was written; a failed part keeps its last good data; the way on (`Prøv igjen`, the list it belongs to) is in the failed part. A not-found page names what was looked for and links to the list it would be in.
 
@@ -142,18 +142,18 @@ The apps mostly read; where they write (follow, save, add to a queue, a setting)
    download has «Slett nedlastingen»). A confirmation on a routine action trains people to click through it (NN/g).
 2. **Confirm only what cannot be undone and costs** (forgetting all data, deleting a list): a dialog that names the thing and what is lost
    («Slette «Kveldslytting» og 14 episoder?»), buttons that say what happens («Slett listen», «Behold»), no destructive default.
-3. **The result shows when the server has it:** no optimistic UI (guide «Motion»); the button is busy (`PendingButton`) and the page then
+3. **The result shows when the server has it:** no optimistic UI (guide «Motion»); the button is busy and the page then
    says it (`Banner tone="success"`, «Lagret») or the control's new state says it by itself.
 4. A setting that is a switch takes effect at once; a group of settings has one «Lagre» (**designsystem-accessibility**, forms).
 
 ## 9. Live pages
 
 A page that updates while open keeps what is on screen until the new content has arrived, never empties, and says when it was
-last built (`Freshness`: «Oppdatert 19:27»). Pause when the window is hidden, and renew when it comes back or is restored from the back/forward cache.
+last built (`Time`: «Oppdatert 19:27»). Pause when the window is hidden, and renew when it comes back or is restored from the back/forward cache.
 
 - **Every source that can fail has its own error,** names the source, and says whether old data is kept. A part that fails keeps its last good data where there is some. One failing source never removes another part.
-- **Stale and offline are states with a time and an action, not errors:** past the threshold `Freshness` becomes a warning in words; offline is a `ConnectionBanner`. Never disable a control because a source is down. At most one banner on a page.
-- **A renewal that takes under a second shows nothing;** a part that is on its way is a `StreamedSection` with a skeleton at its final height, never `null`.
+- **Stale and offline are states with a time and an action, not errors:** past the threshold the time becomes a warning in words; offline is a `ConnectionBanner`. Never disable a control because a source is down. At most one banner on a page.
+- **A renewal that takes under a second shows nothing;** a part that is on its way is a skeleton at its final height, never `null`.
 - A retry is a button in the failed part, «Prøv igjen», and only where the reader has no other way (an installed app has no reload button).
 - Auto-updating content has a way to pause or stop it, or a reason why it is essential (WCAG 2.2.2).
 - It refreshes as often as the data changes and no more (departures each minute, weather each half hour, a log each few hours): every refresh costs the reader's battery and data.
@@ -169,13 +169,13 @@ last built (`Freshness`: «Oppdatert 19:27»). Pause when the window is hidden, 
 
 ## 11. First run, personal and permissions
 
-- **Value first.** The app shows something useful before it asks anything; `FirstRun` asks only what it cannot work without (whose data:
-  `UsernameForm`), one question a step, everything else a sensible default (the theme follows the system). No account, no sign-in wall.
-  Every choice can be changed later in «Innstillinger», and `IntroSettings` runs the intro again (Apple HIG, onboarding).
-- **Teach in place, not in a tour:** a page's first word is an `IntroCallout`, once, dismissed for good. No coach marks, no carousel of
+- **Value first.** The app shows something useful before it asks anything; a first run asks only what it cannot work without (whose data),
+  one question a step, everything else a sensible default (the theme follows the system). No account, no sign-in wall.
+  Every choice can be changed later in «Innstillinger» (Apple HIG, onboarding).
+- **Teach in place, not in a tour:** a page's first word is said once, and dismissed for good. No coach marks, no carousel of
   screens to swipe before using the app (NN/g: tutorials do not improve performance).
-- **Ask for a permission where it is used,** from the reader's tap, when the value is obvious (`PermissionCard`: what it is for, and a
-  `fallback` when it is denied). Never on load, never in the first run unless the app cannot work without it.
+- **Ask for a permission where it is used,** from the reader's tap, when the value is obvious (what it is for, and a
+  way on when it is denied). Never on load, never in the first run unless the app cannot work without it.
 - **Every recommendation says why** (`List` `reason`: «Fordi du følger …», «Anbefalt av …»), each reason its own section, below what the
   reader chose; never an unexplained «Anbefalt for deg» or a vague «og mer» (NN/g, recommendations).
 - **Say where data comes from and what is kept:** a section names its source (`PageSection` `source`), `SourcesSettings` lists them, and
@@ -191,7 +191,7 @@ last built (`Freshness`: «Oppdatert 19:27»). Pause when the window is hidden, 
 
 ## 13. Installed and server-rendered
 
-- **An installed app has no browser around it:** every page below the top has a visible way up (`Breadcrumbs`), links stay in the window, and a link out is marked and last. No install button of the app's own: only `InstallPrompt` and `InstallSettings` (**designsystem-pwa**).
+- **An installed app has no browser around it:** every page below the top has a visible way up (`Breadcrumbs`), links stay in the window, and a link out is marked and last. No install button of the app's own: only `InstallPrompt` (**designsystem-pwa**).
 - **A page renders on the server and in the browser with the same first render:** no clock, random number or `window` in render; time is passed in. See the guides **Server rendering** and **Installed apps (PWA)**.
 
 ## Don't

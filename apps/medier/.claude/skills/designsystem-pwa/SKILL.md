@@ -19,8 +19,8 @@ without browser chrome: no address bar, no reload, no tabs, on iOS no back butto
 
 ## The app feel (the shell and the components do it)
 
-- `display: "standalone"` and `viewport-fit=cover`. The insets (`--safe-top` … `--safe-left`) are applied by `PageLayout`, `NavBar` and
-  `NowPlaying`; a page never reads `env(safe-area-inset-*)` and never sets `overscroll-behavior` (the shell sets `none`, so a pull neither
+- `display: "standalone"` and `viewport-fit=cover`. The insets (`--safe-top` … `--safe-left`) are applied by `PageLayout` and `NavBar`;
+  a page never reads `env(safe-area-inset-*)` and never sets `overscroll-behavior` (the shell sets `none`, so a pull neither
   drags nor reloads the app).
 - A change of page is the shell's cross-document view transition (Chrome 126+, Safari 18.2+, off under reduced motion). For the named
   ones (the `NavBar` place, `<main>`, a docked player that plays on) put `transitionAttributes()` on `<html>`; never animate a page change
@@ -61,7 +61,7 @@ Build it with `webManifest()` (it throws on a wrong `id`, scope, colour or icon 
 
 - **No install button of the app's own** (in a header, menu, banner or modal). The offers are `InstallPrompt`, once, in the front page's
   flow (only after the browser says it can install, or the steps by hand in Safari on iOS; never in the installed app or after «Ikke nå»),
-  and `InstallSettings` on «Innstillinger › App». The browser's own install entry does the rest.
+  and again on «Innstillinger › App». The browser's own install entry does the rest.
 - iOS has no install event: «Del» → «Legg til på Hjem-skjerm» is the only way. Never sniff the browser to show an overlay about it;
   `InstallPrompt` already does the one hint.
 
@@ -71,7 +71,7 @@ Build it with `webManifest()` (it throws on a wrong `id`, scope, colour or icon 
 | --- | --- |
 | A page (navigation) | Network first with navigation preload; without network the last good copy of that address (path and query), then the offline page |
 | A file with a hash in its name, the icons | Cache first |
-| Data that may be a little old | Stale while revalidate, with `Freshness` on the page |
+| Data that may be a little old | Stale while revalidate, with when the page was made (`Time`) on it |
 | Data an old copy would make wrong (departures, live state) | Network only |
 
 - Keep only `ok`, same-origin, non-redirected `GET` responses; never a login page, a `POST` or a response that sets a cookie. Name the
@@ -80,15 +80,14 @@ Build it with `webManifest()` (it throws on a wrong `id`, scope, colour or icon 
   subscription, a setting, another username). A shared or edge cache never keeps a personal page.
 - **The offline page** is an app page of components (`PageLayout`, `PageHeader`, `Text`, `TextLink`), kept at install: it says what
   needs a network and links to what works without one (downloads). Never a dead end.
-- A kept copy is not an error: `ConnectionBanner` says the reader is offline and `Freshness` when the page was made. Showing another
+- A kept copy is not an error: `ConnectionBanner` says the reader is offline and a `Time` when the page was made. Showing another
   page's copy (the front page for an address never visited) is a last resort, and it must not pretend to be the asked-for page.
 - A change made offline is never pretended done. Keep the form filled and say it was not saved (`ErrorMessage`); queue it with
   Background Sync only where it exists (Chromium) and say «Lagres når du er på nett igjen».
 
 ## Downloads and storage
 
-- A download the reader chose (an episode) lives in its own cache, survives updates and is removed only by the reader. Show its
-  `Progress`, and on the downloads page the space used and left (`navigator.storage.estimate()`), in words.
+- A download the reader chose (an episode) lives in its own cache, survives updates and is removed only by the reader. Show how far it has come, and on the downloads page the space used and left (`navigator.storage.estimate()`), in words.
 - After the first download call `navigator.storage.persist()` once (Chrome and Safari decide silently, Firefox asks); if refused, say
   that the device may delete downloads when space runs short. Always catch a QuotaExceededError and say what to delete.
 - Media from a service worker answers range requests (206); iOS will not play audio the worker fetched from another origin, so answer
@@ -104,7 +103,7 @@ Build it with `webManifest()` (it throws on a wrong `id`, scope, colour or icon 
 ## Notifications, badges and permissions
 
 - Push only for what the reader asked to be told (a new episode of a show they follow); never marketing or «Vi savner deg». Ask from a
-  tap where it belongs, with `PermissionCard` (`usePermissionState`) first, so a «no» leaves the browser's prompt unused. Each kind can
+  tap where it belongs, with a word in the page first on what will come and how often, so a «no» leaves the browser's prompt unused. Each kind can
   be turned off in the app's settings.
 - iOS and iPadOS: push and badges only for an app on the Home Screen, 16.4 and later, after permission from a tap. In Safari, say it
   needs the installed app instead of offering it.
@@ -116,8 +115,8 @@ Build it with `webManifest()` (it throws on a wrong `id`, scope, colour or icon 
 
 - Share with `navigator.share({ title, url })` from a tap, where it exists; elsewhere copy the link and say «Lenken er kopiert». Share the
   canonical address, never one with tracking. A cancel (AbortError) is not an error.
-- Audio goes through `PodcastPlayer`: it sets the Media Session (title, show, artwork, position, play, pause, seek, skip), so the lock
-  screen, headphones and car work. Never an `<audio>` element of the app's own.
+- Audio sets the Media Session (title, show, artwork, position, play, pause, seek, skip), so the lock
+  screen, headphones and car work.
 
 ## Platform differences
 
@@ -131,7 +130,7 @@ Build it with `webManifest()` (it throws on a wrong `id`, scope, colour or icon 
 ## Performance budget
 
 - Core Web Vitals at the 75th percentile: **LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1**. `npx designsystem-budget dist` in CI (under 500 KB a
-  page). One `priority` `Picture`; what streams in has a skeleton at its final height (`StreamedSection`, `SectionSkeleton`).
+  page). One `priority` `Picture`; what arrives late has a skeleton at its final height.
 - The service worker never slows the first visit: keep at install only the offline page and what the shell needs.
 
 ## Don't

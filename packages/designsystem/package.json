@@ -1,6 +1,6 @@
 {
   "name": "@lmfaole/designsystem",
-  "version": "10.3.0",
+  "version": "11.0.0",
   "private": true,
   "type": "module",
   "description": "The design system: the theme (tokens, fonts, motion), the building blocks a page is put together from, and the components built on them. React and Tailwind, shipped as source.",
@@ -24,10 +24,7 @@
     "./motion.css": "./src/motion.css",
     "./shell.css": "./src/shell.css",
     "./overlay.css": "./src/overlay.css",
-    "./first-run.css": "./src/first-run.css",
-    "./components/button-group": "./src/components/ui/button-group.tsx",
     "./components/native-select": "./src/components/ui/native-select.tsx",
-    "./components/skeleton": "./src/components/ui/skeleton.tsx",
     "./components/table": "./src/components/ui/table.tsx",
     "./components/card": null,
     "./components/separator": null,

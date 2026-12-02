@@ -37,7 +37,7 @@ real words before the layout is final, and test them with real people when you c
 | Stale or offline | «Oppdatert 19:27 · dataene kan være gamle», «Du er frakoblet. Det du ser er fra sist siden ble hentet.» Back online: nothing. |
 | Source failed | «Henting fra Yr feilet. Viser vær fra 19:27.» with old data; «Kunne ikke hente værmeldingen fra Yr. Prøv igjen.» without. A retry says «Prøv igjen», and «Henter …» while it runs. |
 | Not found | Say what was not found and give a way back. |
-| Waiting | «Venter på review», «Tester kjører»: the state, not «Vennligst vent». A form being sent: the verb going on, «Lagrer …», «Sjekker brukernavnet …» (`PendingButton`). An ellipsis is one character (…) after a space. |
+| Waiting | «Venter på review», «Tester kjører»: the state, not «Vennligst vent». A form being sent: the verb going on, «Lagrer …», «Sjekker brukernavnet …». An ellipsis is one character (…) after a space. |
 | Done | Say what happened, one word in the past tense and no full stop: «Lagret», «Slettet», «Kopiert» (`Banner tone="success"`). |
 | Disabled | Avoid it. Say in words what is missing («Velg en episode først») and leave the control usable (Designsystemet, «Deaktiverte tilstander»). |
 
@@ -108,7 +108,7 @@ A status is a short word with a symbol, sentence case, never truncated and never
 - **Nothing private on a lock screen:** no names of people or what they listen to where the reader has not asked for it; the text must
   make sense when previews are hidden.
 - An error is never a notification; it is on the page (`ErrorMessage`). Asking for permission says first, in the page, what will come
-  and how often (`PermissionCard`).
+  and how often.
 
 ## Inclusive language
 

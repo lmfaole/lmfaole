@@ -156,7 +156,7 @@ test("the real catalogue is the package's own exports map, read from the source"
   const { version, components } = manifest()
   const names = new Set(components.map(({ name }) => name))
   assert.match(version, /^\d+\.\d+\.\d+$/)
-  assert.ok(components.length > 100, `only ${components.length} components`)
+  assert.ok(components.length > 50, `only ${components.length} components`)
 
   assert.ok(names.has("Button") && names.has("EmptyState") && names.has("Table"), "a component an app imports is in it")
   assert.ok(!names.has("Card") && !names.has("Separator"), "what the exports map keeps private is not in it")

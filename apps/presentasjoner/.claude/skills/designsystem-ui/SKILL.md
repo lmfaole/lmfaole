@@ -14,7 +14,7 @@ fits, the markup becomes a component in the design system, named for what it is,
   `PageColumn`/`PageLayout` (the page's frame and **reading column**). Gaps are the system's: `Stack` is `default` or `tight`, `Inline` and `Grid` have one each, and the sections of a page are spaced by `PageLayout`.
 - **One reading direction: down** (rule 7). What is read (text, lists, the sections of a page) stands under each other in the reading
   column (`width="reading"`, 48rem, centred). On a wide screen the rest is margin. See **designsystem-hierarchy**.
-- **Columns are for what is looked at:** `Grid columns="tiles" | "charts"`, `Tiles`, and the rail
+- **Columns are for what is looked at:** `Grid columns="tiles" | "charts"`, and the rail
   of a detail page. A page that is mostly such things is `width="wide"`. Never `Grid` for text, lists or sections.
 - **Responsive by the room, not the device** (guide «Wide screens»): width classes compact (<40rem), medium, expanded (≥56rem), large
   (≥75rem), extra-large (≥100rem), as container queries (`@container`), so a part behaves by the room it has wherever it stands. A page
@@ -46,7 +46,7 @@ fits, the markup becomes a component in the design system, named for what it is,
 - Quotes « », ranges with an en dash and no spaces, a non-breaking space between a number and its unit.
 - **Long titles are the design system's** (`lib/long-titles`, Storybook «Patterns / Long titles»). Never add `truncate`, `line-clamp`, a size or a `title=` tooltip to a title you pass:
   - Rows, tiles, the compact player, chapters: the title is cut at two lines (`ROW_TITLE`), the line under it at one (`ROW_META`); the whole text stays in the DOM and names the link.
-  - Heads (`PageHeader`, `DetailHeader`, `NowPlayingCard`, «Spilles nå»): never cut; balanced, hyphenated, a long word broken (`HEAD_TITLE`), a step smaller past 60 characters and two past 120 (`titleStep`).
+  - Heads (`PageHeader`): never cut; balanced, hyphenated, a long word broken (`HEAD_TITLE`), a step smaller past 60 characters and two past 120 (`titleStep`).
   - In a component: every flex/grid child that holds text has `min-w-0`, every badge, value or action beside a title `shrink-0`; a word with no place to break breaks (`[overflow-wrap:anywhere]`). No marquee.
 
 ## Colour, surfaces and dark mode
@@ -76,8 +76,7 @@ fits, the markup becomes a component in the design system, named for what it is,
   navigation, never content). Chrome stays nearly opaque (`bg-background/95`) so text on it holds 4.5:1 whatever scrolls behind; a
   page never adds `backdrop-blur` of its own.
 - Light and dark follow `prefers-color-scheme`; both are checked in Storybook, also with forced colours and increased contrast. An app
-  sets `data-theme` (and `data-effects`, `data-tilt`) on `<html>` only from the visitor's own choice, with `htmlAttributes` from
-  `lib/preferences`.
+  sets `data-theme` (and `data-effects`, `data-tilt`) on `<html>` only from the visitor's own choice.
 - A part with a shadow-only edge or a fill-only state also has a border or a mark (forced colours drop shadows and fills). Icons use `currentColor`.
 - A change to a token: `npm test` (`theme-contrast.test.ts`), the numbers in Foundations / Tokens / Overview, the Accessibility panel
   in light and dark, and a look at hover, focus, selected, disabled and error.
@@ -87,19 +86,18 @@ fits, the markup becomes a component in the design system, named for what it is,
 - Every picture is a `Picture` (its frame, its ratio reserved, `sources`, lazy unless it leads the page). Cover art is shown whole and
   unaltered: never cropped to another ratio, tinted, blurred as a picture, overlaid with text or given a filter (Spotify and other
   sources forbid it). Text never stands on a picture; it stands beside or under it.
-- Colour *from* a picture is taken, never the picture: `AmbientBackdrop` draws four colours from it behind a `Stage`, and
-  `Tiles`/rows keep the plain frame. A light cover (`LIGHT_ART`) gets the `muted` ground so its edge shows; in dark mode a white
-  cover is not dimmed by a filter (it may not be altered); its frame and the `Stage` around it soften the edge.
+- A picture is never altered: rows keep the plain frame. A light cover (`LIGHT_ART`) gets the `muted` ground so its edge shows; in dark mode a white
+  cover is not dimmed by a filter (it may not be altered); its frame softens the edge.
 - A picture with no meaning is `alt=""`; one that carries content names it (**designsystem-content**). A missing picture is the
   kind's icon in the same frame, never a broken image or a grey box of another size.
 
 ## Charts
 
-- **Ask the question first** (guide «Data visualisation»): one number is a `SummaryBar`, a number and its movement is a `Sparkline`, a trend is `AreaChart`, a few categories `ColumnChart`, a ranking a `List` that is `ranked`, rhythm over days `CalendarHeatmap`, change between two moments `DumbbellChart`, the northern lights `AuroraChart`, each in a `ChartCard`, the weather hour by hour `Meteogram` (temperature, rain and the sky on one time axis). Not drawn: 3D, radial gauges, pies and donuts, two value axes, a truncated bar axis, colour as size, fewer than three points.
+- **Ask the question first** (guide «Data visualisation»): one number is a `SummaryBar`, a number and its movement is a `Sparkline`, a trend is `AreaChart`, a few categories `ColumnChart`, a ranking a `List` that is `ranked`, each in a `ChartCard`. Not drawn: 3D, radial gauges, pies and donuts, two value axes, a truncated bar axis, colour as size, fewer than three points.
 - A bar chart starts at zero. The title states the message; the subtitle gives what is counted, the unit and the period (`ChartCard`).
 - **Colour is not the code:** series are told apart by direct labels, then pattern, dash and marker, never by shade alone. Name the series on the chart before a legend. Marks meet 3:1 against the background (the default grey steps, 100, 66 and 44 % of the foreground, keep 3:1 on the page and the card; a fourth series takes a `series-*` colour, six that differ in lightness as well as hue and hold for every kind of colour vision). Never rely on the lightest default step or a `chart-*` step alone. Neighbouring parts are separated by a thin gap.
 - Numbers are formatted `nb-NO` (`formatChartValue`), tabular, never the runtime's default. `destructive` marks only the one value that stops something, with a symbol and a word.
-- A chart has one height (`--chart-height`) and one colour (`--chart-accent`), never the page's; with no data its card says so (`ChartCard empty="avspillinger"`); and is a `StreamedSection` when its source is slow. Limits per chart and the table behind it are in **designsystem-accessibility** (Charts).
+- A chart has one height (`--chart-height`) and one colour (`--chart-accent`), never the page's; with no data its card says so (`ChartCard empty="avspillinger"`). Limits per chart and the table behind it are in **designsystem-accessibility** (Charts).
 
 ## Cards
 
@@ -126,7 +124,7 @@ decoration, and not the same icon on every row (use it to tell kinds and states 
 
 ## Density and rows
 
-- Lists of rows use `List` (always one column, under each other; `kind` gives the picture in front); a gallery of pictures is `Tiles`.
+- Lists of rows use `List` (always one column, under each other; `kind` gives the picture in front); a gallery of pictures is `Grid columns="tiles"`.
 - A row is: kind icon, a name that links, one line of where it is from, a `StatusLine`, when it moved at the end.
 - **Targets by the pointer** (this section owns the sizes). WCAG 2.5.8 is the floor: 24 px or spaced so a 24 px circle fits (`ENTITY_LINK` is `min-h-6`). On touch
   the aim is Apple's 44 pt and Material's 48 dp: rows (`List`, `SubPages`) are `min-h-12`, a `NavBar` place on a phone `min-h-14`,
@@ -144,7 +142,7 @@ curve. Everything is off under `prefers-reduced-motion`. Motion is for orienting
 The guide is **Foundations / Motion**.
 
 - **Productive everywhere, expressive rarely.** Everyday motion is the same in every app. The app's brand accent (`--motion-brand-*`, set by
-  its hue) is only for signature moments, through components: `AppMark reveal`/`loading`, `FirstRun glyph`, `FirstRunFinish`, `EmptyState
+  its hue) is only for signature moments, through components: `AppMark reveal`/`loading`, `EmptyState
   reason="first-run"`. Never replay a reveal, re-run a chart reveal on a refetch, spring text or a large surface, or add Lottie or Rive
   (**designsystem-brand**).
 
@@ -161,11 +159,11 @@ The guide is **Foundations / Motion**.
 - **No loop longer than five seconds** (WCAG 2.2.2): a pulse beats twice and stops.
 - **Only compositor properties move** (`transform`, `translate`, `scale`, `opacity`, registered numbers); never `transition-all` in our code.
 - Opening and closing is CSS (`@starting-style`, `allow-discrete`, `::details-content`); a change of page is the view transition, never
-  a `Reveal` on top of it. View transitions are progressive (cross-document: Chrome 126, Safari 18.2, not yet Firefox): the page
+  an entrance on top of it. View transitions are progressive (cross-document: Chrome 126, Safari 18.2, not yet Firefox): the page
   must work and look finished with none; never name more than the few elements that carry over (the cover, the title).
 - **No scroll-driven entrances, parallax or scroll-jacking.** Scrolling stays the reader's: content is there when it arrives, not
   faded in by `animation-timeline`, and scroll speed and snap are never changed for effect.
-- **A skeleton is the final layout, grey and still**: a slow part is a `StreamedSection`, whose `SectionSkeleton` stands at the real
+- **A skeleton is the final layout, grey and still**: a slow part has a skeleton that stands at the real
   height with the section's title and icon in place, and pulses only after a second, twice, so a quick load never flickers. No
   shimmer, no spinner for a section; a spinner-like busy state is only for the one control that is working.
 - **Focus is never hidden**: a solid `--ring` outline at full strength (3:1; a brand's ring keeps it), never removed or dimmed for

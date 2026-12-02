@@ -1,6 +1,6 @@
 ---
 name: designsystem-haptics
-description: Use when an app built with the design system should vibrate - deciding whether a control gets a haptic and which kind (selection, impact, success, warning, error, the brand's signature), wiring Haptics and data-haptic, the reader's off switch («Vibrasjon» in AppearanceSettings), or reviewing a page that buzzes. Haptics confirm a gesture; they never carry meaning alone.
+description: Use when an app built with the design system should vibrate - deciding whether a control gets a haptic and which kind (selection, impact, success, warning, error, the brand's signature), wiring listenForHaptics and data-haptic, the reader's off switch (ds-haptics), or reviewing a page that buzzes. Haptics confirm a gesture; they never carry meaning alone.
 ---
 
 # Haptics with the design system
@@ -24,7 +24,7 @@ and nothing is lost. An app installed on iOS has no vibration either (**designsy
    appears), not before the outcome is known and not after the screen has moved on.
 7. **Consistent.** One kind means one thing in every app of the family (Apple: use system patterns for their meanings, always the
    same way), so a reader learns it once.
-8. **The reader decides.** «Vibrasjon» in `AppearanceSettings` on the settings page; their «off» is never overridden.
+8. **The reader decides.** Their «off» (`ds-haptics`, written by `writeHapticsPreference`) is never overridden.
 
 ## The kinds
 
@@ -35,15 +35,15 @@ and nothing is lost. An app installed on iOS has no vibration either (**designsy
 | `success` | It worked, and the screen says so (saved, sent) |
 | `warning` | Confirming something destructive, or done with a caveat |
 | `error` | It did not work, with the error shown |
-| `signature` | The app's own (Medier's «play», Start's sunrise, by `data-brand`): only at the end of onboarding, which `FirstRun` already does |
+| `signature` | The app's own (Medier's «play», Start's sunrise, by `data-brand`): only at the end of onboarding |
 
 ## Setting it up in an app
 
-- Once, in the layout: `<Haptics />` (React/Next.js), or in Astro `listenForHaptics()` from `lib/haptics` in a `<script>`. It plays the
-  controls marked `data-haptic="<kind>"`, also in server-drawn markup. `CheckboxList`, `ToggleMatrix` and `ChoiceCards` are marked
-  `selection` already; `FirstRun` and `ReorderList` buzz without it.
-- «Vibrasjon», which `AppearanceSettings` puts in its «Effekter» section on the settings page. It is kept in the browser (`localStorage` `ds-haptics`), not in
-  the `prefs` cookie: it is the phone that vibrates.
+- Once, in the layout: `listenForHaptics()` from `lib/haptics` in a `<script>`. It plays the
+  controls marked `data-haptic="<kind>"`, also in server-drawn markup. `CheckboxList` and `ChoiceCards` are marked
+  `selection` already.
+- The reader's choice is kept in the browser (`localStorage` `ds-haptics`, `readHapticsPreference` / `writeHapticsPreference`), not in
+  a cookie: it is the phone that vibrates. A switch for it is a native `<input type="checkbox" switch>` labelled «Vibrasjon».
 - Mark sparingly: `data-haptic="warning"` on the button that confirms a deletion; `haptic("success")` in a script after a save that is
   confirmed on screen.
 - `listenForHaptics` plays only for a real gesture (trusted events), never for a disabled or `aria-disabled` control, and two
@@ -77,7 +77,7 @@ reach for it, a polyfill or another library in an app.
 - Buzz for a live update, a notification on the page, a timer or a scroll position (nothing the reader just did).
 - Pair a haptic with a sound of the app's own, or use one to draw attention.
 - Fake iOS haptics by clicking a hidden switch or overlaying one: WebKit has closed it, and it pollutes focus and the accessibility tree.
-  Where a control is on or off, a native `<input type="checkbox" switch>` gives an iPhone its own tap honestly (as «Vibrasjon» does).
+  Where a control is on or off, a native `<input type="checkbox" switch>` gives an iPhone its own tap honestly (as a «Vibrasjon» switch does).
 
 Words in a setting follow **designsystem-content**; the signature is part of the brand (**designsystem-brand**); a page that buzzes is
 reviewed with **designsystem-review**.
@@ -87,7 +87,7 @@ reviewed with **designsystem-review**.
 - [ ] Each haptic follows a gesture whose outcome is shown on screen in words or a symbol, at the same moment.
 - [ ] Kinds used for their meaning only; no milliseconds, no `navigator.vibrate` in the app.
 - [ ] Frequent actions have none or `selection`; `warning`/`error` only where the screen says so.
-- [ ] «Vibrasjon» in `AppearanceSettings` turns everything off; reduced motion leaves only outcomes.
+- [ ] The reader's «off» (`ds-haptics`) turns everything off; reduced motion leaves only outcomes.
 - [ ] The page is the same with no haptics (iPhone, desktop, Firefox).
 
 ## Sources

@@ -81,16 +81,10 @@ test("B. one List: Rows, PictureRows, RankedRows and the other list components a
   ]
   for (const file of gone) assert.ok(!publicComponents.some((path) => path.endsWith(`/components/${file}.tsx`)), `${file}.tsx is gone: use List`)
   const types = read("rules/types.tsx")
-  for (const rule of ["List row title is a string", "List has no `lead`", "List has no `ratio`", "Tiles has no `ratio`"])
-    assert.ok(types.includes(`@ts-expect-error: ${rule}`), rule)
-  for (const [file, name] of [
-    ["list", "List"],
-    ["tiles", "Tiles"],
-  ] as const) {
-    const source = readFileSync(componentFile(file), "utf8")
-    const start = source.indexOf(`export function ${name}(`)
-    assert.doesNotMatch(source.slice(start, source.indexOf(") {", start)), /\b(?:lead|ratio|corners|look|stretched|size)\??:/u, `${name} takes no look`)
-  }
+  for (const rule of ["List row title is a string", "List has no `lead`", "List has no `ratio`"]) assert.ok(types.includes(`@ts-expect-error: ${rule}`), rule)
+  const source = readFileSync(componentFile("list"), "utf8")
+  const start = source.indexOf("export function List(")
+  assert.doesNotMatch(source.slice(start, source.indexOf(") {", start)), /\b(?:lead|ratio|corners|look|stretched|size)\??:/u, "List takes no look")
   const list = read("components/list/list.tsx")
   assert.match(list, /\n {2}title: string\n/u, "a List row's title is words")
 })
@@ -165,13 +159,7 @@ test("3. a chart stands only in a ChartCard (a scan of the stories and the compo
 
 test("D. one detail page: DetailLayout has fixed slots and no position, its facts are untitled, and the map, Split and LinkList are not the app's", () => {
   const types = read("rules/types.tsx")
-  for (const rule of [
-    "DetailHeader has no `ratio`",
-    "DetailHeader has no `size`",
-    "DetailHeader's `kind` is a PictureKind, not words",
-    "DetailLayout has no `position`",
-    "DetailLayout's map is data, not a component",
-  ])
+  for (const rule of ["DetailLayout has no `position`", "DetailLayout's map is data, not a component"])
     assert.ok(types.includes(`@ts-expect-error: ${rule}`), rule)
   for (const file of ["map-thumb.tsx", "split.tsx"])
     assert.ok(!publicComponents.some((path) => path.endsWith(`/components/${file}`)), `${file} is internal or gone`)
@@ -180,13 +168,6 @@ test("D. one detail page: DetailLayout has fixed slots and no position, its fact
   for (const slot of ["status", "steps", "actions", "facts", "links", "map", "updated", "children"])
     assert.match(layout, new RegExp(`\\n  ${slot}\\??: `), `DetailLayout has the slot \`${slot}\``)
   assert.doesNotMatch(layout, /PageSection|Heading|"Fakta"\s*>/u, "the rail's facts have no title of their own")
-  const header = read("components/detail-header/detail-header.tsx")
-  assert.match(header, /shapeOf\(kind, "hero"\)/u, "the head's picture takes the shape of its kind")
-  assert.match(
-    read("components/stage/stage.tsx"),
-    /Tag === "header" && "border border-border"/u,
-    "a page's head has a hairline frame, so a white picture's head is seen",
-  )
 })
 
 test("long titles: a row's title is cut at two lines and its meta at one, a head's title is never cut, and nothing with text widens the page", () => {
@@ -194,31 +175,17 @@ test("long titles: a row's title is cut at two lines and its meta at one, a head
   assert.match(steps, /ROW_TITLE = "line-clamp-2 min-w-0 \[overflow-wrap:anywhere\]"/u)
   assert.match(steps, /ROW_META = "block min-w-0 truncate"/u)
   assert.match(steps, /HEAD_TITLE = "min-w-0 text-balance hyphens-auto \[overflow-wrap:anywhere\]"/u)
-  // A row, a tile, the compact player and a chapter: two lines at most, a long word broken.
+  // A row and a subpage: two lines at most, a long word broken.
   const rows: Record<string, RegExp> = {
     "components/list/list.tsx": /className=\{ROW_TITLE\}[\s\S]*className=\{ROW_META\}/u,
-    "components/tiles/tiles.tsx": /line-clamp-2[^"]*\[overflow-wrap:anywhere\][^"]*">\{tile\.title\}/u,
-    "components/podcast-player/podcast-player.tsx": /line-clamp-2[^"]*\[overflow-wrap:anywhere\]">\{episode\.title\}/u,
-    "components/chapter-list/chapter-list.tsx": /line-clamp-2 min-w-0[^"]*\[overflow-wrap:anywhere\]">\{chapter\.title\}/u,
     "components/sub-pages/sub-pages.tsx": /line-clamp-2[^"]*\[overflow-wrap:anywhere\]">\{page\.label\}/u,
-    "components/departure-list/departure-list.tsx": /line-clamp-2 font-medium \[overflow-wrap:anywhere\]/u,
   }
   for (const [file, pattern] of Object.entries(rows)) assert.match(read(file), pattern, `${file}: a row's title is cut at two lines`)
   // A head: never cut, a step smaller when long.
   const text = read("components/text/text.tsx")
   assert.match(text, /page: `[^`]*\$\{HEAD_TITLE\}`/u, "a page's title wraps, hyphenates and breaks")
   assert.match(text, /titleStep\(children\)/u, "a page's title is set smaller when it is long")
-  const dialog = read("components/now-playing/now-playing.tsx")
-  assert.match(dialog, /<h2 id=\{title\} className=\{`\$\{HEAD_TITLE\}[^`]*titleStep\(episode\.title\)/u, "«Spilles nå»'s title is whole and smaller when long")
-  for (const file of [
-    "components/page-header/page-header.tsx",
-    "components/detail-header/detail-header.tsx",
-    "components/now-playing/now-playing.tsx",
-    "components/now-playing-card/now-playing-card.tsx",
-  ])
-    assert.doesNotMatch(read(file), /line-clamp-\d[^"]*">\s*\{?(episode\.)?title\}?/u, `${file}: a head's title is never cut`)
-  for (const file of ["components/podcast-player/podcast-player.tsx", "components/now-playing/now-playing.tsx"])
-    assert.doesNotMatch(read(file), /marquee/iu, "no marquee: a title is cut, never scrolled")
+  assert.doesNotMatch(read("components/page-header/page-header.tsx"), /line-clamp-\d[^"]*">\s*\{?title\}?/u, "a head's title is never cut")
   // What sits beside a title keeps its size; the title's own box can shrink.
   assert.match(
     read("components/page-header/page-header.tsx"),

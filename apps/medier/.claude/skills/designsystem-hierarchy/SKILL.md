@@ -20,7 +20,7 @@ reading direction, down.** What is read stands under each other, in one column, 
   related things): the detail page's rail (DetailLayout, from 10.0.0; who the page is about, or support for it);
   (2) **more across** of what is looked at (pictures, cards, charts) on a `width="wide"` page; (3) otherwise **margin**. Never to
   longer lines, a second list beside the first, or the same content spread thin. See the guide «Wide screens».
-- **Columns are for what is looked at, not read:** pictures (`Tiles`), charts (`Grid columns="charts"`), cards of equal weight
+- **Columns are for what is looked at, not read:** pictures (`Grid columns="tiles"`), charts (`Grid columns="charts"`), cards of equal weight
   (`ChartCard`), a few figures or chips (`SummaryBar`), and the rail of *reference* of a detail page (a cover and its facts)
   beside the main content. A page that is mostly such things is `width="wide"`.
 - Ask before you use `Grid` or a pane: «is this read, or looked at?» If read, stack it.
