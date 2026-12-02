@@ -1,6 +1,8 @@
 import type { ReactNode } from "react"
 
 import type { IconName } from "./icons"
+import type { PictureKind } from "./picture-kinds"
+import type { PictureSource } from "./picture-sources"
 
 /** The colour of a node or a bar. It is never the only cue: the icon and the words say the same. */
 export type TimelineTone = "neutral" | "accent" | "success" | "warning" | "danger"
@@ -12,6 +14,16 @@ export interface TimelineActor {
   avatar?: string
   /** Their page: the name links to it. */
   href?: string
+}
+
+/** The picture of what an event is about (an album's cover, a film's poster, a game's header), in the shape of its `kind`. */
+export interface TimelinePicture {
+  /** What the picture is of: its shape, as `Picture` draws it in front of a row (a record square, a film tall, a game wide). */
+  kind: PictureKind
+  /** The picture's address; none, and the frame stands empty. */
+  src?: string | null | undefined
+  /** The same picture in the widths its source offers, in place of `src` where there are several. */
+  sources?: readonly PictureSource[] | undefined
 }
 
 export interface TimelineEvent {
@@ -41,6 +53,8 @@ export interface TimelineEvent {
   groupNoun?: string
   /** One word beside it: «Svar», «Innstilt». */
   badge?: string
+  /** An `event`'s picture in front of its line, in a slot as wide as the widest shape, so the words of every line start at the same place. Not drawn on a `comment`. */
+  picture?: TimelinePicture
   /** Still going on («spiller nå»): a live dot and «nå» in place of the time since it began. */
   ongoing?: boolean
 }

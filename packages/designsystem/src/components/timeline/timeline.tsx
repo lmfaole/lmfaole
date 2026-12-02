@@ -1,14 +1,24 @@
 import { useId, type ReactNode } from "react"
 
 import { ABOVE_STRETCH, ENTITY_LINK, STRETCHED_LINK, STRETCHED_ROW } from "../../lib/link-style"
-import { collapseRuns, groupByDay, sortEvents, type TimelineActor, type TimelineEvent, type TimelineItem, type TimelineTone } from "../../lib/timeline"
+import {
+  collapseRuns,
+  groupByDay,
+  sortEvents,
+  type TimelineActor,
+  type TimelineEvent,
+  type TimelineItem,
+  type TimelinePicture,
+  type TimelineTone,
+} from "../../lib/timeline"
 import { Badge } from "../badge/badge"
 import { ExternalMark } from "../internal/external-mark"
 import { Icon } from "../icon/icon"
 import { LiveDot } from "../live-dot/live-dot"
+import { Picture } from "../picture/picture"
 import { Time } from "../time/time"
 
-export type { TimelineActor, TimelineEvent, TimelineTone } from "../../lib/timeline"
+export type { TimelineActor, TimelineEvent, TimelinePicture, TimelineTone } from "../../lib/timeline"
 
 export interface TimelineProps {
   /** What the history is, for a screen reader: the name of the list («Historikk for pull request 42»). */
@@ -141,15 +151,29 @@ function Item({ event, now }: { event: TimelineEvent; now: Date }) {
       </li>
     )
   }
+  const linked = primaryOf(event) === "none" ? "" : `${STRETCHED_ROW} isolate -mx-2 px-2`
+  const line = <Line event={event} now={now} avatar stretch={primaryOf(event)} />
   return (
     <li id={event.id} className={ITEM}>
       <Node tone={event.tone ?? "neutral"} icon={event.icon} />
-      <p
-        className={`min-h-6 py-0.5 text-sm text-muted-foreground [overflow-wrap:anywhere] ${primaryOf(event) === "none" ? "" : `${STRETCHED_ROW} isolate -mx-2 px-2`}`}
-      >
-        <Line event={event} now={now} avatar stretch={primaryOf(event)} />
-      </p>
+      {event.picture === undefined ? (
+        <p className={`min-h-6 py-0.5 text-sm text-muted-foreground [overflow-wrap:anywhere] ${linked}`}>{line}</p>
+      ) : (
+        <div className={`flex items-start gap-3 ${linked}`}>
+          <Lead picture={event.picture} />
+          <p className="min-h-6 min-w-0 flex-1 py-0.5 text-sm text-muted-foreground [overflow-wrap:anywhere]">{line}</p>
+        </div>
+      )}
     </li>
+  )
+}
+
+/** An event's picture, in a slot as wide as a game's wide header (`w-20`), so the lines beside a square, a poster and a header start alike. */
+function Lead({ picture }: { picture: TimelinePicture }) {
+  return (
+    <span className="flex w-20 shrink-0">
+      <Picture src={picture.src} kind={picture.kind} context="row" {...(picture.sources === undefined ? {} : { sources: picture.sources })} />
+    </span>
   )
 }
 

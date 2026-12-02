@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 
 import { Markdown } from "../markdown/markdown"
 import { Timeline, type TimelineEvent } from "./timeline"
-import { square } from "../../../stories/sample"
+import { poster, square, wide } from "../../../stories/sample"
 
 /** Friday 20 November 2026, 14:00 in Oslo: a fixed now, so the pictures stay the same. */
 const NOW = "2026-11-20T13:00:00.000Z"
@@ -189,6 +189,45 @@ const LISTENING: TimelineEvent[] = [
   { id: "f1", at: ago(D + 4 * H), kind: "event", icon: "film", summary: "så", target: { label: "Perfect Days" }, badge: "Sett før" },
 ]
 
+/** A play with its album's cover, linked out to the source. */
+const cover = (event: { id: string; minutes: number; track: string; album: string; hue: number }): TimelineEvent => ({
+  ...play(event.id, event.minutes, event.track, event.album),
+  target: { label: event.track, href: `https://www.last.fm/music/${event.album}` },
+  picture: { kind: "album", src: square(event.hue, event.album.charAt(0).toUpperCase()) },
+})
+
+const seen = (id: string, minutes: number, event: Pick<TimelineEvent, "icon" | "summary" | "target" | "picture" | "badge">): TimelineEvent => ({
+  id,
+  at: ago(minutes),
+  kind: "event",
+  ...event,
+})
+
+const STREAM: TimelineEvent[] = [
+  cover({ id: "s1", minutes: 12, track: "Hyperballad", album: "post", hue: 200 }),
+  cover({ id: "s2", minutes: 16, track: "Isobel", album: "post", hue: 200 }),
+  seen("s3", H, {
+    icon: "film",
+    summary: "så",
+    target: { label: "Perfect Days", href: "https://letterboxd.com/film/perfect-days/" },
+    badge: "5",
+    picture: { kind: "film", src: poster(30, "P") },
+  }),
+  seen("s4", 3 * H, {
+    icon: "game",
+    summary: "spilte",
+    target: { label: "Outer Wilds · 2 t", href: "https://store.steampowered.com/app/753640/" },
+    picture: { kind: "game", src: wide(140, "OW") },
+  }),
+  cover({ id: "s5", minutes: 4 * H, track: "Teardrop", album: "mezzanine", hue: 280 }),
+  seen("s6", 5 * H, {
+    icon: "tv",
+    summary: "så",
+    target: { label: "Twin Peaks · S1E3", href: "https://trakt.tv/shows/twin-peaks" },
+    picture: { kind: "show", src: null },
+  }),
+]
+
 const meta = {
   title: "Components/Lists/Timeline",
   component: Timeline,
@@ -250,6 +289,9 @@ export const Discussion: Story = { args: { label: "Diskusjon", events: DISCUSSIO
 
 /** What was played and watched: what plays now with a live dot, and the plays of one album folded by its own noun («Vis 6 spor til»); a run never crosses a day. */
 export const ListeningHistory: Story = { args: { label: "Lyttehistorikk", events: LISTENING, groupNouns: {} } }
+
+/** One stream of what was played, watched and played again, each line with its picture in the shape of its kind: a record square, a film and a show tall, a game wide. The words start at the same place beside every shape, and a show with no picture keeps its empty frame. */
+export const Pictures: Story = { args: { label: "Alt jeg har hørt, sett og spilt", events: STREAM, groupNouns: {} } }
 
 /** No events: one sentence says so. */
 export const Empty: Story = { args: { events: [] } }

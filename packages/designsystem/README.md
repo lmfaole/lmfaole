@@ -525,6 +525,13 @@ where the brand goes and never goes, a brand platform template with a proposed d
 npx designsystem-app-icons --hue amber --glyph play    # favicon.svg, favicon.png, apple-touch-icon.png, icons/icon-192|512, maskable-192|512
 ```
 
+## 10.3.0
+
+**Et bilde på en linje i tidslinjen.**
+
+- **`TimelineEvent.picture`** (`{ kind, src?, sources? }`, typen `TimelinePicture`): bildet av det en hendelse gjelder, foran linja. Det kan være et albumomslag, en filmplakat eller headeren til et spill. Formen kommer fra `kind`, akkurat som i `Picture` og `List`: en plate er kvadratisk, en film og en serie er høye, og et spill er bredt. Bildet står i en plass som er like bred som den bredeste formen, så teksten starter på samme sted ved alle tre. Uten `src` står ramma tom. Bildet vises bare på en `event`, ikke på en `comment`. På en linje med egen lenke er bildet en del av flaten et trykk følger.
+- **For appene:** ingen kodeendring. En tidslinje uten `picture` ser ut som før.
+
 ## 10.2.0
 
 **Sider som er skrevet tekst.**
