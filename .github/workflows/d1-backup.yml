@@ -20,8 +20,8 @@ env:
   CLOUDFLARE_ACCOUNT_ID: 5d49b98b68b70cbd1c81be0f18501262
   BUCKET: listens-archive
   KEEP: 4
-  # library and site are skipped (with a warning) until they exist.
-  DATABASES: music gameplay watching library site
+  # site is skipped (with a warning) until it exists.
+  DATABASES: music gameplay watching site
 
 jobs:
   backup:

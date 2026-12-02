@@ -7,7 +7,7 @@ import type { DatabaseSync } from "node:sqlite"
 
 export { type Call, fakeFetch } from "@lmfaole/worker/testing"
 
-export function database(name: "site" | "library"): { db: Database; sqlite: DatabaseSync } {
+export function database(name: "site"): { db: Database; sqlite: DatabaseSync } {
   const sqlite = migratedSqlite(new URL(`../../../packages/db/${name}/migrations/`, import.meta.url))
   return { sqlite, db: sqliteD1(sqlite) }
 }

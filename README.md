@@ -15,7 +15,7 @@ originals, backups) and KV (small state), never on a machine at home.
 | `apps/presentasjoner` | My talks, slide by slide with notes, and each as PDF from R2 (Astro on Workers; the content is `content/*/presentasjon.json`) | lmfaole.party/presentasjoner |
 | `apps/startside` | The start page of the working day: open, read-only, public data only (Next.js on Workers, KV) | lmfaole.party/start |
 | `workers/activity` | Listens, plays and viewings from ListenBrainz, Last.fm, Trakt, Letterboxd, Steam and RetroAchievements into D1, weekly backup to R2 | cron |
-| `workers/catalog` | Public GitHub (repos, PRs, issues, contribution calendar) into D1 `site`, Hardcover shelves into D1 `library` | cron |
+| `workers/catalog` | Public GitHub (repos, PRs, issues, contribution calendar) into D1 `site` | cron |
 | `workers/likes-sync` | Spotify likes → Last.fm loves | cron |
 | `workers/relay` | The relay medier and startside fetch their sources through (a Worker on the zone gets 525 from origins outside Cloudflare); the Worker `medier-upstream`, guarded by a shared key | service binding, workers.dev (key only) |
 | `workers/scheduler` | The account's one Cron Trigger (every quarter hour): calls `scheduled` on the Workers above whose job is due (`src/jobs.ts`) | cron |

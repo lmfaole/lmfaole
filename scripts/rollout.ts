@@ -10,8 +10,7 @@
  *  `catalog` is deployed before its secrets are put: `wrangler secret put` on a Worker that doesn't exist creates an empty draft Worker
  *  instead, and nothing calls `catalog` until `scheduler` (deployed last, as its service binding needs `catalog`) is.
  *
- *  Secrets are never printed: HARDCOVER_TOKEN is read from monorepo/secrets/books-sync.env and GITHUB_TOKEN from the environment or a hidden
- *  prompt, and both go to wrangler on its stdin.
+ *  Secrets are never printed: GITHUB_TOKEN is read from the environment or a hidden prompt, and goes to wrangler on its stdin.
  *
  *  node scripts/rollout.ts [--list] [--from <step> | --only <step>[,<step>…]] [--dry-run] [--yes] [--force] */
 
@@ -37,15 +36,14 @@ export const MARGIN = 5_000
 export const BACKFILL_CAP = 80_000
 /** Migrations only create tables; this is plenty. */
 const MIGRATE_ROOM = 1_000
-const SHARED_DBS = ["library", "site"]
+const SHARED_DBS = ["site"]
 const ACTIVITY_DBS = ["music", "gameplay", "watching"]
 const ACTIVITY = join(ROOT, "workers/activity")
 const CATALOG = join(ROOT, "workers/catalog")
 const SCHEDULER = join(ROOT, "workers/scheduler")
 const R2_DIR = join(ROOT, "scripts/.import-dump/r2")
 const BUCKET = "listens-archive"
-const BOOKS_ENV = resolve(ROOT, "../monorepo/secrets/books-sync.env")
-const CATALOG_SECRETS = ["HARDCOVER_TOKEN", "GITHUB_TOKEN"]
+const CATALOG_SECRETS = ["GITHUB_TOKEN"]
 
 // ---------------------------------------------------------------------------------------------------------------- pure helpers
 
@@ -510,7 +508,7 @@ export const STEPS: Step[] = [
         if (!ctx.dryRun) throw new Error("workers/catalog/wrangler.jsonc still has placeholder ids (run fill-ids first)")
         console.log("  (its ids come with fill-ids)")
       }
-      // Hardcover's sync matches books by their source: the dump's books go in first.
+      // The dump's GitHub rows go in first, so the first sync only writes what changed since.
       const left = ctx.estimate ?? estimateNow()
       const first = SHARED_DBS.reduce((sum, db) => sum + (left.byDb[db] ?? 0), 0)
       if (first > 0) {
@@ -541,17 +539,10 @@ export const STEPS: Step[] = [
       if (missing.length === 0) return done(`catalog has ${CATALOG_SECRETS.join(" and ")}`)
       if (r.status === 404) console.log("  (catalog is put up by deploy-catalog first)")
       const values: Record<string, () => Promise<string>> = {
-        HARDCOVER_TOKEN: async () => {
-          if (!existsSync(BOOKS_ENV)) throw new Error(`no ${BOOKS_ENV}`)
-          const v = parseEnv(readFileSync(BOOKS_ENV, "utf8")).HARDCOVER_TOKEN
-          if (!v) throw new Error(`no HARDCOVER_TOKEN in ${BOOKS_ENV}`)
-          return v
-        },
         GITHUB_TOKEN: async () =>
           process.env.GITHUB_TOKEN || (await hiddenInput("  GITHUB_TOKEN (fine-grained, public repositories read-only; not shown, empty skips): ")),
       }
-      if (missing.includes("HARDCOVER_TOKEN")) await values.HARDCOVER_TOKEN!() // fails early if the file lacks it
-      console.log(`  HARDCOVER_TOKEN from ${BOOKS_ENV}; GITHUB_TOKEN from ${process.env.GITHUB_TOKEN ? "$GITHUB_TOKEN" : "a hidden prompt"}`)
+      console.log(`  GITHUB_TOKEN from ${process.env.GITHUB_TOKEN ? "$GITHUB_TOKEN" : "a hidden prompt"}`)
       const put = (name: string): Cmd => ({ bin: "wrangler", args: ["secret", "put", name], cwd: CATALOG, input: "" })
       if (!(await approve(ctx, missing.map(put)))) return
       for (const name of missing) {

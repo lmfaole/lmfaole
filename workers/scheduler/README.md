@@ -12,7 +12,7 @@ Kontoens eneste cron. Gratisplanen tillater fem cron-triggere per konto, så all
 | `ACTIVITY` | activity | hver 3. time, på hel time |
 | `LIKES_SYNC` | likes-sync | mandager kl. 05:00 |
 | `STARTSIDE` | startside | hvert 15. minutt |
-| `CATALOG` | catalog | hver 6. time, kl. :15 (Hardcover bare kl. 06:15) |
+| `CATALOG` | catalog | hver 6. time, kl. :15 |
 
 ## Ny jobb
 

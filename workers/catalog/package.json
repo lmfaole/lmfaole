@@ -2,7 +2,7 @@
   "name": "@lmfaole/catalog",
   "private": true,
   "type": "module",
-  "description": "Mine egne data fra eksterne kontoer i D1: GitHub (offentlige repoer, PR-er, issues, bidrag) og Hardcover-hyllene",
+  "description": "Mine egne data fra eksterne kontoer i D1: GitHub (offentlige repoer, PR-er, issues, bidrag)",
   "engines": {
     "node": ">=24"
   },
@@ -10,7 +10,7 @@
     "test": "node --test",
     "typecheck": "tsc --noEmit",
     "dev": "wrangler dev --test-scheduled",
-    "deploy": "wrangler d1 migrations apply site --remote && wrangler d1 migrations apply library --remote && wrangler deploy"
+    "deploy": "wrangler d1 migrations apply site --remote && wrangler deploy"
   },
   "dependencies": {
     "@lmfaole/worker": "*"

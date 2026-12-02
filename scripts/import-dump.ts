@@ -20,7 +20,7 @@ import { gzipSync } from "node:zlib"
 export type Value = string | number | null
 export type Row = Value[]
 export type Rec = Record<string, unknown>
-export type Db = "site" | "library" | "gameplay" | "watching" | "music"
+export type Db = "site" | "gameplay" | "watching" | "music"
 
 export interface Context {
   /** A dump table, `<db>/<table>`, as objects. */
@@ -54,7 +54,6 @@ const CONFIG: Record<Db, string> = {
   music: join(ROOT, "workers/activity/wrangler.jsonc"),
   gameplay: join(ROOT, "workers/activity/wrangler.jsonc"),
   watching: join(ROOT, "workers/activity/wrangler.jsonc"),
-  library: join(ROOT, "packages/db/wrangler.jsonc"),
   site: join(ROOT, "packages/db/wrangler.jsonc"),
 }
 
@@ -256,7 +255,6 @@ const notOn =
   (...prefixes: string[]) =>
   (r: Rec) =>
     !prefixes.some((p) => String(r.source ?? "").startsWith(p))
-const LIST = ["log", "collection"] as const
 
 export const SPECS: Spec[] = [
   // site: the CV (in the CV app's words), the glossary, page previews and public GitHub activity.
@@ -317,41 +315,6 @@ export const SPECS: Spec[] = [
         .read("github/github_project_commits")
         .map((r) => (hidden.has(String(r.repo)) ? null : [text(r.repo), text(r.sha), text(r.message), epoch(r.committed_at)]))
     },
-  },
-
-  // library: the book and board game logs and collections.
-  {
-    db: "library",
-    table: "books",
-    columns: ["list", "id", "title", "year", "status", "on_date", "rating", "format", "source", "openlibrary_id"],
-    prepare: (ctx) =>
-      LIST.flatMap((list) =>
-        ctx
-          .read(list === "log" ? "books/book_entry" : "books/book_collection")
-          .map((r) => [
-            list,
-            num(r.id),
-            text(r.title),
-            num(r.year),
-            text(r.status),
-            text(r.on_date),
-            num(r.rating),
-            text(r.format),
-            text(r.source),
-            text(r.ext_id),
-          ]),
-      ),
-  },
-  {
-    db: "library",
-    table: "boardgames",
-    columns: ["list", "id", "title", "status", "format"],
-    prepare: (ctx) =>
-      LIST.flatMap((list) =>
-        ctx
-          .read(list === "log" ? "boardgames/boardgame_entry" : "boardgames/boardgame_collection")
-          .map((r) => [list, num(r.id), text(r.title), text(r.status), text(r.format)]),
-      ),
   },
 
   // gameplay: what the worker (Steam, RetroAchievements) doesn't have.
