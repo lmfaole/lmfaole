@@ -14,15 +14,15 @@ originals, backups) and KV (small state), never on a machine at home.
 | `apps/jobb` | What I did on GitHub: the pull requests and issues I opened, a year at a time, each linking out to GitHub (Astro on Workers, D1 `site`) | lmfaole.party/jobb |
 | `apps/medier` | What I listen to, watch and play, in one stream that links out to each service (Astro on Workers, reads D1 only) | lmfaole.party/medier |
 | `apps/presentasjoner` | My talks, slide by slide with notes, and each as PDF from R2 (Astro on Workers; the content is `content/*/presentasjon.json`) | lmfaole.party/presentasjoner |
-| `apps/startside` | The start page of the working day: open, read-only, public data only (Next.js on Workers, KV) | lmfaole.party/start |
 | `workers/activity` | Listens, plays and viewings from ListenBrainz, Last.fm, Trakt, Letterboxd, Steam and RetroAchievements into D1, weekly backup to R2 | cron |
 | `workers/catalog` | Public GitHub (repos, PRs, issues, contribution calendar) into D1 `site` | cron |
 | `workers/likes-sync` | Spotify likes → Last.fm loves | cron |
-| `workers/relay` | The relay startside fetches its sources through (medier did too, before it only read D1) (a Worker on the zone gets 525 from origins outside Cloudflare); the Worker `medier-upstream`, guarded by a shared key | service binding, workers.dev (key only) |
+| `workers/relay` | The relay medier and startside fetched their sources through (a Worker on the zone gets 525 from origins outside Cloudflare); no app asks it now. The Worker `medier-upstream`, guarded by a shared key | service binding, workers.dev (key only) |
 | `workers/scheduler` | The account's one Cron Trigger (every quarter hour): calls `scheduled` on the Workers above whose job is due (`src/jobs.ts`) | cron |
 
 Each was a repository of its own (`lmfaole/designsystem`, `lmfaole.party`, `medier`, `podkast`, `startside`, `services`); those are archived,
-and their history stays there. This repository starts from their state on 2026-11-25 (without the podcast player `podkast`, which was dropped).
+and their history stays there. This repository starts from their state on 2026-11-25 (without the podcast player `podkast`, which was dropped;
+the start page `startside` was deleted later, and `lmfaole.party/start` sends on to `/jobb/`).
 `apps/forside` and `apps/cv` came later from the old private monorepo (its `apps/forside` and `apps/work`).
 
 ## Work on it
@@ -51,8 +51,8 @@ What every workspace shares lives in one place, and `scripts/conventions.test.ts
 - **TypeScript:** one strictness, `packages/worker/tsconfig.base.json` (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, …;
   `tsconfig.base.json` here is the same). A Worker extends `@lmfaole/worker/tsconfig.worker.json`, an Astro app `@lmfaole/web/tsconfig.app.json`;
   both extend it. A workspace may be stricter, never looser.
-- **Lint:** oxlint, `oxlintrc.json` here, for every workspace (the design system's extends it with its house rules). `apps/medier` and
-  `apps/startside` are left out until their errors are fixed (TODO in the config).
+- **Lint:** oxlint, `oxlintrc.json` here, for every workspace (the design system's extends it with its house rules). `apps/medier` is
+  left out until its errors are fixed (TODO in the config).
 - **Format:** oxfmt, `.oxfmtrc.json` here: the code as it is mostly written (no semicolons, double quotes, single in `packages/web` and the
   Astro apps, width 160). Not run over the repository yet; `npm run format` is one commit of its own. `.editorconfig` says the same to an editor.
 - **Packages:** `@lmfaole/designsystem` (what a page is made of), `@lmfaole/web` (an Astro app's setup), `@lmfaole/worker` (a Worker's: the
@@ -79,8 +79,8 @@ that is gone.
 ## CI
 
 One workflow per app in `.github/workflows/`, run only when its path (or the design system, or the lockfile) changes. The apps' are
-callers of `astro-app.yml` (test, typecheck, skills, build, deploy; startside, the Next.js app, with its own build `build:worker`; `WORKER_SECRETS` for an app with keys to upload,
-which none has now), and run on a change to `packages/web` too;
+callers of `astro-app.yml` (test, typecheck, skills, build, deploy; `WORKER_SECRETS` for an app with keys to upload, which none has now), and run on a
+change to `packages/web` too;
 `web.yml` checks the package itself. The workers' (`activity.yml`, `catalog.yml`, `likes-sync.yml`, `relay.yml`, `scheduler.yml`) are callers of
 `worker.yml` (test, typecheck, lint, bundle, deploy with the worker's own `npm run deploy`: its D1 migrations, then the Worker), and run on a change
 to `packages/worker` too. A push to `main` deploys what changed when the repository has `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (the
@@ -90,9 +90,8 @@ also reads DNS, Access and AI Gateway; a failing run is GitHub's e-mail to the o
 
 ## The relay
 
-startside fetches every source through one Worker, `workers/relay` (README there; medier did too, until it became a reader of D1 only): a Worker on the lmfaole.party zone gets 525
+medier and startside fetched every source through one Worker, `workers/relay` (README there); no app does now (medier reads D1 only, startside is gone). A Worker on the lmfaole.party zone gets 525
 when it fetches an origin outside Cloudflare during a page request. It keeps the name of medier's old relay, `medier-upstream`, so its secrets
 stayed. `relay.yml` deploys it on a push to `main`; it only ever gains hosts (a new host goes out in an earlier commit than the app that asks it),
-so the order of the relay and the apps in one push does not matter. The apps ask it with a shared key, `UPSTREAM_KEY` on the relay, `medier` and
-`startside`. The relay also takes `UPSTREAM_KEY_NEXT`, so `npm run rotate-key -w workers/relay` hands out a new key with no call refused: the
+so the order of the relay and the apps in one push does not matter. The apps asked it with a shared key, `UPSTREAM_KEY` on the relay and on their Workers. The relay also takes `UPSTREAM_KEY_NEXT`, so `npm run rotate-key -w workers/relay` hands out a new key with no call refused: the
 relay takes the new key beside the old one, then each app gets it, then the relay keeps only it. The key is never printed or written to a file.

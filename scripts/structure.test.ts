@@ -39,7 +39,6 @@ describe("workspaces and their kinds", () => {
 
   test("each workspace has the kind its framework says", () => {
     assert.equal(kindOf("apps/cv"), "astro")
-    assert.equal(kindOf("apps/startside"), "next")
     assert.equal(kindOf("workers/scheduler"), "worker")
     assert.equal(kindOf("packages/designsystem"), "designsystem")
     assert.equal(kindOf("packages/db"), "db")
@@ -69,11 +68,6 @@ describe("layouts", () => {
   test("what one workspace keeps besides its layout is its own", () => {
     assert.deepEqual(layoutProblems(["apps/presentasjoner/content/2026-talk/presentasjon.json"]), [])
     assert.equal(layoutProblems(["apps/cv/content/2026-talk/presentasjon.json"]).length, 1)
-  })
-
-  test("a Next app keeps app/, components/ and lib/", () => {
-    assert.deepEqual(layoutProblems(["apps/startside/app/vaer/page.tsx", "apps/startside/components/sky.tsx", "apps/startside/lib/mock-data/yr.json"]), [])
-    assert.equal(layoutProblems(["apps/startside/src/lib/sky.ts"]).length, 1)
   })
 
   test("a Worker keeps a flat src/, its migrations and its scripts", () => {
@@ -147,7 +141,7 @@ describe("a test beside every lib file", () => {
     "apps/medier/src/lib/types.ts": "export type A = string\nexport interface B {}\n",
     "apps/medier/src/lib/testing.ts": "export function fake() {}",
     "apps/medier/src/env.d.ts": "export {}",
-    "apps/startside/lib/sky.ts": "export { sky } from './x'",
+    "apps/medier/src/lib/sky.ts": "export { sky } from './x'",
     "workers/relay/src/worker.ts": "export default {}",
     "workers/relay/src/guard.ts": "export async function guard() {}",
     "workers/relay/src/guard.test.ts": "",
@@ -162,7 +156,7 @@ describe("a test beside every lib file", () => {
     assert.deepEqual(need, [
       "apps/medier/src/lib/media.ts",
       "apps/medier/src/lib/when.ts",
-      "apps/startside/lib/sky.ts",
+      "apps/medier/src/lib/sky.ts",
       "workers/relay/src/guard.ts",
       "packages/designsystem/src/lib/units.tsx",
     ])
@@ -170,7 +164,7 @@ describe("a test beside every lib file", () => {
 
   test("the test is the file's own name with .test, as .ts or .tsx", () => {
     const problems = testProblems(Object.keys(files), texts(files))
-    assert.deepEqual(paths(problems), ["apps/medier/src/lib/when.ts", "apps/startside/lib/sky.ts"])
+    assert.deepEqual(paths(problems), ["apps/medier/src/lib/when.ts", "apps/medier/src/lib/sky.ts"])
     assert.match(problems[0]?.problem ?? "", /write when\.test\.ts/u)
   })
 })
@@ -194,10 +188,10 @@ describe("imports one way", () => {
     assert.equal(importProblem("apps/cv/src/pages/index.astro", "apps/cv/src/lib/stored.ts"), undefined)
     assert.equal(importProblem("apps/cv/src/layouts/page.astro", "apps/cv/src/components/nav.tsx"), undefined)
     assert.equal(importProblem("apps/cv/src/lib/a.ts", "apps/cv/src/lib/b.ts"), undefined)
-    assert.equal(importProblem("apps/startside/app/page.tsx", "apps/startside/components/sky.tsx"), undefined)
+    assert.equal(importProblem("apps/cv/src/pages/index.astro", "apps/cv/src/components/work.tsx"), undefined)
     assert.match(importProblem("apps/cv/src/lib/stored.ts", "apps/cv/src/components/work.tsx") ?? "", /lib never imports from components/u)
     assert.match(importProblem("apps/cv/src/components/work.tsx", "apps/cv/src/layouts/page.astro") ?? "", /components never imports from layouts/u)
-    assert.match(importProblem("apps/startside/components/sky.tsx", "apps/startside/app/page.tsx") ?? "", /components never imports from pages/u)
+    assert.match(importProblem("apps/cv/src/components/work.tsx", "apps/cv/src/pages/index.astro") ?? "", /components never imports from pages/u)
     assert.match(
       importProblem("packages/designsystem/src/lib/rows.ts", "packages/designsystem/src/components/chart-frame/chart-frame.tsx") ?? "",
       /lib never imports from components/u,

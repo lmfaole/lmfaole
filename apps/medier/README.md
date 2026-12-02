@@ -88,7 +88,7 @@ Motion and haptics are the design system's, nothing of our own: a change of page
    the only settings (`src/lib/settings.ts`). A push to `main` then deploys the site (`.github/workflows/medier.yml` at the repository's root, the steps
    of `astro-app.yml`).
 2. **The address.** Astro's `base` is `/medier` (`astro.config.ts`) and the Worker has the zone route `lmfaole.party/medier*` (`wrangler.jsonc`), on the
-   origin it shares with the other apps (`/`, `/start`, `/cv`, `/design/`). Everything of the site is under `/medier/`: its pages, the built files, the
+   origin it shares with the other apps (`/`, `/jobb/`, `/cv`, `/design/`). Everything of the site is under `/medier/`: its pages, the built files, the
    one cookie (`seen`), the service worker and the manifest.
 3. **The data** is the activity Worker's (`workers/activity`): set it up there.
 

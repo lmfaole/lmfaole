@@ -30,7 +30,7 @@ a failed query in one part (\`ErrorMessage\`).
 
 - The document's \`<title>\` says the page could not load ([2.4.2 Page Titled](https://www.w3.org/WAI/WCAG22/Understanding/page-titled))
 - No other \`<h1>\` on the page ([1.3.1 Info and Relationships](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships))
-- Under a base path, \`home\` is the app's front page (\`/start/\`); without it the link goes to the site's root \`/\` ([2.4.4 Link Purpose (In Context)](https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context))
+- Under a base path, \`home\` is the app's front page (\`/medier/\`); without it the link goes to the site's root \`/\` ([2.4.4 Link Purpose (In Context)](https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context))
 
 ### Content
 

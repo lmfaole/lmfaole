@@ -6,7 +6,7 @@ The talks at <https://lmfaole.party/presentasjoner/>, Astro on Cloudflare Worker
   stylesheet of our own, Norwegian bokmål on screen.
 - The Worker is named `presentasjoner` and has the routes `lmfaole.party/presentasjoner` and `lmfaole.party/presentasjoner/*` only: never a custom domain.
 - Everything of the site is under the base `/presentasjoner/` (`import.meta.env.BASE_URL`, never a hard-coded `/…`), on an origin shared with other apps
-  (`/`, `/cv/`, `/medier/`, `/start`, `/design/`): no cookies, no service worker.
+  (`/`, `/cv/`, `/medier/`, `/jobb/`, `/design/`): no cookies, no service worker.
 - Content is `content/<slug>/presentasjon.json` (made by `scripts/pptx_to_json.py`, never edited by hand except the top-level `summary`, `event`, `date`
   and `duration`), read at build time (`src/lib/content.ts`); the pages are prerendered. `scripts/check.py` (stdlib only) checks it against
   `presentasjon.schema.json`. The .pptx the talk was given from and the employer's template never go in the repo: it is public. The generic deck and its PDF do, in `content/<slug>/nedlasting/` (`scripts/export.sh` writes them).

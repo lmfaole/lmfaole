@@ -21,7 +21,7 @@ test("every job runs as often as its cron says on the quarter-hour ticks", () =>
   for (let t = WEEK; t < WEEK + 7 * 86_400_000; t += 900_000) {
     for (const job of JOBS) if (matches(job.cron, new Date(t))) runs.set(job.binding, (runs.get(job.binding) ?? 0) + 1)
   }
-  assert.deepEqual(Object.fromEntries(runs), { ACTIVITY: 56, LIKES_SYNC: 1, STARTSIDE: 672, CATALOG: 28 })
+  assert.deepEqual(Object.fromEntries(runs), { ACTIVITY: 56, LIKES_SYNC: 1, CATALOG: 28 })
 })
 
 test("every job is a binding of its own, and the scheduler's wrangler.jsonc binds exactly these", () => {

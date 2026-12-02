@@ -1,15 +1,18 @@
 /**
  * Paths that moved. Forside owns `lmfaole.party/*`, so a request for an old path lands on its Worker; `movedTo` says where it went, so a
  * bookmark keeps working. The media pages are the `medier` Worker's now, at `/medier/` (its route `lmfaole.party/medier*` wins over this
- * one, so `/medier/…` never reaches this Worker). A path that never was ours returns `null` and is answered as usual.
+ * one, so `/medier/…` never reaches this Worker): one stream with its kind in the address (`?type=musikk`), so an old page goes straight
+ * there. The start page (`/start`, the Worker `startside`) is gone; its bookmarks go to `/jobb/`. A path that never was ours returns `null`
+ * and is answered as usual.
  */
 
-/** `[from, to]`: a path that moved and its new home, with the trailing slash the page serves. */
+/** `[from, to]`: a path that moved and its new home, as the page serves it (its trailing slash, its query). */
 const MOVED: readonly (readonly [string, string])[] = [
   ['/media', '/medier/'],
   ['/alle-apper', '/medier/'],
-  ['/musikk', '/medier/musikk/'],
-  ['/film', '/medier/film/'],
+  ['/musikk', '/medier/?type=musikk'],
+  ['/film', '/medier/?type=film'],
+  ['/start', '/jobb/'],
 ]
 
 /** Where `pathname` went, or `null` when it did not move. What came after an old app's path is dropped: the new app's addresses are its own. */

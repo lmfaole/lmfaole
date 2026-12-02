@@ -16,7 +16,7 @@ A public site on Cloudflare Workers: never commit a key or a token. Every settin
   (`?for=2026-11`, `?type=film`); a picture is only one D1 already points to (`TimelineEvent.picture`). An old address leads to the stream with a 301 (`movedTo` in `src/lib/media.ts`).
 - What it shares with the other Astro apps (the Astro config, the page cache's middleware, D1 reading, `secure`, the stylesheet, the tsconfig, the document and the 404: `document.astro`/`not-found.astro`
   with medier's brand and head through `attributes` and the slot `head`) is `packages/web` (`@lmfaole/web`); what is medier's own (the stream, the old addresses, the CSP with analytics) stays in `src/lib/`.
-- The site is <https://lmfaole.party/medier/>: Astro's `base` `/medier` and the zone route `lmfaole.party/medier*` (`wrangler.jsonc`), on an origin shared with other apps (`/`, `/start`, `/cv`, `/design/`). Nothing of the site leaves
+- The site is <https://lmfaole.party/medier/>: Astro's `base` `/medier` and the zone route `lmfaole.party/medier*` (`wrangler.jsonc`), on an origin shared with other apps (`/`, `/jobb/`, `/cv`, `/design/`). Nothing of the site leaves
   `/medier/`: every address of its own through `import.meta.env.BASE_URL` (never a hard-coded `/…`), every cookie with `Path=/medier/` (the install offer's `seen`, `src/components/install-offer.tsx`), the service worker's scope and caches
   (`public/sw.js`, only its own `medier-…` caches), the manifest and `public/_headers`.
 - `CF_BEACON_TOKEN` is the one `var` in `wrangler.jsonc`, and the CSP is built in `src/lib/guard.ts` (never loosen it beyond the site and the beacon). See the README's «Cloudflare» for what is deliberately not used.

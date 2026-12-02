@@ -7,7 +7,7 @@ import { ErrorPage } from "../error-page/error-page"
 export function NotFoundPage({
   home = "/",
 }: {
-  /** The app's front page, with its base path (`/start/`): the site's root is not always it. */
+  /** The app's front page, with its base path (`/medier/`): the site's root is not always it. */
   home?: string
 }) {
   return (

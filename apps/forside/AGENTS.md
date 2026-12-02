@@ -4,7 +4,7 @@ The front page of <https://lmfaole.party/> (`/`, `/ordliste` and `/kilder`), Ast
 
 - UI follows the design system's skills in `.claude/skills/` (`npm run skills`, checked in CI): components and tokens only, no `className`, `style` or
   stylesheet of our own, Norwegian bokmål on screen.
-- The route is `lmfaole.party/*`, an origin shared with other apps (`/medier/`, `/cv/`, `/start`, `/design/`): no cookies, no service worker, nothing that
+- The route is `lmfaole.party/*`, an origin shared with other apps (`/medier/`, `/cv/`, `/jobb/`, `/design/`): no cookies, no service worker, nothing that
   reaches into their paths. An old address is a 301 in `src/lib/moved-paths.ts` (with its test), never a page.
 - The front page's name and role (the CV's), its GitHub section (`github_days`, `github_items`) and `/ordliste` (`glossary_term`) come from the D1 database
   `site` (binding `SITE`), read only (`SELECT`, never a migration or a write) in `src/lib/stored.ts`, mapped by pure functions with a `node:sqlite` test against

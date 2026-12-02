@@ -3,8 +3,8 @@
  *  relative path). Every function here is pure over the list of files and a reader of their text, so `structure.test.ts` runs it on made-up
  *  trees and then on the repository itself; a problem says where the file belongs, not only that it is wrong.
  *
- *  The layouts follow the frameworks' own: Astro's (`src/pages`, `components`, `layouts`, `lib`, `content`), Next's App Router (`app`,
- *  `components`, `lib`), and a folder per component in the design system, as Primer, Carbon and GOV.UK Frontend keep theirs. */
+ *  The layouts follow the frameworks' own: Astro's (`src/pages`, `components`, `layouts`, `lib`, `content`), and a folder per component in
+ *  the design system, as Primer, Carbon and GOV.UK Frontend keep theirs. */
 import { posix } from "node:path"
 
 export interface Problem {
@@ -52,10 +52,6 @@ const EXTRA: Record<string, RegExp[]> = {
 
 const LAYOUTS: Record<string, Layout> = {
   astro: ASTRO,
-  next: {
-    says: "a Next app keeps app/ (the routes), components/ (flat), lib/ (flat, a test beside each; lib/mock-data/ for the sample answers), public/ and scripts/",
-    allowed: [ROOT_FILE, DOTFOLDER, SCRIPTS, PUBLIC, /^app\//u, /^components\/[^/]+$/u, /^lib\/(?:mock-data\/)?[^/]+$/u],
-  },
   worker: {
     says: "a Worker keeps src/ (flat: worker.ts and the work, a test beside each; src/sources/ and src/fixtures/), migrations/ and scripts/",
     allowed: [ROOT_FILE, SCRIPTS, /^src\/(?:sources\/|fixtures\/)?[^/]+$/u, /^migrations\//u],
@@ -94,7 +90,6 @@ export function workspaceOf(path: string): string | undefined {
 /** The kind of a workspace, which says its layout. */
 export function kindOf(workspace: string): string {
   const special: Record<string, string> = {
-    "apps/startside": "next",
     "packages/designsystem": "designsystem",
     "packages/db": "db",
   }
@@ -119,7 +114,7 @@ export function layoutProblems(files: readonly string[]): Problem[] {
 const NAMED_BY_OTHERS = [
   // A dotfile or a dotfolder: `.gitignore`, `.dev.vars.example`, `.storybook`.
   /^\.[\da-z-]+(?:\.[\da-z-]+)*$/u,
-  // A route's parameter, Astro's and Next's: `[slug].astro`, `[file].html.ts`, `[...rest]`.
+  // A route's parameter, Astro's: `[slug].astro`, `[file].html.ts`, `[...rest]`.
   /^\[(?:\.\.\.)?[a-z][\da-z-]*\](?:\.[\da-z]+)*$/u,
   // A document in capitals, as every tool looks for it: README.md, AGENTS.md, CLAUDE.md, SKILL.md.
   /^[A-Z]+(?:-[a-z]+)*\.md$/u,
@@ -151,7 +146,6 @@ export function nameProblems(files: readonly string[]): Problem[] {
 /** The files that are a lib: the work of an app, a Worker or a package, each of which has its test beside it. */
 const LIB = [
   /^apps\/[^/]+\/src\/lib\/[^/]+\.tsx?$/u,
-  /^apps\/startside\/lib\/[^/]+\.tsx?$/u,
   /^workers\/[^/]+\/src\/[^/]+\.ts$/u,
   /^packages\/(?:web|worker)\/src\/[^/]+\.ts$/u,
   /^packages\/designsystem\/src\/lib\/[^/]+\.tsx?$/u,
@@ -193,10 +187,10 @@ export function resolveImport(from: string, specifier: string, present: Readonly
 
 /** A file's layer, from the bottom: what it may import is its own layer and those below it. */
 const LAYERS: [RegExp, number, string][] = [
-  [/^(?:apps\/[^/]+\/(?:src\/)?|packages\/designsystem\/src\/)lib\//u, 0, "lib"],
-  [/^(?:apps\/[^/]+\/(?:src\/)?|packages\/designsystem\/src\/)components\//u, 1, "components"],
+  [/^(?:apps\/[^/]+\/src\/|packages\/designsystem\/src\/)lib\//u, 0, "lib"],
+  [/^(?:apps\/[^/]+\/src\/|packages\/designsystem\/src\/)components\//u, 1, "components"],
   [/^apps\/[^/]+\/src\/layouts\//u, 2, "layouts"],
-  [/^apps\/[^/]+\/(?:src\/pages|app)\//u, 3, "pages"],
+  [/^apps\/[^/]+\/src\/pages\//u, 3, "pages"],
 ]
 
 /** A file's layer and its name, or undefined for a file in none. */

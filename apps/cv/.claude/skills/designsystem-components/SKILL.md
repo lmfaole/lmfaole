@@ -212,9 +212,9 @@ All work and every release is on `main`: no branch, no release branch, no pull r
 1. Bump `version` in `package.json` and add its `## X.Y.Z` section to the README's release notes (in bokmål, what a page has to change
    first); a major adds «Migrating to N».
 2. Push to `main`. CI checks it and publishes Storybook.
-3. The apps (`apps/medier`, `apps/podkast`, `apps/startside`) use the design system from the same repository (an npm workspace), so they
+3. The apps (`apps/*`) use the design system from the same repository (an npm workspace), so they
    follow every commit: `npm run skills` in each reinstalls the skills; then the app's typecheck, tests and build. A breaking change is
-   not done until the three apps build on it, in the same commit.
+   not done until every app builds on it, in the same commit.
 
 ## Add an icon meaning
 

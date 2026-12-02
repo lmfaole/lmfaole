@@ -7,7 +7,7 @@
   "workers_dev": false,
   "preview_urls": false,
   "observability": { "enabled": true },
-  // The whole origin, except what a more specific route takes: `/medier*`, `/cv`, `/cv/*`, `/start` and `/design/` are other Workers'.
+  // The whole origin, except what a more specific route takes: `/medier*`, `/cv`, `/cv/*`, `/jobb`, `/jobb/*` and `/design/` are other Workers'.
   // www.lmfaole.party/* only to send it on to lmfaole.party (src/middleware.ts); its DNS record is an old one, proxied.
   "routes": [
     { "pattern": "lmfaole.party/*", "zone_name": "lmfaole.party" },

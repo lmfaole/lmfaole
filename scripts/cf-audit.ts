@@ -571,7 +571,7 @@ export function audit(configs: Config[], actual: Actual, allow: AllowEntry[] = [
   }
 
   // Access applications: owned by the config whose ACCESS_AUD is theirs, or else by the Worker that serves one of their domains (the most
-  // specific route reaching it, as Cloudflare picks it: lmfaole.party/start* over lmfaole.party/*).
+  // specific route reaching it, as Cloudflare picks it: lmfaole.party/jobb/* over lmfaole.party/*).
   const servedBy = (target: string): Config[] => {
     const hits = workers.flatMap((c) =>
       c.routes.map((r) => ({ c, pattern: r.customDomain ? `${hostOf(r.pattern)}/*` : r.pattern })).filter((h) => reaches(h.pattern, target)),

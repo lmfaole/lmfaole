@@ -651,7 +651,7 @@ export const STEPS: Step[] = [
         for (const name of names) console.log(`    ${name}-not-created-yet → ${ids.get(name) ?? `<id of ${name}: not created yet>`}`)
         console.log(`  e.g., once the ids filled in here are committed on ${branch}:\n    git switch ${b}`)
         for (const name of names) if (ids.has(name)) console.log(`    sed -i '' 's/${name}-not-created-yet/${ids.get(name)}/' ${files.join(" ")}`)
-        console.log(`    git commit -am "D1-id-er" && git switch ${branch} && git merge ${b} && git push   # CI deploys apps/startside on a push to main`)
+        console.log(`    git commit -am "D1-id-er" && git switch ${branch} && git merge ${b} && git push   # CI deploys what changed on a push to main`)
       }
       if (ctx.estimate?.later)
         console.log(

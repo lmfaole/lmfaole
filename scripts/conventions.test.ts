@@ -25,20 +25,14 @@ interface Known {
 }
 
 const KNOWN: Known = {
-  // Still to do: startside (Next.js) has its own tsconfig, looser than the base (no noUncheckedIndexedAccess, exactOptionalPropertyTypes, …).
-  tsconfigs: ["apps/startside/tsconfig.json"],
+  tsconfigs: [],
   looser: {
     // Still to do: 17 errors in the design system's components with it (an optional prop given `undefined`).
     "packages/designsystem/tsconfig.json": ["exactOptionalPropertyTypes"],
   },
   ranges: {
-    // Still to do: startside's ranges are its own (newer @types/node; older tailwindcss and wrangler floors; typescript ^ for ~).
-    "@types/node": ["apps/startside"],
-    tailwindcss: ["apps/startside"],
-    wrangler: ["apps/startside"],
-    // The design system type-checks with TypeScript 6 (`@typescript/typescript6`), which Storybook's and Vite's tooling read; startside: still to
-    // do, above.
-    typescript: ["packages/designsystem", "apps/startside"],
+    // The design system type-checks with TypeScript 6 (`@typescript/typescript6`), which Storybook's and Vite's tooling read.
+    typescript: ["packages/designsystem"],
   },
   wrangler: {},
   workflows: {},

@@ -8,7 +8,7 @@
   "preview_urls": false,
   "observability": { "enabled": true },
   // The site only reads D1 (`src/lib/runtime.ts`): no service binding, no key, no secret. Whose history it is, is the activity Worker's business.
-  // The site is https://lmfaole.party/medier/, a path of the origin the other apps share (`/`, `/start`, `/cv`, `/design/` are other Workers'): the route takes only `/medier…`.
+  // The site is https://lmfaole.party/medier/, a path of the origin the other apps share (`/`, `/jobb/`, `/cv`, `/design/` are other Workers'): the route takes only `/medier…`.
   "routes": [{ "pattern": "lmfaole.party/medier*", "zone_name": "lmfaole.party" }],
   // The activity Worker's databases (`workers/activity`, the same ids), which it fills every three hours: the listens, what was watched, the games. The site only reads them
   // (`src/lib/stored.ts`) and never migrates them: their migrations are the activity Worker's.

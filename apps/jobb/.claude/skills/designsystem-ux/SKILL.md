@@ -51,7 +51,7 @@ keeps), and the `<title>` names the thing first, then the app («Hades II – Me
    («Åpne på GitHub», never «Les mer»), and comes **last** on the page, once for each place.
 3. Where there is no page of our own (a credit, «Værdata fra Yr»), a `TextLink external` in running text is right.
 4. Links open in the same window (an installed app has no tabs).
-5. Plain `<a>` in the components do not add an app's base path: write the full path (`/start/issues`).
+5. Plain `<a>` in the components do not add an app's base path: write the full path (`/medier/film`).
 6. **Every way to another page is a real link** (`<a href>`, through the components): it can be opened, copied and shared, and works
    before the script. Never a `button` or a click handler that navigates.
 
