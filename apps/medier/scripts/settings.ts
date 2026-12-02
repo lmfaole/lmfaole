@@ -1,43 +1,36 @@
 /**
  * The site's settings (`src/lib/settings.ts`).
  *
- *   npm run settings:push -- <env file>… [--dry-run]   sets each setting found in the files: a Worker's with `wrangler secret put` (the site's Worker), a repository's with
- *                                         the GitHub CLI (`gh`). The value goes in on stdin, never on the command line, and is never printed. The key the site shares with
- *                                         the relay is not among them: `npm run rotate-key -w workers/relay` sets it on the relay and every app that asks it.
+ *   npm run settings:push -- <env file>… [--dry-run]   sets each setting found in the files as a secret of the repository, with the GitHub CLI (`gh`). The value
+ *                                         goes in on stdin, never on the command line, and is never printed.
  *
- * The files are the private monorepo's, e.g. `secrets/music-sync.env` and `secrets/film-sync.env`, and `.spotify.env` from `npm run spotify:auth`: only the names listed there are taken.
- * The Worker must exist before it has secrets: deploy once first (the workflow does it on a push to main), then push the settings. `wrangler` is signed in with
- * `CLOUDFLARE_API_TOKEN` in the environment, or `npx wrangler login`.
+ * The files are the private monorepo's (`secrets/…`): only the names listed in `settings.ts` are taken. The Worker itself has no secret.
  */
 
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 
-import { parseEnvFile, plan, required, SETTINGS } from '../src/lib/settings.ts'
+import { parseEnvFile, plan, SETTINGS } from '../src/lib/settings.ts'
 
 const REPOSITORY = process.env['GITHUB_REPOSITORY'] ?? 'lmfaole/lmfaole'
 const [command, ...rest] = process.argv.slice(2)
 const dry = rest.includes('--dry-run')
 const files = rest.filter((word) => word !== '--dry-run')
 
-function put(name: string, value: string, where: 'worker' | 'github'): void {
+function put(name: string, value: string): void {
   if (dry) return
-  const [program, args] =
-    where === 'github' ? (['gh', ['secret', 'set', name, '--repo', REPOSITORY]] as const) : (['npx', ['wrangler', 'secret', 'put', name]] as const)
-  execFileSync(program, args, { input: value, stdio: ['pipe', 'ignore', 'inherit'] })
+  execFileSync('gh', ['secret', 'set', name, '--repo', REPOSITORY], { input: value, stdio: ['pipe', 'ignore', 'inherit'] })
 }
 
 if (command === 'push' && files.length > 0) {
   const values = new Map(files.flatMap((file) => [...parseEnvFile(readFileSync(file, 'utf8'))]))
   const { set, missing } = plan(SETTINGS, values)
   for (const { setting, value } of set) {
-    const where = setting.deploy === true ? 'github' : setting.where
-    put(setting.name, value, where)
-    console.log(`${where} ${setting.name}: ${dry ? 'would be set' : 'set'}`)
+    put(setting.name, value)
+    console.log(`${setting.where} ${setting.name}: ${dry ? 'would be set' : 'set'}`)
   }
-  for (const setting of missing)
-    console.log(`${setting.where} ${setting.name}: not in the files${setting.optional === true ? ', and optional' : ''} (${setting.about})`)
-  if (required(missing).length > 0) process.exitCode = 1
+  for (const setting of missing) console.log(`${setting.where} ${setting.name}: not in the files (${setting.about})`)
+  if (missing.length > 0) process.exitCode = 1
 } else {
   console.error('usage: node scripts/settings.ts push <env file>… [--dry-run]')
   process.exit(2)

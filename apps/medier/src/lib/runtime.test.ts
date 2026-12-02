@@ -1,38 +1,28 @@
-// `runtime.ts` imports `cloudflare:workers` and reads the Worker's cache, which node has neither of, so it is not imported here: these tests
-// hold the Worker's `wrangler.jsonc` to what `runtime.ts` reads off its `env`. A setting is only one of ours where it is text (`own()`), so a
-// var written as a number or a boolean would be dropped without a word; the relay is a service binding; made-up data is never the Worker's.
+// `runtime.ts` imports `cloudflare:workers`, which node has not got, so it is not imported here: these tests hold the Worker's `wrangler.jsonc` to what
+// `runtime.ts` and the middleware read off its `env`. The site is a reader of D1 and nothing else: no service binding (the relay is not asked), no key, no
+// username, only the three databases, the pages' rate limit and the beacon's token.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 import { webAnalyticsBeacon } from '@lmfaole/designsystem/lib/cloudflare'
 import { parseJsonc } from '@lmfaole/web/conventions'
+import { field, isFields, list, text } from '@lmfaole/web/json'
 
-const WRANGLER = parseJsonc(readFileSync(new URL('../../wrangler.jsonc', import.meta.url), 'utf8')) as {
-  vars?: Record<string, unknown>
-  services?: { binding: string; service: string }[]
-}
-const VARS = WRANGLER.vars ?? {}
+const WRANGLER: unknown = parseJsonc(readFileSync(new URL('../../wrangler.jsonc', import.meta.url), 'utf8'))
+const VARS = field(WRANGLER, 'vars')
+const names = (key: string, name: string): string[] => list(field(WRANGLER, key)).map((entry) => text(field(entry, name)) ?? '')
 
-test('every var is text, so `settings()` keeps it', () => {
-  for (const [name, value] of Object.entries(VARS)) assert.equal(typeof value, 'string', name)
-})
-
-test('the switches runtime.ts reads are there, and are what it compares them with', () => {
-  assert.ok(VARS['IMAGE_TRANSFORMS'] === '0' || VARS['IMAGE_TRANSFORMS'] === '1', 'IMAGE_TRANSFORMS is "0" or "1"')
-  const token = VARS['CF_BEACON_TOKEN']
+test('the one var is the beacon’s token, as text: empty is no beacon, anything else a token the beacon takes', () => {
+  assert.ok(isFields(VARS))
+  assert.deepEqual(Object.keys(VARS), ['CF_BEACON_TOKEN'])
+  const token = field(VARS, 'CF_BEACON_TOKEN')
   assert.equal(typeof token, 'string')
-  // Empty is no beacon; anything else must be a token the beacon takes, or the page would carry none without saying so.
   if (token !== '') assert.notEqual(webAnalyticsBeacon(String(token)), null)
 })
 
-test('made-up data is never the Worker’s: `MOCK_DATA` is only `.dev.vars`', () => {
-  assert.equal('MOCK_DATA' in VARS, false)
-})
-
-test('the relay is the service binding `UPSTREAM`', () => {
-  assert.deepEqual(
-    WRANGLER.services?.filter((service) => service.binding === 'UPSTREAM').map((service) => service.service),
-    ['medier-upstream'],
-  )
+test('the bindings are the activity Worker’s three databases and the pages’ rate limit, and no service', () => {
+  assert.deepEqual(names('d1_databases', 'binding').toSorted(), ['GAMES', 'MUSIC', 'WATCHING'])
+  assert.deepEqual(names('ratelimits', 'name'), ['LIMITER'])
+  assert.equal(field(WRANGLER, 'services'), undefined)
 })

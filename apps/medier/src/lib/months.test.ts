@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { test } from 'node:test'
 
-import { lastCompletedMonth, monthAt, monthRange, monthText, monthTitle, nextMonth, parseMonth, previousMonth, recentMonths } from './months.ts'
+import { monthAt, monthText, monthTitle, nextMonth, parseMonth, previousMonth } from './months.ts'
 
 const at = (iso: string): number => Date.parse(iso)
 
@@ -35,23 +35,13 @@ test('the month summer time begins is a day short of an hour and the one it ends
   assert.equal(parseMonth('2028-02')?.days, 29)
 })
 
-test('December is followed by January of the next year, and the last completed month is the one before the month it is', () => {
+test('December is followed by January of the next year, and January by December of the year before', () => {
   assert.equal(nextMonth(parseMonth('2026-12') as NonNullable<ReturnType<typeof parseMonth>>).id, '2027-01')
   assert.equal(previousMonth(parseMonth('2027-01') as NonNullable<ReturnType<typeof parseMonth>>).id, '2026-12')
-  assert.equal(lastCompletedMonth(at('2026-12-01T00:10:00+01:00')).id, '2026-11')
-  assert.equal(lastCompletedMonth(at('2026-11-30T22:00:00+01:00')).id, '2026-10')
-})
-
-test('the months to choose between are this month and the ones before it, newest first, across a year', () => {
-  assert.deepEqual(
-    recentMonths(at('2027-02-10T10:00:00Z'), 3).map((month) => month.id),
-    ['2027-02', '2027-01', '2026-12', '2026-11'],
-  )
 })
 
 test('a month is written as it is said, and its days as far as they go', () => {
   const month = parseMonth('2026-11') as NonNullable<ReturnType<typeof parseMonth>>
   assert.equal(monthText(month), 'november 2026')
   assert.equal(monthTitle(month), 'November 2026')
-  assert.equal(monthRange(month), '1.–30. november 2026')
 })

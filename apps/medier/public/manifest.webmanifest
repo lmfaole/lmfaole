@@ -2,7 +2,7 @@
   "id": "/medier/",
   "name": "Medier",
   "short_name": "Medier",
-  "description": "Musikk, film, TV og spill: avspillinger fra Last.fm, film og TV fra Trakt, spill fra Steam og RetroAchievements.",
+  "description": "Musikk, film, TV og spill i én strøm, med lenker til Last.fm, Trakt, Letterboxd, Steam og RetroAchievements.",
   "lang": "nb",
   "start_url": "/medier/",
   "scope": "/medier/",

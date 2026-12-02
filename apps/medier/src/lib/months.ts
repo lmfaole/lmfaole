@@ -1,6 +1,6 @@
 /**
- * The months of the monthly wrapped: calendar months in Oslo time, from the 1st at 00:00 to the 1st of the next month at 00:00 (a half-open range of seconds, like a week, so nothing falls in two months or none). Pure, so a test
- * pins it; the weeks are `weeks.ts`.
+ * The months of the stream (`?for=2026-11`): calendar months in Oslo time, from the 1st at 00:00 to the 1st of the next month at 00:00 (a half-open range of seconds, like a week, so nothing falls in two months or none). Pure, so a test
+ * pins it; the weeks (only for the old addresses) are `weeks.ts`.
  */
 
 import { dateAt, osloMidnight } from './weeks.ts'
@@ -57,28 +57,11 @@ export function monthAt(ms: number): Month {
 export const previousMonth = (month: Month): Month => monthAt((month.start - 1) * 1000)
 export const nextMonth = (month: Month): Month => monthAt(month.end * 1000)
 
-/** The last month that is over: the one before the month `ms` is in. On the 1st just after midnight that is the month that has just ended. */
-export const lastCompletedMonth = (ms: number): Month => previousMonth(monthAt(ms))
-
-/** The month `ms` is in and the `count` before it, newest first: the months to choose between. */
-export function recentMonths(ms: number, count: number): Month[] {
-  const months = [monthAt(ms)]
-  while (months.length <= count) months.push(previousMonth(months[months.length - 1] as Month))
-  return months
-}
-
 const NAME = new Intl.DateTimeFormat('nb-NO', { month: 'long', timeZone: 'UTC' })
 const monthName = (number: number): string => NAME.format(new Date(Date.UTC(2000, number - 1, 15)))
 
 /** «november 2026». */
 export const monthText = (month: Month): string => `${monthName(month.number)} ${month.year}`
 
-/** «okt.»: the month's short name, for under a column (twelve months in a row never repeat one). */
-export const monthShort = (month: Month): string =>
-  new Intl.DateTimeFormat('nb-NO', { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, month.number - 1, 15)))
-
 /** «November 2026», for a title. */
 export const monthTitle = (month: Month): string => monthText(month).replace(/^./u, (letter) => letter.toUpperCase())
-
-/** «1.–30. november 2026»: the days a month covers. */
-export const monthRange = (month: Month): string => `1.–${month.days}. ${monthText(month)}`

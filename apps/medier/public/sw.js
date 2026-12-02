@@ -1,10 +1,10 @@
 // The service worker of the installed app (scope: the site's base, `/medier/`, where it is: the origin's other paths are other apps'). Pages: the network first, the last good copy of
 // each when there is no network, the front page then, and last our own offline page. The built files (`_astro/`, the icons) never change under one name: from the cache when there, else
 // fetched and kept. Nothing outside the base is touched, and of the origin's caches only our own (`medier-…`) are ever deleted. Nothing from another site is touched
-// (the covers and pictures are other sites' own, Spotify's among them, and are not kept). A new worker waits until the app is closed: no `skipWaiting`, so an old page is never
-// served by a new worker. Change `VERSION` and the old caches are deleted when it takes over. Every page is the same for every visitor, so a copy kept is simply the page as it last was.
+// (the covers, posters and headers are other sites' own, and are not kept). A month of the stream (`?for=2026-10&type=film`) is kept by its address with the query. A new worker waits until the app is closed: no `skipWaiting`, so an old page is never
+// served by a new worker. Change `VERSION` and the old caches are deleted when it takes over (v8: the pages of before the one stream). Every page is the same for every visitor, so a copy kept is simply the page as it last was.
 
-const VERSION = 'v7'
+const VERSION = 'v8'
 const STATIC = `medier-static-${VERSION}`
 const PAGES = `medier-pages-${VERSION}`
 /** The site's base, where this file is: `/medier/`. */

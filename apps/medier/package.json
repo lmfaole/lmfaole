@@ -2,7 +2,7 @@
   "name": "medier",
   "private": true,
   "type": "module",
-  "description": "Musikk, film, TV og spill: en side på Cloudflare Workers som henter fra Last.fm, Trakt, Steam og flere",
+  "description": "Musikk, film, TV og spill i én strøm: en side på Cloudflare Workers som leser D1 og lenker ut til Last.fm, Trakt, Letterboxd, Steam og RetroAchievements",
   "engines": {
     "node": ">=24"
   },
@@ -16,8 +16,7 @@
     "skills": "designsystem-skills",
     "skills:check": "designsystem-skills --check",
     "icons": "designsystem-app-icons --hue amber --glyph play --out public/icons/amber",
-    "settings:push": "node scripts/settings.ts push",
-    "spotify:auth": "node scripts/spotify-auth.ts"
+    "settings:push": "node scripts/settings.ts push"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.8",

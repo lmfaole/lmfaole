@@ -12,13 +12,13 @@ originals, backups) and KV (small state), never on a machine at home.
 | `apps/design` | The design system's documentation: its guides, its tokens and a page for every component, built from the design system itself (Astro on Workers) | lmfaole.party/design |
 | `apps/forside` | The front page and `/kilder` (Astro on Workers) | lmfaole.party |
 | `apps/jobb` | What I did on GitHub: the pull requests and issues I opened, a year at a time, each linking out to GitHub (Astro on Workers, D1 `site`) | lmfaole.party/jobb |
-| `apps/medier` | What I listen to and watch (Astro on Workers) | lmfaole.party/medier |
+| `apps/medier` | What I listen to, watch and play, in one stream that links out to each service (Astro on Workers, reads D1 only) | lmfaole.party/medier |
 | `apps/presentasjoner` | My talks, slide by slide with notes, and each as PDF from R2 (Astro on Workers; the content is `content/*/presentasjon.json`) | lmfaole.party/presentasjoner |
 | `apps/startside` | The start page of the working day: open, read-only, public data only (Next.js on Workers, KV) | lmfaole.party/start |
 | `workers/activity` | Listens, plays and viewings from ListenBrainz, Last.fm, Trakt, Letterboxd, Steam and RetroAchievements into D1, weekly backup to R2 | cron |
 | `workers/catalog` | Public GitHub (repos, PRs, issues, contribution calendar) into D1 `site` | cron |
 | `workers/likes-sync` | Spotify likes → Last.fm loves | cron |
-| `workers/relay` | The relay medier and startside fetch their sources through (a Worker on the zone gets 525 from origins outside Cloudflare); the Worker `medier-upstream`, guarded by a shared key | service binding, workers.dev (key only) |
+| `workers/relay` | The relay startside fetches its sources through (medier did too, before it only read D1) (a Worker on the zone gets 525 from origins outside Cloudflare); the Worker `medier-upstream`, guarded by a shared key | service binding, workers.dev (key only) |
 | `workers/scheduler` | The account's one Cron Trigger (every quarter hour): calls `scheduled` on the Workers above whose job is due (`src/jobs.ts`) | cron |
 
 Each was a repository of its own (`lmfaole/designsystem`, `lmfaole.party`, `medier`, `podkast`, `startside`, `services`); those are archived,
@@ -79,8 +79,8 @@ that is gone.
 ## CI
 
 One workflow per app in `.github/workflows/`, run only when its path (or the design system, or the lockfile) changes. The apps' are
-callers of `astro-app.yml` (test, typecheck, skills, build, deploy; startside, the Next.js app, with its own build `build:worker`, and medier with the keys it uploads,
-`WORKER_SECRETS`), and run on a change to `packages/web` too;
+callers of `astro-app.yml` (test, typecheck, skills, build, deploy; startside, the Next.js app, with its own build `build:worker`; `WORKER_SECRETS` for an app with keys to upload,
+which none has now), and run on a change to `packages/web` too;
 `web.yml` checks the package itself. The workers' (`activity.yml`, `catalog.yml`, `likes-sync.yml`, `relay.yml`, `scheduler.yml`) are callers of
 `worker.yml` (test, typecheck, lint, bundle, deploy with the worker's own `npm run deploy`: its D1 migrations, then the Worker), and run on a change
 to `packages/worker` too. A push to `main` deploys what changed when the repository has `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (the
@@ -90,7 +90,7 @@ also reads DNS, Access and AI Gateway; a failing run is GitHub's e-mail to the o
 
 ## The relay
 
-medier and startside fetch every source through one Worker, `workers/relay` (README there): a Worker on the lmfaole.party zone gets 525
+startside fetches every source through one Worker, `workers/relay` (README there; medier did too, until it became a reader of D1 only): a Worker on the lmfaole.party zone gets 525
 when it fetches an origin outside Cloudflare during a page request. It keeps the name of medier's old relay, `medier-upstream`, so its secrets
 stayed. `relay.yml` deploys it on a push to `main`; it only ever gains hosts (a new host goes out in an earlier commit than the app that asks it),
 so the order of the relay and the apps in one push does not matter. The apps ask it with a shared key, `UPSTREAM_KEY` on the relay, `medier` and

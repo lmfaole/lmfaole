@@ -1,5 +1,5 @@
 /**
- * The weeks of the weekly wrapped: ISO weeks (Monday to Sunday, week 1 is the one with the year's first Thursday), counted in Oslo time. A week is a half-open range of seconds, `[start, end)`, from
+ * The weeks of the old weekly pages (`/musikk/uke/2026-47/`, which now lead to the month the week begins in, `media.ts`), and Oslo's calendar for the months: ISO weeks (Monday to Sunday, week 1 is the one with the year's first Thursday), counted in Oslo time. A week is a half-open range of seconds, `[start, end)`, from
  * Monday 00:00 in Oslo to the next Monday 00:00, so the week that has summer time begin or end is an hour short or long and nothing falls in two weeks or none. Pure, so a test pins it.
  */
 
@@ -125,43 +125,3 @@ export function weekAt(ms: number): Week {
   const w = wall(ms)
   return weekOfDate(w.year, w.month, w.day)
 }
-
-export const previousWeek = (week: Week): Week => weekAt((week.start - 1) * 1000)
-export const nextWeek = (week: Week): Week => weekAt(week.end * 1000)
-
-/** The last week that is over: the one before the week `ms` is in. On a Monday morning that is the week that has just ended. */
-export const lastCompletedWeek = (ms: number): Week => previousWeek(weekAt(ms))
-
-/** Whether the week is over at `ms`. */
-export const isComplete = (week: Week, ms: number): boolean => ms >= week.end * 1000
-
-/** The week `ms` is in and the `count` before it, newest first: the weeks to choose between. */
-export function recentWeeks(ms: number, count: number): Week[] {
-  let last = weekAt(ms)
-  const weeks = [last]
-  while (weeks.length <= count) {
-    last = previousWeek(last)
-    weeks.push(last)
-  }
-  return weeks
-}
-
-/** Where a unix time falls in the week of Oslo: the day (Monday is 0) and the hour of the day (0 to 23). */
-export function slotOf(seconds: number): { day: number; hour: number } {
-  const w = wall(seconds * 1000)
-  return { day: w.weekday, hour: w.hour }
-}
-
-const MONTH = new Intl.DateTimeFormat('nb-NO', { month: 'long', timeZone: 'UTC' })
-
-/** «16.–22. november 2026», «30. november – 6. desember 2026», «28. desember 2026 – 3. januar 2027»: the days a week covers. */
-export function rangeText(week: Week): string {
-  const [fy, fm, fd] = partsOf(week.monday)
-  const [ty, tm, td] = partsOf(week.sunday)
-  const month = (y: number, m: number) => MONTH.format(new Date(Date.UTC(y, m - 1, 15)))
-  if (fy !== ty) return `${fd}. ${month(fy, fm)} ${fy} – ${td}. ${month(ty, tm)} ${ty}`
-  if (fm !== tm) return `${fd}. ${month(fy, fm)} – ${td}. ${month(ty, tm)} ${ty}`
-  return `${fd}.–${td}. ${month(ty, tm)} ${ty}`
-}
-
-export const WEEKDAY_NAMES = ['mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag', 'søndag'] as const

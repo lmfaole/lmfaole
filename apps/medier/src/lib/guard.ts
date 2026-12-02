@@ -1,6 +1,6 @@
 /**
- * What keeps strangers from spending the site's keys (`src/middleware.ts`): Workers' rate limits (`ratelimits` in `wrangler.jsonc`), by the visitor's address, and the security headers every
- * answer of the Worker has (this site's rules, given to `@lmfaole/web/headers`' `secure`). Without the bindings (`astro dev`, the tests) nothing is limited. Pure, with a test.
+ * What keeps a stranger from spending the free plan's D1 reads on the site (`src/middleware.ts`): Workers' rate limit (`ratelimits` in `wrangler.jsonc`), by the visitor's address, and the
+ * security headers every answer of the Worker has (this site's rules, given to `@lmfaole/web/headers`' `secure`). Without the bindings (`astro dev`, the tests) nothing is limited. Pure, with a test.
  */
 
 import { secure as secureWith } from '@lmfaole/web/headers'
@@ -10,16 +10,15 @@ export interface RateLimit {
   limit(options: { key: string }): Promise<{ success: boolean }>
 }
 
-/** The bindings (`wrangler.jsonc`): pages and the API; the server islands (a page has up to five). */
-export type LimiterName = 'LIMITER' | 'ISLAND_LIMITER'
+/** The binding (`wrangler.jsonc`): the pages. */
+export type LimiterName = 'LIMITER'
 
 export const asRateLimit = (value: unknown): RateLimit | null =>
   typeof value === 'object' && value !== null && typeof (value as { limit?: unknown }).limit === 'function' ? (value as RateLimit) : null
 
-/** The limits a request counts against: none for a built file, the islands' for an island, the pages' for the rest; the paths under the site's `base`. */
+/** The limits a request counts against: none for a built file, the pages' for the rest; the paths under the site's `base`. */
 export function limitersFor(pathname: string, base = '/'): LimiterName[] {
-  if (pathname.startsWith(`${base}_astro/`) || /\.[a-z0-9]+$/iu.test(pathname)) return []
-  return pathname.startsWith(`${base}_server-islands/`) ? ['ISLAND_LIMITER'] : ['LIMITER']
+  return pathname.startsWith(`${base}_astro/`) || /\.[a-z0-9]+$/iu.test(pathname) ? [] : ['LIMITER']
 }
 
 export const RETRY_AFTER = 60

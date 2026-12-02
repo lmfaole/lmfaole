@@ -3,17 +3,14 @@ import { test } from 'node:test'
 
 import { asRateLimit, limitersFor, secure } from './guard.ts'
 
-test("pages and the API count against the pages' limit, islands against their own, built files against none", () => {
+test("a page counts against the pages' limit, an old address too, a built file against none", () => {
   assert.deepEqual(limitersFor('/'), ['LIMITER'])
   assert.deepEqual(limitersFor('/musikk/album/a-b/'), ['LIMITER'])
-  assert.deepEqual(limitersFor('/api/now/'), ['LIMITER'])
-  assert.deepEqual(limitersFor('/_server-islands/TopTracksIsland'), ['ISLAND_LIMITER'])
   assert.deepEqual(limitersFor('/_astro/client.abc123.js'), [])
   assert.deepEqual(limitersFor('/favicon.png'), [])
 })
 
-test("under the site's base, its islands are known by their paths there", () => {
-  assert.deepEqual(limitersFor('/medier/_server-islands/TopTracksIsland', '/medier/'), ['ISLAND_LIMITER'])
+test("under the site's base, its built files are known by their paths there", () => {
   assert.deepEqual(limitersFor('/medier/_astro/client.abc123', '/medier/'), [])
   assert.deepEqual(limitersFor('/medier/musikk/', '/medier/'), ['LIMITER'])
 })

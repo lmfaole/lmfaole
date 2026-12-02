@@ -1,416 +1,176 @@
 /**
- * What a page needs, read from the D1 databases the activity Worker fills (`d1.ts`), in the same shapes as `sources.ts` gives them from the services: the listens, what was watched, the games.
- * The services are still asked for what the databases do not hold (what plays now, the posters, a retro game's picture and time). Each loader throws where its database cannot answer, so
- * `runtime.ts` asks the service instead. Pure but for the `query` and `get` that are passed in.
+ * What the stream reads from the activity Worker's D1 databases (`workers/activity`, which fills them every three hours), through `@lmfaole/web/d1`: four
+ * queries in three round trips, one batch per database. `MUSIC`: the listens. `WATCHING`: Trakt's history and Letterboxd's diary, together. `GAMES`: the
+ * `sessions` view, with each game's name. Every query is bound to one month, as epoch seconds (Letterboxd's day as `YYYY-MM-DD`, which is how it is
+ * stored), and capped, so a heavy month is still one page. Only `SELECT`, never a write or a migration: the migrations are the activity Worker's.
+ * Columns are named one by one, and a row that cannot make a line of the stream (no time, no title) is left out here. Pure but for the database.
  */
 
-import { type ChartArtist, type Play, type TopArtist } from './lastfm.ts'
-import { coverOf } from './listenbrainz.ts'
-import { type Env, type GameLibrary, type Get, type Listening, setting, TTL, withPosters } from './sources.ts'
-import { isSteamId, type OwnedGame, PLATFORMS, profileUrl } from './steam.ts'
-import { type GameEntry, retroEntry, steamEntry } from './played-games.ts'
-import { parseRetroGame, retroGameUrl, retroUserPage } from './retroachievements.ts'
-import { mergeHistory, parseHistory, type Watch, type Watched } from './trakt.ts'
-import { num, optional, type Row, str } from '@lmfaole/web/d1'
-import { floorTo, type Query } from './d1.ts'
+import { type Database, num, readAll, type Row, str } from '@lmfaole/web/d1'
 
-/** A stretch of time, in unix seconds; `end` is not part of it. */
-export interface Span {
+/** A stretch of time in epoch seconds (`end` is not part of it), and the same stretch as the calendar days it covers (`next` is not part of it). */
+export interface Window {
   start: number
   end: number
+  first: string
+  next: string
 }
 
-// The music.
+/** The most rows each query gives: far more than a month usually has, few enough that the page stays one page. */
+export const LIMITS = { listens: 1000, watches: 300, diary: 300, sessions: 200 } as const
 
-/** How long the newest listen may be behind for the listens to count as caught up: the activity Worker copies them every three hours, and a quiet day has none. */
-const CAUGHT_UP = 24 * 3600
-/** The most listens a stretch is read from: far more than a month of them. */
-export const MAX_LISTENS = 5000
+export const SQL = {
+  /** The primary key begins with `listened_at`, so this is an ordered scan of the month. */
+  listens: `SELECT listened_at, artist, track, album, release_mbid FROM listens
+    WHERE listened_at >= ? AND listened_at < ? ORDER BY listened_at DESC LIMIT ${LIMITS.listens}`,
+  /** Trakt's slug of the film or the show is only in the entry as Trakt gave it (`raw`); it makes the address on trakt.tv. */
+  watches: `SELECT id, watched_at, type, title, show, season, episode, tmdb_id,
+      COALESCE(json_extract(raw, '$.movie.ids.slug'), json_extract(raw, '$.show.ids.slug')) AS slug
+    FROM watches WHERE watched_at >= ? AND watched_at < ? ORDER BY watched_at DESC LIMIT ${LIMITS.watches}`,
+  diary: `SELECT id, watched_on, published_at, title, year, rating, rewatch, tmdb_id, link, poster FROM letterboxd
+    WHERE watched_on >= ? AND watched_on < ? ORDER BY watched_on DESC, published_at DESC LIMIT ${LIMITS.diary}`,
+  /** A session ends when it was last seen; a RetroAchievements session has no minutes (the service does not count them). */
+  sessions: `SELECT session.source, session.game_id, session.last_seen, session.minutes, game.name
+    FROM sessions AS session JOIN games AS game ON game.source = session.source AND game.game_id = session.game_id
+    WHERE session.last_seen >= ? AND session.last_seen < ? ORDER BY session.last_seen DESC LIMIT ${LIMITS.sessions}`,
+} as const
 
-/** The newest listen the database has (`state.cursor`): while it is still filling in the past, it is far behind. */
-export async function listensCursor(query: Query): Promise<number> {
-  const rows = await query('music', "SELECT value FROM state WHERE key = 'cursor'", [], TTL.weekLive)
-  return Number(rows[0]?.['value'] ?? 0) || 0
+/** One play, from the listens (ListenBrainz's, as Last.fm has them too). */
+export interface Listen {
+  at: number
+  artist: string
+  track: string
+  album: string | null
+  /** MusicBrainz's release, whose cover the Cover Art Archive has. */
+  releaseMbid: string | null
 }
 
-/** Whether the database has every listen of a stretch that ends at `end`: it ends before the newest listen, or the listens are caught up with now. */
-export const listensCover = (cursor: number, end: number, now: number): boolean => end <= cursor || cursor >= now - CAUGHT_UP
+/** One entry of Trakt's history: a film, or an episode of a show. */
+export interface TraktWatch {
+  id: number
+  at: number
+  kind: 'film' | 'episode'
+  /** The film's title, or the episode's own. */
+  title: string
+  /** The show's title, for an episode. */
+  show: string | null
+  season: number | null
+  episode: number | null
+  /** TMDB's id of the film: how a Letterboxd entry of the same film is known. */
+  tmdbId: number | null
+  slug: string | null
+}
 
-/** Last.fm's address of an artist or a song, as Last.fm writes it (a space is «+»). */
-const lastfmPart = (name: string): string => encodeURIComponent(name).replaceAll('%20', '+')
-export const lastfmArtistUrl = (artist: string): string => `https://www.last.fm/music/${lastfmPart(artist)}`
-export const lastfmTrackUrl = (artist: string, track: string): string => `${lastfmArtistUrl(artist)}/_/${lastfmPart(track)}`
+/** One entry of Letterboxd's diary: a film, on a day. */
+export interface DiaryEntry {
+  id: string
+  /** The day it was watched, `YYYY-MM-DD`. */
+  day: string
+  /** When it was logged (epoch seconds), usually the evening it was watched. */
+  publishedAt: number
+  title: string
+  year: number | null
+  /** 0.5 to 5 stars; none where it was not rated. */
+  rating: number | null
+  rewatch: boolean
+  tmdbId: number | null
+  /** The entry's own page on Letterboxd. */
+  link: string
+  poster: string | null
+}
 
-/** A listen as a play: the cover from the Cover Art Archive by the release's MusicBrainz id, the address the song's on Last.fm. */
-export function playOf(row: Row): Play | null {
+/** A stretch of play of one game, as the `sessions` view makes it of the play events. */
+export interface GameSession {
+  source: 'steam' | 'ra'
+  /** Steam's app id, or RetroAchievements' game id. */
+  gameId: number
+  /** When it was last seen being played. */
+  at: number
+  /** How long it grew by, where the source counts it (Steam). */
+  minutes: number | null
+  name: string
+}
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/u
+
+export function listenOf(row: Row): Listen | null {
+  const at = num(row['listened_at'])
   const artist = str(row['artist'])
   const track = str(row['track'])
-  const at = num(row['listened_at'])
-  if (artist === null || track === null || at === null) return null
+  if (at === null || artist === null || track === null) return null
+  return { at, artist, track, album: str(row['album']), releaseMbid: str(row['release_mbid']) }
+}
+
+export function traktWatchOf(row: Row): TraktWatch | null {
+  const id = num(row['id'])
+  const at = num(row['watched_at'])
+  const type = str(row['type'])
+  const title = str(row['title'])
+  if (id === null || at === null || title === null || (type !== 'movie' && type !== 'episode')) return null
+  const show = str(row['show'])
+  if (type === 'episode' && show === null) return null
   return {
-    track,
-    artist,
-    album: str(row['album']) ?? '',
-    image: coverOf(str(row['release_mbid']) ?? ''),
-    url: lastfmTrackUrl(artist, track),
-    playedAt: new Date(at * 1000).toISOString(),
+    id,
+    at,
+    kind: type === 'movie' ? 'film' : 'episode',
+    title,
+    show,
+    season: num(row['season']),
+    episode: num(row['episode']),
+    tmdbId: num(row['tmdb_id']),
+    slug: str(row['slug']),
   }
 }
 
-const PLAY_COLUMNS = 'listened_at, artist, track, album, duration_ms, release_mbid'
-
-/** The listens of a stretch, newest first, and the lengths of the songs the listens know (in seconds, by `trackKey`'s key). */
-export async function listensIn(
-  query: Query,
-  span: Span,
-  ttl: number,
-  key: (artist: string, track: string) => string,
-): Promise<{ plays: Play[]; lengths: Map<string, number>; truncated: boolean }> {
-  const rows = await query(
-    'music',
-    `SELECT ${PLAY_COLUMNS} FROM listens WHERE listened_at >= ? AND listened_at < ? ORDER BY listened_at DESC LIMIT ?`,
-    [span.start, span.end, MAX_LISTENS],
-    ttl,
-  )
-  const lengths = new Map<string, number>()
-  const plays = rows.flatMap((row) => {
-    const play = playOf(row)
-    if (play === null) return []
-    const ms = num(row['duration_ms'])
-    if (ms !== null && ms > 0) lengths.set(key(play.artist, play.track), Math.round(ms / 1000))
-    return [play]
-  })
-  return { plays, lengths, truncated: rows.length >= MAX_LISTENS }
-}
-
-/** The artists of a stretch with their plays, most first, as Last.fm's chart of it. */
-export async function artistChartIn(query: Query, span: Span, ttl: number, limit = 1000): Promise<ChartArtist[]> {
-  const rows = await query(
-    'music',
-    'SELECT artist, COUNT(*) AS plays FROM listens WHERE listened_at >= ? AND listened_at < ? GROUP BY artist ORDER BY plays DESC, artist LIMIT ?',
-    [span.start, span.end, limit],
-    ttl,
-  )
-  return rows.flatMap((row, at) => {
-    const name = str(row['artist'])
-    const plays = num(row['plays'])
-    return name === null || plays === null ? [] : [{ name, plays, rank: at + 1 }]
-  })
-}
-
-/** How many listens a stretch had. */
-export async function listenCount(query: Query, span: Span, ttl: number): Promise<number> {
-  const rows = await query('music', 'SELECT COUNT(*) AS plays FROM listens WHERE listened_at >= ? AND listened_at < ?', [span.start, span.end], ttl)
-  return num(rows[0]?.['plays']) ?? 0
-}
-
-/**
- * Of the artists, those with no listen before the stretch began. When each artist was first heard is one read of every listen, so it is kept a day, with the newest listen there was then
- * (`seen`): an artist it does not have was first heard after that, and is asked about only between that and the stretch (a few hours of listens, or a day's).
- */
-export async function newArtistsIn<T extends { name: string }>(query: Query, artists: readonly T[], span: Span): Promise<T[]> {
-  if (artists.length === 0) return []
-  const rows = await query(
-    'music',
-    "SELECT NULL AS artist, CAST(value AS INTEGER) AS first FROM state WHERE key = 'cursor' UNION ALL SELECT artist, MIN(listened_at) AS first FROM listens GROUP BY artist",
-    [],
-    TTL.artist,
-  )
-  const first = new Map<string, number>()
-  let seen = 0
-  for (const row of rows) {
-    const name = str(row['artist'])
-    const at = num(row['first']) ?? 0
-    if (name === null) seen = at
-    else first.set(name.toLowerCase(), Math.min(at, first.get(name.toLowerCase()) ?? at))
-  }
-  const unknown = artists.filter((artist) => !first.has(artist.name.toLowerCase()))
-  const heard = new Set<string>()
-  if (unknown.length > 0 && seen < span.start) {
-    // D1 allows 100 bound parameters a query.
-    const chunks = Array.from({ length: Math.ceil(unknown.length / 90) }, (_, i) => unknown.slice(i * 90, i * 90 + 90))
-    const found = await Promise.all(
-      chunks.map((chunk) =>
-        query(
-          'music',
-          `SELECT DISTINCT artist FROM listens WHERE listened_at >= ? AND listened_at < ? AND artist IN (${chunk.map(() => '?').join(', ')})`,
-          [seen, span.start, ...chunk.map((artist) => artist.name)],
-          TTL.weekDone,
-        ),
-      ),
-    )
-    for (const row of found.flat()) heard.add((str(row['artist']) ?? '').toLowerCase())
-  }
-  return artists.filter((artist) => {
-    const at = first.get(artist.name.toLowerCase())
-    return at === undefined ? !heard.has(artist.name.toLowerCase()) : at >= span.start
-  })
-}
-
-/**
- * The music page's listens from the database: the last fifty and the artists of the last thirty days, as Last.fm's month. What plays now is Last.fm's (`now`, asked by the caller). Throws where
- * the database is not caught up with now (it is still filling in the past), so the service is asked instead.
- */
-export async function storedMusic(env: Env, query: Query, nowMs: number): Promise<Omit<Listening, 'now'>> {
-  const lastfm = setting(env, 'LASTFM_USER')
-  const user = lastfm === '' ? setting(env, 'LISTENBRAINZ_USER') : lastfm
-  if (user === '') throw new Error('music: no user')
-  const now = Math.floor(nowMs / 1000)
-  const cursor = await listensCursor(query)
-  if (!listensCover(cursor, now, now)) throw new Error('music: the listens are not caught up')
-  // The month's artists are asked of the hour, so the query is the same (and kept) for an hour.
-  const hour = floorTo(now, 3600)
-  const [recent, top] = await Promise.all([
-    query('music', `SELECT ${PLAY_COLUMNS} FROM listens ORDER BY listened_at DESC LIMIT 50`, [], TTL.recent),
-    artistChartIn(query, { start: hour - 30 * 24 * 3600, end: hour + 3600 }, TTL.topArtists, 10),
-  ])
-  const topArtists: TopArtist[] = top.map((artist) => ({ name: artist.name, plays: artist.plays, url: lastfmArtistUrl(artist.name) }))
+export function diaryEntryOf(row: Row): DiaryEntry | null {
+  const id = str(row['id'])
+  const day = str(row['watched_on'])
+  const title = str(row['title'])
+  const link = str(row['link'])
+  if (id === null || day === null || !DAY.test(day) || title === null || link === null) return null
   return {
-    at: new Date(nowMs).toISOString(),
-    user,
-    recent: recent.flatMap((row) => playOf(row) ?? []),
-    topArtists,
-    source: lastfm === '' ? 'listenbrainz' : 'lastfm',
+    id,
+    day,
+    publishedAt: num(row['published_at']) ?? 0,
+    title,
+    year: num(row['year']),
+    rating: num(row['rating']),
+    rewatch: num(row['rewatch']) === 1,
+    tmdbId: num(row['tmdb_id']),
+    link,
+    poster: str(row['poster']),
   }
 }
 
-// What was watched.
-
-/** Trakt's history entries as they were stored (`watches.raw`), read as `trakt.ts` reads its answers. */
-function watchesOf(rows: readonly Row[]): Watch[] {
-  return parseHistory(
-    rows.flatMap((row) => {
-      try {
-        return [JSON.parse(String(row['raw']))]
-      } catch {
-        return []
-      }
-    }),
-  )
-}
-
-const day = (seconds: number): string => new Date(seconds * 1000).toISOString().slice(0, 10)
-/** A day of a log (`2019-05-17`) as a moment: noon, as Trakt writes a viewing of a day with no time. */
-const noonOf = (value: unknown): string | null => {
-  const written = str(value)
-  return written !== null && /^\d{4}-\d{2}-\d{2}$/.test(written) ? `${written}T12:00:00.000Z` : null
-}
-
-/**
- * The films (`film_log`) and episodes (`tv_log`) of the owner's own logs that Trakt has not got, of the days of a stretch: there only once the migration with them is applied, and none
- * before. Their ids are below zero, so they never meet a Trakt id; a film's or a show's address is TMDB's.
- */
-export async function loggedIn(query: Query, span: Span, kind: 'movie' | 'episode', ttl: number): Promise<Watch[]> {
-  const days = [day(span.start), day(span.end), MAX_WATCHES] as const
-  if (kind === 'movie') {
-    const rows = await optional(
-      query(
-        'watching',
-        'SELECT id, watched_on, title, year, tmdb_id FROM film_log WHERE same_as IS NULL AND watched_on >= ? AND watched_on < ? ORDER BY watched_on DESC LIMIT ?',
-        days,
-        ttl,
-      ),
-    )
-    return rows.flatMap((row): Watch[] => {
-      const id = num(row['id'])
-      const watchedAt = noonOf(row['watched_on'])
-      const title = str(row['title'])
-      if (id === null || watchedAt === null || title === null) return []
-      const tmdbId = num(row['tmdb_id'])
-      return [
-        {
-          id: -2 * id - 2,
-          watchedAt,
-          kind: 'film',
-          title,
-          year: num(row['year']),
-          episode: null,
-          url: tmdbId === null ? 'https://trakt.tv' : `https://www.themoviedb.org/movie/${tmdbId}`,
-          tmdbId,
-          poster: null,
-          info: null,
-        },
-      ]
-    })
-  }
-  const rows = await optional(
-    query(
-      'watching',
-      'SELECT id, watched_on, show, tmdb_id, season, episode, episode_title FROM tv_log WHERE watched_on >= ? AND watched_on < ? ORDER BY watched_on DESC LIMIT ?',
-      days,
-      ttl,
-    ),
-  )
-  return rows.flatMap((row): Watch[] => {
-    const id = num(row['id'])
-    const watchedAt = noonOf(row['watched_on'])
-    const title = str(row['show'])
-    if (id === null || watchedAt === null || title === null) return []
-    const tmdbId = num(row['tmdb_id'])
-    return [
-      {
-        id: -2 * id - 1,
-        watchedAt,
-        kind: 'episode',
-        title,
-        year: null,
-        episode: { title: str(row['episode_title']) ?? '', season: num(row['season']) ?? 0, number: num(row['episode']) ?? 0 },
-        url: tmdbId === null ? 'https://trakt.tv' : `https://www.themoviedb.org/tv/${tmdbId}`,
-        tmdbId,
-        poster: null,
-        info: null,
-      },
-    ]
-  })
-}
-
-/** The most viewings of one kind a stretch is read from. */
-export const MAX_WATCHES = 300
-
-/** The films or episodes of a stretch, newest first: Trakt's history, and the logs' where they are. */
-export async function watchesIn(query: Query, span: Span, kind: 'movie' | 'episode', ttl: number): Promise<Watch[]> {
-  const [rows, logged] = await Promise.all([
-    query(
-      'watching',
-      'SELECT raw FROM watches WHERE type = ? AND watched_at >= ? AND watched_at < ? ORDER BY watched_at DESC LIMIT ?',
-      [kind, span.start, span.end, MAX_WATCHES],
-      ttl,
-    ),
-    loggedIn(query, span, kind, ttl),
-  ])
-  return mergeHistory(watchesOf(rows), logged)
-}
-
-/** The last fifty viewings, films and episodes together, with their posters (TMDB), as `loadWatched` gives them. */
-export async function storedWatched(env: Env, query: Query, get: Get, nowMs: number): Promise<Watched | null> {
-  const user = setting(env, 'TRAKT_USER')
-  if (user === '') return null
-  const recent = (kind: string) =>
-    query('watching', 'SELECT raw FROM watches WHERE type = ? AND watched_at > 0 ORDER BY watched_at DESC LIMIT 50', [kind], TTL.history)
-  const [movies, episodes] = await Promise.all([recent('movie'), recent('episode')])
-  const items = mergeHistory(watchesOf(movies), watchesOf(episodes)).slice(0, 50)
-  if (items.length === 0) throw new Error('watching: nothing stored')
-  return { at: new Date(nowMs).toISOString(), user, items: await withPosters(items, setting(env, 'TMDB_API_KEY'), get) }
-}
-
-// The games.
-
-const TWO_WEEKS = 14 * 24 * 3600
-/** The owned list's time is the activity Worker's, every three hours; the fortnight's minutes are asked of the ten minutes. */
-const STEP = 600
-
-/** The machine the activity Worker stored for a Steam game (the one with the most time), named as Steam's own list is; `null` for none or one it does not know (the game shows «PC»). */
-export function steamMachine(stored: string | null): string | null {
-  const key = stored?.trim().toLowerCase()
-  return PLATFORMS.find(([, label]) => label.toLowerCase() === key)?.[1] ?? null
-}
-
-/** A stored Steam game as the owned list has it: its machine where the Worker stored one. */
-function ownedOf(row: Row): OwnedGame | null {
-  const appId = Number(row['game_id'])
+export function gameSessionOf(row: Row): GameSession | null {
+  const source = str(row['source'])
+  const gameId = Number(str(row['game_id']))
+  const at = num(row['last_seen'])
   const name = str(row['name'])
-  if (!Number.isInteger(appId) || appId <= 0 || name === null) return null
-  const minutes = num(row['minutes']) ?? 0
-  const platform = steamMachine(str(row['platform']))
-  return { appId, name, totalMinutes: minutes, lastPlayed: num(row['last_played']), platforms: platform === null ? [] : [{ label: platform, minutes }] }
+  if ((source !== 'steam' && source !== 'ra') || !Number.isInteger(gameId) || gameId <= 0 || at === null || name === null) return null
+  const minutes = num(row['minutes'])
+  return { source, gameId, at, minutes: minutes !== null && minutes > 0 ? minutes : null, name }
 }
 
-/** The minutes each Steam game grew by the last two weeks (the activity Worker's play events), by app id. */
-async function fortnightMinutes(query: Query, nowMs: number): Promise<Map<number, number>> {
-  const since = floorTo(Math.floor(nowMs / 1000), STEP) - TWO_WEEKS
-  const rows = await query(
-    'games',
-    "SELECT game_id, SUM(minutes_added) AS minutes FROM play_events WHERE source = 'steam' AND baseline = 0 AND at >= ? GROUP BY game_id",
-    [since],
-    TTL.gamesRecent,
-  )
-  return new Map(rows.map((row) => [Number(row['game_id']), num(row['minutes']) ?? 0] as const))
+const rowsOf = <T>(rows: readonly Row[] | undefined, read: (row: Row) => T | null): T[] => (rows ?? []).flatMap((row) => read(row) ?? [])
+
+/** The month's listens, newest first. Throws where the database cannot answer (`runtime.ts` shows none then). */
+export async function storedListens(db: Database, window: Window): Promise<Listen[]> {
+  const [rows] = await readAll(db, [{ sql: SQL.listens, params: [window.start, window.end] }])
+  return rowsOf(rows, listenOf)
 }
 
-const STEAM_COLUMNS = 'game_id, name, platform, minutes, last_played'
-
-/** The owner's SteamID; a custom name is not resolved here (that is Steam's), so it throws and Steam is asked. */
-function steamIdOf(env: Env): string {
-  const user = setting(env, 'STEAM_USER')
-  if (!isSteamId(user)) throw new Error('games: not a SteamID')
-  return user
-}
-
-/** The owner's games on Steam, as `loadGames` gives them: every stored game, with its minutes of the last two weeks. `null` without the profile. */
-export async function storedGames(env: Env, query: Query, nowMs: number): Promise<GameLibrary | null> {
-  if (setting(env, 'STEAM_USER') === '') return null
-  const id = steamIdOf(env)
-  const [rows, minutes] = await Promise.all([
-    query('games', `SELECT ${STEAM_COLUMNS} FROM games WHERE source = 'steam' ORDER BY last_played DESC`, [], TTL.gamesRecent),
-    fortnightMinutes(query, nowMs),
+/** The month's films and episodes from Trakt, and its diary from Letterboxd, in one round trip. */
+export async function storedWatching(db: Database, window: Window): Promise<{ watches: TraktWatch[]; diary: DiaryEntry[] }> {
+  const [watches, diary] = await readAll(db, [
+    { sql: SQL.watches, params: [window.start, window.end] },
+    { sql: SQL.diary, params: [window.first, window.next] },
   ])
-  const owned = rows.flatMap((row) => ownedOf(row) ?? [])
-  if (owned.length === 0) throw new Error('games: nothing stored')
-  return { entries: owned.map((game) => steamEntry(game, minutes.get(game.appId) ?? 0)), owned: owned.length, profile: profileUrl(id) }
+  return { watches: rowsOf(watches, traktWatchOf), diary: rowsOf(diary, diaryEntryOf) }
 }
 
-/** One stored Steam game, and its minutes of the last two weeks, for its page; `null` where it is not stored (a game lent from family is not in the owned list). */
-export async function storedSteamGame(
-  env: Env,
-  query: Query,
-  appId: number,
-  nowMs: number,
-): Promise<{ game: OwnedGame; recentMinutes: number; steamId: string } | null> {
-  const steamId = steamIdOf(env)
-  const [rows, minutes] = await Promise.all([
-    query('games', `SELECT ${STEAM_COLUMNS} FROM games WHERE source = 'steam' AND game_id = ?`, [String(appId)], TTL.gamesRecent),
-    fortnightMinutes(query, nowMs),
-  ])
-  const game = rows[0] === undefined ? null : ownedOf(rows[0])
-  return game === null ? null : { game, recentMinutes: minutes.get(appId) ?? 0, steamId }
-}
-
-/** How many of the retro games have their time and picture asked for: only a game's own answer (RetroAchievements') has them. */
-const RETRO_TIMED = 12
-
-/**
- * The owner's games on RetroAchievements, as `loadRetroGames` gives them: the stored ones, the last played first, each with the picture and the time from the game's own answer (the one its page
- * asks for, kept ten minutes). `null` without the key or the username.
- */
-export async function storedRetroGames(env: Env, query: Query, get: Get): Promise<GameLibrary | null> {
-  const key = setting(env, 'RETROACHIEVEMENTS_API_KEY')
-  const user = setting(env, 'RETROACHIEVEMENTS_USER')
-  if (key === '' || user === '') return null
-  const rows = await query(
-    'games',
-    "SELECT game_id, name, platform, last_played, achievements_total, achievements_earned FROM games WHERE source = 'ra' ORDER BY last_played DESC LIMIT 20",
-    [],
-    TTL.retroRecent,
-  )
-  if (rows.length === 0) throw new Error('games: no retro games stored')
-  const entries = await Promise.all(
-    rows.map(async (row, at): Promise<GameEntry | null> => {
-      const gameId = Number(row['game_id'])
-      const title = str(row['name'])
-      if (!Number.isInteger(gameId) || gameId <= 0 || title === null) return null
-      const detail =
-        at >= RETRO_TIMED
-          ? null
-          : await get(retroGameUrl(key, user, gameId), { ttl: TTL.retroGame })
-              .then((answer) => parseRetroGame(answer.data))
-              .catch(() => null)
-      const game = {
-        gameId,
-        title,
-        console: str(row['platform']) ?? '',
-        image: detail?.image ?? null,
-        lastPlayed: num(row['last_played']),
-        unlocked: num(row['achievements_earned']) ?? 0,
-        total: num(row['achievements_total']) ?? 0,
-      }
-      return retroEntry(game, detail?.minutes ?? 0)
-    }),
-  )
-  return { entries: entries.flatMap((entry) => entry ?? []), owned: null, profile: retroUserPage(user) }
-}
-
-/** When a retro game was last played, as stored; `null` where it is not. */
-export async function storedRetroLastPlayed(query: Query, gameId: number): Promise<number | null> {
-  const rows = await query('games', "SELECT last_played FROM games WHERE source = 'ra' AND game_id = ?", [String(gameId)], TTL.retroRecent)
-  return num(rows[0]?.['last_played'])
+/** The month's sessions of play, by when each ended. */
+export async function storedSessions(db: Database, window: Window): Promise<GameSession[]> {
+  const [rows] = await readAll(db, [{ sql: SQL.sessions, params: [window.start, window.end] }])
+  return rowsOf(rows, gameSessionOf)
 }

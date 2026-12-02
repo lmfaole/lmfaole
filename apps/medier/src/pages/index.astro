@@ -1,78 +1,51 @@
 ---
 import { SourcesSettings } from '@lmfaole/designsystem/components/app-settings'
+import { EmptyState } from '@lmfaole/designsystem/components/empty-state'
+import { FilterChips } from '@lmfaole/designsystem/components/filter-chips'
 import { PageSection } from '@lmfaole/designsystem/components/page-section'
-import { mediumHref } from '../lib/media'
-import { monthAt } from '../lib/months'
+import { Pager } from '@lmfaole/designsystem/components/pager'
+import { Timeline } from '@lmfaole/designsystem/components/timeline'
 
 import { SOURCES } from '../components/credits'
 import { InstallOffer } from '../components/install-offer'
-import { NowPlayingLive } from '../components/now-playing-live'
-import { RecentGames } from '../components/games'
-import { Fetched, PlayRows, TopArtistRows, WatchRows } from '../components/sections'
 import Page from '../layouts/page.astro'
-import { playingNow } from '../lib/now'
-import { recentGames } from '../lib/played-games'
-import { artistPictures, games, hasRetro, hasSteam, imageTransforms, music, retroGames, steamPresence, owner, watched } from '../lib/runtime'
-import { hasMusic } from '../lib/users'
+import { monthText, monthTitle } from '../lib/months'
+import { streamData } from '../lib/runtime'
+import { neighbours, streamEvents, streamHref, streamView, TYPE_INFO, TYPES } from '../lib/stream'
 
+// The one page: a month of everything heard, watched and played (`?for=2026-11`, this month without it), of every kind or one (`?type=film`), newest
+// first, each line linking out to where it came from. An address that names no month, a month to come or a kind there is none of is a 404.
 const base = import.meta.env.BASE_URL
-const users = owner()
-// The front page's sections, in this order, each only where its service has a username: the music (Last.fm's, or ListenBrainz's where there is no Last.fm), film and TV (Trakt), and the games
-// (with a key and a profile for Steam or RetroAchievements, one list of both).
-const SECTIONS = ['na', 'musikk', 'film', 'tv', 'artister', 'spill'] as const
-type Section = (typeof SECTIONS)[number]
-const has = { music: hasMusic(users), trakt: users.trakt !== null, steam: users.steam !== null && hasSteam(), retro: users.retroachievements !== null && hasRetro() }
-const NEEDS: Record<Section, boolean> = { na: has.music, musikk: has.music, artister: has.music, film: has.trakt, tv: has.trakt, spill: has.steam || has.retro }
-const shown = SECTIONS.filter((id) => NEEDS[id])
-// The music, and the pictures of the artists in its list: the pictures need the list, so they follow it while the other sources are asked.
-const withPictures = has.music ? music(users).then(async (found) => ({ listening: found, pictures: await artistPictures((found?.topArtists ?? []).slice(0, 5).map((artist) => artist.name)) })) : { listening: null, pictures: new Map<string, string>() }
-const [{ listening, pictures }, seen, played] = await Promise.all([withPictures, has.trakt ? watched(users) : null, NEEDS.spill ? Promise.all([has.steam ? games(users) : null, has.retro ? retroGames(users) : null, has.steam ? steamPresence(users) : null]) : null])
-// What plays now is the card at the top, which keeps asking for it while the page is open; the list is the finished plays.
-const now = playingNow(listening?.now ?? null)
-const plays = (listening?.recent ?? []).filter((play) => play.playedAt !== null)
-// Plays from ListenBrainz (where there is no Last.fm username) have no pages here: those are made of Last.fm's.
-const pages = listening?.source !== 'listenbrainz'
-const films = (seen?.items ?? []).filter((watch) => watch.kind === 'film')
-const episodes = (seen?.items ?? []).filter((watch) => watch.kind === 'episode')
-const sources = [
-  ...(has.music ? [{ at: listening?.at ?? null, source: users.lastfm === null ? 'ListenBrainz' : 'Last.fm' }] : []),
-  ...(has.trakt ? [{ at: seen?.at ?? null, source: 'Trakt' }] : []),
-  ...(played?.[0] != null ? [{ at: new Date().toISOString(), source: 'Steam' }] : []),
-  ...(played?.[1] != null ? [{ at: new Date().toISOString(), source: 'RetroAchievements' }] : []),
+const nowMs = Date.now()
+const view = streamView(Astro.url.searchParams, nowMs)
+if (view === null) return Astro.rewrite('/404')
+const events = streamEvents(await streamData(view), view.type)
+const { older, newer } = neighbours(base, view, nowMs)
+const chips = [
+  { key: 'alle', label: 'Alt', href: streamHref(base, { month: view.month, type: null }, nowMs), current: view.type === null },
+  ...TYPES.map((type) => ({ key: type, label: TYPE_INFO[type].label, href: streamHref(base, { month: view.month, type }, nowMs), current: view.type === type })),
 ]
+const kind = view.type === null ? null : TYPE_INFO[view.type]
+const title = monthTitle(view.month)
+const verb = kind === null ? 'hørt, sett eller spilt' : kind.verb
 ---
 
-<Page current="front" title="Medier" lead="Musikk, film, TV og spill, hentet fra Last.fm, ListenBrainz, Trakt, Steam og RetroAchievements.">
-  {
-    shown.map((id) =>
-      id === 'na' ? (
-        <NowPlayingLive client:load initial={now} endpoint={`${base}api/now/`} transforms={imageTransforms()} />
-      ) : id === 'musikk' ? (
-        <PageSection id="musikk" title="Musikk" icon="music" continues={{ href: mediumHref(base, 'music', 'historikk/'), label: 'Se hele lyttehistorikken' }}>
-          <PlayRows plays={plays} base={base} limit={5} start artistLinks={pages} trackLinks={pages} albumLinks={pages} />
-        </PageSection>
-      ) : id === 'film' ? (
-        <PageSection id="film" title="Film" icon="film" continues={{ href: mediumHref(base, 'film', 'historikk/'), label: 'Se hele filmhistorikken' }}>
-          <WatchRows items={films} base={base} limit={5} kind="film" />
-        </PageSection>
-      ) : id === 'tv' ? (
-        <PageSection id="tv" title="TV" icon="tv" continues={{ href: mediumHref(base, 'tv', 'historikk/'), label: 'Se hele TV-historikken' }}>
-          <WatchRows items={episodes} base={base} limit={5} kind="episode" />
-        </PageSection>
-      ) : id === 'spill' ? (
-        played !== null && (played[0] !== null || played[1] !== null) && (
-          <PageSection id="spill" title="Spill" icon="game" continues={{ href: `${base}spill/`, label: 'Se alle spillene' }}>
-            <RecentGames games={recentGames([...(played[0]?.entries ?? []), ...(played[1]?.entries ?? [])], Math.floor(Date.now() / 1000), 3)} base={base} playing={played[2]?.playing?.appId ?? null} />
-          </PageSection>
-        )
+<Page
+  title="Medier"
+  documentTitle={view.current && view.type === null ? 'Medier' : `${kind === null ? '' : `${kind.label}, `}${title} – Medier`}
+  lead="Det som er hørt, sett og spilt, nyeste først. Hver linje lenker til tjenesten den kommer fra. Oppdateres hver tredje time."
+>
+  <FilterChips label="Type" chips={chips} />
+  <PageSection id="maned" title={title} icon={kind?.icon ?? 'calendar'}>
+    {
+      events.length === 0 ? (
+        <EmptyState reason="nothing-yet" what={kind?.what ?? 'hendelser'} description={`Ingenting ${verb} i ${monthText(view.month)}.`} />
       ) : (
-        <PageSection id="artister" title="Mest spilt siste måned" icon="trend-up" continues={pages ? { href: mediumHref(base, 'music', 'maned/', monthAt(Date.now()).id), label: 'Se månedens Wrapped' } : undefined}>
-          <TopArtistRows artists={(listening?.topArtists ?? []).slice(0, 5)} base={base} pictures={pictures} pages={pages} />
-        </PageSection>
-      ),
-    )
-  }
+        <Timeline label={`${kind === null ? 'Hørt, sett og spilt' : kind.label} i ${monthText(view.month)}`} events={events} now={new Date(nowMs).toISOString()} groupNouns={{}} />
+      )
+    }
+  </PageSection>
+  <Pager previous={older} next={newer} />
   <InstallOffer client:idle />
-  {sources.length > 0 && <Fetched sources={sources} />}
   <SourcesSettings sources={SOURCES} />
 </Page>
