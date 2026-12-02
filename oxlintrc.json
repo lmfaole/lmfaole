@@ -1,23 +1,29 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  // The lint every workspace and script shares (`npm run lint` at the root). It is the design system's set, less the rules that are its own house
-  // style rather than bugs: `packages/designsystem/oxlintrc.json` extends this file and adds them back (no `as`, no `!`, no `console.log`, no
-  // shadowing, no mutating `sort`/`reverse`), and its `npm run lint` holds it to them.
+  // The one lint for every workspace, test and script (`npm run lint` at the root, `--type-aware` with oxlint-tsgolint). Three things on top of
+  // oxlint's `correctness`: the `suspicious` and `pedantic` categories whole, the house rules that are no category's (no `as`, no `!`, no
+  // `console.log`, no shadowing, no mutating `sort`/`reverse`), and limits on how hard a function is to read. `packages/designsystem/oxlintrc.json`
+  // extends this and only softens what shadcn generates.
   //
   // `plugins` replaces oxlint's default list, it does not extend it: the list below is the whole set.
-  "plugins": ["react", "typescript", "oxc", "unicorn"],
+  "plugins": ["react", "typescript", "oxc", "unicorn", "import"],
+  // sonarjs's `cognitive-complexity`, which oxlint has no rule for, and nothing else of it (scripts/cognitive-complexity.ts says why). It runs
+  // through oxlint's `jsPlugins` (alpha), and oxlint is held to one range, so a change in how it runs shows up only on an upgrade.
+  "jsPlugins": ["./scripts/cognitive-complexity.ts"],
   "categories": {
-    // `correctness` is oxlint's default and stays; `suspicious` is where the mutation and shadowing bugs live.
-    "suspicious": "error"
+    "correctness": "error",
+    "suspicious": "error",
+    "pedantic": "error"
   },
   "rules": {
     // The automatic JSX runtime is on (`"jsx": "react-jsx"` in every tsconfig), so `React` is not in scope and never was.
     "react/react-in-jsx-scope": "off",
     "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+    "react/only-export-components": ["error", { "allowConstantExport": true }],
 
     // The typing rules. `strict` in the tsconfigs covers null and implicit any; these stop the escapes it leaves open.
     "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
     "typescript/consistent-type-imports": "error",
     "typescript/no-empty-object-type": "error",
     "typescript/no-wrapper-object-types": "error",
@@ -25,8 +31,18 @@
     "typescript/no-duplicate-type-constituents": "error",
     // No `@ts-ignore`, `@ts-expect-error` or `@ts-nocheck`: a type that needs silencing is a type to fix.
     "typescript/ban-ts-comment": "error",
+    // `as` asserts a type the compiler cannot check: narrow, parse or annotate instead. `as const` stays.
+    "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }],
 
+    // `console.error`, `console.warn` and `console.info` stay: Workers Logs collects them at their level, so they are how a Worker reports a
+    // run or a failure. `console.log` is debugging left in; a script prints with `scripts/print.ts`.
+    "eslint/no-console": ["error", { "allow": ["error", "warn", "info"] }],
+    "eslint/no-shadow": "error",
     "eslint/no-implicit-coercion": "error",
+
+    // `sort`, `reverse` mutate the array they are called on; `toSorted` and `toReversed` do not.
+    "unicorn/no-array-sort": "error",
+    "unicorn/no-array-reverse": "error",
     "unicorn/no-useless-spread": "error",
     "unicorn/no-useless-fallback-in-spread": "error",
     "unicorn/prefer-spread": "error",
@@ -34,8 +50,106 @@
     "unicorn/consistent-function-scoping": "off",
     // `process.exit` in a Worker or a test is the wrong tool; the scripts (overrides) are the exit points.
     "unicorn/no-process-exit": "error",
-    // Off: a name's underscore is style, not a bug, and some are the formula's own (OKLab's `l_`, `m_`, `s_` in the design system's app-icon script).
-    "eslint/no-underscore-dangle": "off"
+    // Off: a name's underscore is style, not a bug, and some are the formula's own (OKLab's `l_`, `m_`, `s_`).
+    "eslint/no-underscore-dangle": "off",
+    // Every file is kebab-case; `scripts/structure.ts` says the same for folders and for what oxlint does not read.
+    "unicorn/filename-case": ["error", { "case": "kebabCase" }],
+
+    // How hard a function is to read. Cognitive complexity counts nesting, cyclomatic counts paths; the rest are the shapes that make both grow.
+    "sonarjs/cognitive-complexity": ["error", 15],
+    "eslint/complexity": ["error", { "max": 10 }],
+    "eslint/max-depth": ["error", { "max": 3 }],
+    "eslint/max-params": ["error", { "max": 3 }],
+    "eslint/max-statements": ["error", { "max": 15 }],
+    "eslint/max-nested-callbacks": ["error", { "max": 3 }],
+    "eslint/no-nested-ternary": "error",
+    "unicorn/no-nested-ternary": "error",
+    "import/no-cycle": "error",
+    // node:test's `test` and `describe` return a promise the runner itself waits for.
+    "typescript/no-floating-promises": [
+      "error",
+      {
+        "allowForKnownSafeCalls": [
+          { "from": "package", "package": "node:test", "name": ["test", "describe", "it", "suite", "before", "after", "beforeEach", "afterEach"] }
+        ]
+      }
+    ],
+    // What a function is given is not changed by it: a parameter's type is read-only all the way down (`readonly` fields, `readonly T[]`,
+    // `Readonly<…>`). Methods count as reading, and the platform's own objects (the DOM's elements and events, `Request`, `URL`, `Error`) are
+    // passed as they are: their fields are the platform's, not ours to mark. node:sqlite's `DatabaseSync` cannot be named here; a test's helper
+    // takes `Pick<DatabaseSync, …>` of the methods it calls.
+    "typescript/prefer-readonly-parameter-types": [
+      "error",
+      {
+        "treatMethodsAsReadonly": true,
+        "ignoreInferredTypes": true,
+        "allow": [
+          {
+            "from": "lib",
+            "name": [
+              "Error",
+              "RegExp",
+              "URL",
+              "Request",
+              "Uint8Array",
+              "AbortSignal",
+              "ReadableStream",
+              "Node",
+              "Element",
+              "HTMLElement",
+              "HTMLButtonElement",
+              "HTMLInputElement",
+              "HTMLDivElement",
+              "HTMLSelectElement",
+              "HTMLFormElement",
+              "HTMLCanvasElement",
+              "HTMLTextAreaElement",
+              "HTMLImageElement",
+              "HTMLLIElement",
+              "HTMLDialogElement",
+              "HTMLSpanElement",
+              "HTMLFieldSetElement",
+              "HTMLAudioElement",
+              "HTMLVideoElement",
+              "HTMLOListElement",
+              "HTMLMediaElement",
+              "SVGElement",
+              "SVGSVGElement",
+              "Document",
+              "ShadowRoot",
+              "Window",
+              "Event",
+              "CustomEvent",
+              "PointerEvent",
+              "KeyboardEvent",
+              "MouseEvent",
+              "FocusEvent",
+              "InputEvent",
+              "TouchEvent",
+              "WheelEvent",
+              "SubmitEvent",
+              "ToggleEvent",
+              "DeviceOrientationEvent",
+              "PageTransitionEvent",
+              "MediaQueryListEvent",
+              "StorageEvent",
+              "ErrorEvent",
+              "MessageEvent",
+              "PromiseRejectionEvent",
+              "ExtendableEvent",
+              "FetchEvent",
+              "WebGLRenderingContext",
+              "WebGL2RenderingContext",
+              "CanvasRenderingContext2D",
+              "AudioContext",
+              "IntersectionObserverEntry",
+              "ResizeObserverEntry",
+              "MutationRecord"
+            ]
+          }
+        ]
+      }
+    ]
   },
   "overrides": [
     {
@@ -57,8 +171,6 @@
     }
   ],
   // Built output, generated files and the upstream copies an app vendors are not linted.
-  // TODO: apps/medier and apps/startside are linted once their own errors are fixed (see the root README); until then they are left out here so
-  // `npm run lint` passes. A Worker's directory is never left out: worker.yml lints it by name, and oxlint fails when it finds nothing to lint.
   "ignorePatterns": [
     "**/dist/**",
     "**/.astro/**",
@@ -67,7 +179,6 @@
     "**/.wrangler/**",
     "**/storybook-static/**",
     "**/upstream/**",
-    "apps/medier/**",
-    "apps/startside/**"
+    "**/next-env.d.ts"
   ]
 }
