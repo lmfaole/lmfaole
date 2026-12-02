@@ -38,12 +38,6 @@ const KNOWN: Known = {
   workflows: {},
 }
 
-/** A Worker named otherwise than its directory. */
-const NAMES: Record<string, string> = {
-  // The relay keeps the name (and with it the secrets and the apps' bindings) of medier's old relay (workers/relay/wrangler.jsonc).
-  "workers/relay": "medier-upstream",
-}
-
 const read = (path: string): string => readFileSync(join(ROOT, path), "utf8")
 const manifest = (dir: string): unknown => JSON.parse(read(`${dir}/package.json`))
 /** A field of a package.json that maps names to strings (`scripts`, `dependencies`), with what is not a string left out. */
@@ -166,7 +160,7 @@ test("every wrangler.jsonc is as the conventions say", () => {
   for (const dir of workspaces.filter((workspace) => existsSync(join(ROOT, workspace, "wrangler.jsonc")))) {
     const config = parseJsonc(read(`${dir}/wrangler.jsonc`))
     assert.ok(isFields(config), `${dir}/wrangler.jsonc is an object`)
-    const problems = dir.startsWith("workers/") ? workerProblems(config, NAMES[dir] ?? basename(dir)) : wranglerProblems(config, appBase(dir))
+    const problems = dir.startsWith("workers/") ? workerProblems(config, basename(dir)) : wranglerProblems(config, appBase(dir))
     assert.deepEqual(problems, KNOWN.wrangler[dir] ?? [], `${dir}/wrangler.jsonc`)
   }
 })

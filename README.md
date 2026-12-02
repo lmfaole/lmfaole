@@ -17,7 +17,6 @@ originals, backups) and KV (small state), never on a machine at home.
 | `workers/activity` | Listens, plays and viewings from ListenBrainz, Last.fm, Trakt, Letterboxd, Steam and RetroAchievements into D1, weekly backup to R2 | cron |
 | `workers/catalog` | Public GitHub (repos, PRs, issues, contribution calendar) into D1 `site` | cron |
 | `workers/likes-sync` | Spotify likes → Last.fm loves | cron |
-| `workers/relay` | The relay medier and startside fetched their sources through (a Worker on the zone gets 525 from origins outside Cloudflare); no app asks it now. The Worker `medier-upstream`, guarded by a shared key | service binding, workers.dev (key only) |
 | `workers/scheduler` | The account's one Cron Trigger (every quarter hour): calls `scheduled` on the Workers above whose job is due (`src/jobs.ts`) | cron |
 
 Each was a repository of its own (`lmfaole/designsystem`, `lmfaole.party`, `medier`, `podkast`, `startside`, `services`); those are archived,
@@ -81,17 +80,9 @@ that is gone.
 One workflow per app in `.github/workflows/`, run only when its path (or the design system, or the lockfile) changes. The apps' are
 callers of `astro-app.yml` (test, typecheck, skills, build, deploy; `WORKER_SECRETS` for an app with keys to upload, which none has now), and run on a
 change to `packages/web` too;
-`web.yml` checks the package itself. The workers' (`activity.yml`, `catalog.yml`, `likes-sync.yml`, `relay.yml`, `scheduler.yml`) are callers of
+`web.yml` checks the package itself. The workers' (`activity.yml`, `catalog.yml`, `likes-sync.yml`, `scheduler.yml`) are callers of
 `worker.yml` (test, typecheck, lint, bundle, deploy with the worker's own `npm run deploy`: its D1 migrations, then the Worker), and run on a change
 to `packages/worker` too. A push to `main` deploys what changed when the repository has `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (the
 token also needs D1 edit for the migrations); a Worker's secrets stay on it. `check.yml` runs on every push: `npm run lint`, and the root scripts'
 types and tests (with the conventions). `cf-audit.yml` runs `npm run cf:audit` every Monday (and on demand) with the API token, which
 also reads DNS, Access and AI Gateway; a failing run is GitHub's e-mail to the owner.
-
-## The relay
-
-medier and startside fetched every source through one Worker, `workers/relay` (README there); no app does now (medier reads D1 only, startside is gone). A Worker on the lmfaole.party zone gets 525
-when it fetches an origin outside Cloudflare during a page request. It keeps the name of medier's old relay, `medier-upstream`, so its secrets
-stayed. `relay.yml` deploys it on a push to `main`; it only ever gains hosts (a new host goes out in an earlier commit than the app that asks it),
-so the order of the relay and the apps in one push does not matter. The apps asked it with a shared key, `UPSTREAM_KEY` on the relay and on their Workers. The relay also takes `UPSTREAM_KEY_NEXT`, so `npm run rotate-key -w workers/relay` hands out a new key with no call refused: the
-relay takes the new key beside the old one, then each app gets it, then the relay keeps only it. The key is never printed or written to a file.

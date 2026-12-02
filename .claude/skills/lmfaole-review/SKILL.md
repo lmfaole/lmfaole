@@ -62,8 +62,8 @@ A failing check is the first finding, and it is not reviewed around. Note which 
 - An old address replaced by a 301, not by a page kept alive.
 
 **Sources, limits and secrets**
-- Does an app fetch a host outside Cloudflare during a page request? It must go through `workers/relay`, whose host entry and test went
-  out in an earlier commit.
+- Does an app fetch a host outside Cloudflare during a page request? It must not (525 on the zone, and there is no relay): the source is
+  copied into D1 by a scheduled Worker and read there, or the page links out.
 - Is a scheduled run's subrequest count still true, and under 50? The comment that states it must be updated with the change.
 - Any secret, key or token in the diff, in a test, in a log line, or in a comment? Any `.env`, `.dev.vars` or `*.json` of credentials
   staged? Stop and say so before anything is pushed.

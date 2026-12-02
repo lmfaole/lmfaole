@@ -9,7 +9,7 @@ A public site on Cloudflare Workers: never commit a key or a token. Every settin
   (README, «Brand»); no animation, duration or vibration of our own.
 - Data: the site writes nothing and asks nothing outside Cloudflare. It is a reader of the activity Worker's D1 databases (`MUSIC`, `WATCHING`, `GAMES`), only `SELECT`, never a write or a
   migration: the queries are `src/lib/stored.ts` (named columns, bound to one month, capped, a batch per database, tested against `workers/activity/migrations` with `node:sqlite`), the Worker's end
-  `src/lib/runtime.ts` (`readOr`: a database that cannot answer gives no lines). There is no key, no relay, no source called when a page is drawn, and no secret of the Worker: `src/lib/settings.ts`
+  `src/lib/runtime.ts` (`readOr`: a database that cannot answer gives no lines). There is no key, no source called when a page is drawn, and no secret of the Worker: `src/lib/settings.ts`
   lists only the two Cloudflare secrets the deploy uses. Keep it so: a line that needs more than D1 has is a link out, never a fetch.
 - One page: the stream (`src/pages/index.astro`, made by `src/lib/stream.ts`, pure, with a test), and `404.astro` and `offline.astro`. No page of our own for an artist, an album, a film, a
   person or a game, now or later: what a line cannot say, the service it links to says. No Wrapped, no counts, no charts, no «spiller nå». The month and the kind are in the address

@@ -53,8 +53,8 @@ const EXTRA: Record<string, RegExp[]> = {
 const LAYOUTS: Record<string, Layout> = {
   astro: ASTRO,
   worker: {
-    says: "a Worker keeps src/ (flat: worker.ts and the work, a test beside each; src/sources/ and src/fixtures/), migrations/ and scripts/",
-    allowed: [ROOT_FILE, SCRIPTS, /^src\/(?:sources\/|fixtures\/)?[^/]+$/u, /^migrations\//u],
+    says: "a Worker keeps src/ (flat: worker.ts and the work, a test beside each; src/fixtures/), migrations/ and scripts/",
+    allowed: [ROOT_FILE, SCRIPTS, /^src\/(?:fixtures\/)?[^/]+$/u, /^migrations\//u],
   },
   designsystem: {
     says:

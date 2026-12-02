@@ -32,7 +32,7 @@ const texts =
 describe("workspaces and their kinds", () => {
   test("a file is in the workspace of its first two folders, and the repository's own files in none", () => {
     assert.equal(workspaceOf("apps/medier/src/lib/media.ts"), "apps/medier")
-    assert.equal(workspaceOf("workers/relay/package.json"), "workers/relay")
+    assert.equal(workspaceOf("workers/activity/package.json"), "workers/activity")
     assert.equal(workspaceOf("scripts/structure.ts"), undefined)
     assert.equal(workspaceOf("apps/README.md"), undefined)
   })
@@ -72,13 +72,13 @@ describe("layouts", () => {
 
   test("a Worker keeps a flat src/, its migrations and its scripts", () => {
     const good = [
-      "workers/relay/src/worker.ts",
-      "workers/relay/src/sources/met.ts",
+      "workers/activity/src/worker.ts",
+      "workers/catalog/src/fixtures/github-repos.json",
       "workers/activity/migrations/music/0001_init.sql",
-      "workers/relay/scripts/rotate-key.ts",
+      "workers/activity/scripts/backfill.ts",
     ]
     assert.deepEqual(layoutProblems(good), [])
-    assert.equal(layoutProblems(["workers/relay/src/lib/guard.ts"]).length, 1)
+    assert.equal(layoutProblems(["workers/activity/src/lib/steam.ts"]).length, 1)
   })
 
   test("the design system keeps a folder per component, with only its own files in it", () => {
@@ -142,9 +142,9 @@ describe("a test beside every lib file", () => {
     "apps/medier/src/lib/testing.ts": "export function fake() {}",
     "apps/medier/src/env.d.ts": "export {}",
     "apps/medier/src/lib/sky.ts": "export { sky } from './x'",
-    "workers/relay/src/worker.ts": "export default {}",
-    "workers/relay/src/guard.ts": "export async function guard() {}",
-    "workers/relay/src/guard.test.ts": "",
+    "workers/activity/src/worker.ts": "export default {}",
+    "workers/activity/src/steam.ts": "export async function steam() {}",
+    "workers/activity/src/steam.test.ts": "",
     "packages/designsystem/src/lib/units.tsx": "export const units = 1",
     "packages/designsystem/src/lib/units.test.tsx": "",
     "apps/medier/src/components/head.tsx": "export function Head() {}",
@@ -157,7 +157,7 @@ describe("a test beside every lib file", () => {
       "apps/medier/src/lib/media.ts",
       "apps/medier/src/lib/when.ts",
       "apps/medier/src/lib/sky.ts",
-      "workers/relay/src/guard.ts",
+      "workers/activity/src/steam.ts",
       "packages/designsystem/src/lib/units.tsx",
     ])
   })

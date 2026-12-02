@@ -16,12 +16,11 @@
       "options": { "singleQuote": true }
     }
   ],
-  // Markdown is left as written (the formatter pads every table to its widest cell), and so is what is generated, built or vendored.
+  // Markdown is left as written (the formatter pads every table to its widest cell), and so is what is generated or built.
   "ignorePatterns": [
     "**/*.md",
     "**/*.mdx",
     "package-lock.json",
-    "**/upstream/**",
     "**/dist/**",
     "**/.astro/**",
     "**/.next/**",

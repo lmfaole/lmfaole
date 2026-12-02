@@ -1,6 +1,6 @@
 ---
 name: lmfaole-implement
-description: Use when writing or changing code in this repository, once the goal is clear - how a change is built here: the shared packages an Astro app and a Worker are made of, reading D1 with a fallback, the relay, migrations, the pure-function-and-test style, comments and on-screen language, dependencies and secrets, the checks that must pass, and committing straight to main. Covers the questions to keep asking while building and what to document as you go.
+description: Use when writing or changing code in this repository, once the goal is clear - how a change is built here: the shared packages an Astro app and a Worker are made of, reading D1 with a fallback, migrations, the pure-function-and-test style, comments and on-screen language, dependencies and secrets, the checks that must pass, and committing straight to main. Covers the questions to keep asking while building and what to document as you go.
 ---
 
 # Build a change in this repository
@@ -66,9 +66,9 @@ An app is a path of `lmfaole.party`, server-rendered on Workers, put together fr
 - **`src/worker.ts`** is thin: an `Env` interface of its bindings, and a `scheduled` (and a `fetch` where it answers) that wires the pure
   work together. The work itself is in its own files, pure, with the fetch and the database passed in.
 - **Fetching:** `workerFetch({ timeout, retries })` from `@lmfaole/worker/fetch`. With no options it is the global `fetch` and nothing
-  else; a timeout, retries or a User-Agent are asked for explicitly. A host outside Cloudflare that an *app* fetches during a page
-  request goes through `workers/relay` instead (525 otherwise): its host in `workers/relay/src/routes.ts` with its test, in a commit that
-  goes out before the app that asks for it.
+  else; a timeout, retries or a User-Agent are asked for explicitly. An *app* never fetches a host outside Cloudflare during a page
+  request (525 on the zone, and there is no relay): a scheduled Worker copies the source into D1 and the app reads it there, or the page
+  links out.
 - **A scheduled run:** `settle([...])` from `@lmfaole/worker/scheduled` waits for every job and fails the run when one failed, so the
   dashboard and the scheduler see it. `counted` counts the run's subrequests. **The free plan allows 50 a run** - a fetch, a D1 query or a
   batch is one. Write the count in a comment above the jobs, as `workers/activity/src/worker.ts` does, and keep it true.

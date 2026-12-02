@@ -1,5 +1,5 @@
 // `runtime.ts` imports `cloudflare:workers`, which node has not got, so it is not imported here: these tests hold the Worker's `wrangler.jsonc` to what
-// `runtime.ts` and the middleware read off its `env`. The site is a reader of D1 and nothing else: no service binding (the relay is not asked), no key, no
+// `runtime.ts` and the middleware read off its `env`. The site is a reader of D1 and nothing else: no service binding, no key, no
 // username, only the three databases, the pages' rate limit and the beacon's token.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

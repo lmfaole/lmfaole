@@ -170,15 +170,6 @@
       }
     }
   ],
-  // Built output, generated files and the upstream copies an app vendors are not linted.
-  "ignorePatterns": [
-    "**/dist/**",
-    "**/.astro/**",
-    "**/.next/**",
-    "**/.open-next/**",
-    "**/.wrangler/**",
-    "**/storybook-static/**",
-    "**/upstream/**",
-    "**/next-env.d.ts"
-  ]
+  // Built output and generated files are not linted.
+  "ignorePatterns": ["**/dist/**", "**/.astro/**", "**/.next/**", "**/.open-next/**", "**/.wrangler/**", "**/storybook-static/**", "**/next-env.d.ts"]
 }

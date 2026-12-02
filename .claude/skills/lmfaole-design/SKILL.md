@@ -65,8 +65,8 @@ The questions worth asking here, by what they settle:
 - Is an old address being replaced? Then it is a 301 in the app's moved paths, never a page kept alive.
 
 **Sources and time**
-- Does it fetch something outside Cloudflare during a page request? A Worker on the zone gets 525 for that: it goes through
-  `workers/relay` (its host in `src/routes.ts` with its test, deployed in an earlier commit than the app that asks for it).
+- Does it fetch something outside Cloudflare during a page request? A Worker on the zone gets 525 for that, and there is no relay: a
+  scheduled Worker copies the source into D1 and the app reads it there, or the page links out to it.
 - Does it need to run on its own? Then it is a `scheduled` on a Worker and a line in `workers/scheduler/src/jobs.ts`; the scheduler is
   the only Worker on the account with a Cron Trigger.
 - How many subrequests does one run take? The free plan allows 50, a fetch or a D1 query or a batch counting as one. Say the number.
@@ -112,7 +112,7 @@ change rots. What survives a change belongs in the repository's own documents, i
 | Something every Astro app does | `packages/web` (`@lmfaole/web`) | its `AGENTS.md` |
 | Something every Worker does | `packages/worker` (`@lmfaole/worker`) | its `AGENTS.md` |
 | Work on a schedule, or a source copied into D1 | `workers/<name>` + a line in `workers/scheduler/src/jobs.ts` | `lmfaole-implement` |
-| Fetching a host outside Cloudflare | `workers/relay/src/routes.ts` | `workers/relay/README.md` |
+| Showing what a host outside Cloudflare has | a Worker that copies it into D1, read by the app; or a link out | `lmfaole-implement` |
 | A schema more than one Worker uses | `packages/db/<database>/migrations` | `packages/db/README.md` |
 | Markup no component fits | `packages/designsystem` | `designsystem-components` |
 

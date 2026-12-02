@@ -16,7 +16,7 @@ Musikk, film, TV og spill i én strøm: en side på Cloudflare Workers, <https:/
   or a kind there is none of, is the 404. A month with nothing of the kind is `EmptyState reason="nothing-yet"` («Ingen filmer ennå»).
 - **Only D1** (`src/lib/stored.ts`, `src/lib/runtime.ts`). The site reads the activity Worker's databases (`workers/activity`, which copies
   ListenBrainz's listens, Trakt's history, Letterboxd's diary and Steam's and RetroAchievements' play every three hours) and asks nothing outside
-  Cloudflare: no key, no relay, no source called when a page is drawn. The stream is as fresh as the activity Worker's last run, up to three hours
+  Cloudflare: no key, no source called when a page is drawn. The stream is as fresh as the activity Worker's last run, up to three hours
   behind, on purpose. Four queries in three round trips (a batch per database), each bound to the month and capped (1 000 listens, 300 Trakt entries,
   300 diary entries, 200 sessions), and only the database a kind needs is asked:
 
