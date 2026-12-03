@@ -15,6 +15,7 @@ import { dirname, join, resolve } from "node:path"
 import { parseArgs } from "node:util"
 
 import { COMPATIBILITY_DATE, parseJsonc, ZONE } from "@lmfaole/worker/conventions"
+import { field, isFields, list, text as stringOf } from "@lmfaole/worker/json"
 import { headersFile } from "@lmfaole/web/headers"
 
 const ROOT = resolve(import.meta.dirname, "..")
@@ -22,13 +23,14 @@ const WEB = join(ROOT, "packages/web")
 
 export const NAME = /^[a-z][a-z0-9-]*$/
 
-interface Manifest {
-  name?: string
-  dependencies?: Record<string, string>
-  devDependencies?: Record<string, string>
-}
+const readJson = (file: string): unknown => JSON.parse(readFileSync(file, "utf8"))
 
-const readJson = <T>(file: string): T => JSON.parse(readFileSync(file, "utf8")) as T
+/** A package.json's `dependencies` or `devDependencies`, by name; none where it has none. */
+function dependencies(manifest: unknown, kind: "dependencies" | "devDependencies"): Record<string, string> {
+  const found = field(manifest, kind)
+  if (!isFields(found)) return {}
+  return Object.fromEntries(Object.entries(found).flatMap(([name, range]) => (typeof range === "string" ? [[name, range]] : [])))
+}
 const sorted = (record: Record<string, string>): Record<string, string> => Object.fromEntries(Object.entries(record).toSorted(([a], [b]) => a.localeCompare(b)))
 
 /** A TypeScript string in single quotes. */
@@ -53,6 +55,20 @@ function wranglerConfigs(dir: string = ROOT): string[] {
 export const routeTakes = (pattern: string, address: string): boolean =>
   pattern.endsWith("*") ? address.startsWith(pattern.slice(0, -1)) : address === pattern
 
+/** Why the Worker configured in `file` stands in the way of an app called `name`; none, it does not. */
+function workerRefusal(name: string, file: string): string | null {
+  const config = parseJsonc(readFileSync(file, "utf8"))
+  const where = file.slice(ROOT.length + 1)
+  if (field(config, "name") === name) return `the Worker ${name} is there already (${where})`
+  const addresses = [`${ZONE}/${name}`, `${ZONE}/${name}/`]
+  const taken = list(field(config, "routes"))
+    .map((route) => stringOf(route) ?? stringOf(field(route, "pattern")) ?? "")
+    // `lmfaole.party/*` is the front page's, which every app's more specific routes win over.
+    .filter((pattern) => pattern !== `${ZONE}/*` && pattern.startsWith(`${ZONE}/`))
+    .find((pattern) => addresses.some((address) => routeTakes(pattern, address)))
+  return taken === undefined ? null : `${ZONE}/${name} is taken by the route ${taken} (${where})`
+}
+
 /** Why `name` cannot be a new app; none, it can. */
 export function refusal(name: string): string | null {
   if (!NAME.test(name)) return `«${name}» is not a name: a lowercase letter, then lowercase letters, digits and hyphens ([a-z][a-z0-9-]*)`
@@ -61,29 +77,21 @@ export function refusal(name: string): string | null {
   if (readdirSync(join(ROOT, "apps/forside/src/pages")).some((page) => page.replace(/\.(astro|ts)$/, "") === name))
     return `/${name} is a page of the front page (apps/forside)`
   for (const file of wranglerConfigs()) {
-    const config = parseJsonc(readFileSync(file, "utf8")) as { name?: string; routes?: ({ pattern?: string } | string)[] }
-    const where = file.slice(ROOT.length + 1)
-    if (config.name === name) return `the Worker ${name} is there already (${where})`
-    for (const route of config.routes ?? []) {
-      const pattern = typeof route === "string" ? route : (route.pattern ?? "")
-      // `lmfaole.party/*` is the front page's, which every app's more specific routes win over.
-      if (pattern === `${ZONE}/*` || !pattern.startsWith(`${ZONE}/`)) continue
-      for (const address of [`${ZONE}/${name}`, `${ZONE}/${name}/`])
-        if (routeTakes(pattern, address)) return `${ZONE}/${name} is taken by the route ${pattern} (${where})`
-    }
+    const why = workerRefusal(name, file)
+    if (why !== null) return why
   }
   return null
 }
 
 /** The files of the app, by their path in `apps/<name>`. */
 export function appFiles(name: string, title: string, description: string): Record<string, string> {
-  const web = readJson<Manifest>(join(WEB, "package.json"))
+  const web = readJson(join(WEB, "package.json"))
   // The apps have one wrangler (`apps.test.ts` in packages/web holds them to it): the new one takes theirs.
   const wrangler = readdirSync(join(ROOT, "apps"))
     .map((app) => join(ROOT, "apps", app, "package.json"))
     .filter((file) => existsSync(file))
-    .map((file) => readJson<Manifest>(file))
-    .find((manifest) => manifest.dependencies?.["@lmfaole/web"] !== undefined)?.dependencies?.["wrangler"]
+    .map((file) => dependencies(readJson(file), "dependencies"))
+    .find((found) => found["@lmfaole/web"] !== undefined)?.["wrangler"]
   if (wrangler === undefined) throw new Error("no app uses @lmfaole/web, so there is no wrangler version to take")
   const manifest = {
     name,
@@ -101,8 +109,8 @@ export function appFiles(name: string, title: string, description: string): Reco
       skills: "designsystem-skills",
       "skills:check": "designsystem-skills --check",
     },
-    dependencies: sorted({ ...web.dependencies, "@lmfaole/web": "*", wrangler }),
-    devDependencies: sorted({ ...web.devDependencies }),
+    dependencies: sorted({ ...dependencies(web, "dependencies"), "@lmfaole/web": "*", wrangler }),
+    devDependencies: sorted(dependencies(web, "devDependencies")),
   }
   const base = `/${name}`
   return {
@@ -247,10 +255,26 @@ export function withReadmeRow(readme: string, name: string, description: string)
   const lines = readme.split("\n")
   const row = `| \`apps/${name}\` | ${description} (Astro on Workers) | ${ZONE}/${name} |`
   const apps = lines.flatMap((line, i) => (line.startsWith("| `apps/") ? [i] : []))
-  if (apps.length === 0) throw new Error("README.md has no row of an app to put the new one next to")
+  const [first] = apps
+  if (first === undefined) throw new Error("README.md has no row of an app to put the new one next to")
   const after = apps.filter((i) => (lines[i] ?? "") < row).at(-1)
-  lines.splice(after === undefined ? apps[0]! : after + 1, 0, row)
+  lines.splice(after === undefined ? first : after + 1, 0, row)
   return lines.join("\n")
+}
+
+/** The app's files, its favicon, its workflow, its row in the README and the design system's skills, written. */
+function make(app: { readonly name: string; readonly title: string; readonly description: string }): void {
+  const { name, title, description } = app
+  const dir = join(ROOT, "apps", name)
+  for (const [path, content] of Object.entries(appFiles(name, title, description))) {
+    mkdirSync(dirname(join(dir, path)), { recursive: true })
+    writeFileSync(join(dir, path), content)
+  }
+  copyFileSync(join(WEB, "assets/favicon.ico"), join(dir, "public/favicon.ico"))
+  writeFileSync(join(ROOT, ".github/workflows", `${name}.yml`), workflow(name, title))
+  writeFileSync(join(ROOT, "README.md"), withReadmeRow(readFileSync(join(ROOT, "README.md"), "utf8"), name, description))
+  // The design system's skills, as every app has them (`npm run skills:check` in CI).
+  execFileSync("npm", ["run", "skills", "--silent"], { cwd: dir, stdio: "inherit" })
 }
 
 function main(): void {
@@ -267,16 +291,7 @@ function main(): void {
   }
   const title = values.title ?? titleOf(name)
   const description = values.description ?? `${title} på ${ZONE}/${name}/`
-  const app = join(ROOT, "apps", name)
-  for (const [path, text] of Object.entries(appFiles(name, title, description))) {
-    mkdirSync(dirname(join(app, path)), { recursive: true })
-    writeFileSync(join(app, path), text)
-  }
-  copyFileSync(join(WEB, "assets/favicon.ico"), join(app, "public/favicon.ico"))
-  writeFileSync(join(ROOT, ".github/workflows", `${name}.yml`), workflow(name, title))
-  writeFileSync(join(ROOT, "README.md"), withReadmeRow(readFileSync(join(ROOT, "README.md"), "utf8"), name, description))
-  // The design system's skills, as every app has them (`npm run skills:check` in CI).
-  execFileSync("npm", ["run", "skills", "--silent"], { cwd: app, stdio: "inherit" })
+  make({ name, title, description })
   print(`apps/${name}: made, with .github/workflows/${name}.yml and a row in README.md.
 
 Next: npm install (at the root), then in apps/${name}: npm test, npm run typecheck, npm run build, npm run preview.

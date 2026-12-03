@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { parseJsonc, wranglerProblems } from "@lmfaole/worker/conventions"
+import { isFields } from "@lmfaole/worker/json"
 import { headersFileRules, SECURITY_HEADERS } from "@lmfaole/web/headers"
 
 import { appFiles, refusal, withReadmeRow } from "./new-app.ts"
@@ -17,7 +18,9 @@ test("a name that is not one, or is taken by an app, a Worker, a page of the fro
 
 test("the app's Worker and _headers are as the conventions say", () => {
   const files = appFiles("notater", "Notater", "Notatene mine")
-  assert.deepEqual(wranglerProblems(parseJsonc(files["wrangler.jsonc"] ?? "") as Record<string, unknown>, "/notater"), [])
+  const config = parseJsonc(files["wrangler.jsonc"] ?? "")
+  assert.ok(isFields(config))
+  assert.deepEqual(wranglerProblems(config, "/notater"), [])
   assert.deepEqual(headersFileRules(files["public/_headers"] ?? "", "/notater/*"), SECURITY_HEADERS)
   assert.match(files["src/pages/index.astro"] ?? "", /const DESCRIPTION = 'Notatene mine'/)
 })
