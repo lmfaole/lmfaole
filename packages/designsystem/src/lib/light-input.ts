@@ -52,7 +52,7 @@ function wake(): void {
 
 function tick(now: number): void {
   frame = 0
-  lightStore.current = approach(lightStore.current, lightStore.target, now - last)
+  lightStore.current = approach(lightStore.current, lightStore.target, { elapsedMs: now - last })
   last = now
   const root = document.documentElement
   root.style.setProperty("--light-x", lightStore.current.x.toFixed(3))
@@ -63,14 +63,14 @@ function tick(now: number): void {
 
 function onPointer(event: PointerEvent): void {
   if (tilted) return
-  lightStore.target = lightFromPointer(event.clientX, event.clientY, window.innerWidth, window.innerHeight)
+  lightStore.target = lightFromPointer({ x: event.clientX, y: event.clientY }, { width: window.innerWidth, height: window.innerHeight })
   wake()
 }
 
 function onTilt(event: DeviceOrientationEvent): void {
   if (event.beta === null || event.gamma === null) return
   tilted = true
-  rest = restFrom(rest, event.beta, event.gamma, event.timeStamp - lastTilt)
+  rest = restFrom(rest, { beta: event.beta, gamma: event.gamma }, { elapsedMs: event.timeStamp - lastTilt })
   lastTilt = event.timeStamp
   lightStore.target = lightFromTilt(event.beta, event.gamma, rest)
   wake()

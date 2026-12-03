@@ -29,7 +29,7 @@ test("a rotation keeps lengths and its 3x3 part is the rotation alone", () => {
 })
 
 test("the camera puts what is straight ahead in the middle and nearer things lower in depth than farther ones", () => {
-  const camera = multiply(perspective(Math.PI / 4, 1.5, 0.1, 10), translation(0, 0, -3))
+  const camera = multiply(perspective({ fovy: Math.PI / 4, aspect: 1.5, near: 0.1, far: 10 }), translation(0, 0, -3))
   const [x, y] = transformPoint(camera, [0, 0, 0])
   assert.ok(Math.abs(x) < 1e-6 && Math.abs(y) < 1e-6)
   const near = transformPoint(camera, [0, 0, 1])[2]

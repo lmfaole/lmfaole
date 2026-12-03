@@ -38,7 +38,7 @@ export function rotationY(angle: number): Mat4 {
 }
 
 /** A perspective camera looking down -z: `fovy` in radians, `aspect` is width over height. */
-export function perspective(fovy: number, aspect: number, near: number, far: number): Mat4 {
+export function perspective({ fovy, aspect, near, far }: { fovy: number; aspect: number; near: number; far: number }): Mat4 {
   const f = 1 / Math.tan(fovy / 2)
   const range = near - far
   return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / range, -1, 0, 0, (2 * far * near) / range, 0])

@@ -19,7 +19,7 @@ export function Sparkline({
   /** Names the line and says how it moved, for a screen reader: «Avspillinger per dag: økte fra 4 til 14». */
   ariaLabel: string
 }) {
-  const points = sparklinePoints(data, WIDTH, HEIGHT)
+  const points = sparklinePoints(data, { width: WIDTH, height: HEIGHT })
   if (points === null) return null
   const last = points.at(-1)
   return (

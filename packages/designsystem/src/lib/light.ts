@@ -16,9 +16,9 @@ export const DEFAULT_LIGHT: Light = { x: -0.5, y: -0.7 }
 const clamp = (value: number, low = -1, high = 1): number => Math.min(Math.max(value, low), high)
 
 /** The light at the pointer: where it is on the screen, from -1 at one edge to 1 at the other. A screen with no size gives the default. */
-export function lightFromPointer(clientX: number, clientY: number, width: number, height: number): Light {
+export function lightFromPointer({ x, y }: { x: number; y: number }, { width, height }: { width: number; height: number }): Light {
   if (!(width > 0) || !(height > 0)) return DEFAULT_LIGHT
-  return { x: clamp((clientX / width) * 2 - 1), y: clamp((clientY / height) * 2 - 1) }
+  return { x: clamp((x / width) * 2 - 1), y: clamp((y / height) * 2 - 1) }
 }
 
 /** How a phone is held when it is held still: `beta` forward, `gamma` to the sides, in degrees. The tilt moves the light from here. */
@@ -35,7 +35,11 @@ export const READING_REST: TiltRest = { beta: 45, gamma: 0 }
  * upright, or lying down, or a little to the side soon is the rest, and only a move away from it moves the light. The first reading, and
  * one after a pause (`staleMs` without a reading: the page was hidden, the phone put down), is the rest at once.
  */
-export function restFrom(rest: TiltRest | null, beta: number, gamma: number, elapsedMs: number, halfLifeMs = 3000, staleMs = 1000): TiltRest {
+export function restFrom(
+  rest: TiltRest | null,
+  { beta, gamma }: TiltRest,
+  { elapsedMs, halfLifeMs = 3000, staleMs = 1000 }: { elapsedMs: number; halfLifeMs?: number; staleMs?: number },
+): TiltRest {
   if (rest === null || !(elapsedMs >= 0) || elapsedMs > staleMs) return { beta, gamma }
   const share = 1 - Math.pow(0.5, elapsedMs / halfLifeMs)
   return { beta: rest.beta + (beta - rest.beta) * share, gamma: rest.gamma + (gamma - rest.gamma) * share }
@@ -52,7 +56,7 @@ export function lightFromTilt(beta: number | null, gamma: number | null, rest: T
 }
 
 /** A step of the light towards where it should be, at a pace that does not depend on the frame rate: it covers half the distance in `halfLifeMs`. */
-export function approach(current: Light, target: Light, elapsedMs: number, halfLifeMs = 120): Light {
+export function approach(current: Light, target: Light, { elapsedMs, halfLifeMs = 120 }: { elapsedMs: number; halfLifeMs?: number }): Light {
   if (!(elapsedMs > 0)) return current
   const share = 1 - Math.pow(0.5, elapsedMs / halfLifeMs)
   return { x: current.x + (target.x - current.x) * share, y: current.y + (target.y - current.y) * share }

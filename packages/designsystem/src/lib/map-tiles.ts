@@ -27,8 +27,16 @@ export function worldPixel({ lat, lon }: LatLon, zoom: number): { x: number; y: 
   }
 }
 
-export function tileUrl(source: TileSource, z: number, x: number, y: number): string {
+export function tileUrl(source: TileSource, { z, x, y }: { z: number; x: number; y: number }): string {
   return typeof source === "function" ? source(z, x, y) : source.replace("{z}", String(z)).replace("{x}", String(x)).replace("{y}", String(y))
+}
+
+/** A view of a map: `width × height` pixels centred on `at`, at `zoom`. */
+export interface MapView {
+  at: LatLon
+  zoom: number
+  width: number
+  height: number
 }
 
 export interface PlacedTile {
@@ -44,7 +52,7 @@ export interface PlacedTile {
  * view touches (one to four for a small square), not a block of nine. Across the antimeridian the column wraps; above and below the world
  * there is no tile.
  */
-export function coveringTiles(at: LatLon, zoom: number, width: number, height: number, source: TileSource = OSM_TILES): PlacedTile[] {
+export function coveringTiles({ at, zoom, width, height }: MapView, source: TileSource = OSM_TILES): PlacedTile[] {
   const z = Math.round(zoom)
   const count = 2 ** z
   const centre = worldPixel(at, z)
@@ -55,14 +63,14 @@ export function coveringTiles(at: LatLon, zoom: number, width: number, height: n
     if (ty < 0 || ty >= count) continue
     for (let tx = first.x; tx <= last.x; tx++) {
       const x = ((tx % count) + count) % count
-      tiles.push({ key: `${z}/${tx}/${ty}`, src: tileUrl(source, z, x, ty), left: tx * TILE_SIZE - centre.x, top: ty * TILE_SIZE - centre.y })
+      tiles.push({ key: `${z}/${tx}/${ty}`, src: tileUrl(source, { z, x, y: ty }), left: tx * TILE_SIZE - centre.x, top: ty * TILE_SIZE - centre.y })
     }
   }
   return tiles
 }
 
 /** Where `point` is from the centre `at`, in pixels, or null when it falls outside a view of `width × height` (less `margin` at each edge). */
-export function offsetInView(at: LatLon, point: LatLon, zoom: number, width: number, height: number, margin = 0): { x: number; y: number } | null {
+export function offsetInView({ at, zoom, width, height }: MapView, point: LatLon, margin = 0): { x: number; y: number } | null {
   const z = Math.round(zoom)
   const a = worldPixel(at, z)
   const b = worldPixel(point, z)

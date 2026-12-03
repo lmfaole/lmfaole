@@ -60,9 +60,9 @@ test("numbers are Norwegian, with a real minus", () => {
 })
 
 test("a sparkline needs three values and keeps its dot inside the box", () => {
-  assert.equal(sparklinePoints([1, 2], 96, 24), null)
-  assert.equal(sparklinePoints([1, Number.NaN, 3], 96, 24), null)
-  const points = sparklinePoints([1, 5, 3], 96, 24) ?? []
+  assert.equal(sparklinePoints([1, 2], { width: 96, height: 24 }), null)
+  assert.equal(sparklinePoints([1, Number.NaN, 3], { width: 96, height: 24 }), null)
+  const points = sparklinePoints([1, 5, 3], { width: 96, height: 24 }) ?? []
   assert.equal(points.length, 3)
   assert.deepEqual([points[0]?.x, points.at(-1)?.x], [2, 94])
   assert.ok(points.every((point) => point.y >= 2 && point.y <= 22))
@@ -70,5 +70,5 @@ test("a sparkline needs three values and keeps its dot inside the box", () => {
 })
 
 test("a flat series is a line through the middle", () => {
-  assert.ok((sparklinePoints([4, 4, 4], 96, 24) ?? []).every((point) => point.y === 12))
+  assert.ok((sparklinePoints([4, 4, 4], { width: 96, height: 24 }) ?? []).every((point) => point.y === 12))
 })

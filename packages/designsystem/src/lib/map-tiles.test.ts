@@ -15,36 +15,36 @@ test("a place is in Web Mercator's pixels: the null island in the middle of the 
 
 test("only the tiles the view touches are asked for: one for a small square inside a tile, four at a corner, a row for a banner", () => {
   // A point well inside one tile at zoom 2 (x 1, y 0).
-  assert.equal(coveringTiles({ lat: 60, lon: -60 }, 2, 56, 56).length, 1)
-  assert.equal(coveringTiles({ lat: 0, lon: 0 }, 2, 56, 56).length, 4)
-  const banner = coveringTiles(CARL_BERNER, 16, 768, 112)
+  assert.equal(coveringTiles({ at: { lat: 60, lon: -60 }, zoom: 2, width: 56, height: 56 }).length, 1)
+  assert.equal(coveringTiles({ at: { lat: 0, lon: 0 }, zoom: 2, width: 56, height: 56 }).length, 4)
+  const banner = coveringTiles({ at: CARL_BERNER, zoom: 16, width: 768, height: 112 })
   assert.ok(banner.length >= 4 && banner.length <= 8, `${banner.length}`)
 })
 
 test("each tile says where it goes from the centre, and the one under the centre covers it", () => {
-  const [tile] = coveringTiles({ lat: 60, lon: -60 }, 2, 56, 56)
+  const [tile] = coveringTiles({ at: { lat: 60, lon: -60 }, zoom: 2, width: 56, height: 56 })
   assert.ok(tile !== undefined)
   assert.ok(tile.left <= 0 && tile.left + TILE_SIZE >= 0 && tile.top <= 0 && tile.top + TILE_SIZE >= 0)
   assert.equal(tile.src, "https://tile.openstreetmap.org/2/1/1.png")
 })
 
 test("the column wraps across the antimeridian, and there is no tile above the world", () => {
-  const tiles = coveringTiles({ lat: 85, lon: 179.99 }, 1, 64, 64)
+  const tiles = coveringTiles({ at: { lat: 85, lon: 179.99 }, zoom: 1, width: 64, height: 64 })
   assert.deepEqual(tiles.map((tile) => tile.src).toSorted(), ["https://tile.openstreetmap.org/1/0/0.png", "https://tile.openstreetmap.org/1/1/0.png"])
 })
 
 test("a template or a function makes the address", () => {
-  assert.equal(tileUrl("/t/{z}/{x}/{y}.png", 3, 4, 5), "/t/3/4/5.png")
+  assert.equal(tileUrl("/t/{z}/{x}/{y}.png", { z: 3, x: 4, y: 5 }), "/t/3/4/5.png")
   assert.equal(
-    tileUrl((z, x, y) => `${z}-${x}-${y}`, 3, 4, 5),
+    tileUrl((z, x, y) => `${z}-${x}-${y}`, { z: 3, x: 4, y: 5 }),
     "3-4-5",
   )
 })
 
 test("a point is placed from the centre while it is in the view, and left out beyond it", () => {
-  const near = offsetInView(CARL_BERNER, { lat: 59.9258, lon: 10.7774 }, 16, 300, 112)
+  const near = offsetInView({ at: CARL_BERNER, zoom: 16, width: 300, height: 112 }, { lat: 59.9258, lon: 10.7774 })
   assert.ok(near !== null && near.y < 0 && Math.abs(near.x) < 1e-6)
-  assert.equal(offsetInView(CARL_BERNER, { lat: 59.94, lon: 10.7774 }, 16, 300, 112), null)
+  assert.equal(offsetInView({ at: CARL_BERNER, zoom: 16, width: 300, height: 112 }, { lat: 59.94, lon: 10.7774 }), null)
 })
 
 test("the link opens the place on openstreetmap.org with a marker", () => {

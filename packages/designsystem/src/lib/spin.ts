@@ -61,7 +61,7 @@ export function stepSpin(state: SpinState, dt: number): SpinState {
 }
 
 /** Moved by a drag of `dx`, `dy` CSS pixels over `dt` ms, on a thing `width` pixels wide: a drag the width of it turns it most of the way round. */
-export function dragSpin(state: SpinState, dx: number, dy: number, dt: number, width: number): SpinState {
+export function dragSpin(state: SpinState, { dx, dy, dt }: { dx: number; dy: number; dt: number }, width: number): SpinState {
   const per = TURN / Math.max(width * 1.25, 80)
   const yaw = state.yaw + dx * per
   const pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, state.pitch + dy * per * 0.6))
@@ -97,7 +97,7 @@ export function attachSpin(target: HTMLElement, changed: () => void) {
       turned = true
       target.setPointerCapture(event.pointerId)
     }
-    state = dragSpin(state, dx, dy, event.timeStamp - press.at, target.clientWidth)
+    state = dragSpin(state, { dx, dy, dt: event.timeStamp - press.at }, target.clientWidth)
     press = { ...press, x: event.clientX, y: event.clientY, at: event.timeStamp }
     changed()
   }

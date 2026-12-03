@@ -11,7 +11,7 @@ export const SPARKLINE_MIN = 3
  * own range, so it shows the shape and not the size (the number beside it says the size); a flat series is a line through the middle. Nothing for
  * fewer than `SPARKLINE_MIN` values or a value that is not a number.
  */
-export function sparklinePoints(values: readonly number[], width: number, height: number, pad = 2): SparklinePoint[] | null {
+export function sparklinePoints(values: readonly number[], { width, height }: { width: number; height: number }, pad = 2): SparklinePoint[] | null {
   if (values.length < SPARKLINE_MIN || values.some((value) => !Number.isFinite(value))) return null
   const min = Math.min(...values)
   const max = Math.max(...values)

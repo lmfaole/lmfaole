@@ -141,7 +141,7 @@ export function createDiscRenderer(canvas: HTMLCanvasElement, cover: TexImageSou
   gl.uniform3f(traitAt ?? null, traits.hue, traits.saturation, traits.lightness)
   gl.uniform3f(camAt ?? null, 0, 0, DISTANCE)
   gl.uniform1i(coverAt ?? null, 0)
-  const camera = multiply(perspective((17 * Math.PI) / 180, 1, 1, 20), translation(0, 0, -DISTANCE))
+  const camera = multiply(perspective({ fovy: (17 * Math.PI) / 180, aspect: 1, near: 1, far: 20 }), translation(0, 0, -DISTANCE))
   gl.enable(gl.DEPTH_TEST)
   gl.clearColor(0, 0, 0, 0)
   return {

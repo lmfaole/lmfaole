@@ -11,7 +11,7 @@ const run = (state: SpinState, ms: number): SpinState => {
 
 test("let go mid-turn, it coasts on and comes to rest face on, on a whole turn", () => {
   let state = REST
-  for (let i = 0; i < 10; i += 1) state = dragSpin(state, 30, 0, 16, 300)
+  for (let i = 0; i < 10; i += 1) state = dragSpin(state, { dx: 30, dy: 0, dt: 16 }, 300)
   assert.ok(state.held && state.velocity > 0)
   const thrown = { ...state, held: false }
   const later = run(thrown, 300)
@@ -28,12 +28,12 @@ test("let go just past a half turn, it settles on the turn ahead; just short of 
 
 test("dragged up or down it tips only so far, and springs back flat when let go", () => {
   let state = REST
-  for (let i = 0; i < 40; i += 1) state = dragSpin(state, 0, 40, 16, 300)
+  for (let i = 0; i < 40; i += 1) state = dragSpin(state, { dx: 0, dy: 40, dt: 16 }, 300)
   assert.equal(state.pitch, PITCH_LIMIT)
   assert.deepEqual(run({ ...state, held: false, velocity: 0 }, 6000), REST)
 })
 
 test("held, it does not move on its own", () => {
-  const held = dragSpin(REST, 50, 0, 16, 300)
+  const held = dragSpin(REST, { dx: 50, dy: 0, dt: 16 }, 300)
   assert.deepEqual(stepSpin(held, 16), held)
 })

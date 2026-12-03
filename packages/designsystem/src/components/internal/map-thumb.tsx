@@ -1,5 +1,5 @@
 import { STRETCHED_LINK } from "../../lib/link-style"
-import { coveringTiles, offsetInView, osmLink, OSM_COPYRIGHT, OSM_TILES, TILE_SIZE, type LatLon, type TileSource } from "../../lib/map-tiles"
+import { coveringTiles, offsetInView, osmLink, OSM_COPYRIGHT, OSM_TILES, TILE_SIZE, type LatLon, type PlacedTile, type TileSource } from "../../lib/map-tiles"
 
 /*
  * INTERNAL since 10.0.0: a map is data an app gives (a `List` row's `map`, `DetailLayout map`), and the component that has it draws it and its credit.
@@ -32,6 +32,9 @@ const ZOOM = 16
 /** The pixels of tiles each shape asks for: a square of 3.5 rem, a banner as wide as a broad card. A little more than shown, for a larger root font. */
 const COVER = { square: { width: 80, height: 80 }, banner: { width: 1024, height: 160 } } as const
 
+/** The pixels a shape shows, where the reader's dot must fall to be drawn. */
+const SHOWN = { square: { width: 56, height: 56 }, banner: { width: COVER.banner.width, height: 112 } } as const
+
 const FRAME = { square: "size-14 shrink-0 rounded-md", banner: "h-28 w-full" } as const
 
 /** The tiles in dark mode: turned to dark streets on a dark ground, and dimmed, so the map does not light up the page. */
@@ -47,10 +50,36 @@ const TILES = "pointer-events-none absolute top-1/2 left-1/2 select-none dark:br
  */
 export function MapThumb({ at, from, label, shape = "square", href = osmLink(at), stretched = false, tiles = OSM_TILES }: MapThumbProps) {
   const credit = shape === "banner"
-  const cover = COVER[shape]
-  const placed = coveringTiles(at, ZOOM, cover.width, cover.height, tiles)
-  const you = from === undefined ? null : offsetInView(at, from, ZOOM, shape === "square" ? 56 : cover.width, shape === "square" ? 56 : 112, 6)
-  const map = (
+  const placed = coveringTiles({ at, zoom: ZOOM, ...COVER[shape] }, tiles)
+  const you = from === undefined ? null : offsetInView({ at, zoom: ZOOM, ...SHOWN[shape] }, from, 6)
+  const map = <MapTiles placed={placed} you={you} shape={shape} />
+  const creditLink = credit ? <CreditLink /> : null
+  if (stretched)
+    // The link is not positioned, so its cover reaches the row (the nearest positioned ancestor), not only the map. The credit is beside
+    // the link, not in it (no link in a link), laid over the map's corner in the same grid cell.
+    return (
+      <span className={`grid ${shape === "square" ? "w-fit" : "w-full"}`}>
+        <a href={href} aria-label={label} data-stretched="" className={`block [grid-area:1/1] ${STRETCHED_LINK}`}>
+          <span className={`relative block overflow-hidden ${FRAME[shape]}`}>{map}</span>
+        </a>
+        {credit ? (
+          <span className={`relative block overflow-hidden [grid-area:1/1] pointer-events-none [&_a]:pointer-events-auto ${FRAME[shape]}`}>{creditLink}</span>
+        ) : null}
+      </span>
+    )
+  return (
+    <span className={`relative block overflow-hidden ${FRAME[shape]}`}>
+      <a href={href} aria-label={label} className="absolute inset-0 block focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
+        {map}
+      </a>
+      {creditLink}
+    </span>
+  )
+}
+
+/** The tiles that cover the map, the reader's dot where it is in view, and the pin on the place. */
+function MapTiles({ placed, you, shape }: { placed: readonly PlacedTile[]; you: { x: number; y: number } | null; shape: "square" | "banner" }) {
+  return (
     <span aria-hidden="true" className="absolute inset-0 bg-muted">
       {placed.map((tile) => (
         <img
@@ -80,32 +109,15 @@ export function MapThumb({ at, from, label, shape = "square", href = osmLink(at)
       <Pin size={shape === "square" ? "size-5" : "size-7"} />
     </span>
   )
-  const creditLink = credit ? (
+}
+
+/** A banner's credit in its corner. */
+function CreditLink() {
+  return (
     <span className="absolute right-0 bottom-0 rounded-tl-md bg-background/80 px-1.5 text-[0.6875rem] leading-6 text-foreground">
       <a href={OSM_COPYRIGHT} className="inline-block min-h-6 underline-offset-2 hover:underline">
         © OpenStreetMap
       </a>
-    </span>
-  ) : null
-  if (stretched)
-    // The link is not positioned, so its cover reaches the row (the nearest positioned ancestor), not only the map. The credit is beside
-    // the link, not in it (no link in a link), laid over the map's corner in the same grid cell.
-    return (
-      <span className={`grid ${shape === "square" ? "w-fit" : "w-full"}`}>
-        <a href={href} aria-label={label} data-stretched="" className={`block [grid-area:1/1] ${STRETCHED_LINK}`}>
-          <span className={`relative block overflow-hidden ${FRAME[shape]}`}>{map}</span>
-        </a>
-        {credit ? (
-          <span className={`relative block overflow-hidden [grid-area:1/1] pointer-events-none [&_a]:pointer-events-auto ${FRAME[shape]}`}>{creditLink}</span>
-        ) : null}
-      </span>
-    )
-  return (
-    <span className={`relative block overflow-hidden ${FRAME[shape]}`}>
-      <a href={href} aria-label={label} className="absolute inset-0 block focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
-        {map}
-      </a>
-      {creditLink}
     </span>
   )
 }
