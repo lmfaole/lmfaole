@@ -26,10 +26,10 @@
     "new-app": "node scripts/new-app.ts"
   },
   "devDependencies": {
-    "@types/node": "^24.13.3",
-    "eslint-plugin-sonarjs": "^4.2.2",
-    "oxfmt": "^0.79.0",
-    "oxlint": "^1.94.0",
+    "@types/node": "^24.19.4",
+    "eslint-plugin-sonarjs": "^4.2.3",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
     "oxlint-tsgolint": "^7.0.2008",
     "typescript": "~7.0.2"
   }
