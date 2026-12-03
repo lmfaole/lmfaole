@@ -1,12 +1,12 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { commitsQuery, isRepoName, parseCalendar, parseGraphqlCommits, parseRepos, parseRestCommit, parseSearch, yearOfRun } from "./github.ts"
-import { fixture } from "./testing.ts"
+import { fixture, fixtureObjects } from "./testing.ts"
 
 const at = (iso: string) => Date.parse(iso) / 1000
 
 test("a private repository is dropped from the list", () => {
-  const repos = fixture("github-repos.json") as Record<string, unknown>[]
+  const repos = fixtureObjects("github-repos.json")
   const parsed = parseRepos([...repos, { ...repos[0], full_name: "lmfaole/secret", private: true }])
   assert.deepEqual(
     parsed.map((r) => r.fullName),

@@ -39,22 +39,24 @@ export interface ProjectCommit {
   committedAt: number
 }
 
-type Json = Record<string, unknown>
+import { at, field, type Fields, isFields } from "@lmfaole/worker/json"
+
+type Json = Fields
 
 const object = (value: unknown, what: string): Json => {
-  if (value === null || typeof value !== "object" || Array.isArray(value)) throw new Error(`github: ${what} is not an object`)
-  return value as Json
+  if (!isFields(value)) throw new TypeError(`github: ${what} is not an object`)
+  return value
 }
 const list = (value: unknown, what: string): unknown[] => {
-  if (!Array.isArray(value)) throw new Error(`github: ${what} is not a list`)
+  if (!Array.isArray(value)) throw new TypeError(`github: ${what} is not a list`)
   return value
 }
 const text = (value: unknown, what: string): string => {
-  if (typeof value !== "string") throw new Error(`github: ${what} is not text`)
+  if (typeof value !== "string") throw new TypeError(`github: ${what} is not text`)
   return value
 }
 const integer = (value: unknown, what: string): number => {
-  if (typeof value !== "number" || !Number.isInteger(value)) throw new Error(`github: ${what} is not a whole number`)
+  if (typeof value !== "number" || !Number.isInteger(value)) throw new TypeError(`github: ${what} is not a whole number`)
   return value
 }
 const optionalText = (value: unknown): string | null => (typeof value === "string" && value !== "" ? value : null)
@@ -114,11 +116,11 @@ export function parseSearch(json: unknown): { items: Item[]; total: number; inco
 }
 
 /** The errors of a GraphQL answer other than those `allowed` (by `type`), as an error: a failed query must not look like an empty answer. */
-function graphqlErrors(answer: Json, allowed: string[] = []): void {
+function graphqlErrors(answer: Json, allowed: readonly string[] = []): void {
   if (!Array.isArray(answer.errors)) return
-  const errors = answer.errors.filter((error) => !allowed.includes(String((error as Json | null)?.type)))
+  const errors = answer.errors.filter((error) => !allowed.includes(String(field(error, "type"))))
   if (errors.length === 0) return
-  throw new Error(`github: GraphQL answered: ${errors.map((error) => String((error as Json | null)?.message ?? "an error")).join("; ")}`)
+  throw new Error(`github: GraphQL answered: ${errors.map((error) => String(field(error, "message") ?? "an error")).join("; ")}`)
 }
 
 export const CALENDAR_QUERY =
@@ -184,11 +186,10 @@ export function parseGraphqlCommits(repos: string[], json: unknown): Map<string,
   const found = new Map<string, ProjectCommit | null>()
   repos.forEach((repo, i) => {
     const repository = data[`r${i}`]
-    if (repository === null || repository === undefined || (repository as Json).isPrivate !== false) return found.set(repo, null)
-    const target = ((repository as Json).defaultBranchRef as Json | null)?.target as Json | undefined
-    const node = ((target?.history as Json | undefined)?.nodes as unknown[] | undefined)?.[0] as Json | undefined
-    const committedAt = epoch(node?.committedDate)
-    if (node === undefined || committedAt === null) return found.set(repo, null)
+    if (field(repository, "isPrivate") !== false) return found.set(repo, null)
+    const node = at(repository, "defaultBranchRef", "target", "history", "nodes", 0)
+    const committedAt = epoch(field(node, "committedDate"))
+    if (!isFields(node) || committedAt === null) return found.set(repo, null)
     found.set(repo, { repo, sha: text(node.oid, "oid"), message: text(node.messageHeadline, "messageHeadline").trim(), committedAt })
   })
   return found

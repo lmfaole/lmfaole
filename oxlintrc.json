@@ -52,6 +52,24 @@
     "unicorn/no-process-exit": "error",
     // Off: a name's underscore is style, not a bug, and some are the formula's own (OKLab's `l_`, `m_`, `s_`).
     "eslint/no-underscore-dangle": "off",
+    // The `pedantic` rules that are style this repository does not keep, each off with its reason; the rest of the category stays an error.
+    // Off: declarations are ordered by meaning (what is read first comes first), not by the alphabet.
+    "eslint/sort-vars": "off",
+    // Off: the patterns are ASCII, and `u` changes what an escape inside them means (`\-` in a class is an error) for nothing gained.
+    "eslint/require-unicode-regexp": "off",
+    // Off: an `async` stub or handler keeps the signature of what it stands in for (a `fetch`, a D1 method) without awaiting anything.
+    "eslint/require-await": "off",
+    // Off: how long a function or a file is, is measured by what makes it hard to read (complexity, statements, nesting), not by its lines.
+    "eslint/max-lines-per-function": "off",
+    "eslint/max-lines": "off",
+    "import/max-dependencies": "off",
+    // Off: a comment at the end of the line it explains is how a table of values (a fixture, a list of hosts) is annotated here.
+    "eslint/no-inline-comments": "off",
+    // Off: `if (!x) … else …` puts the exception first, which is often the order a reader wants it in.
+    "eslint/no-negated-condition": "off",
+    "unicorn/no-negated-condition": "off",
+    // Off: TypeScript checks a callback's parameters against what the method passes, so `.filter(isFields)` is as safe as a wrapper and reads better.
+    "unicorn/no-array-callback-reference": "off",
     // Every file is kebab-case; `scripts/structure.ts` says the same for folders and for what oxlint does not read.
     "unicorn/filename-case": ["error", { "case": "kebabCase" }],
 

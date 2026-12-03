@@ -5,6 +5,8 @@
  * date is the same change in every Worker at once: here, then in each `wrangler.jsonc`. Pure.
  */
 
+import { field, isFields, list } from "./json.ts"
+
 export const ZONE = "lmfaole.party"
 export const COMPATIBILITY_DATE = "2026-11-01"
 /** The only Worker that may have Cron Triggers (the free plan has five for the account): it calls the others' `scheduled` (workers/scheduler). */
@@ -54,7 +56,17 @@ function commonProblems(config: Record<string, unknown>): string[] {
   const problems: string[] = []
   if (config["compatibility_date"] !== COMPATIBILITY_DATE) problems.push(`compatibility_date is not ${COMPATIBILITY_DATE}`)
   if (config["preview_urls"] !== false) problems.push("preview_urls is not false (a preview address)")
-  if ((config["observability"] as { enabled?: unknown } | undefined)?.enabled !== true) problems.push("observability is not enabled")
+  if (field(config["observability"], "enabled") !== true) problems.push("observability is not enabled")
+  return problems
+}
+
+/** What is wrong with one of an app's routes (a pattern alone, or `{ pattern, zone_name }`). */
+function routeProblems(route: unknown, allowed: readonly string[]): string[] {
+  const pattern = isFields(route) ? field(route, "pattern") : route
+  const problems: string[] = []
+  if (field(route, "custom_domain") !== undefined) problems.push(`${String(pattern)} is a custom domain`)
+  if (field(route, "zone_name") !== ZONE) problems.push(`${String(pattern)} is not in the zone ${ZONE}`)
+  if (typeof pattern !== "string" || !allowed.includes(pattern)) problems.push(`${String(pattern)} is not one of ${allowed.join(", ")}`)
   return problems
 }
 
@@ -64,25 +76,13 @@ export function wranglerProblems(config: Record<string, unknown>, base: string):
   if (!Array.isArray(config["compatibility_flags"]) || !config["compatibility_flags"].includes("nodejs_compat"))
     problems.push("compatibility_flags has no nodejs_compat")
   if (config["workers_dev"] !== false) problems.push("workers_dev is not false (a workers.dev address)")
-  const routes = Array.isArray(config["routes"]) ? (config["routes"] as unknown[]) : []
+  const routes = list(config["routes"])
   const allowed = allowedRoutes(base)
-  for (const route of routes) {
-    const { pattern, zone_name, custom_domain } = (typeof route === "object" && route !== null ? route : { pattern: route }) as Record<string, unknown>
-    if (custom_domain !== undefined) problems.push(`${String(pattern)} is a custom domain`)
-    if (zone_name !== ZONE) problems.push(`${String(pattern)} is not in the zone ${ZONE}`)
-    if (typeof pattern !== "string" || !allowed.includes(pattern)) problems.push(`${String(pattern)} is not one of ${allowed.join(", ")}`)
-  }
+  problems.push(...routes.flatMap((route) => routeProblems(route, allowed)))
   // Every page of the app must reach it, not only its front page.
   const everything = base === "" ? `${ZONE}/*` : `${ZONE}${base}`
-  if (
-    !routes.some(
-      (route) =>
-        typeof route === "object" &&
-        route !== null &&
-        String((route as { pattern?: unknown }).pattern).startsWith(everything) &&
-        String((route as { pattern?: unknown }).pattern).endsWith("*"),
-    )
-  ) {
+  const patterns = routes.map((route) => String(field(route, "pattern")))
+  if (!patterns.some((pattern) => pattern.startsWith(everything) && pattern.endsWith("*"))) {
     problems.push(`no route takes everything under ${everything}`)
   }
   return problems
@@ -98,7 +98,7 @@ export function workerProblems(config: Record<string, unknown>, name: string): s
   if (config["name"] !== name) problems.push(`name is not ${name}`)
   if (typeof config["workers_dev"] !== "boolean") problems.push("workers_dev is not said (true or false)")
   if (config["routes"] !== undefined || config["route"] !== undefined) problems.push("it has a route (a cron Worker has no address on the zone)")
-  const crons = (config["triggers"] as { crons?: unknown } | undefined)?.crons
+  const crons = field(config["triggers"], "crons")
   if (!Array.isArray(crons)) problems.push('triggers.crons is not said ("crons": [] takes away a cron set elsewhere)')
   else if (name === CRON_WORKER ? crons.length === 0 : crons.length > 0) {
     problems.push(name === CRON_WORKER ? `${CRON_WORKER} has no cron` : `it has a cron (only ${CRON_WORKER} has crons; it calls this one's scheduled)`)

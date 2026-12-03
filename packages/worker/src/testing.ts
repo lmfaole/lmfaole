@@ -22,8 +22,8 @@ export interface BatchResult {
 
 export interface SqliteStatement {
   bind(...values: unknown[]): SqliteStatement
-  first<R = Row>(): Promise<R | null>
-  all<R = Row>(): Promise<{ results: R[] }>
+  first(): Promise<Row | null>
+  all(): Promise<{ results: Row[] }>
   run(): Promise<{ changes: number | bigint; lastInsertRowid: number | bigint }>
 }
 
@@ -34,13 +34,19 @@ export interface SqliteD1 {
   batch(statements: SqliteStatement[]): Promise<BatchResult[]>
 }
 
+/** A bound value as SQLite takes it; D1 refuses anything else too. */
+function sqlValue(value: unknown): SQLInputValue {
+  if (value === null || typeof value === "string" || typeof value === "number" || typeof value === "bigint" || value instanceof Uint8Array) return value
+  throw new TypeError(`not a value D1 binds: ${String(value)}`)
+}
+
 export function sqliteD1(db: DatabaseSync): SqliteD1 {
   const sources = new WeakMap<SqliteStatement, { sql: string; params: SQLInputValue[] }>()
   const statement = (sql: string, params: SQLInputValue[] = []): SqliteStatement => {
     const s: SqliteStatement = {
-      bind: (...values) => statement(sql, values as SQLInputValue[]),
-      first: async <R>() => (db.prepare(sql).get(...params) ?? null) as R | null,
-      all: async <R>() => ({ results: db.prepare(sql).all(...params) as R[] }),
+      bind: (...values) => statement(sql, values.map(sqlValue)),
+      first: async () => db.prepare(sql).get(...params) ?? null,
+      all: async () => ({ results: db.prepare(sql).all(...params) }),
       run: async () => db.prepare(sql).run(...params),
     }
     sources.set(s, { sql, params })
@@ -51,7 +57,7 @@ export function sqliteD1(db: DatabaseSync): SqliteD1 {
     if (source === undefined) throw new Error("a statement of another database in the batch")
     const { sql, params } = source
     const prepared = db.prepare(sql)
-    if (prepared.columns().length > 0) return { results: prepared.all(...params) as Row[], meta: { rows_written: 0 } }
+    if (prepared.columns().length > 0) return { results: prepared.all(...params), meta: { rows_written: 0 } }
     return { results: [], meta: { rows_written: Number(prepared.run(...params).changes) } }
   }
   return {
@@ -77,6 +83,13 @@ export interface Call {
   headers: Record<string, string>
 }
 
+/** The headers of a call as written (a plain object keeps its names' case, as the tests read them). */
+function headersOf(headers: HeadersInit | undefined): Record<string, string> {
+  if (headers === undefined) return {}
+  if (headers instanceof Headers || Array.isArray(headers)) return Object.fromEntries(new Headers(headers))
+  return { ...headers }
+}
+
 /** A fetch whose answer is the first route whose test matches the call (a `Response`, or anything else as JSON); a call no route matches fails the test. */
 export function fakeFetch(routes: [(call: Call) => boolean, (call: Call) => Response | unknown][]): { fetch: Fetch; calls: Call[] } {
   const calls: Call[] = []
@@ -84,7 +97,7 @@ export function fakeFetch(routes: [(call: Call) => boolean, (call: Call) => Resp
     const call: Call = {
       url: input,
       body: typeof init?.body === "string" ? JSON.parse(init.body) : undefined,
-      headers: (init?.headers ?? {}) as Record<string, string>,
+      headers: headersOf(init?.headers),
     }
     calls.push(call)
     const route = routes.find(([test]) => test(call))

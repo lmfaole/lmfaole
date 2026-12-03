@@ -15,24 +15,29 @@ export async function settle(jobs: Promise<unknown>[], message = "sync failed"):
     )
 }
 
-/** Counts the subrequests of a run (the free plan allows 50; a fetch, a D1 query or a batch is one), so the log shows how close a run came. */
-export function counted(fetch: Fetch, databases: Database[]): { fetch: Fetch; databases: Database[]; count: () => number } {
+/** Counts the subrequests of a run (the free plan allows 50; a fetch, a D1 query or a batch is one), so the log shows how close a run came: the
+ *  run's fetch, and `database` for each binding it queries. */
+export function counted(fetch: Fetch): { fetch: Fetch; database: (db: Database) => Database; count: () => number } {
   let count = 0
-  const statement = (inner: Statement): Statement =>
-    ({
+  // The statement each counted one wraps: a batch is handed the database's own statements.
+  const raw = new WeakMap<Statement, Statement>()
+  const statement = (inner: Statement): Statement => {
+    const wrapped: Statement = {
       bind: (...values) => statement(inner.bind(...values)),
-      first: (...args) => (count++, inner.first(...args)),
-      all: (...args) => (count++, inner.all(...args)),
+      first: () => (count++, inner.first()),
+      all: () => (count++, inner.all()),
       run: () => (count++, inner.run()),
-      raw: inner,
-    }) as Statement & { raw: Statement }
+    }
+    raw.set(wrapped, inner)
+    return wrapped
+  }
   const database = (db: Database): Database => ({
     prepare: (sql) => statement(db.prepare(sql)),
-    batch: (statements) => (count++, db.batch(statements.map((s) => (s as Statement & { raw: Statement }).raw))),
+    batch: (statements) => (count++, db.batch(statements.map((s) => raw.get(s) ?? s))),
   })
   return {
     fetch: (input, init) => (count++, fetch(input, init)),
-    databases: databases.map(database),
+    database,
     count: () => count,
   }
 }

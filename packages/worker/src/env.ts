@@ -27,5 +27,6 @@ export function need<const Name extends string>(values: ReadonlyMap<string, stri
     console.error(`missing in the env files: ${missing.join(", ")}`)
     process.exit(2)
   }
-  return Object.fromEntries(names.map((name) => [name, values.get(name) ?? ""])) as Record<Name, string>
+  const found: Record<string, string> = Object.fromEntries(names.map((name) => [name, values.get(name) ?? ""]))
+  return found
 }

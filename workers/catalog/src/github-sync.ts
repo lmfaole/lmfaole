@@ -84,6 +84,13 @@ function client(options: GithubOptions) {
 
 type Client = ReturnType<typeof client>
 
+/** What every step of a run works with: the database, the client, the options. */
+interface Run {
+  db: Database
+  github: Client
+  options: GithubOptions
+}
+
 const upsert = (table: string, key: string, columns: string[]): string =>
   `INSERT INTO ${table} (${[key, ...columns].join(", ")}) VALUES (${[key, ...columns].map(() => "?").join(", ")})
 ON CONFLICT (${key}) DO UPDATE SET ${columns.map((c) => `${c} = excluded.${c}`).join(", ")}
@@ -99,7 +106,7 @@ async function write(db: Database, statements: Statement[]): Promise<number> {
 }
 
 /** Every public repository the owner has (their own and those they are in), and none that GitHub no longer lists — when the list came whole. */
-async function syncRepos(db: Database, github: Client, options: GithubOptions): Promise<string> {
+async function syncRepos({ db, github, options }: Run): Promise<string> {
   const repos: Repo[] = []
   let whole = false
   for (let page = 1; page <= (options.repoPages ?? 3); page++) {
@@ -122,7 +129,7 @@ async function syncRepos(db: Database, github: Client, options: GithubOptions): 
   return `repos ${repos.length}${whole ? "" : " (not all)"}, ${await write(db, statements)} rows`
 }
 
-async function search(github: Client, qualifier: string, user: string, pages: number): Promise<{ items: Item[]; whole: boolean }> {
+async function search(github: Client, { qualifier, user, pages }: { qualifier: string; user: string; pages: number }): Promise<{ items: Item[]; whole: boolean }> {
   const items: Item[] = []
   for (let page = 1; page <= pages; page++) {
     const q = encodeURIComponent(searchQuery(user, qualifier))
@@ -138,9 +145,10 @@ const day = (ms: number): string => new Date(ms).toISOString().slice(0, 10)
 const yearStart = (year: number): number => Date.UTC(year, 0, 1) / 1000
 
 /** What changed in the last week, and every item of the year this run refreshes; that year loses the items GitHub no longer has (deleted, or made private). */
-async function syncItems(db: Database, github: Client, options: GithubOptions, year: number): Promise<string> {
-  const recent = await search(github, `updated:>=${day(options.scheduledTime - 7 * 86_400_000)}`, options.user, options.recentPages ?? 2)
-  const refresh = await search(github, `created:${year}-01-01..${year}-12-31`, options.user, options.yearPages ?? 5)
+async function syncItems({ db, github, options }: Run, year: number): Promise<string> {
+  const { user } = options
+  const recent = await search(github, { qualifier: `updated:>=${day(options.scheduledTime - 7 * 86_400_000)}`, user, pages: options.recentPages ?? 2 })
+  const refresh = await search(github, { qualifier: `created:${year}-01-01..${year}-12-31`, user, pages: options.yearPages ?? 5 })
   const items = new Map<number, Item>()
   for (const item of [...refresh.items, ...recent.items]) items.set(item.id, item)
   const statements = [...items.values()].map((i) =>
@@ -157,7 +165,7 @@ async function syncItems(db: Database, github: Client, options: GithubOptions, y
 }
 
 /** The calendar of this year and of the year this run refreshes, days that have lost their contributions included. GraphQL needs a token. */
-async function syncCalendar(db: Database, github: Client, options: GithubOptions, years: number[]): Promise<string> {
+async function syncCalendar({ db, github, options }: Run, years: readonly number[]): Promise<string> {
   const statements: Statement[] = []
   let count = 0
   for (const year of years) {
@@ -165,12 +173,9 @@ async function syncCalendar(db: Database, github: Client, options: GithubOptions
       await github.graphql(CALENDAR_QUERY, { login: options.user, from: `${year}-01-01T00:00:00Z`, to: `${year}-12-31T23:59:59Z` }),
     )
     count += days.length
-    statements.push(...days.map((d) => db.prepare(DAY_UPSERT).bind(d.day, d.contributions)))
-    statements.push(
-      db
+    statements.push(...days.map((d) => db.prepare(DAY_UPSERT).bind(d.day, d.contributions)), db
         .prepare("DELETE FROM github_days WHERE day >= ? AND day <= ? AND day NOT IN (SELECT value FROM json_each(?))")
-        .bind(`${year}-01-01`, `${year}-12-31`, JSON.stringify(days.map((d) => d.day))),
-    )
+        .bind(`${year}-01-01`, `${year}-12-31`, JSON.stringify(days.map((d) => d.day))))
   }
   return `days ${count} in ${years.join(", ")}, ${await write(db, statements)} rows`
 }
@@ -178,33 +183,44 @@ async function syncCalendar(db: Database, github: Client, options: GithubOptions
 /** The latest commit by the owner in each CV project's repository. With a token GraphQL asks every repository at once and says whether it is
  *  private (a token can see a private one); without, REST sees public repositories only and answers 404 for the rest. A repository whose
  *  request failed keeps the row it had; one with no public commit by the owner, or no longer in the CV, loses it. */
-async function syncProjectCommits(db: Database, github: Client, options: GithubOptions): Promise<string> {
+interface Commits {
+  found: Map<string, ProjectCommit | null>
+  /** The repositories whose request failed: their rows are kept. */
+  failed: string[]
+}
+
+/** Every repository at once, through GraphQL (a token). */
+async function graphqlCommits(github: Client, options: GithubOptions, repos: string[]): Promise<Commits> {
+  const user = parseUserId(await github.graphql(USER_ID_QUERY, { login: options.user }))
+  return { found: parseGraphqlCommits(repos, await github.graphql(commitsQuery(repos), { user })), failed: [] }
+}
+
+/** One repository at a time, through REST (no token). */
+async function restCommits(github: Client, options: GithubOptions, repos: string[]): Promise<Commits> {
+  const found = new Map<string, ProjectCommit | null>()
+  const failed: string[] = []
+  for (const [i, repo] of repos.entries()) {
+    try {
+      const json = await github.get(`/repos/${repo}/commits?author=${encodeURIComponent(options.user)}&per_page=1`, [404, 409])
+      found.set(repo, json === null ? null : parseRestCommit(repo, json))
+    } catch (error) {
+      options.log(`github: ${repo}: ${error instanceof Error ? error.message : String(error)}`)
+      // Rate limited, the rest would be too: they wait for the next run.
+      if (error instanceof RateLimited) return { found, failed: [...failed, ...repos.slice(i)] }
+      failed.push(repo)
+    }
+  }
+  return { found, failed }
+}
+
+async function syncProjectCommits({ db, github, options }: Run): Promise<string> {
   const rows = (await db.prepare("SELECT DISTINCT repo FROM cv_project WHERE repo IS NOT NULL ORDER BY repo").all()).results
   const repos = rows
     .map((r) => (text(r.repo) ?? "").trim())
     .filter(isRepoName)
     .slice(0, options.maxProjects ?? 10)
-  const found = new Map<string, ProjectCommit | null>()
-  const failed: string[] = []
-  if (repos.length > 0 && options.token) {
-    const user = parseUserId(await github.graphql(USER_ID_QUERY, { login: options.user }))
-    for (const [repo, commit] of parseGraphqlCommits(repos, await github.graphql(commitsQuery(repos), { user }))) found.set(repo, commit)
-  } else {
-    for (const [i, repo] of repos.entries()) {
-      try {
-        const json = await github.get(`/repos/${repo}/commits?author=${encodeURIComponent(options.user)}&per_page=1`, [404, 409])
-        found.set(repo, json === null ? null : parseRestCommit(repo, json))
-      } catch (error) {
-        options.log(`github: ${repo}: ${error instanceof Error ? error.message : String(error)}`)
-        // Rate limited, the rest would be too: they wait for the next run.
-        if (error instanceof RateLimited) {
-          failed.push(...repos.slice(i))
-          break
-        }
-        failed.push(repo)
-      }
-    }
-  }
+  const { found, failed } =
+    repos.length > 0 && options.token ? await graphqlCommits(github, options, repos) : await restCommits(github, options, repos)
   const commits = [...found.values()].filter((c): c is ProjectCommit => c !== null)
   const keep = [...commits.map((c) => c.repo), ...failed]
   const statements = commits.map((c) => db.prepare(COMMIT_UPSERT).bind(c.repo, c.sha, c.message, c.committedAt))
@@ -215,20 +231,20 @@ async function syncProjectCommits(db: Database, github: Client, options: GithubO
 }
 
 export async function syncGithub(db: Database, options: GithubOptions): Promise<void> {
-  const github = client(options)
+  const run: Run = { db, github: client(options), options }
   const year = yearOfRun(options.firstYear, options.scheduledTime)
   const current = new Date(options.scheduledTime).getUTCFullYear()
   const steps: [string, () => Promise<string>][] = [
-    ["repos", () => syncRepos(db, github, options)],
-    ["items", () => syncItems(db, github, options, year)],
+    ["repos", () => syncRepos(run)],
+    ["items", () => syncItems(run, year)],
     [
       "calendar",
       () =>
         options.token
-          ? syncCalendar(db, github, options, year === current ? [current] : [current, year])
+          ? syncCalendar(run, year === current ? [current] : [current, year])
           : Promise.resolve("calendar skipped: no GITHUB_TOKEN"),
     ],
-    ["project commits", () => syncProjectCommits(db, github, options)],
+    ["project commits", () => syncProjectCommits(run)],
   ]
   const errors: unknown[] = []
   for (const [, step] of steps) {

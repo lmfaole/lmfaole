@@ -4,12 +4,12 @@ import { workerFetch } from "./fetch.ts"
 
 function recorder(answers: (Response | Error)[]) {
   const calls: { url: string; headers: Headers; method: string }[] = []
-  const fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+  const fetch: typeof globalThis.fetch = async (input, init) => {
     calls.push({ url: String(input), headers: new Headers(init?.headers), method: init?.method ?? "GET" })
     const answer = answers.shift() ?? new Response("ok")
     if (answer instanceof Error) throw answer
     return answer
-  }) as typeof globalThis.fetch
+  }
   return { fetch, calls }
 }
 const sleep = async () => {}
@@ -19,7 +19,7 @@ test("without options it only passes the call on, headers untouched", async () =
   const init = { headers: { accept: "application/json" } }
   await workerFetch({ fetch })("https://example.com/a", init)
   assert.equal(calls.length, 1)
-  assert.equal(calls[0]!.headers.get("user-agent"), null)
+  assert.equal(calls[0]?.headers.get("user-agent"), null)
 })
 
 test("a User-Agent is added where the request has none, never over its own", async () => {
@@ -59,7 +59,9 @@ test("a POST or a 4xx is not tried again", async () => {
 })
 
 test("a timeout aborts a request that takes too long", async () => {
-  const slow = ((_input: string | URL | Request, init?: RequestInit) =>
-    new Promise<Response>((_resolve, reject) => init?.signal?.addEventListener("abort", () => reject(init.signal?.reason)))) as typeof globalThis.fetch
+  const slow: typeof globalThis.fetch = (_input, init) =>
+    new Promise<Response>((_resolve, reject) => {
+      init?.signal?.addEventListener("abort", () => reject(init.signal?.reason))
+    })
   await assert.rejects(workerFetch({ fetch: slow, timeout: 10 })("https://example.com/a"), { name: "TimeoutError" })
 })

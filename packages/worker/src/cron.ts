@@ -9,16 +9,32 @@ const FIELDS = [
   { min: 0, max: 7, of: (at: Date) => at.getUTCDay() },
 ] as const
 
-function values(field: string, min: number, max: number): Set<number> {
+interface Field {
+  readonly min: number
+  readonly max: number
+}
+
+// One part of a field (`*`, `*` over n, `a`, `a-b`, `a-b` over n) as where it starts, ends and how far it steps.
+function range(part: string, field: string, { min, max }: Field): { start: number; end: number; step: number } {
+  const match = /^(\*|(\d+)(?:-(\d+))?)(?:\/(\d+))?$/.exec(part)
+  if (match === null) throw new SyntaxError(`not a cron field: ${field}`)
+  const [, all, from, to, step] = match
+  const start = all === "*" ? min : Number(from)
+  const end = all === "*" || (step !== undefined && to === undefined) ? max : Number(to ?? from)
+  const stepped = { start, end, step: Number(step ?? 1) }
+  if (!within(stepped, { min, max })) throw new RangeError(`out of range: ${field}`)
+  return stepped
+}
+
+function within({ start, end, step }: { start: number; end: number; step: number }, { min, max }: Field): boolean {
+  return start >= min && end <= max && start <= end && step !== 0
+}
+
+function values(field: string, bounds: Field): Set<number> {
   const out = new Set<number>()
   for (const part of field.split(",")) {
-    const match = /^(\*|(\d+)(?:-(\d+))?)(?:\/(\d+))?$/.exec(part)
-    if (match === null) throw new SyntaxError(`not a cron field: ${field}`)
-    const [, all, from, to, step] = match
-    const start = all === "*" ? min : Number(from)
-    const end = all === "*" || (step !== undefined && to === undefined) ? max : Number(to ?? from)
-    if (start < min || end > max || start > end || step === "0") throw new RangeError(`out of range: ${field}`)
-    for (let value = start; value <= end; value += Number(step ?? 1)) out.add(value)
+    const { start, end, step } = range(part, field, bounds)
+    for (let value = start; value <= end; value += step) out.add(value)
   }
   return out
 }
@@ -26,10 +42,8 @@ function values(field: string, min: number, max: number): Set<number> {
 export function matches(expression: string, at: Date): boolean {
   const fields = expression.trim().split(/\s+/)
   if (fields.length !== 5) throw new SyntaxError(`not a cron expression: ${expression}`)
-  const [minute, hour, day, month, weekday] = fields.map((field, i) => {
-    const { min, max } = FIELDS[i]!
-    return values(field, min, max)
-  }) as [Set<number>, Set<number>, Set<number>, Set<number>, Set<number>]
+  const set = (i: 0 | 1 | 2 | 3 | 4): Set<number> => values(fields[i] ?? "", FIELDS[i])
+  const [minute, hour, day, month, weekday] = [set(0), set(1), set(2), set(3), set(4)]
   if (weekday.has(7)) weekday.add(0)
   const time = minute.has(at.getUTCMinutes()) && hour.has(at.getUTCHours()) && month.has(at.getUTCMonth() + 1)
   // As in cron: with both days restricted, either may match.

@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { COMPATIBILITY_DATE, CRON_WORKER, parseJsonc, workerProblems, wranglerProblems, ZONE } from "./conventions.ts"
+import { list } from "./json.ts"
 
 const config = (more: Record<string, unknown> = {}): Record<string, unknown> => ({
   compatibility_date: COMPATIBILITY_DATE,
@@ -50,7 +51,7 @@ test("a workers.dev or preview address, another date, no nodejs_compat or observ
 
 test("a route outside the app’s path, another zone, a custom domain or only the front page are problems", () => {
   assert.equal(wranglerProblems(config({ routes: [{ pattern: `${ZONE}/cv`, zone_name: ZONE }] }), "/cv").length, 1)
-  assert.equal(wranglerProblems(config({ routes: [...(config()["routes"] as unknown[]), { pattern: `${ZONE}/annet/*`, zone_name: ZONE }] }), "/cv").length, 1)
+  assert.equal(wranglerProblems(config({ routes: [...list(config()["routes"]), { pattern: `${ZONE}/annet/*`, zone_name: ZONE }] }), "/cv").length, 1)
   assert.equal(wranglerProblems(config({ routes: [{ pattern: `${ZONE}/cv/*`, zone_name: "example.com" }] }), "/cv").length, 1)
   assert.equal(wranglerProblems(config({ routes: [{ pattern: `${ZONE}/cv/*`, zone_name: ZONE, custom_domain: true }] }), "/cv").length, 1)
 })

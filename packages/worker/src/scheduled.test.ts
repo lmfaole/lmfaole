@@ -5,7 +5,9 @@ import { fakeFetch, migratedSqlite, sqliteD1 } from "./testing.ts"
 
 test("settle waits for every job and fails the run with each failure", async () => {
   let done = false
-  const late = new Promise((resolve) => setTimeout(resolve, 5)).then(() => (done = true))
+  const late = new Promise((resolve) => {
+    setTimeout(resolve, 5)
+  }).then(() => (done = true))
   const errors: unknown[] = []
   const log = console.error
   console.error = (error: unknown) => void errors.push(error)
@@ -26,10 +28,10 @@ test("counted counts each fetch, query and batch once, and the batch still reach
   const sqlite = migratedSqlite(new URL("file:///nowhere/"), false)
   sqlite.exec("CREATE TABLE t (n INTEGER)")
   const { fetch } = fakeFetch([[() => true, () => ({})]])
-  const run = counted(fetch, [sqliteD1(sqlite)])
-  const [db] = run.databases
+  const run = counted(fetch)
+  const db = run.database(sqliteD1(sqlite))
   await run.fetch("https://example.com")
-  await db!.batch([db!.prepare("INSERT INTO t VALUES (?)").bind(1), db!.prepare("INSERT INTO t VALUES (?)").bind(2)])
-  assert.deepEqual({ ...(await db!.prepare("SELECT count(*) AS n FROM t").first()) }, { n: 2 })
+  await db.batch([db.prepare("INSERT INTO t VALUES (?)").bind(1), db.prepare("INSERT INTO t VALUES (?)").bind(2)])
+  assert.deepEqual({ ...(await db.prepare("SELECT count(*) AS n FROM t").first()) }, { n: 2 })
   assert.equal(run.count(), 3)
 })

@@ -17,8 +17,8 @@ interface Env {
 
 export default {
   async scheduled(controller: { scheduledTime: number }, env: Env): Promise<void> {
-    const run = counted(workerFetch(), [env.SITE])
-    const [site] = run.databases as [Database]
+    const run = counted(workerFetch())
+    const site = run.database(env.SITE)
     const jobs: Promise<unknown>[] = [
       syncGithub(site, {
         user: env.GITHUB_USER,
@@ -26,13 +26,13 @@ export default {
         token: env.GITHUB_TOKEN?.trim() || undefined,
         fetch: run.fetch,
         scheduledTime: controller.scheduledTime,
-        log: console.log,
+        log: console.info,
       }),
     ]
     try {
       await settle(jobs)
     } finally {
-      console.log(`catalog: ${run.count()} subrequests`)
+      console.info(`catalog: ${run.count()} subrequests`)
     }
   },
 }

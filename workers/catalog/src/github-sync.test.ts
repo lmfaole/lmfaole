@@ -5,16 +5,15 @@ import { test } from "node:test"
 
 import { yearOfRun } from "./github.ts"
 import { syncGithub } from "./github-sync.ts"
-import { type Call, database, fakeFetch, fixture } from "./testing.ts"
+import { type Call, database, fakeFetch, fixture, fixtureObjects } from "./testing.ts"
 
 const empty = { total_count: 0, incomplete_results: false, items: [] }
 const graphql = (call: Call, word: string) => call.url.endsWith("/graphql") && call.body?.query.includes(word) === true
 
 /** GitHub as the fixtures have it; the year the run refreshes has one item, made in that year. */
 function github(year: number) {
-  const search = fixture("github-search.json") as { items: Record<string, unknown>[] }
   const old = {
-    ...search.items[2],
+    ...fixtureObjects("github-search.json", "items")[2],
     id: 1,
     number: 1,
     title: "old",
@@ -55,9 +54,8 @@ test("a run copies GitHub into site, and a second run writes nothing", async () 
       (3, 'pr', 'a/b', 3, 'another year', 'closed', ${Date.UTC(year === 2018 ? 2019 : 2018, 6, 1) / 1000});
     INSERT INTO github_days VALUES ('2026-01-01', 4);
     INSERT INTO github_project_commits VALUES ('lmfaole/hemmelig', 'aaaa', 'secret', 1), ('lmfaole/fjernet', 'bbbb', 'old', 1)`)
-  const logs: string[] = []
   const { fetch, calls } = github(year)
-  await syncGithub(db, { user: "lmfaole", firstYear: 2018, token: "t", fetch, scheduledTime, log: (m) => logs.push(m) })
+  await syncGithub(db, { user: "lmfaole", firstYear: 2018, token: "t", fetch, scheduledTime, log: () => {} })
 
   assert.deepEqual(
     sqlite
@@ -150,7 +148,7 @@ test("a rate limit says until when, and nothing is written", async () => {
 test("a repository list that did not come whole deletes nothing, and the log says so", async () => {
   const { db, sqlite } = site()
   sqlite.exec(`INSERT INTO github_repos (full_name) VALUES ('lmfaole/slettet')`)
-  const repo = (fixture("github-repos.json") as Record<string, unknown>[])[0]
+  const [repo] = fixtureObjects("github-repos.json")
   // A full page: there may be more than the one page this run may ask for.
   const page = Array.from({ length: 100 }, (_, i) => ({ ...repo, full_name: `lmfaole/r${i}` }))
   const { fetch: answers } = github(yearOfRun(2018, scheduledTime))
