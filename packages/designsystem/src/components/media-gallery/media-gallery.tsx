@@ -52,6 +52,63 @@ const thumbOf = (item: MediaItem): { src: string; set: { srcSet: string; sizes: 
  * plays by itself and loads nothing before it is asked to (`preload="none"`), and it stops when the dialog closes or moves on. Thumbnails
  * load lazily; nothing moves under reduced motion. Nothing is drawn for no items.
  */
+/** The arrow keys that step through the items, and which way. */
+const ARROWS: ReadonlyMap<string, number> = new Map([
+  ["ArrowRight", 1],
+  ["ArrowLeft", -1],
+])
+
+/** One item in the grid: its picture (a play mark on a video), a button that opens the dialog on it. */
+function Thumb({ item, dialog, onInvoke }: { item: MediaItem; dialog: string; onInvoke: () => void }) {
+  const thumb = thumbOf(item)
+  return (
+    <CommandButton
+      command="show-modal"
+      commandFor={dialog}
+      look="zoom"
+      label={`${item.kind === "video" ? "Spill av video" : "Vis bilde"}: ${item.label}`}
+      onInvoke={onInvoke}
+    >
+      <span className="relative block aspect-video overflow-hidden rounded-md bg-muted">
+        <img
+          src={thumb.src}
+          {...(thumb.set === null ? {} : { srcSet: thumb.set.srcSet, sizes: "(min-width: 40rem) 33vw, 50vw" })}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          width={320}
+          height={180}
+          className="size-full object-cover"
+        />
+        {item.kind === "video" ? (
+          <span aria-hidden="true" className="absolute inset-0 grid place-items-center">
+            <span className="grid size-10 place-items-center rounded-full bg-background/85 text-foreground ring-1 ring-foreground/10">
+              <Icon name="play" />
+            </span>
+          </span>
+        ) : null}
+      </span>
+    </CommandButton>
+  )
+}
+
+/** The item shown large in the dialog: the picture whole, or the video with its own controls, never playing by itself. */
+function Large({ item }: { item: MediaItem }) {
+  if (item.kind === "picture") {
+    const set = srcSetOf(item.sources, 1152)
+    return (
+      <img
+        src={item.src}
+        {...(set === null ? {} : { srcSet: set.srcSet, sizes: "min(96vw, 72rem)" })}
+        alt={item.label}
+        decoding="async"
+        className="size-full object-contain"
+      />
+    )
+  }
+  return <video src={item.src} poster={item.poster} controls preload="none" playsInline className="size-full" aria-label={item.label} />
+}
+
 export function MediaGallery({
   items,
   label = "Bilder og videoer",
@@ -66,7 +123,9 @@ export function MediaGallery({
   const [all, setAll] = useState(false)
   const stage = useRef<HTMLDivElement>(null)
   const total = useRef(items.length)
-  total.current = items.length
+  useEffect(() => {
+    total.current = items.length
+  }, [items.length])
   // In the dialog the arrows step through the items, wherever the focus is in it (but in a video's own controls, which seek with them);
   // a video stops when the dialog closes (Esc, a tap outside, the close button).
   useEffect(() => {
@@ -75,7 +134,7 @@ export function MediaGallery({
     const stop = () => stage.current?.querySelectorAll("video").forEach((video) => video.pause())
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.target instanceof HTMLVideoElement || total.current < 2) return
-      const forward = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0
+      const forward = ARROWS.get(event.key) ?? 0
       if (forward === 0) return
       event.preventDefault()
       const step = document.documentElement.dir === "rtl" ? -forward : forward
@@ -94,44 +153,14 @@ export function MediaGallery({
   if (current === undefined) return null
   const go = (step: number) => setAt((index) => (index + step + count) % count)
   const shown = all ? items : items.slice(0, FIRST)
-  const large = current.kind === "picture" ? { src: current.src, set: srcSetOf(current.sources, 1152) } : null
   return (
     <div className="@container grid gap-3">
       <ul className="grid grid-cols-2 gap-2 @[40rem]:grid-cols-3">
-        {shown.map((item, index) => {
-          const thumb = thumbOf(item)
-          return (
-            <li key={item.key} className="min-w-0">
-              <CommandButton
-                command="show-modal"
-                commandFor={id}
-                look="zoom"
-                label={`${item.kind === "video" ? "Spill av video" : "Vis bilde"}: ${item.label}`}
-                onInvoke={() => setAt(index)}
-              >
-                <span className="relative block aspect-video overflow-hidden rounded-md bg-muted">
-                  <img
-                    src={thumb.src}
-                    {...(thumb.set === null ? {} : { srcSet: thumb.set.srcSet, sizes: "(min-width: 40rem) 33vw, 50vw" })}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    width={320}
-                    height={180}
-                    className="size-full object-cover"
-                  />
-                  {item.kind === "video" ? (
-                    <span aria-hidden="true" className="absolute inset-0 grid place-items-center">
-                      <span className="grid size-10 place-items-center rounded-full bg-background/85 text-foreground ring-1 ring-foreground/10">
-                        <Icon name="play" />
-                      </span>
-                    </span>
-                  ) : null}
-                </span>
-              </CommandButton>
-            </li>
-          )
-        })}
+        {shown.map((item, index) => (
+          <li key={item.key} className="min-w-0">
+            <Thumb item={item} dialog={id} onInvoke={() => setAt(index)} />
+          </li>
+        ))}
       </ul>
       {all || count <= FIRST ? null : (
         <div>
@@ -141,27 +170,7 @@ export function MediaGallery({
       <Overlay id={id} variant="media" title={label} hideTitle>
         <div ref={stage} className="grid gap-3" role="group" aria-roledescription="bildeserie" aria-label={label}>
           <div className="grid aspect-video place-items-center overflow-hidden rounded-md bg-muted">
-            {large !== null ? (
-              <img
-                key={current.key}
-                src={large.src}
-                {...(large.set === null ? {} : { srcSet: large.set.srcSet, sizes: "min(96vw, 72rem)" })}
-                alt={current.label}
-                decoding="async"
-                className="size-full object-contain"
-              />
-            ) : current.kind === "video" ? (
-              <video
-                key={current.key}
-                src={current.src}
-                poster={current.poster}
-                controls
-                preload="none"
-                playsInline
-                className="size-full"
-                aria-label={current.label}
-              />
-            ) : null}
+            <Large key={current.key} item={current} />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <p className="min-w-0 text-sm [overflow-wrap:anywhere]" aria-live="polite">
