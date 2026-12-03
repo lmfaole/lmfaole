@@ -1,6 +1,8 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
+import { field } from "@lmfaole/worker/json"
+
 import { CURSOR, cursorAfter, REFRESH_TOKEN, sync, type Env, type Options, type Store } from "./sync.ts"
 
 const ENV: Env = {
@@ -23,23 +25,39 @@ const song = (addedAt: string, track: string) => ({
 })
 
 /** Spotify's liked songs (newest first) and Last.fm's answers, and the tracks that were loved, in order. */
-function fake(liked: unknown[], options: { token?: Record<string, unknown>; lastfm?: (track: string) => { status: number; body: unknown } } = {}) {
-  const loved: { artist: string; track: string; sig: string }[] = []
-  const fetchFake = (async (input: string | URL | Request, init?: RequestInit) => {
-    const url = new URL(String(input))
+/** A page of the liked songs, as Spotify answers `offset` and `limit`. */
+function likedPage(liked: readonly unknown[], url: URL): Response {
+  const offset = Number(url.searchParams.get("offset"))
+  const limit = Number(url.searchParams.get("limit"))
+  const items = liked.slice(offset, offset + limit)
+  return Response.json({ items, next: offset + limit < liked.length ? "more" : null })
+}
+
+type Lastfm = (track: string) => { status: number; body: unknown }
+interface Loved {
+  artist: string
+  track: string
+  sig: string
+}
+
+/** Last.fm's answer to a love, as `lastfm` has it (loved, where it says nothing else); what it loved goes in `loved`. */
+function loveAnswer(init: RequestInit | undefined, lastfm: Lastfm | undefined, loved: Loved[]): Response {
+  const body = new URLSearchParams(String(init?.body))
+  const track = body.get("track") ?? ""
+  const answer = lastfm?.(track) ?? { status: 200, body: {} }
+  if (answer.status === 200 && field(answer.body, "error") === undefined)
+    loved.push({ artist: body.get("artist") ?? "", track, sig: body.get("api_sig") ?? "" })
+  return Response.json(answer.body, { status: answer.status })
+}
+
+function fake(liked: unknown[], options: { token?: Record<string, unknown>; lastfm?: Lastfm } = {}) {
+  const loved: Loved[] = []
+  const fetchFake: typeof fetch = async (input, init) => {
+    const url = new URL(input instanceof Request ? input.url : input)
     if (url.hostname === "accounts.spotify.com") return Response.json(options.token ?? { access_token: "t" })
-    if (url.hostname === "api.spotify.com") {
-      const offset = Number(url.searchParams.get("offset"))
-      const limit = Number(url.searchParams.get("limit"))
-      const items = liked.slice(offset, offset + limit)
-      return Response.json({ items, next: offset + limit < liked.length ? "more" : null })
-    }
-    const body = new URLSearchParams(String(init?.body))
-    const track = body.get("track") ?? ""
-    const answer = options.lastfm?.(track) ?? { status: 200, body: {} }
-    if (answer.status === 200 && !("error" in (answer.body as object))) loved.push({ artist: body.get("artist") ?? "", track, sig: body.get("api_sig") ?? "" })
-    return Response.json(answer.body, { status: answer.status })
-  }) as typeof fetch
+    if (url.hostname === "api.spotify.com") return likedPage(liked, url)
+    return loveAnswer(init, options.lastfm, loved)
+  }
   return { loved, fetch: fetchFake }
 }
 
@@ -101,8 +119,8 @@ test("a group of same-second songs bigger than a whole run moves the cursor past
     { addedAt: "x", track: "2", artist: "a" },
     { addedAt: "x", track: "3", artist: "a" },
   ]
-  assert.equal(cursorAfter(group, 2, "w", true), "x")
-  assert.equal(cursorAfter(group, 2, "w", false), "w")
+  assert.equal(cursorAfter(group, 2, { cursor: "w", full: true }), "x")
+  assert.equal(cursorAfter(group, 2, { cursor: "w", full: false }), "w")
 })
 
 test("Last.fm's rate limit stops the run with the cursor after the last song loved; a song it will not love is passed over", async () => {
@@ -110,11 +128,10 @@ test("Last.fm's rate limit stops the run with the cursor after the last song lov
   const store = memory({ [CURSOR]: "2026-10-01T00:00:00Z" })
   const { loved, fetch } = fake(liked, {
     lastfm: (track) =>
-      track === "B"
-        ? { status: 400, body: { error: 6, message: "Track not found" } }
-        : track === "C"
-          ? { status: 429, body: { error: 29 } }
-          : { status: 200, body: {} },
+      new Map([
+        ["B", { status: 400, body: { error: 6, message: "Track not found" } }],
+        ["C", { status: 429, body: { error: 29 } }],
+      ]).get(track) ?? { status: 200, body: {} },
   })
   const result = await sync(ENV, store, options(fetch))
   assert.deepEqual(

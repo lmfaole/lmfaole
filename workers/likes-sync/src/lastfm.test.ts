@@ -12,7 +12,7 @@ test("Last.fm's signature leaves out format, sorts by name, and is UTF-8 MD5 wit
 })
 
 test("a love is a signed form of the track, the artist, the key and the session, answered in JSON", () => {
-  const body = new URLSearchParams(loveBody("a-ha", "Take On Me", "key", "secret", "sk"))
+  const body = new URLSearchParams(loveBody({ artist: "a-ha", track: "Take On Me" }, { apiKey: "key", secret: "secret", sessionKey: "sk" }))
   assert.deepEqual(Object.fromEntries(body), {
     method: "track.love",
     artist: "a-ha",

@@ -6,7 +6,7 @@
 import { spawnSync } from "node:child_process"
 
 import { sync, type Store } from "../src/sync.ts"
-import { need, readEnvFiles, SECRETS } from "./env.ts"
+import { need, print, readEnvFiles, SECRETS } from "./env.ts"
 
 const files = process.argv.slice(2)
 if (files.length === 0) {
@@ -35,5 +35,5 @@ const remote: Store = {
   },
 }
 
-const result = await sync(env, remote, { limit: Infinity, noCursor: "all", maxPages: 1000, pause: 250, fetch, log: console.log })
-console.log(`cursor now ${result.cursor ?? "none"}`)
+const result = await sync(env, remote, { limit: Infinity, noCursor: "all", maxPages: 1000, pause: 250, fetch, log: print })
+print(`cursor now ${result.cursor ?? "none"}`)

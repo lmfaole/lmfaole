@@ -46,11 +46,14 @@ export interface Result {
   cursor: string | null
 }
 
-const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
+const sleep = (ms: number): Promise<void> =>
+  new Promise((resolve) => {
+    setTimeout(resolve, ms)
+  })
 
 async function accessToken(env: Env, store: Store, options: Options): Promise<string> {
   const refreshToken = (await store.get(REFRESH_TOKEN)) ?? env.SPOTIFY_REFRESH_TOKEN
-  const request = refreshRequest(env.SPOTIFY_CLIENT_ID, env.SPOTIFY_CLIENT_SECRET, refreshToken)
+  const request = refreshRequest({ clientId: env.SPOTIFY_CLIENT_ID, clientSecret: env.SPOTIFY_CLIENT_SECRET }, refreshToken)
   const answer = await options.fetch(request.url, { method: request.method, headers: request.headers, body: request.body })
   const token = parseToken(await answer.json().catch(() => null))
   if (!answer.ok || token === null)
@@ -78,7 +81,7 @@ async function likedSince(cursor: string | null, token: string, options: Options
  * The cursor once the first `handled` of `pending` (oldest first) are done. Songs liked in the same second (a whole album) share a time, so where the run stopped inside such a
  * group the cursor stays before the group: the next run loves it again, which does no harm, instead of passing over the rest of it.
  */
-export function cursorAfter(pending: readonly Liked[], handled: number, cursor: string | null, full: boolean): string | null {
+export function cursorAfter(pending: readonly Liked[], handled: number, { cursor, full }: { cursor: string | null; full: boolean }): string | null {
   if (handled === 0) return cursor
   const last = pending[handled - 1]?.addedAt ?? cursor
   const next = pending[handled]?.addedAt
@@ -88,44 +91,57 @@ export function cursorAfter(pending: readonly Liked[], handled: number, cursor: 
   return before?.addedAt ?? (full ? last : cursor)
 }
 
-export async function sync(env: Env, store: Store, options: Options): Promise<Result> {
-  const token = await accessToken(env, store, options)
-  const cursor = await store.get(CURSOR)
+/** The first run, with no cursor: it is set to the newest liked song, and nothing is loved. */
+async function start(store: Store, token: string, options: Options): Promise<Result> {
+  const answer = await options.fetch(likedUrl(0, 1), { headers: { Authorization: `Bearer ${token}` } })
+  if (!answer.ok) throw new Error(`Spotify answered ${answer.status} for the liked songs`)
+  const newest = parseLikedPage(await answer.json()).items[0]?.addedAt ?? new Date().toISOString()
+  await store.put(CURSOR, newest)
+  options.log(`no cursor: set to ${newest}; songs liked before it are loved by npm run backfill`)
+  return { loved: 0, left: 0, failed: 0, cursor: newest }
+}
 
-  if (cursor === null && options.noCursor === "start") {
-    const answer = await options.fetch(likedUrl(0, 1), { headers: { Authorization: `Bearer ${token}` } })
-    if (!answer.ok) throw new Error(`Spotify answered ${answer.status} for the liked songs`)
-    const newest = parseLikedPage(await answer.json()).items[0]?.addedAt ?? new Date().toISOString()
-    await store.put(CURSOR, newest)
-    options.log(`no cursor: set to ${newest}; songs liked before it are loved by npm run backfill`)
-    return { loved: 0, left: 0, failed: 0, cursor: newest }
+/** Loves one song: whether it was loved, or not, or whether Last.fm says the run is to stop. */
+async function love(song: Liked, env: Env, options: Options): Promise<"loved" | "failed" | "stop"> {
+  const credentials = { apiKey: env.LASTFM_API_KEY, secret: env.LASTFM_API_SECRET, sessionKey: env.LASTFM_SESSION_KEY }
+  const answer = await options.fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "likes-sync (lmfaole)" },
+    body: loveBody(song, credentials),
+  })
+  const code = errorCode(await answer.json().catch(() => null))
+  if (answer.status >= 500 || answer.status === 429 || (code !== null && STOPPING.has(code))) {
+    options.log(`Last.fm stopped the run (${answer.status}, error ${code ?? "none"}) at ${song.artist} – ${song.track}`)
+    return "stop"
   }
+  if (code === null && answer.ok) return "loved"
+  options.log(`not loved (${answer.status}, error ${code ?? "none"}): ${song.artist} – ${song.track}`)
+  return "failed"
+}
 
-  const pending = (await likedSince(cursor, token, options)).toReversed()
-  const batch = pending.slice(0, options.limit)
+/** Loves the songs in turn until Last.fm says stop: how many were handled (loved or not), and how many of them loved. */
+async function loveInTurn(songs: readonly Liked[], env: Env, options: Options): Promise<{ handled: number; loved: number }> {
   let handled = 0
   let loved = 0
-  let failed = 0
-  for (const song of batch) {
-    const answer = await options.fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "likes-sync (lmfaole)" },
-      body: loveBody(song.artist, song.track, env.LASTFM_API_KEY, env.LASTFM_API_SECRET, env.LASTFM_SESSION_KEY),
-    })
-    const code = errorCode(await answer.json().catch(() => null))
-    if (answer.status >= 500 || answer.status === 429 || (code !== null && STOPPING.has(code))) {
-      options.log(`Last.fm stopped the run (${answer.status}, error ${code ?? "none"}) at ${song.artist} – ${song.track}`)
-      break
-    }
-    if (code === null && answer.ok) loved++
-    else {
-      failed++
-      options.log(`not loved (${answer.status}, error ${code ?? "none"}): ${song.artist} – ${song.track}`)
-    }
+  for (const song of songs) {
+    const outcome = await love(song, env, options)
+    if (outcome === "stop") break
+    if (outcome === "loved") loved++
     handled++
     if (options.pause > 0) await sleep(options.pause)
   }
-  const done = cursorAfter(pending, handled, cursor, handled === options.limit)
+  return { handled, loved }
+}
+
+export async function sync(env: Env, store: Store, options: Options): Promise<Result> {
+  const token = await accessToken(env, store, options)
+  const cursor = await store.get(CURSOR)
+  if (cursor === null && options.noCursor === "start") return start(store, token, options)
+
+  const pending = (await likedSince(cursor, token, options)).toReversed()
+  const { handled, loved } = await loveInTurn(pending.slice(0, options.limit), env, options)
+  const failed = handled - loved
+  const done = cursorAfter(pending, handled, { cursor, full: handled === options.limit })
   if (done !== null && done !== cursor) await store.put(CURSOR, done)
   const left = pending.filter((song) => done === null || song.addedAt > done).length
   options.log(`loved ${loved}, not loved ${failed}, left for the next run ${left}`)

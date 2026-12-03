@@ -6,12 +6,12 @@ import { test } from "node:test"
 import { authorizeUrl, codeRequest, likedUrl, PAGE, parseLikedPage, parseToken, refreshRequest, SCOPE, TOKEN_URL } from "./spotify.ts"
 
 test("a token is asked for with the client's Basic sign-in and a form, for a refresh token or a code", () => {
-  const refresh = refreshRequest("id", "secret", "r/t")
+  const refresh = refreshRequest({ clientId: "id", clientSecret: "secret" }, "r/t")
   assert.equal(refresh.url, TOKEN_URL)
   assert.equal(refresh.method, "POST")
   assert.deepEqual(refresh.headers, { Authorization: `Basic ${btoa("id:secret")}`, "Content-Type": "application/x-www-form-urlencoded" })
   assert.deepEqual(Object.fromEntries(new URLSearchParams(refresh.body)), { grant_type: "refresh_token", refresh_token: "r/t" })
-  const code = codeRequest("id", "secret", "c", "http://127.0.0.1:8888/callback")
+  const code = codeRequest({ clientId: "id", clientSecret: "secret" }, "c", "http://127.0.0.1:8888/callback")
   assert.deepEqual(Object.fromEntries(new URLSearchParams(code.body)), {
     grant_type: "authorization_code",
     code: "c",

@@ -8,14 +8,16 @@ import { randomBytes } from "node:crypto"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { createServer } from "node:http"
 
+import { at, field, text } from "@lmfaole/worker/json"
+
 import { API_URL, authUrl, errorCode, signedBody } from "../src/lastfm.ts"
 import { authorizeUrl, codeRequest, parseToken } from "../src/spotify.ts"
-import { need, parseEnvFile, readEnvFiles } from "./env.ts"
+import { need, parseEnvFile, print, readEnvFiles } from "./env.ts"
 
 const args = process.argv.slice(2)
 const onlyAt = args.indexOf("--only")
 const only = onlyAt === -1 ? null : args[onlyAt + 1]
-const files = args.filter((arg, at) => !arg.startsWith("--") && (onlyAt === -1 || at !== onlyAt + 1))
+const files = args.filter((arg, index) => !arg.startsWith("--") && (onlyAt === -1 || index !== onlyAt + 1))
 if (files.length === 0) {
   console.error("usage: npm run auth -- <env files> [--only spotify|lastfm]")
   process.exit(2)
@@ -33,7 +35,7 @@ async function spotify(): Promise<void> {
     process.exit(2)
   }
   const state = randomBytes(16).toString("hex")
-  console.log(`Spotify: open this address and approve:\n\n${authorizeUrl(env.SPOTIFY_CLIENT_ID, env.SPOTIFY_REDIRECT_URI, state)}\n`)
+  print(`Spotify: open this address and approve:\n\n${authorizeUrl(env.SPOTIFY_CLIENT_ID, env.SPOTIFY_REDIRECT_URI, state)}\n`)
   const code = await new Promise<string>((resolve, reject) => {
     const server = createServer((request, response) => {
       const url = new URL(request.url ?? "/", env.SPOTIFY_REDIRECT_URI)
@@ -52,33 +54,35 @@ async function spotify(): Promise<void> {
     })
     server.listen(Number(address.port), address.hostname)
   })
-  const request = codeRequest(env.SPOTIFY_CLIENT_ID, env.SPOTIFY_CLIENT_SECRET, code, env.SPOTIFY_REDIRECT_URI)
+  const request = codeRequest({ clientId: env.SPOTIFY_CLIENT_ID, clientSecret: env.SPOTIFY_CLIENT_SECRET }, code, env.SPOTIFY_REDIRECT_URI)
   const answer = await fetch(request.url, { method: request.method, headers: request.headers, body: request.body })
   const token = parseToken(await answer.json())
-  if (!answer.ok || token?.refreshToken == null) throw new Error(`Spotify gave no refresh token (${answer.status})`)
+  if (!answer.ok || token === null || token.refreshToken === null) throw new Error(`Spotify gave no refresh token (${answer.status})`)
   out.set("SPOTIFY_REFRESH_TOKEN", token.refreshToken)
-  console.log("Spotify: done.")
+  print("Spotify: done.")
 }
 
-async function lastfmCall(params: Record<string, string>, secret: string): Promise<Record<string, unknown>> {
+async function lastfmCall(params: Record<string, string>, secret: string): Promise<unknown> {
   const answer = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: signedBody(params, secret) })
-  return (await answer.json()) as Record<string, unknown>
+  return answer.json()
 }
 
 /** Last.fm's desktop sign-in: a token, approved in the browser, swapped for a session key that does not run out. */
 async function lastfm(): Promise<void> {
   const env = need(values, ["LASTFM_API_KEY", "LASTFM_API_SECRET"])
   const got = await lastfmCall({ method: "auth.getToken", api_key: env.LASTFM_API_KEY }, env.LASTFM_API_SECRET)
-  const token = typeof got["token"] === "string" ? got["token"] : ""
+  const token = text(field(got, "token")) ?? ""
   if (token === "") throw new Error(`Last.fm gave no token (error ${errorCode(got) ?? "none"})`)
-  console.log(`Last.fm: open this address and approve (waiting up to ten minutes):\n\n${authUrl(env.LASTFM_API_KEY, token)}\n`)
+  print(`Last.fm: open this address and approve (waiting up to ten minutes):\n\n${authUrl(env.LASTFM_API_KEY, token)}\n`)
   for (let tries = 0; tries < 200; tries++) {
-    await new Promise((resolve) => setTimeout(resolve, 3000))
+    await new Promise((resolve) => {
+      setTimeout(resolve, 3000)
+    })
     const answer = await lastfmCall({ method: "auth.getSession", api_key: env.LASTFM_API_KEY, token }, env.LASTFM_API_SECRET)
-    const session = answer["session"] as { key?: unknown } | undefined
-    if (typeof session?.key === "string") {
-      out.set("LASTFM_SESSION_KEY", session.key)
-      console.log("Last.fm: done.")
+    const key = text(at(answer, "session", "key"))
+    if (key !== undefined) {
+      out.set("LASTFM_SESSION_KEY", key)
+      print("Last.fm: done.")
       return
     }
     // 14: not approved yet. Anything else (15: the token ran out) ends it.
@@ -95,4 +99,4 @@ if (only !== "spotify") {
   await lastfm()
   save()
 }
-console.log("Written to .sync.env. Next: npm run secrets -- <the env files> .sync.env")
+print("Written to .sync.env. Next: npm run secrets -- <the env files> .sync.env")

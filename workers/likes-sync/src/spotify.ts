@@ -1,5 +1,7 @@
 /** What the sync asks of Spotify's Web API: an access token from the refresh token, and the liked songs, newest first. Pure, so a test pins it. */
 
+import { type Fields, isFields } from "@lmfaole/worker/json"
+
 export const TOKEN_URL = "https://accounts.spotify.com/api/token"
 export const AUTHORIZE_URL = "https://accounts.spotify.com/authorize"
 /** To read the liked songs. It cannot change anything in the account. */
@@ -22,23 +24,29 @@ export interface Liked {
   artist: string
 }
 
-type Json = Record<string, unknown>
-const object = (value: unknown): Json => (typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Json) : {})
+type Json = Fields
+const object = (value: unknown): Json => (isFields(value) ? value : {})
 const text = (value: unknown): string => (typeof value === "string" ? value : "")
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : [])
 
-const tokenRequest = (clientId: string, clientSecret: string, body: Record<string, string>): Request => ({
+/** The app's id and secret in the Spotify dashboard. */
+export interface Client {
+  clientId: string
+  clientSecret: string
+}
+
+const tokenRequest = ({ clientId, clientSecret }: Client, body: Record<string, string>): Request => ({
   url: TOKEN_URL,
   method: "POST",
   headers: { Authorization: `Basic ${btoa(`${clientId}:${clientSecret}`)}`, "Content-Type": "application/x-www-form-urlencoded" },
   body: new URLSearchParams(body).toString(),
 })
 
-export const refreshRequest = (clientId: string, clientSecret: string, refreshToken: string): Request =>
-  tokenRequest(clientId, clientSecret, { grant_type: "refresh_token", refresh_token: refreshToken })
+export const refreshRequest = (client: Client, refreshToken: string): Request =>
+  tokenRequest(client, { grant_type: "refresh_token", refresh_token: refreshToken })
 
-export const codeRequest = (clientId: string, clientSecret: string, code: string, redirectUri: string): Request =>
-  tokenRequest(clientId, clientSecret, { grant_type: "authorization_code", code, redirect_uri: redirectUri })
+export const codeRequest = (client: Client, code: string, redirectUri: string): Request =>
+  tokenRequest(client, { grant_type: "authorization_code", code, redirect_uri: redirectUri })
 
 export const authorizeUrl = (clientId: string, redirectUri: string, state: string): string =>
   `${AUTHORIZE_URL}?${new URLSearchParams({ client_id: clientId, response_type: "code", redirect_uri: redirectUri, scope: SCOPE, state }).toString()}`

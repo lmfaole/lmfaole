@@ -1,6 +1,6 @@
 /** The env files the scripts read, as every script in the repository reads them (`@lmfaole/worker/env`), and the secrets this Worker needs. */
 
-export { need, parseEnvFile, readEnvFiles } from "@lmfaole/worker/env"
+export { need, parseEnvFile, print, readEnvFiles } from "@lmfaole/worker/env"
 
 export const SECRETS = [
   "SPOTIFY_CLIENT_ID",
