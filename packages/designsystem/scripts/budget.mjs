@@ -48,6 +48,17 @@ function local(address) {
 const attributes = (html, tag, attribute) =>
   [...html.matchAll(new RegExp(`<${tag}\\b[^>]*\\b${attribute}="([^"]+)"[^>]*>`, "g"))].map((match) => ({ tag: match[0], value: match[1] }))
 
+/** A stylesheet the page links to, and the fonts in it that a page in Norwegian loads. */
+function addStylesheet(href, add) {
+  const css = local(href)
+  add("css", css, gzipped)
+  if (css === null) return
+  // Fontsource names its files <family>-<subset>-…: only `latin` (not latin-ext) is what a page in Norwegian loads.
+  for (const font of readFileSync(css, "utf8").matchAll(/url\(["']?([^)"']+\.woff2)["']?\)/g)) {
+    if (/-latin-[^/]*normal[^/]*\.woff2$/.test(font[1]) && !/-latin-ext-/.test(font[1])) add("font", local(font[1]), (path) => statSync(path).size)
+  }
+}
+
 let failed = false
 const rows = []
 for (const page of pages.toSorted()) {
@@ -60,16 +71,7 @@ for (const page of pages.toSorted()) {
     parts.push({ kind, bytes: bytes(path) })
   }
   for (const { tag, value } of attributes(html, "link", "href")) {
-    if (/rel="stylesheet"/.test(tag)) {
-      const css = local(value)
-      add("css", css, gzipped)
-      if (css !== null) {
-        // Fontsource names its files <family>-<subset>-…: only `latin` (not latin-ext) is what a page in Norwegian loads.
-        for (const font of readFileSync(css, "utf8").matchAll(/url\(["']?([^)"']+\.woff2)["']?\)/g)) {
-          if (/-latin-[^/]*normal[^/]*\.woff2$/.test(font[1]) && !/-latin-ext-/.test(font[1])) add("font", local(font[1]), (path) => statSync(path).size)
-        }
-      }
-    }
+    if (/rel="stylesheet"/.test(tag)) addStylesheet(value, add)
     if (/rel="modulepreload"/.test(tag)) add("js", local(value), gzipped)
   }
   for (const { value } of attributes(html, "script", "src")) add("js", local(value), gzipped)
