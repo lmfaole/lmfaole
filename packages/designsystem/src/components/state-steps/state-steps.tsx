@@ -67,29 +67,39 @@ export function StateSteps({ label, steps, now }: StateStepsProps) {
                 <span className="sr-only">, {SAID[step.state]}</span>
               </span>
               <span className="flex flex-wrap gap-x-3 gap-y-0.5 pl-7 text-xs text-muted-foreground">
-                {step.state === "failed" ? (
-                  <span aria-hidden="true" className="font-medium text-destructive">
-                    Feilet
-                  </span>
-                ) : null}
-                {step.state === "skipped" || step.state === "upcoming" ? (
-                  <span aria-hidden="true">{step.state === "skipped" ? "Hoppet over" : "Ikke ennå"}</span>
-                ) : null}
+                <StepNote state={step.state} />
                 {step.at === undefined ? null : <Time value={step.at} now={clock} />}
-                {duration === null ? null : (
-                  <span className={`inline-flex items-center gap-1 tabular-nums ${step.state === "current" ? "font-medium text-foreground" : ""}`}>
-                    <Icon name="duration" size="sm" />
-                    <span className="sr-only">{step.state === "current" ? "Har vart i " : "Varte "}</span>
-                    {formatDuration(duration)}
-                    {step.state === "current" ? <span aria-hidden="true"> så langt</span> : null}
-                  </span>
-                )}
+                {duration === null ? null : <Lasted duration={duration} current={step.state === "current"} />}
               </span>
             </li>
           )
         })}
       </ol>
     </div>
+  )
+}
+
+/** What a step's state says beside its time, where the marker alone does not: «Feilet», «Hoppet over», «Ikke ennå». */
+function StepNote({ state }: { state: State }) {
+  if (state === "failed")
+    return (
+      <span aria-hidden="true" className="font-medium text-destructive">
+        Feilet
+      </span>
+    )
+  if (state === "skipped" || state === "upcoming") return <span aria-hidden="true">{state === "skipped" ? "Hoppet over" : "Ikke ennå"}</span>
+  return null
+}
+
+/** How long a step lasted, or, for the current one, has lasted so far. */
+function Lasted({ duration, current }: { duration: number; current: boolean }) {
+  return (
+    <span className={`inline-flex items-center gap-1 tabular-nums ${current ? "font-medium text-foreground" : ""}`}>
+      <Icon name="duration" size="sm" />
+      <span className="sr-only">{current ? "Har vart i " : "Varte "}</span>
+      {formatDuration(duration)}
+      {current ? <span aria-hidden="true"> så langt</span> : null}
+    </span>
   )
 }
 

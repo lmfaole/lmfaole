@@ -55,11 +55,11 @@ export interface DetailLayoutProps {
  * scroll; the sections keep the reading column's 48rem. Below that it comes first, under the head and above the sections. Put it in a
  * `PageLayout width="pane"`; in the reading column there is never room, so it stays one column.
  */
-export function DetailLayout({ status = [], steps, actions, facts = [], links = [], map, updated, children }: DetailLayoutProps) {
-  const hasActions = actions !== undefined && actions !== null && actions !== false
-  const rail = status.length > 0 || steps !== undefined || hasActions || facts.length > 0 || links.length > 0 || map !== undefined || updated !== undefined
+export function DetailLayout(props: DetailLayoutProps) {
+  const { map, children } = props
+  const body = railBody(props)
   const main = <div className="grid min-w-0 content-start gap-6 @4xl:col-start-1 @4xl:row-start-1">{children}</div>
-  if (!rail) return main
+  if (body === null && map === undefined) return main
   return (
     <div className="@container min-w-0">
       <div className="grid min-w-0 items-start gap-8 @4xl:grid-cols-[minmax(0,48rem)_minmax(16rem,20rem)]">
@@ -76,39 +76,64 @@ export function DetailLayout({ status = [], steps, actions, facts = [], links = 
               {...(map.tiles === undefined ? {} : { tiles: map.tiles })}
             />
           )}
-          {map !== undefined &&
-          status.length === 0 &&
-          steps === undefined &&
-          !hasActions &&
-          facts.length === 0 &&
-          links.length === 0 &&
-          updated === undefined ? null : (
-            <div className="grid min-w-0 content-start gap-4 p-4">
-              {status.length === 0 ? null : <StatusLine items={status} />}
-              {steps === undefined ? null : <StateSteps {...steps} />}
-              {hasActions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
-              {facts.length === 0 ? null : <FactList facts={facts} />}
-              {links.length === 0 ? null : (
-                <ul className="grid justify-items-start gap-2">
-                  {links.map((link) => (
-                    <li key={link.href}>
-                      <LinkButton href={link.href} external {...(link.icon === undefined ? {} : { icon: link.icon })}>
-                        {link.label}
-                      </LinkButton>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {updated === undefined ? null : (
-                <Text role="note">
-                  Sist endret <Time value={updated.at} now={new Date(updated.now)} format="datetime" />.
-                </Text>
-              )}
-            </div>
-          )}
+          {body}
         </aside>
         {main}
       </div>
     </div>
+  )
+}
+
+/** The rail under its map: the status, the steps, the actions, the facts, the links and when it last changed; `null` with none of them. */
+function railBody({ status = [], steps, actions, facts = [], links = [], updated }: DetailLayoutProps) {
+  const hasActions = actions !== undefined && actions !== null && actions !== false
+  const filled = [status.length > 0, steps !== undefined, hasActions, facts.length > 0, links.length > 0, updated !== undefined]
+  if (!filled.includes(true)) return null
+  return <RailBody status={status} steps={steps} actions={hasActions ? actions : null} facts={facts} links={links} updated={updated} />
+}
+
+function RailBody({
+  status,
+  steps,
+  actions,
+  facts,
+  links,
+  updated,
+}: {
+  status: readonly Status[]
+  steps: StateStepsProps | undefined
+  actions: ReactNode
+  facts: readonly DetailFact[]
+  links: readonly LinkTo[]
+  updated: DetailLayoutProps["updated"]
+}) {
+  return (
+    <div className="grid min-w-0 content-start gap-4 p-4">
+      {status.length === 0 ? null : <StatusLine items={status} />}
+      {steps === undefined ? null : <StateSteps {...steps} />}
+      {actions === null ? null : <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {facts.length === 0 ? null : <FactList facts={facts} />}
+      {links.length === 0 ? null : <RailLinks links={links} />}
+      {updated === undefined ? null : (
+        <Text role="note">
+          Sist endret <Time value={updated.at} now={new Date(updated.now)} format="datetime" />.
+        </Text>
+      )}
+    </div>
+  )
+}
+
+/** Where else it is: a link out for each. */
+function RailLinks({ links }: { links: readonly LinkTo[] }) {
+  return (
+    <ul className="grid justify-items-start gap-2">
+      {links.map((link) => (
+        <li key={link.href}>
+          <LinkButton href={link.href} external {...(link.icon === undefined ? {} : { icon: link.icon })}>
+            {link.label}
+          </LinkButton>
+        </li>
+      ))}
+    </ul>
   )
 }
