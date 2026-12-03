@@ -20,7 +20,7 @@ export function sampleDays(): { date: string; value: number }[] {
   return days
 }
 
-export function sampleLengths(count: number, mean: number, spread: number, seed: number): number[] {
+export function sampleLengths({ count, mean, spread, seed }: { count: number; mean: number; spread: number; seed: number }): number[] {
   const random = seeded(seed)
   return Array.from({ length: count }, () => Math.max(1, Math.round(mean + (random() + random() + random() - 1.5) * spread)))
 }

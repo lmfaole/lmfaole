@@ -5,6 +5,10 @@ import { Inline } from "../../../src/components/layout/layout"
 import { Text } from "../../../src/components/text/text"
 import { BRAND_MARKS, type BrandName } from "../../../src/lib/brand-marks"
 
+function isBrandName(name: string): name is BrandName {
+  return Object.hasOwn(BRAND_MARKS, name)
+}
+
 const meta = {
   title: "Foundations/Icons/BrandIcon",
   component: BrandIcon,
@@ -56,12 +60,14 @@ export const All: Story = {
   args: { name: "github" },
   render: () => (
     <Inline>
-      {(Object.keys(BRAND_MARKS) as BrandName[]).map((name) => (
-        <Inline key={name}>
-          <BrandIcon name={name} size="lg" decorative />
-          <Text role="quiet">{name}</Text>
-        </Inline>
-      ))}
+      {Object.keys(BRAND_MARKS)
+        .filter(isBrandName)
+        .map((name) => (
+          <Inline key={name}>
+            <BrandIcon name={name} size="lg" decorative />
+            <Text role="quiet">{name}</Text>
+          </Inline>
+        ))}
     </Inline>
   ),
 }

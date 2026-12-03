@@ -90,18 +90,21 @@ export const Rows: Story = {
 }
 
 /** A page's own head, with the trail above it, at one width: a page has one trail («Brødsmuler»), and two would be two landmarks of one name. */
-const pageHead = (width: "w-80" | "w-96") => () => (
-  <Width width={width}>
-    <Breadcrumbs
-      items={[
-        { href: "#", label: "Podkaster" },
-        { href: "#show", label: SHOW },
-        { href: "#episode", label: LONG },
-      ]}
-    />
-    <PageHeader title={LONG} description={URL} />
-  </Width>
-)
+const pageHead = (width: "w-80" | "w-96") =>
+  function PageHeadAt() {
+    return (
+      <Width width={width}>
+        <Breadcrumbs
+          items={[
+            { href: "#", label: "Podkaster" },
+            { href: "#show", label: SHOW },
+            { href: "#episode", label: LONG },
+          ]}
+        />
+        <PageHeader title={LONG} description={URL} />
+      </Width>
+    )
+  }
 
 /** A page's own head at 20rem, with the trail above it: the middle crumbs are cut, the page's own name and the title are whole. */
 export const PageHead: Story = {
