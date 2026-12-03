@@ -115,6 +115,12 @@ export const boxText = (paragraphs: readonly Paragraph[]): string =>
 /** A text box that credits a picture («Foto: …»): shown with the pictures, not as the slide's text. */
 export const isCredit = (paragraphs: readonly Paragraph[]): boolean => /^(foto|bilde|illustrasjon|video|grafikk)\s*:/iu.test(boxText(paragraphs))
 
+/** A line of the notes that is no point of a list, with a word in capitals and a colon before it in bold. */
+function noteLine(line: string): string {
+  const label = /^([A-ZÆØÅ][A-ZÆØÅ ]*[A-ZÆØÅ]):\s*(.*)$/u.exec(line)
+  return label === null ? escapeMarkdown(line) : `**${escapeMarkdown(label[1] ?? '')}:** ${escapeMarkdown(label[2] ?? '')}`
+}
+
 /**
  * The speaker's notes as Markdown: the time the notes start with («[0:40–1:10]», the slide has it already) is left out, a line «- …»
  * is a point of a list, and a line that starts with a word in capitals and a colon («HOVEDPOENG: …») has that word in bold.
@@ -132,18 +138,13 @@ export function notesMarkdown(notes: string): string {
   }
   for (const raw of lines) {
     const line = raw.trim()
-    if (line === '') {
-      flush()
-      continue
-    }
     const point = /^[-•–]\s+(.*)$/u.exec(line)
     if (point !== null) {
       list.push(`- ${escapeMarkdown(point[1] ?? '')}`)
       continue
     }
     flush()
-    const label = /^([A-ZÆØÅ][A-ZÆØÅ ]*[A-ZÆØÅ]):\s*(.*)$/u.exec(line)
-    blocks.push(label === null ? escapeMarkdown(line) : `**${escapeMarkdown(label[1] ?? '')}:** ${escapeMarkdown(label[2] ?? '')}`)
+    if (line !== '') blocks.push(noteLine(line))
   }
   flush()
   return blocks.join('\n\n')
@@ -174,12 +175,17 @@ export const DOWNLOADS = {
 
 export type DownloadFormat = keyof typeof DOWNLOADS
 
+const isFormat = (name: string): name is DownloadFormat => Object.hasOwn(DOWNLOADS, name)
+
+/** The formats, in the order `DOWNLOADS` has them. */
+const FORMATS: readonly DownloadFormat[] = Object.keys(DOWNLOADS).filter(isFormat)
+
 /** A talk's file name in one of the formats: the .pptx's name, with that ending. */
 export const deckFileName = (deck: Pick<Deck, 'file'>, format: DownloadFormat): string => `${deck.file.replace(/\.pptx$/iu, '')}.${format}`
 
 /** Each download of a talk: what to call it, and where it is (`/<slug>/<file>`, under `base`). */
 export const talkDownloads = (deck: Pick<Deck, 'file'>, here: string): { label: string; href: string }[] =>
-  Object.entries(DOWNLOADS).map(([format, { label }]) => ({ label, href: `${here}${deckFileName(deck, format as DownloadFormat)}` }))
+  FORMATS.map((format) => ({ label: DOWNLOADS[format].label, href: `${here}${deckFileName(deck, format)}` }))
 
 /** What asks for the talk as a slideshow in the browser instead of the file to keep: `<file>.html?vis`. */
 export const SHOW = 'vis'
@@ -195,7 +201,7 @@ export const talkView = (deck: Pick<Deck, 'file'>, here: string): { label: strin
  * own file name in the format the endpoint serves, so no other key of the bucket, and no other format, can be asked for. `null` for
  * anything else. The format is the endpoint's own, never read off the address, so each endpoint hands out only what it is for.
  */
-export function fileKey(talks: readonly Talk[], slug: string | undefined, file: string | undefined, format: DownloadFormat): string | null {
+export function fileKey(talks: readonly Talk[], { slug, file }: { slug: string | undefined; file: string | undefined }, format: DownloadFormat): string | null {
   const talk = talks.find((one) => one.slug === slug)
   if (talk === undefined || file === undefined) return null
   const name = deckFileName(talk.deck, format)
@@ -206,8 +212,12 @@ export function fileKey(talks: readonly Talk[], slug: string | undefined, file: 
 export type Disposition = 'attachment' | 'inline'
 
 /** A file under its own name, kept for an hour. A name that is not ASCII is sent both ways round, as RFC 6266 has it. */
-function headers(file: string, format: DownloadFormat, more: Record<string, string>, disposition: Disposition = 'attachment'): Headers {
-  const ascii = file.replaceAll(/[^\x20-\x7E]|["\\]/gu, '_')
+function headers(
+  file: string,
+  format: DownloadFormat,
+  { more, disposition = 'attachment' }: { more: Record<string, string>; disposition?: Disposition | undefined },
+): Headers {
+  const ascii = file.replaceAll(/[^\u0020-\u007E]|["\\]/gu, '_')
   return new Headers({
     'Content-Type': DOWNLOADS[format].type,
     'Content-Disposition': `${disposition}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(file)}`,
@@ -218,11 +228,11 @@ function headers(file: string, format: DownloadFormat, more: Record<string, stri
 
 /** The headers of a file from the bucket: its size and its ETag are the bucket's. */
 export const downloadHeaders = (file: string, format: DownloadFormat, object: { httpEtag: string; size: number }): Headers =>
-  headers(file, format, { 'Content-Length': String(object.size), ETag: object.httpEtag })
+  headers(file, format, { more: { 'Content-Length': String(object.size), ETag: object.httpEtag } })
 
 /**
  * The headers of a file made as the answer is written: no ETag, since nothing has one to compare with, and the length is the bytes of the
  * text, not its characters — one «ø» is two bytes, and a wrong `Content-Length` cuts the file off.
  */
-export const textHeaders = (file: string, format: DownloadFormat, body: string, disposition?: Disposition): Headers =>
-  headers(file, format, { 'Content-Length': String(new TextEncoder().encode(body).byteLength) }, disposition)
+export const textHeaders = (file: string, format: DownloadFormat, { body, disposition }: { body: string; disposition?: Disposition }): Headers =>
+  headers(file, format, { more: { 'Content-Length': String(new TextEncoder().encode(body).byteLength) }, disposition })

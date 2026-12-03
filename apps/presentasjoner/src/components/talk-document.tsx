@@ -3,26 +3,18 @@ import { PageHeader } from '@lmfaole/designsystem/components/page-header'
 import { PageLayout } from '@lmfaole/designsystem/components/page-layout'
 import { PageSection } from '@lmfaole/designsystem/components/page-section'
 import { Text } from '@lmfaole/designsystem/components/text'
-import { renderToStaticMarkup } from 'react-dom/server'
 
-import { slideCharts } from '../lib/chart'
-import { splitSlides, type Slide, type Talk } from '../lib/deck'
-import { SlideCharts } from './slide-charts'
+import { splitSlides, type Talk } from '../lib/deck'
+import { talkFacts } from '../lib/facts'
+import { charts } from './charts'
 import { SlideItem } from './slide-item'
-import { talkFacts } from './talk-detail'
-
-/** The slide's charts, drawn where they stand and read as they are: the file has no script, so there is nothing to hydrate them with. */
-export const charts = (slide: Slide) => {
-  const plans = slideCharts(slide)
-  return plans.length === 0 ? undefined : <SlideCharts plans={plans} />
-}
 
 /**
  * A talk as the file `<name>.html` has it: the same components the page is built from, so it reads as the page does. It stands apart from
  * `pages/[slug]/index.astro` because the page's pictures are an island (`MediaGallery client:visible`), which only Astro can put in; here
  * they are the alt text `SlideItem` gives them, like the videos. The downloads themselves are left out: the file is one of them.
  */
-function TalkDocument({ talk: { deck } }: { talk: Talk }) {
+export function TalkDocument({ talk: { deck } }: { talk: Talk }) {
   const { shown, reserve } = splitSlides(deck.slides)
   return (
     <PageLayout width="pane">
@@ -45,6 +37,3 @@ function TalkDocument({ talk: { deck } }: { talk: Talk }) {
     </PageLayout>
   )
 }
-
-/** The talk's markup for the file, with no script and nothing to hydrate: it is read as it is sent. */
-export const talkMarkup = (talk: Talk): string => renderToStaticMarkup(<TalkDocument talk={talk} />)

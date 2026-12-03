@@ -81,17 +81,17 @@ test('the three downloads are every format, under the talk’s address', () => {
 
 test('only a talk in the content and its own file can be asked for', () => {
   const talks: Talk[] = [{ slug: '2026-frempa', deck: deck('Frempå') }]
-  assert.equal(fileKey(talks, '2026-frempa', 'tale', 'pdf'), '2026-frempa/tale.pdf')
-  assert.equal(fileKey(talks, '2026-frempa', 'tale', 'pptx'), '2026-frempa/tale.pptx')
-  assert.equal(fileKey(talks, '2026-frempa', 'annen', 'pdf'), null)
-  assert.equal(fileKey(talks, '..', 'tale', 'pdf'), null)
+  assert.equal(fileKey(talks, { slug: '2026-frempa', file: 'tale' }, 'pdf'), '2026-frempa/tale.pdf')
+  assert.equal(fileKey(talks, { slug: '2026-frempa', file: 'tale' }, 'pptx'), '2026-frempa/tale.pptx')
+  assert.equal(fileKey(talks, { slug: '2026-frempa', file: 'annen' }, 'pdf'), null)
+  assert.equal(fileKey(talks, { slug: '..', file: 'tale' }, 'pdf'), null)
 })
 
 test('an endpoint hands out its own format only, whatever the address asks for', () => {
   const talks: Talk[] = [{ slug: '2026-frempa', deck: deck('Frempå') }]
   // `/2026-frempa/tale.pdf.pptx` is the .pptx endpoint asked for a PDF key: the name it builds is `tale.pdf.pptx`, which is no talk's.
-  assert.equal(fileKey(talks, '2026-frempa', 'tale.pdf', 'pptx'), null)
-  assert.equal(fileKey(talks, '2026-frempa', 'tale.pptx', 'pdf'), null)
+  assert.equal(fileKey(talks, { slug: '2026-frempa', file: 'tale.pdf' }, 'pptx'), null)
+  assert.equal(fileKey(talks, { slug: '2026-frempa', file: 'tale.pptx' }, 'pdf'), null)
 })
 
 test('a file from the bucket is a download under its own name, also with letters outside ASCII', () => {
@@ -103,15 +103,15 @@ test('a file from the bucket is a download under its own name, also with letters
 })
 
 test('a made file is as long as its bytes, not its characters', () => {
-  const headers = textHeaders('løsninger.html', 'html', '<p>Løsninger</p>')
+  const headers = textHeaders('løsninger.html', 'html', { body: '<p>Løsninger</p>' })
   assert.equal(headers.get('Content-Length'), '17')
   assert.equal(headers.get('Content-Type'), 'text/html; charset=utf-8')
   assert.equal(headers.get('ETag'), null)
 })
 
 test('a file is saved unless it is asked for to be read here, and then it is the same file under the same name', () => {
-  const saved = textHeaders('løsninger.html', 'html', '<p>Løsninger</p>')
-  const shown = textHeaders('løsninger.html', 'html', '<p>Løsninger</p>', 'inline')
+  const saved = textHeaders('løsninger.html', 'html', { body: '<p>Løsninger</p>' })
+  const shown = textHeaders('løsninger.html', 'html', { body: '<p>Løsninger</p>', disposition: 'inline' })
   assert.match(saved.get('Content-Disposition') ?? '', /^attachment; filename="l_sninger.html"/u)
   assert.match(shown.get('Content-Disposition') ?? '', /^inline; filename="l_sninger.html"/u)
   assert.equal(shown.get('Content-Length'), saved.get('Content-Length'))

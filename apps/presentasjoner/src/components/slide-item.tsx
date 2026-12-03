@@ -12,6 +12,25 @@ export function SlideText({ paragraphs }: { paragraphs: readonly Paragraph[] }) 
   return plain === null ? <Markdown source={paragraphsMarkdown(paragraphs)} /> : <Text>{plain}</Text>
 }
 
+/** The speaker's notes, behind a `Disclosure` or (`shown`) under a quiet label; none where the slide has none. */
+function notesOf(slide: Slide, notes: 'folded' | 'shown'): ReactNode {
+  const text = slide.notes === undefined ? '' : notesMarkdown(slide.notes)
+  if (text === '') return null
+  if (notes === 'folded') {
+    return (
+      <Disclosure summary="Notater">
+        <Markdown source={text} size="sm" from="h4" />
+      </Disclosure>
+    )
+  }
+  return (
+    <Stack gap="tight">
+      <Text role="quiet">Notater</Text>
+      <Markdown source={text} size="sm" from="h4" />
+    </Stack>
+  )
+}
+
 /**
  * One slide of the outline: its number and title, when in the talk it comes, its text, its charts (`charts`) and its pictures (`gallery`),
  * both islands the page puts in, with their credits, its videos in words, its links and the speaker's notes. The notes are behind a
@@ -22,7 +41,6 @@ export function SlideItem({ slide, charts, gallery, notes = 'folded' }: { slide:
   const texts = [...Object.values(slide.text ?? {}), ...boxes.filter((box) => !isCredit(box))].filter((paragraphs) => boxText(paragraphs) !== '')
   const credits = boxes.filter(isCredit)
   const links = slide.links ?? []
-  const notesText = slide.notes === undefined ? '' : notesMarkdown(slide.notes)
   return (
     <Stack id={`slide-${slide.n}`}>
       <Stack gap="tight">
@@ -52,16 +70,7 @@ export function SlideItem({ slide, charts, gallery, notes = 'folded' }: { slide:
           ))}
         />
       )}
-      {notesText === '' ? null : notes === 'folded' ? (
-        <Disclosure summary="Notater">
-          <Markdown source={notesText} size="sm" from="h4" />
-        </Disclosure>
-      ) : (
-        <Stack gap="tight">
-          <Text role="quiet">Notater</Text>
-          <Markdown source={notesText} size="sm" from="h4" />
-        </Stack>
-      )}
+      {notesOf(slide, notes)}
     </Stack>
   )
 }

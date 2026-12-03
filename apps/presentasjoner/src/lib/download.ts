@@ -24,6 +24,14 @@ interface Assets {
   fetch(request: Request): Promise<Response>
 }
 
+/** Whether a binding has the method `name` (an R2 bucket's `get`, the static files' `fetch`). */
+const hasMethod = (value: unknown, name: string): boolean =>
+  typeof value === 'object' && value !== null && name in value && typeof Reflect.get(value, name) === 'function'
+const isBucket = (value: unknown): value is FileBucket => hasMethod(value, 'get')
+const isAssets = (value: unknown): value is Assets => hasMethod(value, 'fetch')
+const asBucket = (value: unknown): FileBucket | undefined => (isBucket(value) ? value : undefined)
+const asAssets = (value: unknown): Assets | undefined => (isAssets(value) ? value : undefined)
+
 /** The file among the site's static files, or `null` where it is not there. */
 async function fromAssets(assets: Assets | undefined, key: string, request: Request): Promise<Found | null> {
   if (assets === undefined) return null
@@ -50,10 +58,10 @@ export function bucketRoutes(format: DownloadFormat): { GET: APIRoute; HEAD: API
     (head: boolean): APIRoute =>
     async ({ params, request, rewrite }) => {
       const missing = (): Promise<Response> => rewrite(`${import.meta.env.BASE_URL}404/`)
-      const key = fileKey(TALKS, params.slug, params.file, format)
+      const key = fileKey(TALKS, { slug: params.slug, file: params.file }, format)
       if (key === null) return missing()
-      const bucket = env.FILES as FileBucket | undefined
-      const object = (await fromAssets(env.ASSETS as Assets | undefined, key, request)) ?? (await bucket?.get(key, { onlyIf: request.headers })) ?? null
+      const bucket = asBucket(env.FILES)
+      const object = (await fromAssets(asAssets(env.ASSETS), key, request)) ?? (await bucket?.get(key, { onlyIf: request.headers })) ?? null
       if (object === null) return missing()
       const headers = downloadHeaders(key.slice(key.indexOf('/') + 1), format, object)
       // A body is left out where the file the browser has is still the one it asked about (`If-None-Match`).

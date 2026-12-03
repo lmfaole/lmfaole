@@ -1,21 +1,9 @@
-import { DetailLayout, type DetailFact } from '@lmfaole/designsystem/components/detail-layout'
+import { DetailLayout } from '@lmfaole/designsystem/components/detail-layout'
 import { LinkButton } from '@lmfaole/designsystem/components/link-button'
-import { formatDuration } from '@lmfaole/designsystem/lib/timeline'
 import type { ReactNode } from 'react'
 
-import { formatDate, splitSlides, type Deck } from '../lib/deck'
-
-/** The facts of a talk, term by term: where and when it is held, how long it is, and its slides. */
-export function talkFacts(deck: Deck): DetailFact[] {
-  const { shown, reserve } = splitSlides(deck.slides)
-  return [
-    ['Arrangement', deck.event ?? ''],
-    ['Dato', deck.date === undefined ? '' : formatDate(deck.date)],
-    ['Varighet', deck.duration === undefined ? '' : formatDuration(deck.duration * 60_000)],
-    ['Slides', String(shown.length)],
-    ['Reserveslides', reserve.length === 0 ? '' : String(reserve.length)],
-  ]
-}
+import type { Deck } from '../lib/deck'
+import { talkFacts } from '../lib/facts'
 
 /**
  * The body of a talk's page: the outline (`children`), and beside it the downloads and the facts. The three are equal ways to the same

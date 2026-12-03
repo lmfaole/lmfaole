@@ -9,18 +9,19 @@ import { PageHeader } from '@lmfaole/designsystem/components/page-header'
 import { PageSection } from '@lmfaole/designsystem/components/page-section'
 import { Text } from '@lmfaole/designsystem/components/text'
 import Document from '@lmfaole/web/document.astro'
-import type { GetStaticPaths } from 'astro'
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro'
 
 import { slideCharts } from '../../lib/chart'
 import { slidePictures, TALKS } from '../../lib/content'
-import { slideTitle, splitSlides, talkDownloads, talkView, type Talk } from '../../lib/deck'
+import { slideTitle, splitSlides, talkDownloads, talkView } from '../../lib/deck'
 import { SlideCharts } from '../../components/slide-charts'
 import { SlideItem } from '../../components/slide-item'
 import { TalkDetail } from '../../components/talk-detail'
 
 export const getStaticPaths = (() => TALKS.map((talk) => ({ params: { slug: talk.slug }, props: { talk } }))) satisfies GetStaticPaths
 
-const { talk } = Astro.props as { talk: Talk }
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
+const { talk } = Astro.props
 const { slug, deck } = talk
 const base = import.meta.env.BASE_URL
 const here = `${base}${slug}/`

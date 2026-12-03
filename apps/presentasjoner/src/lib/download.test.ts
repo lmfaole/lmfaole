@@ -8,8 +8,10 @@ import { test } from 'node:test'
 import { type Deck, deckFileName, fileKey, type Talk, talkDownloads } from './deck.ts'
 
 const CONTENT = new URL('../../content/', import.meta.url)
+/** A talk's deck, as `content.ts`'s glob reads it: `scripts/check.py` holds the file to `presentasjon.schema.json`, so it is not checked twice. */
+const deckOf = (slug: string): Deck => JSON.parse(readFileSync(new URL(`${slug}/presentasjon.json`, CONTENT), 'utf8'))
 const TALKS: Talk[] = readdirSync(CONTENT, { withFileTypes: true }).flatMap((entry) =>
-  entry.isDirectory() ? [{ slug: entry.name, deck: JSON.parse(readFileSync(new URL(`${entry.name}/presentasjon.json`, CONTENT), 'utf8')) as Deck }] : [],
+  entry.isDirectory() ? [{ slug: entry.name, deck: deckOf(entry.name) }] : [],
 )
 
 test('every talk’s PDF and PowerPoint is a file of its own nedlasting/, under the key its link asks for', () => {
@@ -21,7 +23,7 @@ test('every talk’s PDF and PowerPoint is a file of its own nedlasting/, under 
         talkDownloads(deck, '').some((download) => download.href === name),
         `${slug}: no link to ${name}`,
       )
-      const key = fileKey(TALKS, slug, name.slice(0, -format.length - 1), format)
+      const key = fileKey(TALKS, { slug, file: name.slice(0, -format.length - 1) }, format)
       assert.equal(key, `${slug}/${name}`)
       assert.ok(existsSync(new URL(`${slug}/nedlasting/${name}`, CONTENT)), `${slug}: ${name} is not in nedlasting/`)
     }
