@@ -1,17 +1,16 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import type { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
 
 import { isMissingTable } from '@lmfaole/web/d1'
 import { migratedSqlite, sqliteD1 as d1 } from '@lmfaole/web/testing'
 
+import SNAPSHOT from '../data/cv.json' with { type: 'json' }
 import type { Cv } from './cv.ts'
 import { storedCv } from './stored.ts'
 
 /** The database's own migrations, so the queries are tried against the tables as they are. */
 const MIGRATIONS = new URL('../../../../packages/db/site/migrations/', import.meta.url)
-const SNAPSHOT = JSON.parse(readFileSync(new URL('../data/cv.json', import.meta.url), 'utf8')) as Cv
 
 const sqlite = (migrated = true): DatabaseSync => migratedSqlite(MIGRATIONS, migrated)
 
@@ -24,8 +23,8 @@ const insert = (db: DatabaseSync, table: string, row: Record<string, string | nu
 function importSnapshot(db: DatabaseSync, cv: Cv): void {
   let position = 0
   let project = 0
-  const rows: [string, Record<string, string | number | null>][] = []
-  rows.push(['cv_person', { id: 1, ...cv.person! }])
+  assert.ok(cv.person !== null, 'the snapshot has a person')
+  const rows: [string, Record<string, string | number | null>][] = [['cv_person', { id: 1, ...cv.person }]]
   cv.employers.forEach((employer, e) => {
     rows.push(['cv_employer', { id: e + 1, navn: employer.navn, sted: employer.sted }])
     for (const role of employer.roles) {
@@ -52,7 +51,7 @@ function importSnapshot(db: DatabaseSync, cv: Cv): void {
           },
         ])
         if (p.github !== null) {
-          const sha = p.github.commit.url.split('/').at(-1)!
+          const sha = p.github.commit.url.split('/').at(-1) ?? ''
           rows.push([
             'github_project_commits',
             { repo: p.github.repo, sha, message: p.github.commit.message, committed_at: Date.parse(p.github.commit.at) / 1000 },

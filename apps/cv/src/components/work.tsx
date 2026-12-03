@@ -10,7 +10,10 @@ export function Work({ cv }: { cv: Cv }) {
   const { person } = cv
   return (
     <>
-      <PageHeader title={person?.navn ?? 'Ole Jørgen Bakken'} {...(person?.tittel == null ? {} : { description: person.tittel })} />
+      <PageHeader
+        title={person?.navn ?? 'Ole Jørgen Bakken'}
+        {...(person?.tittel === undefined || person.tittel === null ? {} : { description: person.tittel })}
+      />
       <DetailLayout
         facts={[
           ['Arbeidsgiver', person?.arbeidsgiver],

@@ -8,31 +8,32 @@ import { test } from 'node:test'
 
 import { parseJsonc } from '@lmfaole/web/conventions'
 import { readOr } from '@lmfaole/web/d1'
+import { field, listOf } from '@lmfaole/web/json'
 import { migratedSqlite, sqliteD1 as d1 } from '@lmfaole/web/testing'
 
+import SNAPSHOT from '../data/cv.json' with { type: 'json' }
 import type { Cv } from './cv.ts'
 import { storedCv } from './stored.ts'
 
 const MIGRATIONS = new URL('../../../../packages/db/site/migrations/', import.meta.url)
-const SNAPSHOT = JSON.parse(readFileSync(new URL('../data/cv.json', import.meta.url), 'utf8')) as Cv
-const WRANGLER = parseJsonc(readFileSync(new URL('../../wrangler.jsonc', import.meta.url), 'utf8')) as {
-  d1_databases?: { binding: string; database_name: string }[]
-}
+const WRANGLER = parseJsonc(readFileSync(new URL('../../wrangler.jsonc', import.meta.url), 'utf8'))
 
 const sqlite = (migrated = true): DatabaseSync => migratedSqlite(MIGRATIONS, migrated)
 
 /** The read `currentCv` makes, with the binding handed in instead of taken from the Worker's `env`. */
-const currentCv = async (binding: unknown): Promise<Cv> => (await readOr({ binding, what: 'site: the CV', ask: storedCv, fallback: null })) ?? SNAPSHOT
+const currentCv = async (binding?: unknown): Promise<Cv> => (await readOr({ binding, what: 'site: the CV', ask: storedCv, fallback: null })) ?? SNAPSHOT
 
 test('the binding runtime.ts reads (`SITE`) is the Worker’s D1 database `site`', () => {
   assert.deepEqual(
-    WRANGLER.d1_databases?.filter((database) => database.binding === 'SITE').map((database) => database.database_name),
+    listOf(field(WRANGLER, 'd1_databases'), { binding: 'string', database_name: 'string' })
+      .filter((database) => database.binding === 'SITE')
+      .map((database) => database.database_name),
     ['site'],
   )
 })
 
 test('without a binding, before the migration and with no CV in the database, the page is the snapshot', async () => {
-  assert.equal(await currentCv(undefined), SNAPSHOT)
+  assert.equal(await currentCv(), SNAPSHOT)
   // Not a database at all (a binding of another kind under the name) is the same as none.
   assert.equal(await currentCv({ fetch: () => null }), SNAPSHOT)
   assert.equal(await currentCv(d1(sqlite(false))), SNAPSHOT)
