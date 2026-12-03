@@ -17,6 +17,8 @@ import { dirname, join, resolve } from "node:path"
 import { parseArgs } from "node:util"
 import { gzipSync } from "node:zlib"
 
+import { at as atPath, count, field, isFields, list, text as stringOf } from "@lmfaole/worker/json"
+
 export type Value = string | number | null
 export type Row = Value[]
 export type Rec = Record<string, unknown>
@@ -62,8 +64,8 @@ const CONFIG: Record<Db, string> = {
 /** A cell as the dump writes it: plain JSON, or `{$real}` (a whole-number REAL), `{$int}` (an integer beyond 2^53, as text),
  *  `{$text}` (text with a NUL, base64) or `{$blob}` (base64). */
 export function decode(cell: unknown): unknown {
-  if (cell === null || typeof cell !== "object" || Array.isArray(cell)) return cell
-  const c = cell as Rec
+  if (!isFields(cell)) return cell
+  const c = cell
   if ("$real" in c) return Number(c.$real)
   if ("$int" in c) {
     const n = BigInt(String(c.$int))
@@ -76,11 +78,11 @@ export function decode(cell: unknown): unknown {
 
 /** JSON Lines whose first line is the column names and every other line a row's values. */
 export function parseJsonl(text: string): Rec[] {
-  const lines = text.split("\n").filter((line) => line.length > 0)
-  if (lines.length === 0) return []
-  const header = JSON.parse(lines[0]!) as string[]
-  return lines.slice(1).map((line) => {
-    const values = JSON.parse(line) as unknown[]
+  const [first, ...lines] = text.split("\n").filter((line) => line.length > 0)
+  if (first === undefined) return []
+  const header = list(JSON.parse(first)).map(String)
+  return lines.map((line) => {
+    const values = list(JSON.parse(line))
     const rec: Rec = {}
     header.forEach((column, i) => (rec[column] = decode(values[i])))
     return rec
@@ -124,17 +126,24 @@ function firstOf<T>(items: (T | null)[], key: (item: T) => string): (T | null)[]
 
 // ---------------------------------------------------------------------------------------------------------------- dedup rules
 
+/** A listen as `nearListen` compares it: when, and the artist and track as the dump or D1 has them. */
+export interface Listen {
+  readonly at: number
+  readonly artist: unknown
+  readonly track: unknown
+}
+
 /** A dump listen is already in D1 when D1 has the same artist and track (case folded as NOCASE does) within a minute of it. */
-export function nearListen(index: Map<string, number[]>, at: number, artist: unknown, track: unknown, slack = 60): boolean {
-  return (index.get(`${fold(artist)}\u0000${fold(track)}`) ?? []).some((t) => Math.abs(t - at) <= slack)
+export function nearListen(index: ReadonlyMap<string, readonly number[]>, listen: Listen, slack = 60): boolean {
+  return (index.get(`${fold(listen.artist)}\u0000${fold(listen.track)}`) ?? []).some((t) => Math.abs(t - listen.at) <= slack)
 }
 
 export function listenIndex(rows: Rec[]): Map<string, number[]> {
   const index = new Map<string, number[]>()
   for (const r of rows) {
     const key = `${fold(r.artist)}\u0000${fold(r.track)}`
-    const list = index.get(key)
-    if (list) list.push(Number(r.listened_at))
+    const times = index.get(key)
+    if (times) times.push(Number(r.listened_at))
     else index.set(key, [Number(r.listened_at)])
   }
   return index
@@ -158,8 +167,41 @@ export interface Viewing {
   tmdb_id: number | null
 }
 
+/** Years at most one apart, or one of them not known. */
+const closeYears = (a: number | null, b: number | null): boolean => a === null || b === null || Math.abs(a - b) <= 1
+
 const sameFilm = (f: LoggedFilm, v: Viewing): boolean =>
-  (f.tmdb_id !== null && f.tmdb_id === v.tmdb_id) || (norm(f.title) === norm(v.title) && (f.year === null || v.year === null || Math.abs(f.year - v.year) <= 1))
+  (f.tmdb_id !== null && f.tmdb_id === v.tmdb_id) || (norm(f.title) === norm(v.title) && closeYears(f.year, v.year))
+
+/** The pairs `matchFilms` has made so far: the viewings taken, and the viewing each logged film got. */
+interface Pairing {
+  readonly seen: readonly Viewing[]
+  readonly used: Set<string>
+  readonly out: Map<number, string>
+}
+
+type DatedFilm = LoggedFilm & { readonly day: string }
+
+function take(pairing: Pairing, f: LoggedFilm, v: Viewing): void {
+  pairing.used.add(v.ref)
+  pairing.out.set(f.id, v.ref)
+}
+
+/** Pairs `f` with the first viewing not yet taken that `fits`. */
+function pairFirst(pairing: Pairing, f: LoggedFilm, matches: (view: Viewing) => boolean): void {
+  const v = pairing.seen.find((view) => !pairing.used.has(view.ref) && matches(view))
+  if (v) take(pairing, f, v)
+}
+
+/** Pairs the film and the viewing left on `day` when each is the only one left there, with years at most one apart. */
+function pairLastOnDay(pairing: Pairing, dated: readonly DatedFilm[], day: string): void {
+  const films = dated.filter((f) => !pairing.out.has(f.id) && f.day === day)
+  const views = pairing.seen.filter((v) => !pairing.used.has(v.ref) && v.days.includes(day))
+  const [f] = films,
+    [v] = views
+  const one = new Set(views.map((view) => view.tmdb_id ?? norm(view.title))).size === 1
+  if (films.length === 1 && one && f && v && closeYears(f.year, v.year)) take(pairing, f, v)
+}
 
 /** Pairs each logged film with at most one viewing in D1, and each viewing with at most one logged film:
  *  1. a dated line and a viewing on that day of the same film (TMDB id, or title and a year at most one apart);
@@ -167,30 +209,12 @@ const sameFilm = (f: LoggedFilm, v: Viewing): boolean =>
  *     apart where both are known: a Norwegian title against an English one;
  *  3. an undated line and a viewing of the same film on any day (Trakt has those at the release date). */
 export function matchFilms(log: LoggedFilm[], seen: Viewing[]): Map<number, string> {
-  const used = new Set<string>()
-  const out = new Map<number, string>()
-  const take = (f: LoggedFilm, v: Viewing): void => {
-    used.add(v.ref)
-    out.set(f.id, v.ref)
-  }
-  const dated = log.filter((f) => f.watched_on !== null)
-  for (const f of dated) {
-    const v = seen.find((view) => !used.has(view.ref) && view.days.includes(f.watched_on!) && sameFilm(f, view))
-    if (v) take(f, v)
-  }
-  for (const day of new Set(dated.filter((f) => !out.has(f.id)).map((f) => f.watched_on!))) {
-    const films = dated.filter((f) => !out.has(f.id) && f.watched_on === day)
-    const views = seen.filter((v) => !used.has(v.ref) && v.days.includes(day))
-    const [f] = films,
-      [v] = views
-    const one = new Set(views.map((view) => view.tmdb_id ?? norm(view.title))).size === 1
-    if (films.length === 1 && one && f && v && (f.year === null || v.year === null || Math.abs(f.year - v.year) <= 1)) take(f, v)
-  }
-  for (const f of log.filter((film) => film.watched_on === null)) {
-    const v = seen.find((view) => !used.has(view.ref) && sameFilm(f, view))
-    if (v) take(f, v)
-  }
-  return out
+  const pairing: Pairing = { seen, used: new Set(), out: new Map() }
+  const dated = log.flatMap((f): DatedFilm[] => (f.watched_on === null ? [] : [{ ...f, day: f.watched_on }]))
+  for (const f of dated) pairFirst(pairing, f, (view) => view.days.includes(f.day) && sameFilm(f, view))
+  for (const day of new Set(dated.filter((f) => !pairing.out.has(f.id)).map((f) => f.day))) pairLastOnDay(pairing, dated, day)
+  for (const f of log.filter((film) => film.watched_on === null)) pairFirst(pairing, f, (view) => sameFilm(f, view))
+  return pairing.out
 }
 
 export interface LoggedEpisode {
@@ -214,9 +238,9 @@ export function matchEpisodes(log: LoggedEpisode[], seen: SeenEpisode[]): Set<nu
   const plays = new Map<string, { days: string[]; undated: boolean; used: boolean }[]>()
   for (const e of seen) {
     const key = `${norm(e.show)}|${e.season}|${e.episode}`
-    const list = plays.get(key) ?? []
-    list.push({ days: [osloDay(e.watched_at), utcDay(e.watched_at)], undated: e.watched_at < 86_400, used: false })
-    plays.set(key, list)
+    const forShow = plays.get(key) ?? []
+    forShow.push({ days: [osloDay(e.watched_at), utcDay(e.watched_at)], undated: e.watched_at < 86_400, used: false })
+    plays.set(key, forShow)
   }
   const out = new Set<number>()
   for (const l of log) {
@@ -237,8 +261,15 @@ export const genericEpisode = (name: unknown): boolean =>
 
 // ---------------------------------------------------------------------------------------------------------------- the tables
 
-/** A dump table copied as it is, with some of its columns (named as in D1: `[d1, dump]` where they differ). */
-function copy(db: Db, table: string, source: string, columns: (string | [string, string])[], keep: (r: Rec, ctx: Context) => boolean = () => true): Spec {
+/** Where `copy` takes a table from: the dump's table, its columns (named as in D1: `[d1, dump]` where they differ) and which rows. */
+interface CopyFrom {
+  readonly source: string
+  readonly columns: readonly (string | readonly [string, string])[]
+  readonly keep?: (r: Rec, ctx: Context) => boolean
+}
+
+/** A dump table copied as it is, with some of its columns. */
+function copy(db: Db, table: string, { source, columns, keep = () => true }: CopyFrom): Spec {
   const names = columns.map((c) => (typeof c === "string" ? c : c[0]))
   const from = columns.map((c) => (typeof c === "string" ? c : c[1]))
   return { db, table, columns: names, prepare: (ctx) => ctx.read(source).map((r) => (keep(r, ctx) ? from.map((c) => value(r[c])) : null)) }
@@ -258,15 +289,25 @@ const notOn =
 
 export const SPECS: Spec[] = [
   // site: the CV (in the CV app's words), the glossary, page previews and public GitHub activity.
-  copy("site", "cv_person", "cv/cv_person", ["id", "navn", "tittel", "arbeidsgiver", "sted"]),
-  copy("site", "cv_employer", "cv/cv_employer", ["id", "navn", "sted"]),
-  copy("site", "cv_position", "cv/cv_position", ["id", "arbeidsgiver_id", "fra", "til", "aar", "tittel", "beskrivelse", "kortbeskrivelse"]),
-  copy("site", "cv_education", "cv/cv_education", ["id", "fra", "til", "aar", "grad", "institusjon", "beskrivelse", "kortbeskrivelse"]),
-  copy("site", "cv_project", "cv/cv_project", ["id", "stilling_id", "fra", "til", "aar", "navn", "tittel", "url", "beskrivelse", "kortbeskrivelse", "repo"]),
-  copy("site", "cv_link", "cv/cv_link", ["id", "navn", "url"]),
-  copy("site", "glossary_term", "site/glossary_term", ["id", "term", "url"]),
+  copy("site", "cv_person", { source: "cv/cv_person", columns: ["id", "navn", "tittel", "arbeidsgiver", "sted"] }),
+  copy("site", "cv_employer", { source: "cv/cv_employer", columns: ["id", "navn", "sted"] }),
+  copy("site", "cv_position", {
+    source: "cv/cv_position",
+    columns: ["id", "arbeidsgiver_id", "fra", "til", "aar", "tittel", "beskrivelse", "kortbeskrivelse"],
+  }),
+  copy("site", "cv_education", { source: "cv/cv_education", columns: ["id", "fra", "til", "aar", "grad", "institusjon", "beskrivelse", "kortbeskrivelse"] }),
+  copy("site", "cv_project", {
+    source: "cv/cv_project",
+    columns: ["id", "stilling_id", "fra", "til", "aar", "navn", "tittel", "url", "beskrivelse", "kortbeskrivelse", "repo"],
+  }),
+  copy("site", "cv_link", { source: "cv/cv_link", columns: ["id", "navn", "url"] }),
+  copy("site", "glossary_term", { source: "site/glossary_term", columns: ["id", "term", "url"] }),
   // The other apps (accounts, budget, life, photos, podcast) are gone.
-  copy("site", "og_page", "site/og_page", ["id", "title", "description", "heading", "lead", "image"], (r) => /^(cv|music):/.test(String(r.id))),
+  copy("site", "og_page", {
+    source: "site/og_page",
+    columns: ["id", "title", "description", "heading", "lead", "image"],
+    keep: (r) => /^(cv|music):/.test(String(r.id)),
+  }),
   {
     db: "site",
     table: "github_repos",
@@ -304,7 +345,7 @@ export const SPECS: Spec[] = [
         )
     },
   },
-  copy("site", "github_days", "github/github_days", ["day", "contributions"]),
+  copy("site", "github_days", { source: "github/github_days", columns: ["day", "contributions"] }),
   {
     db: "site",
     table: "github_project_commits",
@@ -342,7 +383,7 @@ export const SPECS: Spec[] = [
           notOn("steam:")(r) ? [num(r.id), text(r.title), num(r.year), text(r.status), text(r.format), text(r.on_date), text(r.source), num(r.ext_id)] : null,
         ),
   },
-  copy("gameplay", "profile", "games/game_profile", ["source", "key", "day", "value"]),
+  copy("gameplay", "profile", { source: "games/game_profile", columns: ["source", "key", "day", "value"] }),
   {
     // Unlocked ones from the services the worker doesn't read; `achievement_id` is '<game>/<id>[/<tier>]' as Steam's is '<game>/<name>'.
     // Pokémon GO's medals have no time (0).
@@ -437,8 +478,11 @@ export const SPECS: Spec[] = [
       })
     },
   },
-  copy("watching", "cinemas", "film/film_cinema", ["name", "city", "country", "website"]),
-  copy("watching", "apple_tv", "tv/apple_tv_play", ["started_at", "show", "season", "episode", "episode_title", ["watched_ms", "play_ms"]]),
+  copy("watching", "cinemas", { source: "film/film_cinema", columns: ["name", "city", "country", "website"] }),
+  copy("watching", "apple_tv", {
+    source: "tv/apple_tv_play",
+    columns: ["started_at", "show", "season", "episode", "episode_title", ["watched_ms", "play_ms"]],
+  }),
 
   // music: likes, the record collection and concerts, then the listens.
   {
@@ -459,7 +503,7 @@ export const SPECS: Spec[] = [
         .read("music/spotify_album_saved")
         .map((r) => [text(r.spotify_id), num(r.added_at), String(r.artist_name).replaceAll("\u001F", ", "), text(r.album_name)]),
   },
-  copy("music", "spotify_followed", "music/spotify_followed_artist", ["spotify_id", ["artist", "artist_name"]]),
+  copy("music", "spotify_followed", { source: "music/spotify_followed_artist", columns: ["spotify_id", ["artist", "artist_name"]] }),
   {
     db: "music",
     table: "apple_favorites",
@@ -524,7 +568,7 @@ export const SPECS: Spec[] = [
       )
     },
   },
-  copy("music", "venues", "music/music_venue", ["venue", "lat", "lon"]),
+  copy("music", "venues", { source: "music/music_venue", columns: ["venue", "lat", "lon"] }),
   {
     // Last.fm's loved tracks; the worker keeps `loves` from Last.fm too, so most are there already.
     db: "music",
@@ -553,14 +597,21 @@ export const SPECS: Spec[] = [
       listens: "SELECT listened_at, artist, track FROM listens WHERE listened_at <= (SELECT CAST(value AS INTEGER) + 60 FROM state WHERE key = 'cursor')",
     },
     guard: `NOT EXISTS (SELECT 1 FROM listens l WHERE l.listened_at BETWEEN v.column1 - 60 AND v.column1 + 60 AND l.artist = v.column2 AND l.track = v.column3 AND l.client IS NOT '${CLIENT}')`,
-    prepare: (ctx) => listenRows(ctx.read("music/listens"), ctx.read("music/listen_date_estimate"), listenIndex(ctx.lookup("listens")), ctx.now),
+    prepare: (ctx) =>
+      listenRows({ listens: ctx.read("music/listens"), estimates: ctx.read("music/listen_date_estimate") }, listenIndex(ctx.lookup("listens")), ctx.now),
     pause: (row, ctx) => !ctx.listensAhead && Number(row[0]) > horizon(ctx),
   },
 ]
 
 export const horizon = (ctx: Context): number => Number(ctx.lookup("cursor")[0]?.value ?? 0)
 
-export function listenRows(listens: Rec[], estimates: Rec[], inD1: Map<string, number[]>, now: number): (Row | null)[] {
+/** The dump's listens, and the ones whose times the old repository guessed. */
+export interface DumpListens {
+  readonly listens: readonly Rec[]
+  readonly estimates: readonly Rec[]
+}
+
+export function listenRows({ listens, estimates }: DumpListens, inD1: ReadonlyMap<string, readonly number[]>, now: number): (Row | null)[] {
   const key = (at: unknown, artist: unknown, track: unknown) => `${at}\u0000${fold(artist)}\u0000${fold(track)}`
   const guessed = new Set(estimates.map((e) => key(e.listened_at, e.artist_name, e.track_name)))
   const sorted = [...listens].toSorted(
@@ -572,7 +623,7 @@ export function listenRows(listens: Rec[], estimates: Rec[], inD1: Map<string, n
   return firstOf(
     sorted.map((r): Row | null => {
       const at = Number(r.listened_at)
-      if (guessed.has(key(at, r.artist_name, r.track_name)) || nearListen(inD1, at, r.artist_name, r.track_name)) return null
+      if (guessed.has(key(at, r.artist_name, r.track_name)) || nearListen(inD1, { at, artist: r.artist_name, track: r.track_name })) return null
       const mbid = text(r.artist_mbid)
       return [
         at,
@@ -603,37 +654,53 @@ export function literal(v: Value): string {
   return `'${v.replaceAll("'", "''")}'`
 }
 
+type Insert = Pick<Spec, "table" | "columns" | "guard">
+
+/** What comes before and after the rows' values in an insert. */
+function insertEnds(spec: Insert): { head: string; tail: string } {
+  const columns = `INSERT OR IGNORE INTO ${spec.table} (${spec.columns.join(", ")})`
+  if (spec.guard) return { head: `${columns} SELECT * FROM (VALUES `, tail: `) AS v WHERE ${spec.guard};` }
+  return { head: `${columns} VALUES `, tail: ";" }
+}
+
+/** A row's values as SQL: `(1, 'a', NULL)`. */
+function tupleOf(spec: Insert, row: Row): string {
+  if (row.length !== spec.columns.length) throw new Error(`${spec.table}: ${row.length} values for ${spec.columns.length} columns`)
+  return `(${row.map(literal).join(", ")})`
+}
+
 /** Multi-row INSERT OR IGNORE statements, each at most `maxBytes` long (D1 takes 100 KB) and `maxRows` rows. */
-export function statements(spec: Pick<Spec, "table" | "columns" | "guard">, rows: Row[], maxBytes = 90_000, maxRows = 500): string[] {
-  const head = `INSERT OR IGNORE INTO ${spec.table} (${spec.columns.join(", ")}) ${spec.guard ? "SELECT * FROM (VALUES " : "VALUES "}`
-  const tail = spec.guard ? `) AS v WHERE ${spec.guard};` : ";"
+export function statements(spec: Insert, rows: Row[], { maxBytes = 90_000, maxRows = 500 } = {}): string[] {
+  const { head, tail } = insertEnds(spec)
   const fixed = Buffer.byteLength(head) + Buffer.byteLength(tail)
-  const out: string[] = []
-  let tuples: string[] = []
+  const groups: string[][] = []
   let size = fixed
   for (const row of rows) {
-    if (row.length !== spec.columns.length) throw new Error(`${spec.table}: ${row.length} values for ${spec.columns.length} columns`)
-    const tuple = `(${row.map(literal).join(", ")})`
+    const tuple = tupleOf(spec, row)
     const bytes = Buffer.byteLength(tuple) + 2
     if (fixed + bytes > maxBytes) throw new Error(`${spec.table}: a row of ${bytes} bytes doesn't fit in a statement`)
-    if (tuples.length > 0 && (size + bytes > maxBytes || tuples.length >= maxRows)) {
-      out.push(head + tuples.join(",\n") + tail)
-      tuples = []
-      size = fixed
+    const group = groups.at(-1)
+    if (group === undefined || size + bytes > maxBytes || group.length >= maxRows) {
+      groups.push([tuple])
+      size = fixed + bytes
+    } else {
+      group.push(tuple)
+      size += bytes
     }
-    tuples.push(tuple)
-    size += bytes
   }
-  if (tuples.length > 0) out.push(head + tuples.join(",\n") + tail)
-  return out
+  return groups.map((tuples) => head + tuples.join(",\n") + tail)
 }
 
 /** What a row costs: D1 counts the row and an entry in each index as rows written. */
 export const billable = (spec: Spec, rows: number): number => rows * (1 + (spec.indexes ?? 0))
+/** Roughly what a value takes in SQLite. */
+function valueBytes(v: Value): number {
+  if (v === null) return 1
+  if (typeof v === "string") return Buffer.byteLength(v)
+  return Number.isInteger(v) ? 4 : 8
+}
 /** Roughly what a row adds to the database: its values, a little per row, once more for each index. */
-export const rowBytes = (spec: Spec, row: Row): number =>
-  (row.reduce<number>((sum, v) => sum + (v === null ? 1 : typeof v === "number" ? (Number.isInteger(v) ? 4 : 8) : Buffer.byteLength(v)), 0) + 8) *
-  (1 + (spec.indexes ?? 0))
+export const rowBytes = (spec: Spec, row: Row): number => (row.reduce<number>((sum, v) => sum + valueBytes(v), 0) + 8) * (1 + (spec.indexes ?? 0))
 
 // ---------------------------------------------------------------------------------------------------------------- R2
 
@@ -665,10 +732,18 @@ interface Options {
   dump: string
 }
 
-type State = Record<"remote" | "local", Record<string, number>>
+type Mode = "remote" | "local"
+type State = Record<Mode, Record<string, number>>
 
 const STATE_FILE = join(WORK, "state.json")
-const loadState = (): State => (existsSync(STATE_FILE) ? (JSON.parse(readFileSync(STATE_FILE, "utf8")) as State) : { remote: {}, local: {} })
+/** A table's cursors as saved: the numbers among the fields. */
+const cursors = (saved: unknown): Record<string, number> =>
+  isFields(saved) ? Object.fromEntries(Object.entries(saved).flatMap(([name, at]) => (typeof at === "number" ? [[name, at]] : []))) : {}
+function loadState(): State {
+  if (!existsSync(STATE_FILE)) return { remote: {}, local: {} }
+  const saved: unknown = JSON.parse(readFileSync(STATE_FILE, "utf8"))
+  return { remote: cursors(field(saved, "remote")), local: cursors(field(saved, "local")) }
+}
 const saveState = (state: State): void => writeFileSync(STATE_FILE, JSON.stringify(state, null, 2) + "\n")
 const n = (x: number): string => x.toLocaleString("en-US")
 
@@ -676,8 +751,8 @@ function wrangler(args: string[]): string {
   try {
     return execFileSync(join(ROOT, "node_modules/.bin/wrangler"), args, { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 30, stdio: ["ignore", "pipe", "pipe"] })
   } catch (error) {
-    const e = error as { stdout?: string; stderr?: string }
-    throw new Error(`wrangler ${args.slice(0, 3).join(" ")} failed:\n${e.stdout ?? ""}\n${e.stderr ?? ""}`, { cause: error })
+    const said = (stream: string): string => stringOf(field(error, stream)) ?? ""
+    throw new Error(`wrangler ${args.slice(0, 3).join(" ")} failed:\n${said("stdout")}\n${said("stderr")}`, { cause: error })
   }
 }
 
@@ -692,26 +767,23 @@ const d1Args = (db: Db, o: Options): string[] => [
   "--json",
 ]
 
-interface D1Result {
-  results?: Rec[]
-  meta?: { rows_written?: number }
-}
+/** The rows a list of D1's results holds, each an object. */
+const resultRows = (results: unknown): Rec[] => list(results).filter(isFields)
 
 function query(db: Db, sql: string, o: Options): Rec[] {
-  const out = JSON.parse(wrangler([...d1Args(db, o), "--command", sql])) as D1Result[]
-  return out.flatMap((r) => r.results ?? [])
+  return list(JSON.parse(wrangler([...d1Args(db, o), "--command", sql]))).flatMap((r) => resultRows(field(r, "results")))
 }
 
 /** Runs a file of statements and says how many rows it wrote: D1's own count remotely (indexes included), SQLite's `total_changes()`
  *  locally (where wrangler gives none). */
 function executeFile(db: Db, file: string, o: Options): number {
-  const out = JSON.parse(wrangler([...d1Args(db, o), "--file", file])) as D1Result[]
-  if (o.local) return Number(out.at(-1)?.results?.[0]?.written ?? 0)
-  return out.reduce((sum, r) => sum + Number(r.meta?.rows_written ?? r.results?.[0]?.["Rows written"] ?? 0), 0)
+  const out = list(JSON.parse(wrangler([...d1Args(db, o), "--file", file])))
+  if (o.local) return Number(atPath(out.at(-1), "results", 0, "written") ?? 0)
+  return out.reduce<number>((sum, r) => sum + Number(atPath(r, "meta", "rows_written") ?? atPath(r, "results", 0, "Rows written") ?? 0), 0)
 }
 
 export async function rowsWrittenToday(day: string): Promise<number> {
-  const { token } = JSON.parse(wrangler(["auth", "token", "--json"])) as { token: string }
+  const token = String(field(JSON.parse(wrangler(["auth", "token", "--json"])), "token"))
   const body = JSON.stringify({
     query: `{ viewer { accounts(filter: {accountTag: "${ACCOUNT}"}) { d1AnalyticsAdaptiveGroups(limit: 10000, filter: {date_geq: "${day}"}) { sum { rowsWritten } } } } }`,
   })
@@ -720,15 +792,17 @@ export async function rowsWrittenToday(day: string): Promise<number> {
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
     body,
   })
-  const json = (await response.json()) as {
-    data?: { viewer: { accounts: { d1AnalyticsAdaptiveGroups: { sum: { rowsWritten: number } }[] }[] } }
-    errors?: unknown[]
-  }
-  if (!response.ok || json.errors?.length || !json.data) throw new Error(`analytics: ${response.status} ${JSON.stringify(json.errors ?? json)}`)
-  return json.data.viewer.accounts.flatMap((a) => a.d1AnalyticsAdaptiveGroups).reduce((sum, g) => sum + g.sum.rowsWritten, 0)
+  const json: unknown = await response.json()
+  const errors = field(json, "errors")
+  const data = field(json, "data")
+  if (!response.ok || list(errors).length > 0 || !isFields(data)) throw new Error(`analytics: ${response.status} ${JSON.stringify(errors ?? json)}`)
+  return list(atPath(data, "viewer", "accounts"))
+    .flatMap((a) => list(field(a, "d1AnalyticsAdaptiveGroups")))
+    .reduce<number>((sum, g) => sum + (count(atPath(g, "sum", "rowsWritten")) ?? 0), 0)
 }
 
-function makeContext(db: Db, spec: Spec, o: Options, now: number): Context {
+function makeContext(spec: Spec, o: Options, now: number): Context {
+  const { db } = spec
   const files = new Map<string, Rec[]>()
   const answers = new Map<string, Rec[]>()
   const mode = o.local ? "local" : "remote"
@@ -754,7 +828,7 @@ function makeContext(db: Db, spec: Spec, o: Options, now: number): Context {
     if (!sql) throw new Error(`${db}/${spec.table} has no lookup ${name}`)
     const cache = join(WORK, "cache", mode, `${db}.${spec.table}.${name}.json`)
     if (o.dryRun && !o.refresh) {
-      if (existsSync(cache)) return JSON.parse(readFileSync(cache, "utf8")) as Rec[]
+      if (existsSync(cache)) return resultRows(JSON.parse(readFileSync(cache, "utf8")))
       console.warn(`  (no ${mode} answer saved for ${db}/${spec.table} ${name}: counted as if D1 had nothing; --refresh asks D1)`)
       return []
     }
@@ -773,152 +847,244 @@ interface Prepared {
   cursor: number
 }
 
+/** How much of the day's allowance is spent: today's rows written before this run (`base`, the analytics' count), what this run wrote since,
+ *  the analytics' last count, and the batches written. */
+interface Budget {
+  day: string
+  base: number
+  written: number
+  used: number
+  batches: number
+}
+
+/** A run: its options, where it writes, the cursors, when it started and what it has spent. */
+interface Job {
+  readonly o: Options
+  readonly mode: Mode
+  readonly state: State
+  readonly now: number
+  readonly budget: Budget
+}
+
+/** A table's share of a batch: the rows to write, and where its cursor goes after them. */
+interface Part {
+  p: Prepared
+  to: number
+  rows: Row[]
+}
+
+/** What a batch may still take: rows billed up to `limit` and 4.5 MB; `full` once a row did not fit or a table paused. */
+interface Room {
+  readonly limit: number
+  cost: number
+  bytes: number
+  full: boolean
+}
+
+interface Totals {
+  rows: number
+  billable: number
+  bytes: number
+}
+
+const utcToday = (): string => new Date().toISOString().slice(0, 10)
+
+function prepare(job: Job, spec: Spec): Prepared {
+  const name = `${spec.db}/${spec.table}`
+  const ctx = makeContext(spec, job.o, job.now)
+  return { spec, name, ctx, items: spec.prepare(ctx), cursor: job.o.restart ? 0 : (job.state[job.mode][name] ?? 0) }
+}
+
+/** A table's rows from its cursor on: how many would be written now, how many wait for the worker's cursor, and roughly their bytes. */
+function tally(p: Prepared): { todo: number; later: number; bytes: number } {
+  let todo = 0,
+    later = 0,
+    bytes = 0
+  let paused = false
+  for (const row of p.items.slice(p.cursor)) {
+    if (row === null) continue
+    paused ||= p.spec.pause?.(row, p.ctx) === true
+    if (paused) {
+      later++
+      continue
+    }
+    todo++
+    bytes += rowBytes(p.spec, row)
+  }
+  return { todo, later, bytes }
+}
+
+function printTotals(totals: ReadonlyMap<Db, Totals>, maxDay: number): void {
+  print("\nper database:")
+  let all = 0
+  for (const [db, t] of totals) {
+    all += t.billable
+    print(`  ${db.padEnd(10)} ${n(t.rows).padStart(8)} rows, ${n(t.billable).padStart(8)} rows billed, ~${(t.bytes / 1e6).toFixed(2)} MB`)
+  }
+  print(`  ${"all".padEnd(10)} ${n(all).padStart(8)} rows billed: ${Math.ceil(all / maxDay)} day(s) at --max-day ${n(maxDay)} (less what the crons write)`)
+}
+
+/** What a run would write, table by table and per database, written nowhere. */
+function dryRun(job: Job, specs: readonly Spec[]): void {
+  const totals = new Map<Db, Totals>()
+  print(
+    `\n${"table".padEnd(32)}${"source".padStart(9)}${"kept".padStart(9)}${"done".padStart(9)}${"to write".padStart(10)}${"later".padStart(9)}${"rows billed".padStart(13)}${"~bytes".padStart(12)}`,
+  )
+  for (const spec of specs) {
+    const p = prepare(job, spec)
+    const kept = p.items.filter((row) => row !== null).length
+    const { todo, later, bytes } = tally(p)
+    const t = totals.get(spec.db) ?? { rows: 0, billable: 0, bytes: 0 }
+    totals.set(spec.db, { rows: t.rows + todo, billable: t.billable + billable(spec, todo), bytes: t.bytes + bytes })
+    print(
+      `${p.name.padEnd(32)}${n(p.items.length).padStart(9)}${n(kept).padStart(9)}${n(Math.min(p.cursor, p.items.length)).padStart(9)}${n(todo).padStart(10)}${n(later).padStart(9)}${n(billable(spec, todo)).padStart(13)}${n(bytes).padStart(12)}`,
+    )
+    if (spec.pause && !job.o.listensAhead)
+      print(`${"".padEnd(32)}(up to the worker's cursor ${new Date(horizon(p.ctx) * 1000).toISOString()}; "later" waits for it)`)
+  }
+  printTotals(totals, job.o.maxDay)
+}
+
+/** How many rows (billed) the next batch may write today. */
+async function allowance(job: Job): Promise<number> {
+  const { o, budget } = job
+  if (o.local) return o.batchRows
+  const today = utcToday()
+  if (today !== budget.day) {
+    budget.day = today
+    budget.base = await rowsWrittenToday(today)
+    budget.written = 0
+  }
+  // The analytics lag a few minutes behind, so what this run wrote counts even when they don't show it yet.
+  budget.used = Math.max(await rowsWrittenToday(budget.day), budget.base + budget.written)
+  return Math.min(o.batchRows, o.maxDay - budget.used)
+}
+
+/** Whether `row` of `p` goes in the batch: the table does not pause at it, and it fits in what is left of the allowance and 4.5 MB. */
+function fits(p: Prepared, row: Row, room: Room): boolean {
+  if (p.spec.pause?.(row, p.ctx)) return false
+  return room.cost + billable(p.spec, 1) <= room.limit && room.bytes + rowBytes(p.spec, row) * 2 <= 4_500_000
+}
+
+/** A table's rows from its cursor on, until one does not fit. */
+function fill(p: Prepared, room: Room): Part {
+  const rows: Row[] = []
+  let i = p.cursor
+  for (; i < p.items.length; i++) {
+    const row = p.items[i]
+    if (row === null || row === undefined) continue
+    if (!fits(p, row, room)) {
+      room.full = true
+      break
+    }
+    rows.push(row)
+    room.cost += billable(p.spec, 1)
+    room.bytes += rowBytes(p.spec, row) * 2
+  }
+  return { p, to: i, rows }
+}
+
+/** A batch: rows from the tables of one database, in order, until the allowance, 4.5 MB or a pause. */
+function batch(queue: readonly Prepared[], limit: number): Part[] {
+  const room: Room = { limit, cost: 0, bytes: 0, full: false }
+  const parts: Part[] = []
+  for (const p of queue) if (!room.full && p.cursor < p.items.length) parts.push(fill(p, room))
+  return parts
+}
+
+/** Writes a batch to `db` and says how many rows D1 wrote. */
+function execute(job: Job, db: Db, parts: readonly Part[]): number {
+  const sql = parts.flatMap(({ p, rows }) => statements(p.spec, rows))
+  if (sql.length === 0) return 0
+  job.budget.batches += 1
+  const file = join(WORK, "sql", `${job.mode}-${db}-${job.budget.batches}.sql`)
+  writeFileSync(file, [...sql, ...(job.o.local ? ["SELECT total_changes() AS written;"] : [])].join("\n") + "\n")
+  const got = executeFile(db, file, job.o)
+  rmSync(file)
+  return got
+}
+
+/** The first part whose table pauses at the row after it, with that row. */
+function pausedPart(parts: readonly Part[]): { p: Prepared; row: Row } | undefined {
+  for (const { p, to } of parts) {
+    const next = p.items[to]
+    if (next !== null && next !== undefined && p.spec.pause?.(next, p.ctx)) return { p, row: next }
+  }
+  return undefined
+}
+
+/** Nothing went in the batch although a table has rows left: the allowance has no room for even one. */
+const noRoom = (parts: readonly Part[]): boolean =>
+  parts.every(({ rows }) => rows.length === 0) && parts.some(({ p, to }) => to < p.items.length && p.items[to] !== null)
+
+/** Each table's cursor moved past its part of the batch, and saved. */
+function advance(job: Job, parts: readonly Part[]): void {
+  for (const { p, to } of parts) {
+    p.cursor = to
+    job.state[job.mode][p.name] = to
+  }
+  saveState(job.state)
+}
+
+/** After a batch: a table that paused at the worker's cursor leaves the queue; false when nothing went in although rows are left. */
+function settle(queue: Prepared[], parts: readonly Part[], maxDay: number): boolean {
+  const paused = pausedPart(parts)
+  if (paused) {
+    print(`${paused.p.name}: waiting at ${new Date(Number(paused.row[0]) * 1000).toISOString()}, past the worker's cursor; the rest comes on a later run`)
+    queue.splice(queue.indexOf(paused.p), 1)
+    return true
+  }
+  if (!noRoom(parts)) return true
+  print(`\nstopped: no room left today (--max-day ${n(maxDay)}); run again after 00:00 UTC.`)
+  return false
+}
+
+/** Writes the tables of one database in batches; false when the day's allowance ran out first. */
+async function writeDb(job: Job, db: Db, queue: Prepared[]): Promise<boolean> {
+  const { o, budget } = job
+  while (queue.some((p) => p.cursor < p.items.length)) {
+    const limit = await allowance(job)
+    if (limit <= 0) {
+      print(`\nstopped: the account has written ${n(budget.used)} rows today, --max-day is ${n(o.maxDay)}; run again after 00:00 UTC.`)
+      return false
+    }
+    const parts = batch(queue, limit)
+    const got = execute(job, db, parts)
+    budget.written += got
+    advance(job, parts)
+    print(
+      `${db}: ${parts.map(({ p, rows }) => `${p.spec.table} +${n(rows.length)} (${n(p.cursor)}/${n(p.items.length)})`).join(", ")} → ${n(got)} rows written${o.local ? "" : `, ${n(budget.base + budget.written)} today`}`,
+    )
+    if (!settle(queue, parts, o.maxDay)) return false
+  }
+  return true
+}
+
 async function run(o: Options): Promise<void> {
   const mode = o.local ? "local" : "remote"
-  const state = loadState()
-  const now = Math.floor(Date.now() / 1000)
   const specs = SPECS.filter((s) => !o.only || o.only === s.db || o.only === `${s.db}/${s.table}`)
   if (specs.length === 0) throw new Error(`--only ${o.only}: no such table`)
   print(`${o.dryRun ? "dry run" : mode}${o.only ? `, only ${o.only}` : ""}, dump ${o.dump}`)
-
-  const prepare = (spec: Spec): Prepared => {
-    const name = `${spec.db}/${spec.table}`
-    const ctx = makeContext(spec.db, spec, o, now)
-    return { spec, name, ctx, items: spec.prepare(ctx), cursor: o.restart ? 0 : (state[mode][name] ?? 0) }
-  }
-
-  if (o.dryRun) {
-    const totals = new Map<Db, { rows: number; billable: number; bytes: number }>()
-    print(
-      `\n${"table".padEnd(32)}${"source".padStart(9)}${"kept".padStart(9)}${"done".padStart(9)}${"to write".padStart(10)}${"later".padStart(9)}${"rows billed".padStart(13)}${"~bytes".padStart(12)}`,
-    )
-    for (const spec of specs) {
-      const p = prepare(spec)
-      const kept = p.items.filter((r) => r !== null) as Row[]
-      let todo = 0,
-        later = 0,
-        bytes = 0
-      let paused = false
-      for (const row of p.items.slice(p.cursor)) {
-        if (row === null) continue
-        if (!paused && spec.pause?.(row, p.ctx)) paused = true
-        if (paused) later++
-        else {
-          todo++
-          bytes += rowBytes(spec, row)
-        }
-      }
-      const t = totals.get(spec.db) ?? { rows: 0, billable: 0, bytes: 0 }
-      totals.set(spec.db, { rows: t.rows + todo, billable: t.billable + billable(spec, todo), bytes: t.bytes + bytes })
-      print(
-        `${p.name.padEnd(32)}${n(p.items.length).padStart(9)}${n(kept.length).padStart(9)}${n(Math.min(p.cursor, p.items.length)).padStart(9)}${n(todo).padStart(10)}${n(later).padStart(9)}${n(billable(spec, todo)).padStart(13)}${n(bytes).padStart(12)}`,
-      )
-      if (spec.pause && !o.listensAhead)
-        print(`${"".padEnd(32)}(up to the worker's cursor ${new Date(horizon(p.ctx) * 1000).toISOString()}; "later" waits for it)`)
-    }
-    print("\nper database:")
-    let all = 0
-    for (const [db, t] of totals) {
-      all += t.billable
-      print(`  ${db.padEnd(10)} ${n(t.rows).padStart(8)} rows, ${n(t.billable).padStart(8)} rows billed, ~${(t.bytes / 1e6).toFixed(2)} MB`)
-    }
-    print(
-      `  ${"all".padEnd(10)} ${n(all).padStart(8)} rows billed: ${Math.ceil(all / o.maxDay)} day(s) at --max-day ${n(o.maxDay)} (less what the crons write)`,
-    )
-    return
-  }
+  const budget: Budget = { day: utcToday(), base: 0, written: 0, used: 0, batches: 0 }
+  const job: Job = { o, mode, state: loadState(), now: Math.floor(Date.now() / 1000), budget }
+  if (o.dryRun) return dryRun(job, specs)
 
   mkdirSync(join(WORK, "sql"), { recursive: true })
-  let day = new Date().toISOString().slice(0, 10)
-  let base = o.local ? 0 : await rowsWrittenToday(day)
-  let written = 0
-  if (!o.local) print(`D1 rows written today (${day}, whole account): ${n(base)} of --max-day ${n(o.maxDay)}`)
-
-  /** How many rows (billed) the next batch may write today. */
-  let used = 0
-  const allowance = async (): Promise<number> => {
-    if (o.local) return o.batchRows
-    const today = new Date().toISOString().slice(0, 10)
-    if (today !== day) {
-      day = today
-      base = await rowsWrittenToday(day)
-      written = 0
-    }
-    // The analytics lag a few minutes behind, so what this run wrote counts even when they don't show it yet.
-    used = Math.max(await rowsWrittenToday(day), base + written)
-    return Math.min(o.batchRows, o.maxDay - used)
+  if (!o.local) {
+    budget.base = await rowsWrittenToday(budget.day)
+    print(`D1 rows written today (${budget.day}, whole account): ${n(budget.base)} of --max-day ${n(o.maxDay)}`)
   }
-
-  let batchNo = 0
-  const dbs = [...new Set(specs.map((s) => s.db))]
-  for (const db of dbs) {
-    const queue = specs.filter((s) => s.db === db).map(prepare)
-    while (queue.some((p) => p.cursor < p.items.length)) {
-      const limit = await allowance()
-      if (limit <= 0) {
-        print(`\nstopped: the account has written ${n(used)} rows today, --max-day is ${n(o.maxDay)}; run again after 00:00 UTC.`)
-        return
-      }
-      // A batch: rows from the tables of one database, in order, until the allowance, 4.5 MB or a pause.
-      const parts: { p: Prepared; to: number; rows: Row[] }[] = []
-      let cost = 0,
-        bytes = 0
-      let stop = false
-      for (const p of queue) {
-        if (stop || p.cursor >= p.items.length) continue
-        const rows: Row[] = []
-        let i = p.cursor
-        for (; i < p.items.length; i++) {
-          const row = p.items[i]
-          if (row === null || row === undefined) continue
-          if (p.spec.pause?.(row, p.ctx)) {
-            stop = true
-            break
-          }
-          const size = rowBytes(p.spec, row) * 2
-          if (cost + billable(p.spec, 1) > limit || bytes + size > 4_500_000) {
-            stop = true
-            break
-          }
-          rows.push(row)
-          cost += billable(p.spec, 1)
-          bytes += size
-        }
-        parts.push({ p, to: i, rows })
-      }
-      const sql = parts.flatMap(({ p, rows }) => statements(p.spec, rows))
-      let got = 0
-      if (sql.length > 0) {
-        const file = join(WORK, "sql", `${mode}-${db}-${++batchNo}.sql`)
-        writeFileSync(file, [...sql, ...(o.local ? ["SELECT total_changes() AS written;"] : [])].join("\n") + "\n")
-        got = executeFile(db, file, o)
-        rmSync(file)
-      }
-      written += got
-      for (const { p, to } of parts) {
-        p.cursor = to
-        state[mode][p.name] = to
-      }
-      saveState(state)
-      print(
-        `${db}: ${parts.map(({ p, rows }) => `${p.spec.table} +${n(rows.length)} (${n(p.cursor)}/${n(p.items.length)})`).join(", ")} → ${n(got)} rows written${o.local ? "" : `, ${n(base + written)} today`}`,
-      )
-      const paused = parts.find(({ p, to }) => {
-        const next = p.items[to]
-        return next !== null && next !== undefined && p.spec.pause?.(next, p.ctx)
-      })
-      if (paused) {
-        print(
-          `${paused.p.name}: waiting at ${new Date(Number(paused.p.items[paused.to]![0]) * 1000).toISOString()}, past the worker's cursor; the rest comes on a later run`,
-        )
-        queue.splice(queue.indexOf(paused.p), 1)
-      } else if (parts.every(({ rows }) => rows.length === 0) && parts.some(({ p, to }) => to < p.items.length && p.items[to] !== null)) {
-        print(`\nstopped: no room left today (--max-day ${n(o.maxDay)}); run again after 00:00 UTC.`)
-        return
-      }
-    }
+  for (const db of new Set(specs.map((s) => s.db))) {
+    if (
+      !(await writeDb(
+        job,
+        db,
+        specs.filter((s) => s.db === db).map((s) => prepare(job, s)),
+      ))
+    )
+      return
   }
-  print(`\ndone: ${n(written)} rows written${o.local ? " (locally)" : ""}`)
+  print(`\ndone: ${n(budget.written)} rows written${o.local ? " (locally)" : ""}`)
 }
 
 function exportR2(dump: string): void {

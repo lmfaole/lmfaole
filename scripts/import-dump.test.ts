@@ -14,6 +14,7 @@ import {
   statements,
   type Context,
   type Rec,
+  type Spec,
 } from "./import-dump.ts"
 
 const context = (tables: Record<string, Rec[]>, lookups: Record<string, Rec[]> = {}): Context => ({
@@ -22,7 +23,11 @@ const context = (tables: Record<string, Rec[]>, lookups: Record<string, Rec[]> =
   now: 1_800_000_000,
   listensAhead: false,
 })
-const spec = (name: string) => SPECS.find((s) => `${s.db}/${s.table}` === name)!
+function spec(name: string): Spec {
+  const found = SPECS.find((s) => `${s.db}/${s.table}` === name)
+  if (found === undefined) throw new Error(`no table ${name}`)
+  return found
+}
 
 describe("the dump's cells", () => {
   it("decodes the tagged values", () => {
@@ -53,14 +58,16 @@ describe("listens", () => {
   it("leaves out guessed times, plays D1 has within a minute (ASCII case folded) and repeats, oldest first", () => {
     const inD1 = listenIndex([{ listened_at: 1000, artist: "ABBA", track: "Waterloo" }])
     const rows = listenRows(
-      [
-        listen(3000, "Björk", "Joga"),
-        listen(1050, "abba", "waterloo"),
-        listen(1121, "ABBA", "Waterloo"),
-        listen(2000, "X", "Y"),
-        listen(3000, "BJöRK", "JOGA"),
-      ],
-      [{ listened_at: 2000, artist_name: "x", track_name: "y" }],
+      {
+        listens: [
+          listen(3000, "Björk", "Joga"),
+          listen(1050, "abba", "waterloo"),
+          listen(1121, "ABBA", "Waterloo"),
+          listen(2000, "X", "Y"),
+          listen(3000, "BJöRK", "JOGA"),
+        ],
+        estimates: [{ listened_at: 2000, artist_name: "x", track_name: "y" }],
+      },
       inD1,
       7,
     )
@@ -73,39 +80,41 @@ describe("listens", () => {
 
   it("folds only A–Z, as SQLite's NOCASE does", () => {
     const inD1 = listenIndex([{ listened_at: 0, artist: "Ö", track: "t" }])
-    assert.equal(nearListen(inD1, 30, "Ö", "T"), true)
-    assert.equal(nearListen(inD1, 30, "ö", "t"), false)
-    assert.equal(nearListen(inD1, 61, "Ö", "t"), false)
+    assert.equal(nearListen(inD1, { at: 30, artist: "Ö", track: "T" }), true)
+    assert.equal(nearListen(inD1, { at: 30, artist: "ö", track: "t" }), false)
+    assert.equal(nearListen(inD1, { at: 61, artist: "Ö", track: "t" }), false)
   })
 
   it("waits for the worker's cursor", () => {
     const listens = spec("music/listens")
     const ctx = context({}, { cursor: [{ value: "1000" }] })
-    assert.equal(listens.pause!([1000], ctx), false)
-    assert.equal(listens.pause!([1001], ctx), true)
-    assert.equal(listens.pause!([1001], { ...ctx, listensAhead: true }), false)
+    assert.equal(listens.pause?.([1000], ctx), false)
+    assert.equal(listens.pause?.([1001], ctx), true)
+    assert.equal(listens.pause?.([1001], { ...ctx, listensAhead: true }), false)
   })
 })
 
 describe("films against Trakt and Letterboxd", () => {
-  const film = (id: number, watched_on: string | null, title: string, year: number | null, tmdb_id: number | null) => ({ id, watched_on, title, year, tmdb_id })
-  const seen = (ref: string, days: string[], title: string, year: number | null, tmdb_id: number | null) => ({ ref, days, title, year, tmdb_id })
+  /** What a film is, for a logged line and a viewing alike: its title, year and TMDB id. */
+  type Film = readonly [title: string, year: number | null, tmdb_id: number | null]
+  const film = (id: number, watched_on: string | null, [title, year, tmdb_id]: Film) => ({ id, watched_on, title, year, tmdb_id })
+  const seen = (ref: string, days: string[], [title, year, tmdb_id]: Film) => ({ ref, days, title, year, tmdb_id })
 
   it("pairs by TMDB id or title on the day, the last one left on a day, and undated lines on any day, each viewing once", () => {
     const matches = matchFilms(
       [
-        film(1, "2026-11-02", "Markens grøde", null, null),
-        film(2, "2026-11-10", "Wolfs", 2024, 877817),
-        film(3, "2026-11-10", "Wolfs", 2024, 877817),
-        film(4, null, "Alien", 1979, null),
-        film(5, "2020-01-01", "Heat", 1995, null),
+        film(1, "2026-11-02", ["Markens grøde", null, null]),
+        film(2, "2026-11-10", ["Wolfs", 2024, 877817]),
+        film(3, "2026-11-10", ["Wolfs", 2024, 877817]),
+        film(4, null, ["Alien", 1979, null]),
+        film(5, "2020-01-01", ["Heat", 1995, null]),
       ],
       [
-        seen("trakt:0", ["2026-11-02"], "Growth of the Soil", 2026, 1729732),
-        seen("letterboxd:a", ["2026-11-02"], "Growth of the Soil", 2026, 1729732),
-        seen("trakt:1", ["2026-11-10", "2026-11-09"], "Wolfs", 2024, 877817),
-        seen("trakt:2", ["1979-05-25"], "Alien", 1979, 348),
-        seen("trakt:3", ["2020-01-01"], "Joker", 2019, 475557),
+        seen("trakt:0", ["2026-11-02"], ["Growth of the Soil", 2026, 1729732]),
+        seen("letterboxd:a", ["2026-11-02"], ["Growth of the Soil", 2026, 1729732]),
+        seen("trakt:1", ["2026-11-10", "2026-11-09"], ["Wolfs", 2024, 877817]),
+        seen("trakt:2", ["1979-05-25"], ["Alien", 1979, 348]),
+        seen("trakt:3", ["2020-01-01"], ["Joker", 2019, 475557]),
       ],
     )
     assert.deepEqual([...matches].toSorted(), [
@@ -196,7 +205,7 @@ describe("SQL", () => {
 
   it("splits rows into statements under the size limit", () => {
     const rows = Array.from({ length: 300 }, (_, i) => [i, "x".repeat(1000)])
-    const sql = statements({ table: "t", columns: ["a", "b"] }, rows, 90_000)
+    const sql = statements({ table: "t", columns: ["a", "b"] }, rows, { maxBytes: 90_000 })
     assert.ok(sql.length >= 4)
     assert.ok(sql.every((s) => Buffer.byteLength(s) <= 90_000 && s.startsWith("INSERT OR IGNORE INTO t (a, b) VALUES (")))
     assert.equal(sql.join("").match(/\(\d+, 'x/g)?.length, 300)
