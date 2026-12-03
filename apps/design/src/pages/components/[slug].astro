@@ -2,16 +2,16 @@
 export const prerender = true
 // `/design/components/<slug>/`: one component's page (`ComponentPage`), one for each of the catalogue's pages that is not a pattern;
 // the patterns are under `patterns/`, beside the pattern guides (`[section]/[slug].astro`). Built ahead of time.
-import type { GetStaticPaths } from 'astro'
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro'
 import { CATALOGUE } from 'virtual:catalogue'
 
 import ComponentPage from '../../components/component-page.astro'
-import type { ComponentPage as Page } from '../../lib/catalogue'
 
 export const getStaticPaths = (() =>
   CATALOGUE.pages.flatMap((page) => (page.pattern === undefined ? [{ params: { slug: page.slug }, props: { page } }] : []))) satisfies GetStaticPaths
 
-const { page } = Astro.props as { page: Page }
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
+const { page } = Astro.props
 ---
 
 <ComponentPage page={page} />

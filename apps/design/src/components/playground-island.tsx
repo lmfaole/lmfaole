@@ -14,7 +14,7 @@ function componentOf(name: string): ComponentType {
   if (known !== undefined) return known
   const load = LOADERS[name]
   if (load === undefined) throw new Error(`no loader for ${name}`)
-  const component = lazy(async () => ({ default: (await load()) as ComponentType }))
+  const component = lazy(async () => ({ default: await load() }))
   loaded.set(name, component)
   return component
 }

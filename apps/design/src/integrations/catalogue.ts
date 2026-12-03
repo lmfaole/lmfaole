@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url'
 import { manifest } from '@lmfaole/designsystem/catalogue'
 import { sortedByOrder, storyFile, storySortOf } from '@lmfaole/designsystem/catalogue/stories'
 import type { AstroIntegration } from 'astro'
+import { field, isFields } from '@lmfaole/web/json'
 
 import { pagesOf, type CataloguedComponent, type ComponentPage, type StoryFileRead } from '../lib/catalogue.ts'
 
@@ -36,7 +37,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.resolve('@lmfaole/designsyst
 
 /** The catalogue, the story files in Storybook's order, and the pages made of them. */
 export function readCatalogue(root = ROOT): Catalogue {
-  const { version, components } = manifest(root) as { version: string; components: CataloguedComponent[] }
+  const { version, components }: { version: string; components: CataloguedComponent[] } = manifest(root)
   // A component's stories stand beside it (`src/components/<name>/`), the rest in `stories/`; each is named by its path in the package.
   const paths = ['stories', 'src/components'].flatMap((folder) =>
     readdirSync(join(root, folder), { recursive: true, encoding: 'utf8' })
@@ -75,11 +76,12 @@ const packageOf = (specifier: string): string =>
  * not Storybook, not a test's), with React's server and runtime entries, sorted: what the server's environments bundle ahead in dev.
  */
 export function serverDependencies(root = ROOT): string[] {
-  const own = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
-    dependencies?: Record<string, string>
-    peerDependencies?: Record<string, string>
+  const own: unknown = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+  const names = (kind: string): string[] => {
+    const named = field(own, kind)
+    return isFields(named) ? Object.keys(named) : []
   }
-  const allowed = new Set([...Object.keys(own.dependencies ?? {}), ...Object.keys(own.peerDependencies ?? {})])
+  const allowed = new Set([...names('dependencies'), ...names('peerDependencies')])
   const sources = ['src/components', 'src/lib', 'stories'].flatMap((folder) =>
     readdirSync(join(root, folder), { recursive: true, encoding: 'utf8' })
       .filter((path) => /\.tsx?$/u.test(path) && !/\.test\.tsx?$/u.test(path) && !path.includes('__screenshots__'))

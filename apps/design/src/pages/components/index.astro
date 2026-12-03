@@ -22,7 +22,7 @@ const groups = groupsOf(CATALOGUE.pages)
 ---
 
 <Document title={`${TITLE} – Designsystem`} description={DESCRIPTION} url={new URL(`${base}components/`, Astro.site).href} lang="en">
-  <SideNav slot="nav" title="Designsystem" home={base} groups={navGroups(titles, base, undefined, catalogueNav(CATALOGUE.pages))} />
+  <SideNav slot="nav" title="Designsystem" home={base} groups={navGroups(titles, base, { catalogue: catalogueNav(CATALOGUE.pages) })} />
   <PageHeader title={TITLE} description={DESCRIPTION} />
   {
     groups.map((group) => (

@@ -62,7 +62,8 @@ export interface CatalogueNav {
  * components (`components/#<group>`), which is never marked, because no page is that place. The patterns come after the pattern guides,
  * each a page, marked where `current` is its key (`patterns/<slug>`), as a guide's is.
  */
-export function navGroups(titles: ReadonlyMap<string, string>, base: string, current?: string, catalogue?: CatalogueNav) {
+export function navGroups(titles: ReadonlyMap<string, string>, base: string, where: { current?: string | undefined; catalogue?: CatalogueNav } = {}) {
+  const { current, catalogue } = where
   const groups = SECTIONS.map((section) => ({
     label: section.label,
     items: [

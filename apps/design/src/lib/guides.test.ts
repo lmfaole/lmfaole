@@ -41,7 +41,7 @@ test('a guide leads to the one before and after it in its section, and no furthe
 
 test('the menu has every guide, in its section, by its title, and marks only the current one', () => {
   const titles = new Map(SECTIONS.flatMap(({ slug, guides }) => guides.map((name) => [guideKey(slug, name), name.toUpperCase()] as const)))
-  const groups = navGroups(titles, '/design/', 'foundations/icons')
+  const groups = navGroups(titles, '/design/', { current: 'foundations/icons' })
   assert.deepEqual(
     groups.map((group) => group.label),
     SECTIONS.map((section) => section.label),
@@ -58,7 +58,7 @@ test('the menu has every guide, in its section, by its title, and marks only the
 test('with the catalogue, the menu has the component groups after Foundations, never marked, and the patterns after their guides', () => {
   const titles = new Map(SECTIONS.flatMap(({ slug, guides }) => guides.map((name) => [guideKey(slug, name), name] as const)))
   const catalogue = { groups: [{ label: 'Actions', slug: 'actions' }], patterns: [{ label: 'NavBar', slug: 'nav-bar' }] }
-  const groups = navGroups(titles, '/design/', 'patterns/nav-bar', catalogue)
+  const groups = navGroups(titles, '/design/', { current: 'patterns/nav-bar', catalogue })
   const labels = groups.map((group) => group.label)
   assert.equal(labels[labels.indexOf('Foundations') + 1], 'Components')
   assert.deepEqual(groups.find((group) => group.label === 'Components')?.items, [{ href: '/design/components/#actions', label: 'Actions', current: false }])

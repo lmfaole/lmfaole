@@ -13,7 +13,7 @@ declare module 'virtual:catalogue/stories' {
 }
 
 declare module 'virtual:catalogue/components' {
-  import type { ElementType } from 'react'
+  import type { ComponentType } from 'react'
 
-  export const LOADERS: Readonly<Record<string, () => Promise<ElementType>>>
+  export const LOADERS: Readonly<Record<string, () => Promise<ComponentType>>>
 }

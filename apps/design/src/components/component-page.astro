@@ -19,7 +19,7 @@ import { CATALOGUE } from 'virtual:catalogue'
 import { MODULES } from 'virtual:catalogue/stories'
 
 import { catalogueNav, componentPath, firstSentence, groupSlug, lifted, sendable, storyTitle, type ComponentPage } from '../lib/catalogue'
-import { argsOf, codeOf, drawn, type StoryObject } from '../lib/examples'
+import { argsOf, codeOf, drawn, storyIn } from '../lib/examples'
 import { guideKey, navGroups } from '../lib/guides'
 import PlaygroundIsland from './playground-island'
 
@@ -31,7 +31,10 @@ const { page } = Astro.props
 const base = import.meta.env.BASE_URL
 const here = `${base}${componentPath(page)}`
 const titles = new Map((await getCollection('guides')).map((guide) => [guide.id, guide.data.title]))
-const nav = navGroups(titles, base, page.pattern === undefined ? undefined : guideKey('patterns', page.slug), catalogueNav(CATALOGUE.pages))
+const nav = navGroups(titles, base, {
+  current: page.pattern === undefined ? undefined : guideKey('patterns', page.slug),
+  catalogue: catalogueNav(CATALOGUE.pages),
+})
 
 const byName = new Map(CATALOGUE.components.map((component) => [component.name, component]))
 const components = page.components.flatMap((name) => byName.get(name) ?? [])
@@ -43,16 +46,18 @@ const file = CATALOGUE.files.find((each) => each.path === page.story)
 const module = page.story === undefined ? undefined : MODULES[page.story]
 const meta = module?.default ?? {}
 const prose = meta.parameters?.docs?.description?.component
-const stories = (file?.stories ?? []).flatMap((read) => {
-  const story = module?.[read.name] as StoryObject | undefined
-  if (story === undefined) return []
+const stories = (file === undefined ? [] : file.stories).flatMap((read) => {
+  const story = storyIn(module, read.name)
+  if (story === undefined || file === undefined) return []
   const id = `example-${read.name.toLowerCase()}`
-  const result = drawn(meta, story, read.name, `${id}-`)
+  const result = drawn(meta, story, { name: read.name, prefix: `${id}-` })
   if ('failed' in result) console.warn(`${page.name}: the story ${read.name} is not drawn on the server: ${result.failed}`)
-  return [{ id, title: storyTitle(read.name), description: read.description, code: codeOf(file!, read, page.name, argsOf(meta, story)), result }]
+  const code = codeOf(file, read, { component: page.name, args: argsOf(meta, story) })
+  return [{ id, title: storyTitle(read.name), description: read.description, code, result }]
 })
 
-const first = file?.stories[0] === undefined ? undefined : (module?.[file.stories[0].name] as StoryObject | undefined)
+const firstName = file?.stories[0]?.name
+const first = firstName === undefined ? undefined : storyIn(module, firstName)
 const controls = page.pattern === undefined ? controlsOf(component.props, component.types) : []
 const args = sendable(first === undefined ? (meta.args ?? {}) : argsOf(meta, first))
 
@@ -65,9 +70,15 @@ const typeText = (type: (typeof types)[number]): string =>
     .filter((line) => line !== undefined)
     .join('\n\n')
 
+/** A pattern says why it has no playground; a component has one where it has a prop to try. */
+function whatToTry(): { id: string; label: string }[] {
+  if (page.pattern !== undefined) return [{ id: 'pattern', label: 'A pattern' }]
+  return controls.length > 0 ? [{ id: 'playground', label: 'Playground' }] : []
+}
+
 const sections = [
   { id: 'usage', label: 'Usage' },
-  ...(page.pattern !== undefined ? [{ id: 'pattern', label: 'A pattern' }] : (controls.length > 0 ? [{ id: 'playground', label: 'Playground' }] : [])),
+  ...whatToTry(),
   { id: 'props', label: 'Props' },
   ...(types.length > 0 ? [{ id: 'types', label: 'Types' }] : []),
   ...stories.map((story) => ({ id: story.id, label: story.title })),

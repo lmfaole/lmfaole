@@ -31,7 +31,7 @@ const titles = new Map([...guides].map(([key, guide]) => [key, guide.title]))
 ---
 
 <Document title={TITLE} description={DESCRIPTION} url={new URL(base, Astro.site).href} lang="en">
-  <SideNav slot="nav" title={TITLE} home={base} groups={navGroups(titles, base, undefined, catalogueNav(CATALOGUE.pages))} />
+  <SideNav slot="nav" title={TITLE} home={base} groups={navGroups(titles, base, { catalogue: catalogueNav(CATALOGUE.pages) })} />
   <PageHeader title={TITLE} description={DESCRIPTION} />
   {
     sections.map((section) => (

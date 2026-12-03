@@ -19,7 +19,7 @@ const importedNames = (source: string): string[] =>
       .split(',')
       .map((name) => name.trim())
       .filter((name) => name !== '' && !name.startsWith('type '))
-      .map((name) => name.split(/\s+as\s+/u)[0]!),
+      .map((name) => name.split(/\s+as\s+/u)[0] ?? name),
   )
 
 test('every name a drawn story imports from storybook/test is in the stub', () => {
