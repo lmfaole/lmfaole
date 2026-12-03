@@ -16,13 +16,15 @@ export interface Database {
   batch(statements: Statement[]): Promise<{ results: Row[] }[]>
 }
 
-export const asDatabase = (value: unknown): Database | null =>
+const isDatabase = (value: unknown): value is Database =>
   typeof value === 'object' &&
   value !== null &&
-  typeof (value as { prepare?: unknown }).prepare === 'function' &&
-  typeof (value as { batch?: unknown }).batch === 'function'
-    ? (value as Database)
-    : null
+  'prepare' in value &&
+  typeof value.prepare === 'function' &&
+  'batch' in value &&
+  typeof value.batch === 'function'
+
+export const asDatabase = (value: unknown): Database | null => (isDatabase(value) ? value : null)
 
 /** The error of a table that is not there (D1: «D1_ERROR: no such table: cv_person: SQLITE_ERROR»): the migration is not applied. */
 export const isMissingTable = (error: unknown): boolean => /no such table/i.test(error instanceof Error ? error.message : String(error))
@@ -36,11 +38,21 @@ export async function readAll(db: Database, queries: readonly Query[]): Promise<
   return answers.map((answer) => answer.results)
 }
 
+/** Where `readOr` reads from, and what it gives where it cannot. */
+export interface ReadOptions<T> {
+  /** The D1 binding, or whatever the environment holds in its place. */
+  binding: unknown
+  /** What is read, for the log line. */
+  what: string
+  ask: (db: Database) => Promise<T>
+  fallback: T
+}
+
 /**
  * What `ask` reads from the database `binding` is, or `fallback` where it is not bound or cannot answer, so a page looks as it did before there was a
  * database. A table that is not there yet is the same as no rows; anything else is worth seeing in the Worker's logs, as «`what` could not be read from D1».
  */
-export async function readOr<T>(binding: unknown, what: string, ask: (db: Database) => Promise<T>, fallback: T): Promise<T> {
+export async function readOr<T>({ binding, what, ask, fallback }: ReadOptions<T>): Promise<T> {
   const db = asDatabase(binding)
   if (db === null) return fallback
   try {
@@ -61,6 +73,8 @@ export async function optional(rows: Promise<Row[]>): Promise<Row[]> {
   }
 }
 
-export const num = (value: unknown): number | null =>
-  typeof value === 'number' && Number.isFinite(value) ? value : typeof value === 'bigint' ? Number(value) : null
+export const num = (value: unknown): number | null => {
+  if (typeof value === 'bigint') return Number(value)
+  return typeof value === 'number' && Number.isFinite(value) ? value : null
+}
 export const str = (value: unknown): string | null => (typeof value === 'string' && value !== '' ? value : null)

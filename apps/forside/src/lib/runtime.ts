@@ -10,7 +10,8 @@ import { type Database, readOr } from '@lmfaole/web/d1'
 
 import { type FrontPage, type GlossaryTerm, OWN_FRONT_PAGE, storedFrontPage, storedGlossary } from './stored'
 
-const read = <T>(what: string, ask: (db: Database) => Promise<T>, fallback: T): Promise<T> => readOr(env['SITE'], `site: ${what}`, ask, fallback)
+const read = <T>(what: string, ask: (db: Database) => Promise<T>, fallback: T): Promise<T> =>
+  readOr({ binding: env['SITE'], what: `site: ${what}`, ask, fallback })
 
 export const currentFrontPage = (now: Date): Promise<FrontPage> => read('the front page', (db) => storedFrontPage(db, now), OWN_FRONT_PAGE)
 

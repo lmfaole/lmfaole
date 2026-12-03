@@ -9,5 +9,6 @@ import * as web from './conventions.ts'
 
 test('the conventions are the Workers’ own, not a copy', () => {
   assert.deepEqual(Object.keys(web).toSorted(), ['COMPATIBILITY_DATE', 'ZONE', 'allowedRoutes', 'parseJsonc', 'wranglerProblems'])
-  for (const name of Object.keys(web) as (keyof typeof web)[]) assert.equal(web[name], worker[name], name)
+  const theirs = new Map(Object.entries(worker))
+  for (const [name, rule] of Object.entries(web)) assert.equal(rule, theirs.get(name), name)
 })

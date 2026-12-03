@@ -11,4 +11,4 @@ import { type GithubItem, storedItems } from './stored'
 import type { YearWindow } from './stream'
 
 export const currentItems = (window: YearWindow): Promise<GithubItem[]> =>
-  readOr(env['SITE'], `site: the items of ${window.year}`, (db) => storedItems(db, window.from, window.to), [])
+  readOr({ binding: env['SITE'], what: `site: the items of ${window.year}`, ask: (db) => storedItems(db, window.from, window.to), fallback: [] })

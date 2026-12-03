@@ -28,19 +28,30 @@ test('only a binding that can prepare and batch is a database', () => {
 
 test('without a database, a missing table or a failure, the fallback; only a failure is logged', async (t) => {
   const logged = t.mock.method(console, 'error', () => {})
-  assert.equal(await readOr(undefined, 'site: x', async () => 1, 0), 0)
-  assert.equal(await readOr(sqliteD1(sqlite()), 'site: x', async (db) => (await readAll(db, ['SELECT COUNT(*) AS n FROM t']))[0]?.[0]?.['n'], 0), 2)
-  assert.equal(await readOr(sqliteD1(sqlite()), 'site: x', (db) => readAll(db, ['SELECT * FROM missing']).then(() => 1), 0), 0)
+  assert.equal(await readOr({ binding: undefined, what: 'site: x', ask: async () => 1, fallback: 0 }), 0)
+  assert.equal(
+    await readOr({
+      binding: sqliteD1(sqlite()),
+      what: 'site: x',
+      ask: async (db) => (await readAll(db, ['SELECT COUNT(*) AS n FROM t']))[0]?.[0]?.['n'],
+      fallback: 0,
+    }),
+    2,
+  )
+  assert.equal(
+    await readOr({ binding: sqliteD1(sqlite()), what: 'site: x', ask: (db) => readAll(db, ['SELECT * FROM missing']).then(() => 1), fallback: 0 }),
+    0,
+  )
   assert.equal(logged.mock.callCount(), 0)
   assert.equal(
-    await readOr(
-      sqliteD1(sqlite()),
-      'site: x',
-      async () => {
+    await readOr({
+      binding: sqliteD1(sqlite()),
+      what: 'site: x',
+      ask: async () => {
         throw new Error('D1 down')
       },
-      0,
-    ),
+      fallback: 0,
+    }),
     0,
   )
   assert.equal(logged.mock.callCount(), 1)

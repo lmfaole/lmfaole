@@ -22,7 +22,7 @@ const WRANGLER = parseJsonc(readFileSync(new URL('../../wrangler.jsonc', import.
 const sqlite = (migrated = true): DatabaseSync => migratedSqlite(MIGRATIONS, migrated)
 
 /** The read `currentCv` makes, with the binding handed in instead of taken from the Worker's `env`. */
-const currentCv = async (binding: unknown): Promise<Cv> => (await readOr(binding, 'site: the CV', storedCv, null)) ?? SNAPSHOT
+const currentCv = async (binding: unknown): Promise<Cv> => (await readOr({ binding, what: 'site: the CV', ask: storedCv, fallback: null })) ?? SNAPSHOT
 
 test('the binding runtime.ts reads (`SITE`) is the Worker’s D1 database `site`', () => {
   assert.deepEqual(

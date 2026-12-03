@@ -23,7 +23,7 @@ export const beaconToken = (): string => {
 
 /** A database, or `fallback` where it cannot answer; a failure is logged by the database's name. */
 const read = <T>(name: 'MUSIC' | 'WATCHING' | 'GAMES', ask: (db: Database) => Promise<T>, fallback: T): Promise<T> =>
-  readOr(binding(name), `${name}: the stream`, ask, fallback)
+  readOr({ binding: binding(name), what: `${name}: the stream`, ask, fallback })
 
 /** What the view's month has of its kind, from each database it needs. */
 export async function streamData(view: StreamView): Promise<StreamData> {

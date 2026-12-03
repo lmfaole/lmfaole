@@ -6,8 +6,9 @@ import { test } from 'node:test'
 import type { AstroIntegration } from 'astro'
 
 import { appConfig, SITE } from './config.ts'
+import { field, list } from './json.ts'
 
-const names = (integrations: unknown): string[] => (integrations as AstroIntegration[]).map(({ name }) => name)
+const names = (integrations: unknown): unknown[] => list(integrations).map((integration) => field(integration, 'name'))
 
 test('an app is server-rendered on Cloudflare at the shared origin, with React and Tailwind, no sessions and no Shiki', () => {
   const config = appConfig({ base: '/cv' })

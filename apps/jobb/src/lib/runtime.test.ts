@@ -21,7 +21,8 @@ const YEAR = windowOf(2025)
 const sqlite = (migrated = true): DatabaseSync => migratedSqlite(MIGRATIONS, migrated)
 
 /** The read `currentItems` makes, with the binding handed in instead of taken from the Worker's `env`. */
-const currentItems = (binding: unknown): Promise<GithubItem[]> => readOr(binding, 'site: the items', (db) => storedItems(db, YEAR.from, YEAR.to), [])
+const currentItems = (binding: unknown): Promise<GithubItem[]> =>
+  readOr({ binding, what: 'site: the items', ask: (db) => storedItems(db, YEAR.from, YEAR.to), fallback: [] })
 
 test('the binding runtime.ts reads (`SITE`) is the Worker’s D1 database `site`', () => {
   assert.deepEqual(

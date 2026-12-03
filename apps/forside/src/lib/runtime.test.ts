@@ -21,8 +21,9 @@ const NOW = new Date('2026-11-25T12:00:00Z')
 const sqlite = (migrated = true): DatabaseSync => migratedSqlite(MIGRATIONS, migrated)
 
 /** The reads `currentFrontPage` and `currentGlossary` make, with the binding handed in instead of taken from the Worker's `env`. */
-const currentFrontPage = (binding: unknown): Promise<FrontPage> => readOr(binding, 'site: the front page', (db) => storedFrontPage(db, NOW), OWN_FRONT_PAGE)
-const currentGlossary = (binding: unknown): Promise<GlossaryTerm[]> => readOr(binding, 'site: the glossary', storedGlossary, [])
+const currentFrontPage = (binding: unknown): Promise<FrontPage> =>
+  readOr({ binding, what: 'site: the front page', ask: (db) => storedFrontPage(db, NOW), fallback: OWN_FRONT_PAGE })
+const currentGlossary = (binding: unknown): Promise<GlossaryTerm[]> => readOr({ binding, what: 'site: the glossary', ask: storedGlossary, fallback: [] })
 
 test('the binding runtime.ts reads (`SITE`) is the Worker’s D1 database `site`', () => {
   assert.deepEqual(

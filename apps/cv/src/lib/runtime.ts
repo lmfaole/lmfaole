@@ -11,4 +11,4 @@ import snapshot from '../data/cv.json'
 import type { Cv } from './cv'
 import { storedCv } from './stored'
 
-export const currentCv = async (): Promise<Cv> => (await readOr(env['SITE'], 'site: the CV', storedCv, null)) ?? snapshot
+export const currentCv = async (): Promise<Cv> => (await readOr({ binding: env['SITE'], what: 'site: the CV', ask: storedCv, fallback: null })) ?? snapshot

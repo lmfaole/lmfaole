@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import type { APIContext, MiddlewareNext } from 'astro'
-
-import { type Edge, pageCache, type PageCacheOptions, secured, withHeaders } from './middleware.ts'
+import { type Context, type Edge, type Next, pageCache, type PageCacheOptions, secured, withHeaders } from './middleware.ts'
 import { cacheablePage, cacheablePaths } from './page-cache.ts'
 
 /** The Workers cache over a map, and the promises it was handed to finish. */
@@ -13,15 +11,21 @@ function fakeEdge(): Edge & { kept: Map<string, Response>; pending: Promise<unkn
   const cache = {
     match: async (key: Request) => kept.get(key.url)?.clone(),
     put: async (key: Request, response: Response) => void kept.set(key.url, response),
-  } as unknown as Cache
+  }
   return { cache, waitUntil: (promise) => void pending.push(promise), kept, pending }
 }
 
-const context = (url: string, method = 'GET', isPrerendered = false): APIContext =>
-  ({ url: new URL(url), request: new Request(url, { method }), isPrerendered, locals: {} }) as unknown as APIContext
+const context = (url: string, method = 'GET', isPrerendered = false): Context => ({
+  url: new URL(url),
+  request: new Request(url, { method }),
+  isPrerendered,
+  locals: {},
+})
+
+const HTML: ResponseInit = { headers: { 'Content-Type': 'text/html' } }
 
 /** A `next` that draws a page and counts how often it was asked. */
-function drawing(init: ResponseInit = { headers: { 'Content-Type': 'text/html' } }): MiddlewareNext & { drawn: number } {
+function drawing(init: ResponseInit = HTML): Next & { drawn: number } {
   const next = Object.assign(
     async () => {
       next.drawn++
@@ -29,7 +33,7 @@ function drawing(init: ResponseInit = { headers: { 'Content-Type': 'text/html' }
     },
     { drawn: 0 },
   )
-  return next as MiddlewareNext & { drawn: number }
+  return next
 }
 
 const cached = (edge: Edge | null, options: Partial<PageCacheOptions> = {}) => pageCache({ cacheable: cacheablePaths(['/app/']), edge: () => edge, ...options })
@@ -93,9 +97,9 @@ test('every page says it may be kept, and the rest says `uncached` where it says
 
 test('every answer of the Worker gets the security headers; a prerendered page is left alone', async () => {
   const middleware = secured(async (_context, next) => next())
-  const answered = (await middleware(context('https://lmfaole.party/app/'), drawing())) as Response
+  const answered = await middleware(context('https://lmfaole.party/app/'), drawing())
   assert.equal(answered.headers.get('X-Frame-Options'), 'DENY')
-  const built = (await middleware(context('https://lmfaole.party/app/', 'GET', true), drawing())) as Response
+  const built = await middleware(context('https://lmfaole.party/app/', 'GET', true), drawing())
   assert.equal(built.headers.get('X-Frame-Options'), null)
 })
 
