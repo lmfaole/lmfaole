@@ -61,9 +61,12 @@ export function Text({
  */
 const PAGE_SIZES = ["text-3xl", "text-2xl", "text-xl"] as const
 
+/** A heading's look where none is given: the page's title, a section's, and a label under it. */
+const LEVEL_LOOKS = { 1: "page", 2: "section", 3: "label" } as const
+
 export function Heading({
   level,
-  look = level === 1 ? "page" : level === 2 ? "section" : "label",
+  look = LEVEL_LOOKS[level],
   id,
   children,
 }: {

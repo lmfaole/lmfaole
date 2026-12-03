@@ -7,6 +7,16 @@ import type { AppGlyph } from "../../lib/brand"
 import type { IconName } from "../../lib/icons"
 import type { LinkTo } from "../../lib/vocabulary"
 
+/** The app's name at the top of the rail: its `Wordmark` with a glyph, else the name in the heading face. */
+function RailTitle({ title, glyph, family }: { title: string; glyph: AppGlyph | undefined; family: string }) {
+  if (glyph === undefined) return <p className="font-heading hidden px-3 pb-5 text-sm font-medium md:block">{title}</p>
+  return (
+    <p className="hidden px-3 pb-5 md:flex">
+      <Wordmark name={title} glyph={glyph} family={family} size="sm" />
+    </p>
+  )
+}
+
 /** A place in the bar. Its `label` is one word: it must fit under its icon on a phone. */
 export interface NavItem extends LinkTo {
   /** What tells the place from the others in the bar, never shown. */
@@ -74,13 +84,7 @@ export function NavBar({
       data-nav-bar=""
       className="bg-background/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[var(--safe-bottom)] backdrop-blur md:inset-x-auto md:inset-y-0 md:left-0 md:w-56 md:overflow-y-auto md:border-t-0 md:border-r md:px-3 md:pt-8 md:pb-6"
     >
-      {title === undefined ? null : glyph === undefined ? (
-        <p className="font-heading hidden px-3 pb-5 text-sm font-medium md:block">{title}</p>
-      ) : (
-        <p className="hidden px-3 pb-5 md:flex">
-          <Wordmark name={title} glyph={glyph} family={family} size="sm" />
-        </p>
-      )}
+      {title === undefined ? null : <RailTitle title={title} glyph={glyph} family={family} />}
       <ul className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] data-more-end:mask-r-from-[calc(100%-2rem)] data-more-start:mask-l-from-[calc(100%-2rem)] md:snap-none md:flex-col md:gap-1 md:overflow-visible md:mask-none">
         {items.map((item) => {
           const mark = item.count !== undefined && item.count.value > 0 ? <Count count={item.count} /> : item.badge

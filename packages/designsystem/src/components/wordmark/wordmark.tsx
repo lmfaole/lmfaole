@@ -33,7 +33,8 @@ export function AppMark({
   /** A wait of more than a second: the glyph beats twice, then rests. */
   loading?: boolean
 }) {
-  const motion = reveal ? "reveal" : loading ? "loading" : undefined
+  const beat = loading ? "loading" : undefined
+  const motion = reveal ? "reveal" : beat
   const horizon = reveal ? HORIZON[glyph] : undefined
   const paths = APP_GLYPHS[glyph].map((path, index) => {
     const drawn = (

@@ -2,6 +2,9 @@ import type { ReactNode } from "react"
 
 import { PAGE_COLUMN, PANE_COLUMN, READING_COLUMN, SECTION_RHYTHM } from "../../lib/page-width"
 
+/** The column of each width: `wide` is the whole page area. */
+const COLUMNS = { reading: READING_COLUMN, pane: PANE_COLUMN, wide: "" } as const
+
 /** The id of the page area, which the skip link points at. */
 export const MAIN_ID = "main-content"
 
@@ -55,7 +58,7 @@ export function PageLayout({
       {/* A named container, so a page can bleed out of the column to the width of the page area (`margin-inline: calc(50% - 50cqw)`) without 100vw overshooting. */}
       <main id={MAIN_ID} className="[container:page/inline-size] outline-none">
         <div className={`${PAGE_COLUMN} ${nav === undefined ? WITHOUT_NAV : `${WITH_NAV} ${WITH_SIDE_NAV}`}`}>
-          <div className={`${width === "reading" ? READING_COLUMN : width === "pane" ? PANE_COLUMN : ""} ${SECTION_RHYTHM}`}>{children}</div>
+          <div className={`${COLUMNS[width]} ${SECTION_RHYTHM}`}>{children}</div>
         </div>
       </main>
       {player}

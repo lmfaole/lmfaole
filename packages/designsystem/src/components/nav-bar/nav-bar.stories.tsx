@@ -163,7 +163,7 @@ export const Branded: Story = {
     <div data-brand="violet">
       <PageLayout nav={<NavBar {...args} />}>
         <PageHeader title="Forside" description="onsdag 18. november" />
-        <Text>The brand is in the mark and the current place, nowhere in the page's content.</Text>
+        <Text>{"The brand is in the mark and the current place, nowhere in the page's content."}</Text>
       </PageLayout>
     </div>
   ),

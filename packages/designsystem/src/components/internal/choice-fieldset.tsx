@@ -16,7 +16,16 @@ export type ChoiceOption = {
 }
 
 /** Side by side where the column has room (its own width, not the screen's): three in a row, otherwise two. */
-const columns = (count: number): string => (count === 3 ? "@lg:grid-cols-3" : count > 1 ? "@md:grid-cols-2" : "")
+function columns(count: number): string {
+  if (count === 3) return "@lg:grid-cols-3"
+  return count > 1 ? "@md:grid-cols-2" : ""
+}
+
+/** The ids of what describes the fieldset that are there, or nothing. */
+function describedBy(ids: readonly (string | null)[]): string | undefined {
+  const joined = ids.filter((id) => id !== null).join(" ")
+  return joined === "" ? undefined : joined
+}
 
 /**
  * INTERNAL: the radios on cards behind `ChoiceCards`. As
@@ -44,9 +53,9 @@ export function ChoiceFieldset({
   const layout = options.length > 0 && options.every((option) => option.preview !== undefined) ? "visual" : "list"
   const hintId = `${name}-hint`
   const errorId = `${name}-error`
-  const described = [hint === undefined ? null : hintId, error === undefined ? null : errorId].filter((id) => id !== null).join(" ")
+  const described = describedBy([hint === undefined ? null : hintId, error === undefined ? null : errorId])
   return (
-    <fieldset id={name} className="grid min-w-0 gap-2" aria-describedby={described === "" ? undefined : described} data-field="">
+    <fieldset id={name} className="grid min-w-0 gap-2" aria-describedby={described} data-field="">
       <legend className={legendHidden ? "sr-only" : "mb-1 text-sm font-medium"}>{legend}</legend>
       {hint === undefined ? null : (
         <Text role="quiet" id={hintId}>

@@ -41,6 +41,13 @@ decoration, or a picture that carries information (give that its own text).
   },
 } satisfies Meta<typeof Picture>
 export default meta
+
+/** A sample picture in the shape of a kind: wide for a game, a poster for a film or a show, else square. */
+function sampleOf(kind: string, hue: number): string {
+  if (kind === "game") return wide(hue, "G")
+  if (kind === "film" || kind === "show") return poster(hue, kind[0])
+  return square(hue)
+}
 type Story = StoryObj<typeof meta>
 
 /** A film: the 2:3 frame at row size. */
@@ -76,7 +83,7 @@ export const Kinds: Story = {
         <Picture
           key={kind}
           kind={kind}
-          src={kind === "game" ? wide(index * 30, "G") : kind === "film" || kind === "show" ? poster(index * 30, kind[0]) : square(index * 30)}
+          src={sampleOf(kind, index * 30)}
         />
       ))}
     </div>

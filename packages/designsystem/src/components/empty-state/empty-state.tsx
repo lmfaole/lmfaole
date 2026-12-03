@@ -77,8 +77,8 @@ export function EmptyState(props: EmptyStateProps) {
   const { reason, what, description, action } = props
   const query = props.reason === "no-results" ? props.query : undefined
   const words = WORDS[reason](what, query)
-  const anchor =
-    action === undefined ? reason === "no-results" && query !== undefined && query !== "" ? <ClearSearch /> : null : <CentralAction action={action} />
+  const clear = reason === "no-results" && query !== undefined && query !== "" ? <ClearSearch /> : null
+  const anchor = action === undefined ? clear : <CentralAction action={action} />
   return <EmptyFrame picture={reason} title={words.title} description={description ?? words.description} action={anchor} />
 }
 

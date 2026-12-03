@@ -4,13 +4,14 @@ import { AppMark, Wordmark } from "./wordmark"
 import { BRAND_HUES, type BrandHue } from "../../lib/brand"
 
 /** The app's `<html data-brand>`, on a wrapper in a story. */
-const brand =
-  (hue: BrandHue): Decorator =>
-  (Story) => (
-    <div data-brand={hue}>
-      <Story />
-    </div>
-  )
+const brand = (hue: BrandHue): Decorator =>
+  function Branded(Story) {
+    return (
+      <div data-brand={hue}>
+        <Story />
+      </div>
+    )
+  }
 
 const meta = {
   title: "Components/Media/Wordmark",
