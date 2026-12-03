@@ -7,24 +7,45 @@ export type Rgb = [number, number, number]
 
 /** The mean of the pixels of one quarter (`quarter` 0 to 3: upper left, upper right, lower left, lower right) of a `size` × `size` square of RGBA pixels. */
 export function quarterMean(pixels: ArrayLike<number>, size: number, quarter: number): Rgb {
+  const opaque = quarterOffsets(size, quarter).filter((at) => (pixels[at + 3] ?? 255) >= 16)
+  const n = opaque.length
+  if (n === 0) return [128, 128, 128]
+  const sum = (channel: number): number => opaque.reduce((total, at) => total + (pixels[at + channel] ?? 0), 0)
+  return [sum(0) / n, sum(1) / n, sum(2) / n]
+}
+
+/** Where each pixel of a quarter starts in a `size` × `size` square of RGBA pixels, row by row. */
+function quarterOffsets(size: number, quarter: number): number[] {
   const half = Math.floor(size / 2)
   const x0 = quarter % 2 === 0 ? 0 : half
   const y0 = quarter < 2 ? 0 : half
-  let r = 0
-  let g = 0
-  let b = 0
-  let n = 0
-  for (let y = y0; y < y0 + half; y += 1) {
-    for (let x = x0; x < x0 + half; x += 1) {
-      const at = (y * size + x) * 4
-      if ((pixels[at + 3] ?? 255) < 16) continue
-      r += pixels[at] ?? 0
-      g += pixels[at + 1] ?? 0
-      b += pixels[at + 2] ?? 0
-      n += 1
-    }
-  }
-  return n === 0 ? [128, 128, 128] : [r / n, g / n, b / n]
+  const offsets: number[] = []
+  for (let y = y0; y < y0 + half; y += 1) for (let x = x0; x < x0 + half; x += 1) offsets.push((y * size + x) * 4)
+  return offsets
+}
+
+/** The hue of a colour in sixths of a turn (0 to 6), its channels read as shares of `scale`; 0 for a grey. */
+function sextant([r, g, b]: readonly [number, number, number], scale: number): number {
+  const max = Math.max(r, g, b) / scale
+  const delta = max - Math.min(r, g, b) / scale
+  if (delta === 0) return 0
+  if (max === r / scale) return ((g - b) / scale / delta + 6) % 6
+  if (max === g / scale) return (b - r) / scale / delta + 2
+  return (r - g) / scale / delta + 4
+}
+
+/** The red, green and blue of a hue's sixth of a turn (the first whose end it is under, else the last), from its chroma and second-largest part. */
+const SEXTANT_ENDS = [1, 2, 3, 4, 5] as const
+const SEXTANT_RGB: readonly ((chroma: number, x: number) => Rgb)[] = [
+  (chroma, x) => [chroma, x, 0],
+  (chroma, x) => [x, chroma, 0],
+  (chroma, x) => [0, chroma, x],
+  (chroma, x) => [0, x, chroma],
+  (chroma, x) => [x, 0, chroma],
+  lastSextant,
+]
+function lastSextant(chroma: number, x: number): Rgb {
+  return [chroma, 0, x]
 }
 
 /** A colour with its saturation lifted and its lightness kept in a middle band: the mean of a photo is grey and a backdrop should still be coloured, never white or black. */
@@ -34,19 +55,14 @@ export function lively([r, g, b]: Rgb, lift = 1.35): Rgb {
   let lightness = (max + min) / 2
   const delta = max - min
   let saturation = delta === 0 ? 0 : delta / (1 - Math.abs(2 * lightness - 1))
-  let hue = 0
-  if (delta !== 0) {
-    if (max === r / 255) hue = ((g - b) / 255 / delta + 6) % 6
-    else if (max === g / 255) hue = (b - r) / 255 / delta + 2
-    else hue = (r - g) / 255 / delta + 4
-  }
+  const hue = sextant([r, g, b], 255)
   saturation = Math.min(1, saturation * lift)
   lightness = Math.min(0.62, Math.max(0.34, lightness))
   const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation
   const x = chroma * (1 - Math.abs((hue % 2) - 1))
   const m = lightness - chroma / 2
-  const [r1, g1, b1] =
-    hue < 1 ? [chroma, x, 0] : hue < 2 ? [x, chroma, 0] : hue < 3 ? [0, chroma, x] : hue < 4 ? [0, x, chroma] : hue < 5 ? [x, 0, chroma] : [chroma, 0, x]
+  const index = SEXTANT_ENDS.findIndex((end) => hue < end)
+  const [r1, g1, b1] = (SEXTANT_RGB.at(index) ?? lastSextant)(chroma, x)
   return [Math.round((r1 + m) * 255), Math.round((g1 + m) * 255), Math.round((b1 + m) * 255)]
 }
 
@@ -100,8 +116,7 @@ export function coverTraits(pixels: ArrayLike<number>, size: number): CoverTrait
   const lightness = (max + min) / 2
   const delta = max - min
   const saturation = delta === 0 ? 0 : delta / (1 - Math.abs(2 * lightness - 1))
-  let hue = 0
-  if (delta !== 0) hue = (max === r ? ((g - b) / delta + 6) % 6 : max === g ? (b - r) / delta + 2 : (r - g) / delta + 4) / 6
+  const hue = delta === 0 ? 0 : sextant([r, g, b], 1) / 6
   return { hue, saturation: Math.min(1, saturation), lightness }
 }
 

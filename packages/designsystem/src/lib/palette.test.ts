@@ -22,7 +22,13 @@ const square = (size: number, colour: (x: number, y: number) => [number, number,
 }
 
 test("each quarter of a picture has its own mean colour", () => {
-  const pixels = square(8, (x, y) => (y < 4 ? (x < 4 ? [255, 0, 0, 255] : [0, 255, 0, 255]) : x < 4 ? [0, 0, 255, 255] : [255, 255, 255, 255]))
+  const quarters: readonly [number, number, number, number][] = [
+    [255, 0, 0, 255],
+    [0, 255, 0, 255],
+    [0, 0, 255, 255],
+    [255, 255, 255, 255],
+  ]
+  const pixels = square(8, (x, y) => quarters[(y < 4 ? 0 : 2) + (x < 4 ? 0 : 1)] ?? [0, 0, 0, 0])
   assert.deepEqual(quarterMean(pixels, 8, 0), [255, 0, 0])
   assert.deepEqual(quarterMean(pixels, 8, 1), [0, 255, 0])
   assert.deepEqual(quarterMean(pixels, 8, 2), [0, 0, 255])
@@ -72,25 +78,44 @@ const ratio = (a: number[], b: number[]): number => {
   return (high + 0.05) / (low + 0.05)
 }
 
+/** Every fifth degree of the hue circle. */
+const HUES = Array.from({ length: 72 }, (_, index) => index * 5)
+
+/** The text keeps 4.5:1 on a backdrop colour laid at `opacity` over a ground, as it is and with the light's highlight on it. */
+function assertReadable({
+  colour,
+  ground,
+  text,
+  opacity,
+  label,
+}: {
+  colour: readonly number[]
+  ground: readonly number[]
+  text: readonly number[]
+  opacity: number
+  label: string
+}): void {
+  for (const shown of [colour, colour.map((v) => Math.min(255, v + BACKDROP_HIGHLIGHT * 255))]) {
+    const blended = shown.map((v, index) => v * opacity + (ground[index] ?? 0) * (1 - opacity))
+    assert.ok(ratio([...text], blended) >= 4.5, `${label} gave ${ratio([...text], blended).toFixed(2)}`)
+  }
+}
+
 test("the head's text keeps 4.5:1 on the backdrop, on the worst colour a picture can give, with the light's highlight on it, in both themes", () => {
   const hueToRgb = (hue: number): Rgb => {
     const channel = (n: number): number => Math.round(255 * Math.max(0, Math.min(1, Math.abs(((hue / 60 + n) % 6) - 3) - 1)))
     return [channel(4), channel(0), channel(2)]
   }
   const dim = ([r, g, b]: Rgb): Rgb => [128 + (r - 128) * 0.3, 128 + (g - 128) * 0.3, 128 + (b - 128) * 0.3]
+  const dulls = HUES.flatMap((hue) => [false, true].map((dull) => ({ hue, dull })))
   for (const [bg, text, opacity] of [
     [[10, 10, 10], [250, 250, 250], BACKDROP_OPACITY.dark],
     [[255, 255, 255], [10, 10, 10], BACKDROP_OPACITY.light],
   ] as const) {
-    for (let hue = 0; hue < 360; hue += 5) {
-      for (const dull of [false, true]) {
-        const base = hueToRgb(hue)
-        const colour = lively(dull ? dim(base) : base)
-        for (const shown of [colour, colour.map((v) => Math.min(255, v + BACKDROP_HIGHLIGHT * 255))]) {
-          const blended = shown.map((v, index) => v * opacity + (bg[index] ?? 0) * (1 - opacity))
-          assert.ok(ratio([...text], blended) >= 4.5, `hue ${hue} ${dull ? "dull" : "vivid"} on ${bg[0]} gave ${ratio([...text], blended).toFixed(2)}`)
-        }
-      }
+    for (const { hue, dull } of dulls) {
+      const base = hueToRgb(hue)
+      const colour = lively(dull ? dim(base) : base)
+      assertReadable({ colour, ground: bg, text, opacity, label: `hue ${hue} ${dull ? "dull" : "vivid"} on ${bg[0]}` })
     }
   }
 })
@@ -151,14 +176,11 @@ test("a light picture is told from the rest, and its stronger backdrop on the mu
   // The light theme's --muted (oklch 0.97) and text; every light colour a picture can give, at its lightest made lively.
   const muted = [247, 247, 247]
   const text = [10, 10, 10]
-  for (let hue = 0; hue < 360; hue += 5) {
+  for (const hue of HUES) {
     for (const lightness of [LIGHT_ART.lightness, 0.92, 1]) {
       const channel = (n: number): number => Math.round(255 * lightness - (n === Math.floor(hue / 120) ? 0 : 255 * (1 - lightness)))
       const colour = lively([channel(0), channel(1), channel(2)])
-      for (const shown of [colour, colour.map((v) => Math.min(255, v + BACKDROP_HIGHLIGHT * 255))]) {
-        const blended = shown.map((v, index) => v * LIGHT_ART.opacity + (muted[index] ?? 0) * (1 - LIGHT_ART.opacity))
-        assert.ok(ratio(text, blended) >= 4.5, `hue ${hue} at ${lightness} gave ${ratio(text, blended).toFixed(2)}`)
-      }
+      assertReadable({ colour, ground: muted, text, opacity: LIGHT_ART.opacity, label: `hue ${hue} at ${lightness}` })
     }
   }
   // A white picture's backdrop is darker than the page under it: the picture's edge shows.
