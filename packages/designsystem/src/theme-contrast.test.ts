@@ -42,6 +42,11 @@ const ratio = (tokens: Record<string, Oklch>, foreground: string, background: st
   contrast(onto(token(tokens, foreground), surface(tokens, background)), surface(tokens, background))
 
 /** Text: 4.5:1 (WCAG 1.4.3). Each is a pair a component really sets. */
+/** Every two of the items, each pair once, in order, with where each of the two is in the list. */
+function everyTwo<T>(items: readonly T[]): { a: T; b: T; i: number; j: number }[] {
+  return items.flatMap((a, i) => items.slice(i + 1).map((b, after) => ({ a, b, i, j: i + 1 + after })))
+}
+
 const TEXT: readonly (readonly [string, string])[] = [
   ["foreground", "background"],
   ["foreground", "card"],
@@ -110,20 +115,16 @@ for (const [mode, tokens] of Object.entries(MODES)) {
   test(`${mode}: the chart series are told apart in normal vision and in each kind of colour-vision deficiency`, () => {
     const series = [1, 2, 3, 4, 5, 6].map((n) => surface(tokens, `series-${n}`))
     const weak: string[] = []
-    const none: Rgb = [0, 0, 0]
     for (const [kind, matrix] of [
       ["normal", null],
       ["protan", CVD.protan],
       ["deutan", CVD.deutan],
       ["tritan", CVD.tritan],
     ] as const) {
-      for (let i = 0; i < series.length; i++) {
-        for (let j = i + 1; j < series.length; j++) {
-          const a = series[i] ?? none
-          const b = series[j] ?? none
-          const apart = distance(matrix === null ? a : simulate(a, matrix), matrix === null ? b : simulate(b, matrix))
-          if (apart < 8) weak.push(`series-${i + 1} and series-${j + 1} (${kind}): ${apart.toFixed(1)}`)
-        }
+      const seen = matrix === null ? series : series.map((colour) => simulate(colour, matrix))
+      for (const { a, b, i, j } of everyTwo(seen)) {
+        const apart = distance(a, b)
+        if (apart < 8) weak.push(`series-${i + 1} and series-${j + 1} (${kind}): ${apart.toFixed(1)}`)
       }
     }
     assert.deepEqual(weak, [], "change the lightness or hue of one of them (oklab distance, times 100, of at least 8)")
@@ -268,13 +269,16 @@ test("the brand hues are told apart from each other, and none of them is the col
   const near: string[] = []
   for (const mode of ["light", "dark"] as const) {
     const brands = BRAND_HUES.map((hue) => [hue, toLinear(brandBlock(`[data-brand="${hue}"]`)[mode]["brand"] ?? parseOklch("oklch(0 0 0)"))] as const)
-    for (let i = 0; i < brands.length; i++) {
-      for (let j = i + 1; j < brands.length; j++) {
-        const apart = distance(brands[i]?.[1] ?? [0, 0, 0], brands[j]?.[1] ?? [0, 0, 0])
-        if (apart < 8) near.push(`${mode}: ${brands[i]?.[0]} and ${brands[j]?.[0]}: ${apart.toFixed(1)}`)
-      }
-      const fromDestructive = distance(brands[i]?.[1] ?? [0, 0, 0], surface(MODES[mode], "destructive"))
-      if (fromDestructive < 8) near.push(`${mode}: ${brands[i]?.[0]} and destructive: ${fromDestructive.toFixed(1)}`)
+    for (const {
+      a: [first, from],
+      b: [second, to],
+    } of everyTwo(brands)) {
+      const apart = distance(from, to)
+      if (apart < 8) near.push(`${mode}: ${first} and ${second}: ${apart.toFixed(1)}`)
+    }
+    for (const [hue, colour] of brands) {
+      const fromDestructive = distance(colour, surface(MODES[mode], "destructive"))
+      if (fromDestructive < 8) near.push(`${mode}: ${hue} and destructive: ${fromDestructive.toFixed(1)}`)
     }
   }
   assert.deepEqual(near, [], "move the hue or the lightness of one of them")
