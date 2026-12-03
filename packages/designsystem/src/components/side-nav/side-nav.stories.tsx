@@ -108,6 +108,6 @@ export const OnAPhone: Story = {
     await expect(within(dialog).getByRole("link", { name: "Icons", current: "page" })).toBeVisible()
     // «Lukk» closes it. (Esc does too in a browser, but a test's key is not trusted, and only a trusted Esc closes a modal dialog.)
     await userEvent.click(within(dialog).getByRole("button", { name: "Lukk" }))
-    await waitFor(() => expect(dialog.open).toBe(false))
+    await waitFor(() => expect(dialog).not.toHaveAttribute("open"))
   },
 }
