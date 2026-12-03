@@ -3,6 +3,8 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
+import { field, isFields, list } from "@lmfaole/worker/json"
+
 import { type Databases, handle, time } from "./api.ts"
 import { database } from "./testing.ts"
 
@@ -18,8 +20,8 @@ const ask = async (dbs: Databases, path: string): Promise<{ status: number; body
   return { status: response.status, body: await response.json(), headers: response.headers }
 }
 
-const listen = (sqlite: ReturnType<typeof databases>["sqlite"], at: number, track: string, album: string | null = null) =>
-  sqlite.music.prepare("INSERT INTO listens (listened_at, artist, track, album) VALUES (?, 'A', ?, ?)").run(at, track, album)
+const listen = (sqlite: ReturnType<typeof databases>["sqlite"], played: { at: number; track: string; album?: string | null }) =>
+  sqlite.music.prepare("INSERT INTO listens (listened_at, artist, track, album) VALUES (?, 'A', ?, ?)").run(played.at, played.track, played.album ?? null)
 
 test("times: periods, ends and raw seconds", () => {
   assert.equal(time("2020"), Date.UTC(2020, 0, 1) / 1000)
@@ -37,7 +39,8 @@ test("times: periods, ends and raw seconds", () => {
 test("every endpoint on the index page answers from the real schema, cached and open to every origin", async () => {
   const { dbs } = databases()
   const index = await ask(dbs, "/")
-  const paths = Object.keys((index.body as { endpoints: Record<string, string> }).endpoints).map((p) =>
+  const endpoints = field(index.body, "endpoints")
+  const paths = Object.keys(isFields(endpoints) ? endpoints : {}).map((p) =>
     p.replaceAll("…", "2020").replace("by=artist|track|album", "by=album").replace("type=movie|episode", "type=movie"),
   )
   assert.equal(paths.length, 12)
@@ -53,10 +56,10 @@ test("every endpoint on the index page answers from the real schema, cached and 
 test("top counts plays in the period", async () => {
   const { dbs, sqlite } = databases()
   const at = Date.UTC(2020, 5, 1) / 1000
-  listen(sqlite, at, "x")
-  listen(sqlite, at + 1, "x")
-  listen(sqlite, at + 2, "y")
-  listen(sqlite, Date.UTC(2021, 0, 2) / 1000, "y")
+  listen(sqlite, { at, track: "x" })
+  listen(sqlite, { at: at + 1, track: "x" })
+  listen(sqlite, { at: at + 2, track: "y" })
+  listen(sqlite, { at: Date.UTC(2021, 0, 2) / 1000, track: "y" })
   assert.deepEqual((await ask(dbs, "/music/top?by=track&from=2020&to=2020")).body, [
     { artist: "A", track: "x", plays: 2 },
     { artist: "A", track: "y", plays: 1 },
@@ -65,9 +68,9 @@ test("top counts plays in the period", async () => {
 
 test("top by album leaves out plays without one, and by artist is the default", async () => {
   const { dbs, sqlite } = databases()
-  listen(sqlite, 100, "x", "Hunting High and Low")
-  listen(sqlite, 101, "y", "Hunting High and Low")
-  listen(sqlite, 102, "z")
+  listen(sqlite, { at: 100, track: "x", album: "Hunting High and Low" })
+  listen(sqlite, { at: 101, track: "y", album: "Hunting High and Low" })
+  listen(sqlite, { at: 102, track: "z" })
   assert.deepEqual((await ask(dbs, "/music/top?by=album")).body, [{ album: "Hunting High and Low", artist: "A", plays: 2 }])
   assert.deepEqual((await ask(dbs, "/music/top")).body, [{ artist: "A", plays: 3 }])
 })
@@ -75,26 +78,20 @@ test("top by album leaves out plays without one, and by artist is the default", 
 test("the listens come oldest first, a page at a time, with where the next one starts", async () => {
   const { dbs, sqlite } = databases()
   const at = 1_600_000_000
-  for (const t of [at, at + 10, at + 20]) listen(sqlite, t, `t${t}`)
-  type Page = { listens: { listened_at: number }[]; next: number | null }
-  const first = (await ask(dbs, "/music/listens?limit=2")).body as Page
-  assert.deepEqual(
-    first.listens.map((l) => l.listened_at),
-    [at, at + 10],
-  )
-  assert.equal(first.next, at + 11)
-  const second = (await ask(dbs, `/music/listens?from=${first.next}&limit=2`)).body as Page
-  assert.deepEqual(
-    second.listens.map((l) => l.listened_at),
-    [at + 20],
-  )
+  for (const t of [at, at + 10, at + 20]) listen(sqlite, { at: t, track: `t${t}` })
+  const times = (page: unknown) => list(field(page, "listens")).map((l) => field(l, "listened_at"))
+  const first = (await ask(dbs, "/music/listens?limit=2")).body
+  assert.deepEqual(times(first), [at, at + 10])
+  assert.equal(field(first, "next"), at + 11)
+  const second = (await ask(dbs, `/music/listens?from=${String(field(first, "next"))}&limit=2`)).body
+  assert.deepEqual(times(second), [at + 20])
   assert.deepEqual((await ask(dbs, `/music/listens?from=${at + 21}`)).body, { listens: [], next: null })
 })
 
 test("a limit is a whole number from 1 to the endpoint's largest; anything else is its default", async () => {
   const { dbs, sqlite } = databases()
-  for (let at = 1; at <= 60; at++) listen(sqlite, at, `t${at}`)
-  const count = async (path: string) => ((await ask(dbs, path)).body as unknown[]).length
+  for (let at = 1; at <= 60; at++) listen(sqlite, { at, track: `t${at}` })
+  const count = async (path: string) => list((await ask(dbs, path)).body).length
   assert.equal(await count("/music/recent"), 50)
   assert.equal(await count("/music/recent?limit=3"), 3)
   assert.equal(await count("/music/recent?limit=0"), 50)
@@ -109,11 +106,11 @@ test("what was watched: newest first, one type when asked, and the Letterboxd di
   watch.run(1, 100, "movie", "Heat")
   watch.run(2, 200, "episode", "S1E1")
   assert.deepEqual(
-    ((await ask(dbs, "/watching/history")).body as { title: string }[]).map((w) => w.title),
+    list((await ask(dbs, "/watching/history")).body).map((w) => field(w, "title")),
     ["S1E1", "Heat"],
   )
   assert.deepEqual(
-    ((await ask(dbs, "/watching/history?type=movie")).body as { title: string }[]).map((w) => w.title),
+    list((await ask(dbs, "/watching/history?type=movie")).body).map((w) => field(w, "title")),
     ["Heat"],
   )
   const diary = sqlite.watching.prepare(
@@ -124,7 +121,7 @@ test("what was watched: newest first, one type when asked, and the Letterboxd di
   diary.run("c", "2026-12-01", "Later")
   // `to=2026-11` ends at 1 December: a diary day is a day, so the period is read as days too.
   assert.deepEqual(
-    ((await ask(dbs, "/watching/letterboxd?from=2026-11&to=2026-11")).body as { entries: { title: string }[] }).entries.map((e) => e.title),
+    list(field((await ask(dbs, "/watching/letterboxd?from=2026-11&to=2026-11")).body, "entries")).map((e) => field(e, "title")),
     ["Small Talk", "Heat"],
   )
 })

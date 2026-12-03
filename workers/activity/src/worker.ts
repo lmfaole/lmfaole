@@ -11,6 +11,13 @@ import { syncLoves } from "./loves.ts"
 import { sync } from "./music.ts"
 import { syncTrakt } from "./trakt.ts"
 
+// The cache every Worker has next to its own requests, which the DOM's `CacheStorage` (the types here) does not know of.
+declare global {
+  interface CacheStorage {
+    readonly default: Cache
+  }
+}
+
 interface Env {
   MUSIC: Database
   GAMES: Database
@@ -40,24 +47,24 @@ export default {
     // The free plan allows 50 subrequests a run, a D1 batch counting as one. At most: music 2 fetches + 5 queries, loves 4 + 3,
     // games 3 + 8 Steam achievement lists + 3, Trakt 3 history + 1 ratings + 2, Letterboxd 1 + 1. That is 36.
     await settle([
-      sync(env.MUSIC, { user: env.LISTENBRAINZ_USER, pageSize: 500, maxPages: 2, overlap: 3 * 86400, now, fetch: fetcher, log: console.log }),
-      syncLoves(env.MUSIC, { user: env.LASTFM_USER, key: env.LASTFM_API_KEY, fetch: fetcher, pageSize: 500, maxPages: 2, backfillPages: 2, log: console.log }),
+      sync(env.MUSIC, { user: env.LISTENBRAINZ_USER, pageSize: 500, maxPages: 2, overlap: 3 * 86400, now, fetch: fetcher, log: console.info }),
+      syncLoves(env.MUSIC, { user: env.LASTFM_USER, key: env.LASTFM_API_KEY, fetch: fetcher, pageSize: 500, maxPages: 2, backfillPages: 2, log: console.info }),
       syncGames(env.GAMES, {
         steam: { key: env.STEAM_API_KEY, id: env.STEAM_ID },
         ra: { user: env.RA_USER, key: env.RA_API_KEY },
         fetch: fetcher,
         now,
         maxAchievementGames: 8,
-        log: console.log,
+        log: console.info,
       }),
-      syncLetterboxd(env.WATCHING, { user: env.LETTERBOXD_USER, fetch: fetcher, log: console.log }),
-      syncTrakt(env.WATCHING, { user: env.TRAKT_USER, clientId: env.TRAKT_CLIENT_ID, fetch: fetcher, now, pageSize: 250, backfillPages: 2, log: console.log }),
+      syncLetterboxd(env.WATCHING, { user: env.LETTERBOXD_USER, fetch: fetcher, log: console.info }),
+      syncTrakt(env.WATCHING, { user: env.TRAKT_USER, clientId: env.TRAKT_CLIENT_ID, fetch: fetcher, now, pageSize: 250, backfillPages: 2, log: console.info }),
     ])
   },
 
   async fetch(request: Request, env: Env, ctx: Context): Promise<Response> {
     if (request.method !== "GET") return new Response("only GET", { status: 405 })
-    const cache = (caches as unknown as { default: Cache }).default
+    const cache = caches.default
     const hit = await cache.match(request)
     if (hit !== undefined) return hit
     const response = await handle(request, { music: env.MUSIC, games: env.GAMES, watching: env.WATCHING })

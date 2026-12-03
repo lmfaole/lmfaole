@@ -23,7 +23,7 @@ export interface DiaryEntry {
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " }
 
 const decoded = (text: string): string =>
-  text.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (whole, name: string) => {
+  text.replaceAll(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (whole, name: string) => {
     if (name.startsWith("#x") || name.startsWith("#X")) return String.fromCodePoint(Number.parseInt(name.slice(2), 16))
     if (name.startsWith("#")) return String.fromCodePoint(Number(name.slice(1)))
     return ENTITIES[name.toLowerCase()] ?? whole
@@ -38,13 +38,28 @@ const tag = (item: string, name: string): string | null => {
 function reviewOf(description: string): string | null {
   const text = decoded(
     description
-      .replace(/<p>\s*<img[^>]*>\s*<\/p>/g, "")
-      .replace(/<br\s*\/?>/g, "\n")
-      .replace(/<\/p>\s*<p>/g, "\n\n")
-      .replace(/<[^>]+>/g, ""),
+      .replaceAll(/<p>\s*<img[^>]*>\s*<\/p>/g, "")
+      .replaceAll(/<br\s*\/?>/g, "\n")
+      .replaceAll(/<\/p>\s*<p>/g, "\n\n")
+      .replaceAll(/<[^>]+>/g, ""),
   ).trim()
   return text === "" || /^Watched on .+\.$/.test(text) || text === "This review may contain spoilers." ? null : text
 }
+
+/** A tag's number, or none where the tag is missing or empty. */
+function numberTag(item: string, name: string): number | null {
+  const value = tag(item, name)
+  return value === null || value === "" ? null : Number(value)
+}
+
+/** When the entry was published (seconds), 0 where the feed does not say. */
+const publishedAt = (item: string): number => Math.floor(Date.parse(tag(item, "pubDate") ?? "") / 1000) || 0
+
+/** What kind of entry the guid says it is (`letterboxd-review-…`), a watch where it says none. */
+const kindOf = (id: string): string => /^letterboxd-(\w+)-/.exec(id)?.[1] ?? "watch"
+
+/** The poster's address in the description, or none. */
+const posterOf = (description: string): string | null => /<img src="([^"]+)"/.exec(description)?.[1] ?? null
 
 export function parseFeed(xml: string): DiaryEntry[] {
   return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].flatMap(([raw, item = ""]) => {
@@ -53,14 +68,11 @@ export function parseFeed(xml: string): DiaryEntry[] {
     const title = tag(item, "letterboxd:filmTitle")
     if (watchedOn === null || id === null || title === null) return []
     const description = tag(item, "description") ?? ""
-    const number = (name: string) => {
-      const value = tag(item, name)
-      return value === null || value === "" ? null : Number(value)
-    }
+    const number = (name: string) => numberTag(item, name)
     return [
       {
         id,
-        kind: /^letterboxd-(\w+)-/.exec(id)?.[1] ?? "watch",
+        kind: kindOf(id),
         watchedOn,
         title: decoded(title),
         year: number("letterboxd:filmYear"),
@@ -70,8 +82,8 @@ export function parseFeed(xml: string): DiaryEntry[] {
         tmdbId: number("tmdb:movieId"),
         review: reviewOf(description),
         link: tag(item, "link") ?? "",
-        poster: /<img src="([^"]+)"/.exec(description)?.[1] ?? null,
-        publishedAt: Math.floor(Date.parse(tag(item, "pubDate") ?? "") / 1000) || 0,
+        poster: posterOf(description),
+        publishedAt: publishedAt(item),
         raw,
       },
     ]

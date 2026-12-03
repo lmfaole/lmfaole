@@ -1,5 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import { field, list } from "@lmfaole/worker/json"
+
 import { handle } from "./api.ts"
 import { syncGames, type GamesOptions } from "./games.ts"
 import { database } from "./testing.ts"
@@ -35,10 +37,10 @@ function services(world: World) {
     asked.push(url.pathname)
     if (url.pathname.endsWith("GetOwnedGames/v1/")) return Response.json({ response: { games: world.steam } })
     if (url.pathname.endsWith("GetPlayerAchievements/v1/")) {
-      const list = world.steamAchievements[Number(url.searchParams.get("appid"))]
-      return list === null || list === undefined
+      const unlocks = world.steamAchievements[Number(url.searchParams.get("appid"))]
+      return unlocks === null || unlocks === undefined
         ? new Response("no stats", { status: 400 })
-        : Response.json({ playerstats: { success: true, achievements: list } })
+        : Response.json({ playerstats: { success: true, achievements: unlocks } })
     }
     if (url.pathname.endsWith("API_GetUserRecentlyPlayedGames.php")) return Response.json(world.ra)
     if (url.pathname.endsWith("API_GetUserProfile.php")) return Response.json(world.presence)
@@ -126,8 +128,8 @@ test("only what grew is an event, and a game not played since isn't asked for it
   const again = services(w)
   await syncGames(db, options(again.fetch, 3000))
   assert.equal(again.asked.filter((path) => path.includes("GetPlayerAchievements")).length, 0)
-  assert.equal((sqlite.prepare("SELECT COUNT(*) AS n FROM play_events").get() as { n: number }).n, 2)
-  assert.equal((sqlite.prepare("SELECT COUNT(*) AS n FROM achievements").get() as { n: number }).n, 2)
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM play_events").get()?.n, 2)
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM achievements").get()?.n, 2)
   // Nothing changed, so no game was written again.
   assert.deepEqual(
     sqlite
@@ -141,13 +143,13 @@ test("only what grew is an event, and a game not played since isn't asked for it
   )
 
   w.steam[0] = { appid: 620, name: "Portal 2", playtime_forever: 690, rtime_last_played: 5000 }
-  w.ra[0] = { ...w.ra[0]!, LastPlayed: "2026-11-23 11:00:00" }
+  w.ra = w.ra.map((game, i) => (i === 0 ? { ...game, LastPlayed: "2026-11-23 11:00:00" } : game))
   await syncGames(db, options(services(w).fetch, 6000))
   assert.deepEqual(
     { ...sqlite.prepare("SELECT at, minutes_total, minutes_added FROM play_events WHERE source = 'steam' AND baseline = 0").get() },
     { at: 5000, minutes_total: 690, minutes_added: 90 },
   )
-  assert.equal((sqlite.prepare("SELECT COUNT(*) AS n FROM play_events WHERE source = 'ra'").get() as { n: number }).n, 2)
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM play_events WHERE source = 'ra'").get()?.n, 2)
 })
 
 test("sessions join events close in time and the API shows them", async () => {
@@ -158,9 +160,9 @@ test("sessions join events close in time and the API shows them", async () => {
   insert.run(20_000, 700, 70)
   insert.run(100_000, 760, 60)
   const response = await handle(new Request("https://x/games/sessions"), { music: database("music").db, games: db, watching: database("watching").db })
-  const sessions = ((await response.json()) as { source: string; first_seen: number; minutes: number }[]).filter((s) => s.source === "steam")
+  const sessions = list(await response.json()).filter((s) => field(s, "source") === "steam")
   assert.deepEqual(
-    sessions.map((s) => [s.first_seen, s.minutes]),
+    sessions.map((s) => [field(s, "first_seen"), field(s, "minutes")]),
     [
       [100_000, 60],
       [10_000, 100],

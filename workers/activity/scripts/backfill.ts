@@ -7,6 +7,9 @@ import { mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { parseArgs } from "node:util"
+import { print } from "@lmfaole/worker/env"
+import { at, list } from "@lmfaole/worker/json"
+
 import { listensAfter, row } from "../src/listenbrainz.ts"
 import { UPSERT } from "../src/music.ts"
 
@@ -16,14 +19,16 @@ const dir = mkdtempSync(join(tmpdir(), "listens-"))
 
 const d1 = (...args: string[]): string =>
   execFileSync("npx", ["wrangler", "d1", "execute", "music", "--remote", "-y", ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
-const literal = (value: unknown): string =>
-  value === null || value === undefined ? "NULL" : typeof value === "number" ? String(value) : `'${String(value).replaceAll("'", "''")}'`
+function literal(value: unknown): string {
+  if (value === null || value === undefined) return "NULL"
+  return typeof value === "number" ? String(value) : `'${String(value).replaceAll("'", "''")}'`
+}
 const parts = `${UPSERT};`.split("?")
 const insert = (params: unknown[]): string => parts.reduce((sql, part, i) => sql + part + (i < params.length ? literal(params[i]) : ""), "")
 const setCursor = (cursor: number) => `INSERT INTO state (key, value) VALUES ('cursor', '${cursor}') ON CONFLICT (key) DO UPDATE SET value = excluded.value;`
 
-const stored = JSON.parse(d1("--json", "--command", "SELECT value FROM state WHERE key = 'cursor'")) as { results: { value: string }[] }[]
-let cursor = Number(stored[0]?.results[0]?.value ?? 0)
+const stored: unknown = JSON.parse(d1("--json", "--command", "SELECT value FROM state WHERE key = 'cursor'"))
+let cursor = Number(at(list(stored), 0, "results", 0, "value") ?? 0)
 let minTs = cursor
 let written = 0
 let pending: string[] = []
@@ -35,11 +40,11 @@ const flush = (): void => {
   d1("--file", file)
   written += pending.length
   pending = []
-  console.log(`${written} written, cursor ${new Date(cursor * 1000).toISOString()}`)
+  print(`${written} written, cursor ${new Date(cursor * 1000).toISOString()}`)
 }
 
 while (written + pending.length < max) {
-  const listens = await listensAfter(values.user, minTs, Math.min(1000, max - written - pending.length), fetch)
+  const listens = await listensAfter({ user: values.user, minTs, count: Math.min(1000, max - written - pending.length) }, fetch)
   if (listens.length === 0) break
   for (const listen of listens) pending.push(insert(row(listen)))
   const newest = Math.max(...listens.map((listen) => listen.listened_at))
@@ -49,4 +54,4 @@ while (written + pending.length < max) {
   if (listens.length < 1000 && written + pending.length < max) break
 }
 flush()
-console.log(written >= max ? `stopped at --max ${max}; run again tomorrow` : "up to date")
+print(written >= max ? `stopped at --max ${max}; run again tomorrow` : "up to date")

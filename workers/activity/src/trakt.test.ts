@@ -6,7 +6,7 @@ import { test } from "node:test"
 import { ratingRow, syncTrakt, watchRow, type Entry, type Rating } from "./trakt.ts"
 import { database } from "./testing.ts"
 
-const count = (sqlite: ReturnType<typeof database>["sqlite"], table: string) => (sqlite.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n
+const count = (sqlite: ReturnType<typeof database>["sqlite"], table: string) => sqlite.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get()?.n
 
 /** A fake Trakt: history newest first, filtered by start_at/end_at (both inclusive), paged. */
 function trakt(history: Entry[], ratings: Rating[]) {
@@ -46,7 +46,7 @@ test("Trakt: the backfill walks back over runs, new entries come in, and a ratin
   assert.equal(count(sqlite, "watches"), 9)
   for (let run = 0; run < 3; run++) await syncTrakt(db, options(trakt(history, [rating(1, 9)])))
   assert.equal(count(sqlite, "watches"), 23)
-  assert.equal((sqlite.prepare("SELECT value FROM state WHERE key = 'history_done'").get() as { value: string }).value, "1")
+  assert.equal(sqlite.prepare("SELECT value FROM state WHERE key = 'history_done'").get()?.value, "1")
   history.push(entry(100, 25))
   await syncTrakt(db, options(trakt(history, [rating(1, 9)])))
   assert.equal(count(sqlite, "watches"), 24)
@@ -118,7 +118,7 @@ test("Trakt is asked with the client id and its API version, and an answer that 
   const { db, sqlite } = database("watching")
   const asked: { url: string; headers: Record<string, string> }[] = []
   const fetch = async (input: string, init?: RequestInit) => {
-    asked.push({ url: input, headers: init?.headers as Record<string, string> })
+    asked.push({ url: input, headers: Object.fromEntries(new Headers(init?.headers)) })
     return input.includes("/ratings") ? new Response("down", { status: 503 }) : Response.json([])
   }
   await assert.rejects(syncTrakt(db, { user: "o le", clientId: "c", fetch, now: 0, pageSize: 5, backfillPages: 1 }), /Trakt ratings 503/)

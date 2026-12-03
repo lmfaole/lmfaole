@@ -33,7 +33,7 @@ function lb(listens: Listen[]) {
 // Long after every test play, unless a test says otherwise: the cursor is behind, so no overlap.
 const NOW = 2 ** 31
 
-const count = (sqlite: DatabaseSync) => (sqlite.prepare("SELECT COUNT(*) AS n FROM listens").get() as { n: number }).n
+const count = (sqlite: DatabaseSync) => sqlite.prepare("SELECT COUNT(*) AS n FROM listens").get()?.n
 
 test("pages forward and stops at the run's limit, then carries on", async () => {
   const { db, sqlite } = database()
@@ -72,7 +72,7 @@ test("a late MusicBrainz match updates the stored play", async () => {
     overlap: 100,
     now: 100,
   })
-  assert.equal((sqlite.prepare("SELECT recording_mbid FROM listens WHERE listened_at = 50").get() as { recording_mbid: string }).recording_mbid, "r")
+  assert.equal(sqlite.prepare("SELECT recording_mbid FROM listens WHERE listened_at = 50").get()?.recording_mbid, "r")
 })
 
 test("behind, a run gets past days busier than it fetches instead of fetching them again", async () => {
@@ -86,7 +86,7 @@ test("behind, a run gets past days busier than it fetches instead of fetching th
 test("an unchanged play is not written again", async () => {
   const { db, sqlite } = database()
   sqlite.exec("CREATE TABLE updates (n INTEGER); CREATE TRIGGER counted AFTER UPDATE ON listens BEGIN INSERT INTO updates VALUES (1); END")
-  const updates = () => (sqlite.prepare("SELECT COUNT(*) AS n FROM updates").get() as { n: number }).n
+  const updates = () => sqlite.prepare("SELECT COUNT(*) AS n FROM updates").get()?.n
   const play = (duration: number) => lb([listen(50, "t50", { additional_info: { duration_ms: duration } })]).fetch
   for (let run = 0; run < 2; run++) await sync(db, { user: "u", fetch: play(1000), pageSize: 10, maxPages: 1, overlap: 100, now: NOW })
   assert.equal(updates(), 0)

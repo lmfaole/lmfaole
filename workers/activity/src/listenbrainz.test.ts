@@ -78,8 +78,8 @@ test("the listens after a time are asked for by user and count, and a failed ans
     [(c) => c.url.includes("/user/o%20le/"), () => ({ payload: { listens: [listen()] } })],
     [() => true, () => new Response("Too many requests", { status: 429 })],
   ])
-  assert.deepEqual(await listensAfter("o le", 1000, 50, fetch), [listen()])
+  assert.deepEqual(await listensAfter({ user: "o le", minTs: 1000, count: 50 }, fetch), [listen()])
   assert.equal(calls[0]?.url, "https://api.listenbrainz.org/1/user/o%20le/listens?min_ts=1000&count=50")
   assert.equal(calls[0]?.headers["User-Agent"], "listens (lmfaole.party)")
-  await assert.rejects(listensAfter("other", 0, 1, fetch), /ListenBrainz 429: Too many requests/)
+  await assert.rejects(listensAfter({ user: "other", minTs: 0, count: 1 }, fetch), /ListenBrainz 429: Too many requests/)
 })

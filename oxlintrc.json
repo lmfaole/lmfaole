@@ -70,6 +70,8 @@
     "unicorn/no-negated-condition": "off",
     // Off: TypeScript checks a callback's parameters against what the method passes, so `.filter(isFields)` is as safe as a wrapper and reads better.
     "unicorn/no-array-callback-reference": "off",
+    // Off: `Number.parseInt` reads the leading digits of a query value (`?limit=10abc` is 10), which `Math.trunc(Number(…))` does not.
+    "unicorn/prefer-number-coercion": "off",
     // Every file is kebab-case; `scripts/structure.ts` says the same for folders and for what oxlint does not read.
     "unicorn/filename-case": ["error", { "case": "kebabCase" }],
 

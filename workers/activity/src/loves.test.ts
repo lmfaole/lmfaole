@@ -6,7 +6,7 @@ import { test } from "node:test"
 import { syncLoves } from "./loves.ts"
 import { database } from "./testing.ts"
 
-const count = (sqlite: ReturnType<typeof database>["sqlite"], table: string) => (sqlite.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n
+const count = (sqlite: ReturnType<typeof database>["sqlite"], table: string) => sqlite.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get()?.n
 
 /** A fake Last.fm: loves newest first, paged. */
 function lastfm(loves: { artist: string; track: string; at: number }[]) {
@@ -28,7 +28,7 @@ test("loves: the backfill finishes over runs, with new loves on top and none twi
   loves.push({ artist: "A", track: "new", at: 5000 }, { artist: "a", track: "T0", at: 6000 })
   for (let run = 0; run < 5; run++) await syncLoves(db, options())
   assert.equal(count(sqlite, "loves"), 31)
-  assert.equal((sqlite.prepare("SELECT value FROM state WHERE key = 'loves_backfill_page'").get() as { value: string }).value, "0")
+  assert.equal(sqlite.prepare("SELECT value FROM state WHERE key = 'loves_backfill_page'").get()?.value, "0")
 })
 
 test("a page of one love is an object, not a list, and a love without a time is not kept", async () => {

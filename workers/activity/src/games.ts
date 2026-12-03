@@ -3,8 +3,8 @@
 import type { Database, Statement } from "@lmfaole/worker/d1"
 import type { Fetch } from "@lmfaole/worker/fetch"
 import { count, text } from "@lmfaole/worker/json"
-import { earnedBetween, profile, recentGames, utc } from "./retroachievements.ts"
-import { achievements, mainPlatform, ownedGames } from "./steam.ts"
+import { type Account, earnedBetween, profile, recentGames, utc } from "./retroachievements.ts"
+import { achievements, mainPlatform, type OwnedGame, ownedGames } from "./steam.ts"
 
 export interface GamesOptions {
   steam: { key: string; id: string }
@@ -41,7 +41,24 @@ ON CONFLICT (source, game_id, at) DO UPDATE SET minutes_total = excluded.minutes
 const ACHIEVEMENT = `INSERT INTO achievements (source, achievement_id, game_id, title, description, points, hardcore, unlocked_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT (source, achievement_id, hardcore) DO NOTHING`
 
-export async function syncGames(db: Database, options: GamesOptions): Promise<{ events: number; achievements: number }> {
+/** What each part of a run works with: the database, its three statements, what was stored, and the options. */
+interface Run {
+  db: Database
+  options: GamesOptions
+  stored: Map<string, Stored>
+  upsertGame: Statement
+  event: Statement
+  achievement: Statement
+}
+
+/** What a part of a run writes, and how many play events and unlocks that is. */
+interface Part {
+  writes: Statement[]
+  events: number
+  unlocks: number
+}
+
+async function storedGames(db: Database): Promise<Map<string, Stored>> {
   const rows = await db.prepare("SELECT source, game_id, minutes, last_played, achievements_checked FROM games").all()
   const stored = new Map<string, Stored>()
   for (const row of rows.results) {
@@ -56,36 +73,58 @@ export async function syncGames(db: Database, options: GamesOptions): Promise<{ 
       achievements_checked: count(row.achievements_checked) ?? null,
     })
   }
-  const upsertGame = db.prepare(UPSERT_GAME),
-    event = db.prepare(EVENT),
-    achievement = db.prepare(ACHIEVEMENT)
-  const writes: Statement[] = []
-  let events = 0,
-    unlocks = 0
+  return stored
+}
 
-  const owned = await ownedGames(options.steam.key, options.steam.id, options.fetch)
+/** The play event of a Steam game whose minutes grew since the last run (or that is new with minutes), or none. */
+function steamEvent({ event, stored, options }: Run, game: OwnedGame): Statement | null {
+  const id = String(game.appid)
+  const before = stored.get(`steam:${id}`)
+  const lastPlayed = game.rtime_last_played || null
+  if (before === undefined)
+    return game.playtime_forever > 0 ? event.bind("steam", id, lastPlayed ?? options.now, game.playtime_forever, game.playtime_forever, 1, null) : null
+  const minutes = before.minutes ?? 0
+  if (game.playtime_forever <= minutes) return null
+  const at = lastPlayed !== null && lastPlayed > (before.last_played ?? 0) ? lastPlayed : options.now
+  return event.bind("steam", id, at, game.playtime_forever, game.playtime_forever - minutes, 0, null)
+}
+
+function steamGames(run: Run, owned: readonly OwnedGame[]): Part {
+  const writes: Statement[] = []
+  let events = 0
   for (const game of owned) {
-    const id = String(game.appid)
-    const before = stored.get(`steam:${id}`)
-    const lastPlayed = game.rtime_last_played || null
-    if (before === undefined && game.playtime_forever > 0) {
-      writes.push(event.bind("steam", id, lastPlayed ?? options.now, game.playtime_forever, game.playtime_forever, 1, null))
-      events++
-    } else if (before !== undefined && game.playtime_forever > (before.minutes ?? 0)) {
-      const at = lastPlayed !== null && lastPlayed > (before.last_played ?? 0) ? lastPlayed : options.now
-      writes.push(event.bind("steam", id, at, game.playtime_forever, game.playtime_forever - (before.minutes ?? 0), 0, null))
+    const played = steamEvent(run, game)
+    if (played !== null) {
+      writes.push(played)
       events++
     }
-    writes.push(upsertGame.bind("steam", id, game.name, mainPlatform(game), game.playtime_forever, lastPlayed, null, null, options.now))
+    writes.push(
+      run.upsertGame.bind(
+        "steam",
+        String(game.appid),
+        game.name,
+        mainPlatform(game),
+        game.playtime_forever,
+        game.rtime_last_played || null,
+        null,
+        null,
+        run.options.now,
+      ),
+    )
   }
+  return { writes, events, unlocks: 0 }
+}
 
-  // Games played since their achievements were last fetched, the most recently played first.
+/** The achievements of the Steam games played since theirs were last fetched, the most recently played first. */
+async function steamAchievements({ db, stored, options, achievement }: Run, owned: readonly OwnedGame[]): Promise<Part & { checked: number }> {
   const due = owned
     .filter((game) => game.playtime_forever > 0 && stored.get(`steam:${game.appid}`)?.achievements_checked !== game.playtime_forever)
     .toSorted((a, b) => (b.rtime_last_played ?? 0) - (a.rtime_last_played ?? 0))
     .slice(0, options.maxAchievementGames)
+  const writes: Statement[] = []
+  let unlocks = 0
   for (const game of due) {
-    const list = await achievements(options.steam.key, options.steam.id, game.appid, options.fetch)
+    const list = await achievements(options.steam, game.appid, options.fetch)
     const id = String(game.appid)
     const earned = (list ?? []).filter((unlock) => unlock.achieved === 1)
     for (const unlock of earned)
@@ -99,8 +138,13 @@ export async function syncGames(db: Database, options: GamesOptions): Promise<{ 
         .bind(list === null ? null : list.length, list === null ? null : earned.length, game.playtime_forever, id),
     )
   }
+  return { writes, events: 0, unlocks, checked: due.length }
+}
 
-  const [recent, me] = await Promise.all([recentGames(options.ra.user, options.ra.key, options.fetch), profile(options.ra.user, options.ra.key, options.fetch)])
+async function retroGames({ stored, options, event, upsertGame }: Run, account: Account): Promise<Part & { games: number }> {
+  const [recent, me] = await Promise.all([recentGames(account), profile(account)])
+  const writes: Statement[] = []
+  let events = 0
   for (const game of recent) {
     const id = String(game.GameID)
     const at = utc(game.LastPlayed)
@@ -111,32 +155,53 @@ export async function syncGames(db: Database, options: GamesOptions): Promise<{ 
     }
     writes.push(upsertGame.bind("ra", id, game.Title, game.ConsoleName, null, at, game.NumPossibleAchievements, game.NumAchieved, options.now))
   }
+  return { writes, events, unlocks: 0, games: recent.length }
+}
 
-  // A day back from the last run, so unlocks that reach RetroAchievements late still come in; the key keeps them single.
+/** RetroAchievements' unlocks from a day before the last run, so those that reach it late still come in; the key keeps them single. */
+async function retroUnlocks({ db, options, achievement }: Run, account: Account): Promise<Part> {
   const cursor = await db.prepare("SELECT value FROM state WHERE key = 'ra_unlocks'").first()
   const from = cursor === null ? 0 : Number(text(cursor.value) ?? 0) - 86400
-  for (const unlock of await earnedBetween(options.ra.user, options.ra.key, from, options.now, options.fetch)) {
-    writes.push(
-      achievement.bind(
-        "ra",
-        String(unlock.AchievementID),
-        String(unlock.GameID),
-        unlock.Title,
-        unlock.Description || null,
-        unlock.Points,
-        unlock.HardcoreMode,
-        utc(unlock.Date),
-      ),
-    )
-    unlocks++
-  }
+  const earned = await earnedBetween(account, { from, to: options.now })
+  const writes = earned.map((unlock) =>
+    achievement.bind(
+      "ra",
+      String(unlock.AchievementID),
+      String(unlock.GameID),
+      unlock.Title,
+      unlock.Description || null,
+      unlock.Points,
+      unlock.HardcoreMode,
+      utc(unlock.Date),
+    ),
+  )
   writes.push(
     db.prepare("INSERT INTO state (key, value) VALUES ('ra_unlocks', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value").bind(String(options.now)),
   )
+  return { writes, events: 0, unlocks: earned.length }
+}
 
-  await db.batch(writes)
+export async function syncGames(db: Database, options: GamesOptions): Promise<{ events: number; achievements: number }> {
+  const run: Run = {
+    db,
+    options,
+    stored: await storedGames(db),
+    upsertGame: db.prepare(UPSERT_GAME),
+    event: db.prepare(EVENT),
+    achievement: db.prepare(ACHIEVEMENT),
+  }
+  const account: Account = { ...options.ra, fetch: options.fetch }
+  const owned = await ownedGames(options.steam, options.fetch)
+  const steam = steamGames(run, owned)
+  const steamUnlocks = await steamAchievements(run, owned)
+  const retro = await retroGames(run, account)
+  const retroEarned = await retroUnlocks(run, account)
+  const parts = [steam, steamUnlocks, retro, retroEarned]
+  await db.batch(parts.flatMap((part) => part.writes))
+  const events = parts.reduce((sum, part) => sum + part.events, 0)
+  const unlocks = parts.reduce((sum, part) => sum + part.unlocks, 0)
   options.log?.(
-    `games: ${owned.length} on Steam, ${recent.length} on RetroAchievements, ${events} play events, ${unlocks} unlocks seen, achievements of ${due.length} Steam games`,
+    `games: ${owned.length} on Steam, ${retro.games} on RetroAchievements, ${events} play events, ${unlocks} unlocks seen, achievements of ${steamUnlocks.checked} Steam games`,
   )
   return { events, achievements: unlocks }
 }

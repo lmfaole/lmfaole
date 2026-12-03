@@ -6,7 +6,7 @@ import { test } from "node:test"
 import { parseFeed, syncLetterboxd } from "./letterboxd.ts"
 import { database } from "./testing.ts"
 
-const count = (sqlite: ReturnType<typeof database>["sqlite"], table: string) => (sqlite.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n
+const count = (sqlite: ReturnType<typeof database>["sqlite"], table: string) => sqlite.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get()?.n
 
 const feed = (stars: string, review: string) => `<rss><channel>
 <item> <title>Small Talk, 2026 - ★½</title> <link>https://letterboxd.com/lmfaole/film/small-talk-2026-2/</link> <guid isPermaLink="false">letterboxd-review-1596459972</guid> <pubDate>Sun, 22 Nov 2026 07:21:45 +1300</pubDate> <letterboxd:watchedDate>2026-11-21</letterboxd:watchedDate> <letterboxd:rewatch>No</letterboxd:rewatch> <letterboxd:filmTitle>Small Talk &amp; Co</letterboxd:filmTitle> <letterboxd:filmYear>2026</letterboxd:filmYear> <letterboxd:memberRating>${stars}</letterboxd:memberRating> <letterboxd:memberLike>Yes</letterboxd:memberLike> <tmdb:movieId>1751226</tmdb:movieId> <description><![CDATA[ <p><img src="https://a.ltrbxd.com/p.jpg"/></p> <p>${review}</p> ]]></description> </item>
