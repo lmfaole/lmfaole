@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, within } from "storybook/test"
+import { expect, waitFor, within } from "storybook/test"
 
 import { PageHeader } from "../page-header/page-header"
 import { PageLayout } from "../page-layout/page-layout"
@@ -106,7 +106,8 @@ export const OnAPhone: Story = {
     await userEvent.click(button)
     const dialog = within(canvasElement.ownerDocument.body).getByRole("dialog", { name: "Hovedmeny" })
     await expect(within(dialog).getByRole("link", { name: "Icons", current: "page" })).toBeVisible()
-    await userEvent.keyboard("{Escape}")
-    await expect(dialog).not.toBeVisible()
+    // «Lukk» closes it. (Esc does too in a browser, but a test's key is not trusted, and only a trusted Esc closes a modal dialog.)
+    await userEvent.click(within(dialog).getByRole("button", { name: "Lukk" }))
+    await waitFor(() => expect(dialog.open).toBe(false))
   },
 }
