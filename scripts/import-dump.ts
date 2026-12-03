@@ -10,6 +10,7 @@
  *  node scripts/import-dump.ts [--dry-run [--refresh]] [--local [--persist-to dir]] [--only db[/table]] [--max-day 85000] [--batch-rows 5000]
  *                              [--restart] [--listens-ahead] [--export-r2] [--dump ../monorepo/data-dump] */
 
+import { print } from "./print.ts"
 import { execFileSync } from "node:child_process"
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
@@ -778,7 +779,7 @@ async function run(o: Options): Promise<void> {
   const now = Math.floor(Date.now() / 1000)
   const specs = SPECS.filter((s) => !o.only || o.only === s.db || o.only === `${s.db}/${s.table}`)
   if (specs.length === 0) throw new Error(`--only ${o.only}: no such table`)
-  console.log(`${o.dryRun ? "dry run" : mode}${o.only ? `, only ${o.only}` : ""}, dump ${o.dump}`)
+  print(`${o.dryRun ? "dry run" : mode}${o.only ? `, only ${o.only}` : ""}, dump ${o.dump}`)
 
   const prepare = (spec: Spec): Prepared => {
     const name = `${spec.db}/${spec.table}`
@@ -788,7 +789,7 @@ async function run(o: Options): Promise<void> {
 
   if (o.dryRun) {
     const totals = new Map<Db, { rows: number; billable: number; bytes: number }>()
-    console.log(
+    print(
       `\n${"table".padEnd(32)}${"source".padStart(9)}${"kept".padStart(9)}${"done".padStart(9)}${"to write".padStart(10)}${"later".padStart(9)}${"rows billed".padStart(13)}${"~bytes".padStart(12)}`,
     )
     for (const spec of specs) {
@@ -809,19 +810,19 @@ async function run(o: Options): Promise<void> {
       }
       const t = totals.get(spec.db) ?? { rows: 0, billable: 0, bytes: 0 }
       totals.set(spec.db, { rows: t.rows + todo, billable: t.billable + billable(spec, todo), bytes: t.bytes + bytes })
-      console.log(
+      print(
         `${p.name.padEnd(32)}${n(p.items.length).padStart(9)}${n(kept.length).padStart(9)}${n(Math.min(p.cursor, p.items.length)).padStart(9)}${n(todo).padStart(10)}${n(later).padStart(9)}${n(billable(spec, todo)).padStart(13)}${n(bytes).padStart(12)}`,
       )
       if (spec.pause && !o.listensAhead)
-        console.log(`${"".padEnd(32)}(up to the worker's cursor ${new Date(horizon(p.ctx) * 1000).toISOString()}; "later" waits for it)`)
+        print(`${"".padEnd(32)}(up to the worker's cursor ${new Date(horizon(p.ctx) * 1000).toISOString()}; "later" waits for it)`)
     }
-    console.log("\nper database:")
+    print("\nper database:")
     let all = 0
     for (const [db, t] of totals) {
       all += t.billable
-      console.log(`  ${db.padEnd(10)} ${n(t.rows).padStart(8)} rows, ${n(t.billable).padStart(8)} rows billed, ~${(t.bytes / 1e6).toFixed(2)} MB`)
+      print(`  ${db.padEnd(10)} ${n(t.rows).padStart(8)} rows, ${n(t.billable).padStart(8)} rows billed, ~${(t.bytes / 1e6).toFixed(2)} MB`)
     }
-    console.log(
+    print(
       `  ${"all".padEnd(10)} ${n(all).padStart(8)} rows billed: ${Math.ceil(all / o.maxDay)} day(s) at --max-day ${n(o.maxDay)} (less what the crons write)`,
     )
     return
@@ -831,7 +832,7 @@ async function run(o: Options): Promise<void> {
   let day = new Date().toISOString().slice(0, 10)
   let base = o.local ? 0 : await rowsWrittenToday(day)
   let written = 0
-  if (!o.local) console.log(`D1 rows written today (${day}, whole account): ${n(base)} of --max-day ${n(o.maxDay)}`)
+  if (!o.local) print(`D1 rows written today (${day}, whole account): ${n(base)} of --max-day ${n(o.maxDay)}`)
 
   /** How many rows (billed) the next batch may write today. */
   let used = 0
@@ -855,7 +856,7 @@ async function run(o: Options): Promise<void> {
     while (queue.some((p) => p.cursor < p.items.length)) {
       const limit = await allowance()
       if (limit <= 0) {
-        console.log(`\nstopped: the account has written ${n(used)} rows today, --max-day is ${n(o.maxDay)}; run again after 00:00 UTC.`)
+        print(`\nstopped: the account has written ${n(used)} rows today, --max-day is ${n(o.maxDay)}; run again after 00:00 UTC.`)
         return
       }
       // A batch: rows from the tables of one database, in order, until the allowance, 4.5 MB or a pause.
@@ -899,7 +900,7 @@ async function run(o: Options): Promise<void> {
         state[mode][p.name] = to
       }
       saveState(state)
-      console.log(
+      print(
         `${db}: ${parts.map(({ p, rows }) => `${p.spec.table} +${n(rows.length)} (${n(p.cursor)}/${n(p.items.length)})`).join(", ")} → ${n(got)} rows written${o.local ? "" : `, ${n(base + written)} today`}`,
       )
       const paused = parts.find(({ p, to }) => {
@@ -907,31 +908,31 @@ async function run(o: Options): Promise<void> {
         return next !== null && next !== undefined && p.spec.pause?.(next, p.ctx)
       })
       if (paused) {
-        console.log(
+        print(
           `${paused.p.name}: waiting at ${new Date(Number(paused.p.items[paused.to]![0]) * 1000).toISOString()}, past the worker's cursor; the rest comes on a later run`,
         )
         queue.splice(queue.indexOf(paused.p), 1)
       } else if (parts.every(({ rows }) => rows.length === 0) && parts.some(({ p, to }) => to < p.items.length && p.items[to] !== null)) {
-        console.log(`\nstopped: no room left today (--max-day ${n(o.maxDay)}); run again after 00:00 UTC.`)
+        print(`\nstopped: no room left today (--max-day ${n(o.maxDay)}); run again after 00:00 UTC.`)
         return
       }
     }
   }
-  console.log(`\ndone: ${n(written)} rows written${o.local ? " (locally)" : ""}`)
+  print(`\ndone: ${n(written)} rows written${o.local ? " (locally)" : ""}`)
 }
 
 function exportR2(dump: string): void {
-  console.log("R2 files (not uploaded):")
+  print("R2 files (not uploaded):")
   for (const [source, key] of R2_EXPORTS) {
     const rows = parseJsonl(readFileSync(join(dump, `${source}.jsonl`), "utf8"))
     const file = join(WORK, "r2", `${key}.ndjson.gz`)
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, gzipSync(ndjson(rows), { level: 9 }))
-    console.log(`  ${source}: ${n(rows.length)} rows → ${file.slice(ROOT.length + 1)} (${(readFileSync(file).length / 1e6).toFixed(2)} MB)`)
+    print(`  ${source}: ${n(rows.length)} rows → ${file.slice(ROOT.length + 1)} (${(readFileSync(file).length / 1e6).toFixed(2)} MB)`)
   }
-  console.log("\nupload with:")
+  print("\nupload with:")
   for (const [, key] of R2_EXPORTS)
-    console.log(
+    print(
       `npx wrangler r2 object put listens-archive/${key}.ndjson.gz --file scripts/.import-dump/r2/${key}.ndjson.gz --content-type application/x-ndjson --remote`,
     )
 }

@@ -11,5 +11,5 @@ for (const file of ["README.md", ".claude/skills/designsystem-components/SKILL.m
   const before = readFileSync(path, "utf8")
   const after = withUseCaseTable(before)
   if (after !== before) writeFileSync(path, after)
-  console.log(after === before ? `${file}: unchanged` : `${file}: written`)
+  console.info(after === before ? `${file}: unchanged` : `${file}: written`)
 }

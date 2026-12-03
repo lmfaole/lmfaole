@@ -14,6 +14,7 @@
  *
  *  node scripts/rollout.ts [--list] [--from <step> | --only <step>[,<step>…]] [--dry-run] [--yes] [--force] */
 
+import { print } from "./print.ts"
 import { execFileSync, spawn } from "node:child_process"
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { join, relative, resolve } from "node:path"
@@ -210,7 +211,7 @@ function run(c: Cmd, o: { yes: boolean; tee?: boolean; allowFail?: boolean }): P
 
 async function confirm(question: string): Promise<boolean> {
   if (!process.stdin.isTTY) {
-    console.log(`${question} [y/N] no (not a terminal: use --yes)`)
+    print(`${question} [y/N] no (not a terminal: use --yes)`)
     return false
   }
   const rl = createInterface({ input: process.stdin, output: process.stdout })
@@ -310,13 +311,13 @@ const estimateNow = (): Estimate => importEstimate(capture(importDump("--dry-run
 
 // ---------------------------------------------------------------------------------------------------------------- the steps
 
-const done = (what: string): void => console.log(`✓ already done: ${what}`)
+const done = (what: string): void => print(`✓ already done: ${what}`)
 
 /** Shows the commands; true when they may run (not a dry run, and confirmed or --yes). */
 async function approve(ctx: Ctx, cmds: Cmd[], question = "Run this?"): Promise<boolean> {
-  for (const c of cmds) console.log(`  $ ${show(c)}`)
+  for (const c of cmds) print(`  $ ${show(c)}`)
   if (ctx.dryRun) {
-    console.log("  (dry run: not run)")
+    print("  (dry run: not run)")
     return false
   }
   return ctx.yes || (await confirm(question))
@@ -340,10 +341,8 @@ export const STEPS: Step[] = [
     title: "D1 rows written today by the account (read-only)",
     async run(ctx) {
       const q = quota(await usedToday(ctx))
-      console.log(`${utcDay()} (UTC): ${n(q.used)} of ${n(DAILY_LIMIT)} rows written, ${n(q.remaining)} left`)
-      console.log(
-        `  import may write ${n(q.importRoom)} more today (--max-day ${n(MAX_DAY)}); backfill would get --max ${n(q.backfillMax)} (margin ${n(MARGIN)})`,
-      )
+      print(`${utcDay()} (UTC): ${n(q.used)} of ${n(DAILY_LIMIT)} rows written, ${n(q.remaining)} left`)
+      print(`  import may write ${n(q.importRoom)} more today (--max-day ${n(MAX_DAY)}); backfill would get --max ${n(q.backfillMax)} (margin ${n(MARGIN)})`)
     },
   },
   {
@@ -361,7 +360,7 @@ export const STEPS: Step[] = [
       )
         return
       const now = d1List()
-      for (const db of SHARED_DBS) console.log(`  ${db}: ${now.get(db) ?? "still missing!"}`)
+      for (const db of SHARED_DBS) print(`  ${db}: ${now.get(db) ?? "still missing!"}`)
     },
   },
   {
@@ -375,14 +374,14 @@ export const STEPS: Step[] = [
       const shown = (name: string): string => ids[name] ?? `<id of ${name}, once created>`
       for (const f of files) {
         const names = placeholders(readFileSync(f, "utf8"))
-        console.log(`  ${rel(f)}: ${names.map((name) => `${name}-not-created-yet → ${shown(name)}`).join(", ")}`)
+        print(`  ${rel(f)}: ${names.map((name) => `${name}-not-created-yet → ${shown(name)}`).join(", ")}`)
       }
-      if (ctx.dryRun) return console.log("  (dry run: not written)")
+      if (ctx.dryRun) return print("  (dry run: not written)")
       for (const f of files) {
         const { text, filled, left } = fillIds(readFileSync(f, "utf8"), ids)
         if (left.length > 0) throw new Error(`${rel(f)}: no database ${left.join(", ")} (run create-dbs first)`)
         writeFileSync(f, text)
-        console.log(`  wrote ${rel(f)} (${filled.join(", ")})`)
+        print(`  wrote ${rel(f)} (${filled.join(", ")})`)
       }
     },
   },
@@ -405,19 +404,19 @@ export const STEPS: Step[] = [
         } else {
           const list = pendingMigrations(capture({ bin: "wrangler", args: ["d1", "migrations", "list", t.db, "--remote", ...t.config], cwd: t.cwd }))
           if (list.length === 0) {
-            console.log(`  ${t.db}: up to date`)
+            print(`  ${t.db}: up to date`)
             continue
           }
           pending = list.join(", ")
         }
-        console.log(`  ${t.db}: ${pending}`)
+        print(`  ${t.db}: ${pending}`)
         apply.push({ bin: "wrangler", args: ["d1", "migrations", "apply", t.db, "--remote", ...t.config], cwd: t.cwd })
       }
       if (apply.length === 0) return done("no migrations to apply")
       const q = quota(await usedToday(ctx))
       if (q.remaining < MIGRATE_ROOM) {
         ctx.blocked.push(`migrate: only ${n(q.remaining)} rows left today`)
-        return console.log(`  ✗ only ${n(q.remaining)} rows left today: skipped`)
+        return print(`  ✗ only ${n(q.remaining)} rows left today: skipped`)
       }
       await act(ctx, apply)
     },
@@ -427,13 +426,13 @@ export const STEPS: Step[] = [
     title: "what the dump import would write (read-only: asks D1, saves its answers locally)",
     async run(ctx) {
       const cmd = importDump("--dry-run", "--refresh")
-      console.log(`  $ ${show(cmd)}`)
+      print(`  $ ${show(cmd)}`)
       const { out } = await run(cmd, { yes: true, tee: true })
       ctx.estimate = importEstimate(out)
       const q = quota(await usedToday(ctx))
       const days = importDays(ctx.estimate.all, q.used)
       const when = ctx.estimate.all <= q.importRoom ? "fits today" : `about ${days} day(s), ${q.importRoom > 0 ? "today included" : "from tomorrow"}`
-      console.log(`\n  needs ${n(ctx.estimate.all)} rows billed; today has room for ${n(q.importRoom)} under --max-day: ${when}`)
+      print(`\n  needs ${n(ctx.estimate.all)} rows billed; today has room for ${n(q.importRoom)} under --max-day: ${when}`)
     },
   },
   {
@@ -444,13 +443,13 @@ export const STEPS: Step[] = [
       if (before.all === 0)
         return done(`nothing left up to the worker's cursor${before.later ? ` (${n(before.later)} listens wait for it: run import again after backfill)` : ""}`)
       const q = quota(await usedToday(ctx))
-      console.log(`  ${n(before.all)} rows billed to write; ${n(q.importRoom)} of room today under --max-day ${n(MAX_DAY)}`)
+      print(`  ${n(before.all)} rows billed to write; ${n(q.importRoom)} of room today under --max-day ${n(MAX_DAY)}`)
       if (q.importRoom <= 0) {
         ctx.blocked.push(`import: no room under --max-day today (${n(q.used)} written)`)
-        return console.log("  ✗ no room today: skipped")
+        return print("  ✗ no room today: skipped")
       }
       if (before.all > q.importRoom)
-        console.log(`  more than today's room: it stops at --max-day, and the rest is for another day (about ${importDays(before.all, q.used)} days)`)
+        print(`  more than today's room: it stops at --max-day, and the rest is for another day (about ${importDays(before.all, q.used)} days)`)
       if (!(await approve(ctx, [importDump()]))) return
       const { out } = await run(importDump(), { yes: ctx.yes, tee: true })
       const today = reportedToday(out)
@@ -471,7 +470,7 @@ export const STEPS: Step[] = [
           : []
       let files = walk(join(R2_DIR, "raw"))
       if (files.length === 0) {
-        console.log("  no exports yet; they are made from the dump (locally):")
+        print("  no exports yet; they are made from the dump (locally):")
         if (!(await act(ctx, [importDump("--export-r2")], "Make them?"))) return
         files = walk(join(R2_DIR, "raw"))
       }
@@ -485,7 +484,7 @@ export const STEPS: Step[] = [
         more = Boolean(r.info?.is_truncated && cursor)
       }
       const todo = new Set(toUpload(local, remote).map((o) => o.key))
-      for (const o of local) console.log(`  ${o.key} (${n(o.size)} bytes): ${todo.has(o.key) ? "to upload" : "in R2, same size"}`)
+      for (const o of local) print(`  ${o.key} (${n(o.size)} bytes): ${todo.has(o.key) ? "to upload" : "in R2, same size"}`)
       if (todo.size === 0 && !ctx.force) return done("every export is in R2")
       await act(
         ctx,
@@ -505,7 +504,7 @@ export const STEPS: Step[] = [
       const { text, config } = configOf(CATALOG)
       if (placeholders(text).length > 0) {
         if (!ctx.dryRun) throw new Error("workers/catalog/wrangler.jsonc still has placeholder ids (run fill-ids first)")
-        console.log("  (its ids come with fill-ids)")
+        print("  (its ids come with fill-ids)")
       }
       // The dump's GitHub rows go in first, so the first sync only writes what changed since.
       const left = ctx.estimate ?? estimateNow()
@@ -513,14 +512,14 @@ export const STEPS: Step[] = [
       if (first > 0) {
         if (!ctx.dryRun) {
           ctx.blocked.push(`deploy-catalog: the import of ${SHARED_DBS.join(" and ")} is not finished (${n(first)} rows)`)
-          return console.log(`  ✗ ${n(first)} rows of ${SHARED_DBS.join(" and ")} still to import: skipped`)
+          return print(`  ✗ ${n(first)} rows of ${SHARED_DBS.join(" and ")} still to import: skipped`)
         }
-        console.log(`  (after import: ${n(first)} rows of ${SHARED_DBS.join(" and ")} to import first)`)
+        print(`  (after import: ${n(first)} rows of ${SHARED_DBS.join(" and ")} to import first)`)
       }
       const deployed = await workerSettings(ctx, "catalog")
       const missing = deployed ? missingBindings(config.bindings, deployed.bindings) : ["(not deployed)"]
       if (missing.length === 0 && !ctx.force) return done("catalog is deployed with the config's databases")
-      console.log(`  deployed: ${deployed ? `yes, but without ${missing.join(", ")}` : "no"}`)
+      print(`  deployed: ${deployed ? `yes, but without ${missing.join(", ")}` : "no"}`)
       await act(ctx, [{ bin: "npm", args: ["run", "deploy", "-w", "workers/catalog"] }])
     },
   },
@@ -531,23 +530,23 @@ export const STEPS: Step[] = [
       const r = await api(ctx, "/workers/scripts/catalog/secrets")
       if (r.status === 404 && !ctx.dryRun) {
         ctx.blocked.push("catalog-secrets: catalog is not deployed yet")
-        return console.log("  ✗ catalog is not deployed (deploy-catalog first): skipped")
+        return print("  ✗ catalog is not deployed (deploy-catalog first): skipped")
       }
       const have = new Set(((r.result ?? []) as { name: string }[]).map((s) => s.name))
       const missing = CATALOG_SECRETS.filter((s) => ctx.force || !have.has(s))
       if (missing.length === 0) return done(`catalog has ${CATALOG_SECRETS.join(" and ")}`)
-      if (r.status === 404) console.log("  (catalog is put up by deploy-catalog first)")
+      if (r.status === 404) print("  (catalog is put up by deploy-catalog first)")
       const values: Record<string, () => Promise<string>> = {
         GITHUB_TOKEN: async () =>
           process.env.GITHUB_TOKEN || (await hiddenInput("  GITHUB_TOKEN (fine-grained, public repositories read-only; not shown, empty skips): ")),
       }
-      console.log(`  GITHUB_TOKEN from ${process.env.GITHUB_TOKEN ? "$GITHUB_TOKEN" : "a hidden prompt"}`)
+      print(`  GITHUB_TOKEN from ${process.env.GITHUB_TOKEN ? "$GITHUB_TOKEN" : "a hidden prompt"}`)
       const put = (name: string): Cmd => ({ bin: "wrangler", args: ["secret", "put", name], cwd: CATALOG, input: "" })
       if (!(await approve(ctx, missing.map(put)))) return
       for (const name of missing) {
         const value = await values[name]!()
         if (!value) {
-          console.log(`  ${name}: no value, skipped`)
+          print(`  ${name}: no value, skipped`)
           ctx.blocked.push(`catalog-secrets: ${name} not put`)
           continue
         }
@@ -566,14 +565,14 @@ export const STEPS: Step[] = [
       if (absent.length > 0) {
         if (!ctx.dryRun) {
           ctx.blocked.push(`deploy-scheduler: ${absent.join(", ")} not deployed yet`)
-          return console.log(`  ✗ ${absent.join(", ")} not deployed (deploy-catalog first): skipped`)
+          return print(`  ✗ ${absent.join(", ")} not deployed (deploy-catalog first): skipped`)
         }
-        console.log(`  (after ${absent.join(", ")} ${absent.length === 1 ? "is" : "are"} deployed)`)
+        print(`  (after ${absent.join(", ")} ${absent.length === 1 ? "is" : "are"} deployed)`)
       }
       const deployed = await workerSettings(ctx, "scheduler")
       const missing = deployed ? missingBindings(config.bindings, deployed.bindings) : ["(not deployed)"]
       if (missing.length === 0 && !ctx.force) return done("scheduler is deployed with every service binding")
-      console.log(`  deployed: ${deployed ? `yes, but without ${missing.join(", ")}` : "no"}`)
+      print(`  deployed: ${deployed ? `yes, but without ${missing.join(", ")}` : "no"}`)
       await act(ctx, [{ bin: "npm", args: ["run", "deploy", "-w", "workers/scheduler"] }])
     },
   },
@@ -596,13 +595,13 @@ export const STEPS: Step[] = [
       })
       if (!response.ok) throw new Error(`ListenBrainz ${response.status}`)
       const newer = ((await response.json()) as { payload: { listens: unknown[] } }).payload.listens.length
-      console.log(`  the worker's cursor: ${new Date(cursor * 1000).toISOString()}`)
+      print(`  the worker's cursor: ${new Date(cursor * 1000).toISOString()}`)
       if (newer === 0 && !ctx.force) return done("ListenBrainz has nothing after the cursor")
       const q = quota(await usedToday(ctx))
-      console.log(`  ${n(q.remaining)} rows left today: backfill gets --max ${n(q.backfillMax)} (margin ${n(MARGIN)})`)
+      print(`  ${n(q.remaining)} rows left today: backfill gets --max ${n(q.backfillMax)} (margin ${n(MARGIN)})`)
       if (q.backfillMax < 1_000) {
         ctx.blocked.push(`backfill: no room today (${n(q.used)} written)`)
-        return console.log("  ✗ no room today: skipped")
+        return print("  ✗ no room today: skipped")
       }
       await act(ctx, [{ bin: "npm", args: ["run", "backfill", "-w", "workers/activity", "--", "--max", String(q.backfillMax)] }])
     },
@@ -612,7 +611,7 @@ export const STEPS: Step[] = [
     title: "every Cloudflare resource has an owner here (read-only)",
     async run(ctx) {
       const cmd: Cmd = { bin: "npm", args: ["run", "cf:audit"] }
-      console.log(`  $ ${show(cmd)}`)
+      print(`  $ ${show(cmd)}`)
       const { code } = await run(cmd, { yes: true, allowFail: true })
       if (code !== 0) ctx.notes.push("cf:audit reports something unowned or drifting (above)")
     },
@@ -644,22 +643,22 @@ export const STEPS: Step[] = [
         if (lines.length === 0) continue
         const files = [...new Set(lines.map((l) => l.split(":")[0]!))]
         const names = [...new Set(lines.flatMap((l) => placeholders(l)))]
-        console.log(`\nBranch ${b} has placeholder ids of its own (not switched to; do this by hand):`)
-        for (const l of lines) console.log(`  ${l.replace(/^(\S+?:\d+):\s*/, "$1  ")}`)
-        console.log(`  the ids:`)
-        for (const name of names) console.log(`    ${name}-not-created-yet → ${ids.get(name) ?? `<id of ${name}: not created yet>`}`)
-        console.log(`  e.g., once the ids filled in here are committed on ${branch}:\n    git switch ${b}`)
-        for (const name of names) if (ids.has(name)) console.log(`    sed -i '' 's/${name}-not-created-yet/${ids.get(name)}/' ${files.join(" ")}`)
-        console.log(`    git commit -am "D1-id-er" && git switch ${branch} && git merge ${b} && git push   # CI deploys what changed on a push to main`)
+        print(`\nBranch ${b} has placeholder ids of its own (not switched to; do this by hand):`)
+        for (const l of lines) print(`  ${l.replace(/^(\S+?:\d+):\s*/, "$1  ")}`)
+        print(`  the ids:`)
+        for (const name of names) print(`    ${name}-not-created-yet → ${ids.get(name) ?? `<id of ${name}: not created yet>`}`)
+        print(`  e.g., once the ids filled in here are committed on ${branch}:\n    git switch ${b}`)
+        for (const name of names) if (ids.has(name)) print(`    sed -i '' 's/${name}-not-created-yet/${ids.get(name)}/' ${files.join(" ")}`)
+        print(`    git commit -am "D1-id-er" && git switch ${branch} && git merge ${b} && git push   # CI deploys what changed on a push to main`)
       }
       if (ctx.estimate?.later)
-        console.log(
+        print(
           `\n${n(ctx.estimate.later)} dump listens wait for the worker's cursor: after backfill has moved it, run \`npm run rollout -- --only import-dry,import\` (another day if today is full).`,
         )
-      for (const note of ctx.notes) console.log(`\nnote: ${note}`)
+      for (const note of ctx.notes) print(`\nnote: ${note}`)
       if (ctx.blocked.length > 0) {
-        console.log("\nNot done today (run again after 00:00 UTC, `npm run rollout` skips what is done):")
-        for (const b of ctx.blocked) console.log(`  - ${b}`)
+        print("\nNot done today (run again after 00:00 UTC, `npm run rollout` skips what is done):")
+        for (const b of ctx.blocked) print(`  - ${b}`)
       }
     },
   },
@@ -680,7 +679,7 @@ if (import.meta.main) {
   })
   const names = STEPS.map((s) => s.name)
   if (values.list) {
-    STEPS.forEach((s, i) => console.log(`${String(i + 1).padStart(2)}. ${s.name.padEnd(17)} ${s.title}`))
+    STEPS.forEach((s, i) => print(`${String(i + 1).padStart(2)}. ${s.name.padEnd(17)} ${s.title}`))
     process.exit(0)
   }
   let selected: string[]
@@ -691,10 +690,10 @@ if (import.meta.main) {
     process.exit(2)
   }
   const ctx: Ctx = { dryRun: values["dry-run"], yes: values.yes, force: values.force, blocked: [], notes: [] }
-  if (ctx.dryRun) console.log("dry run: only reads; every command that would write is printed, not run")
+  if (ctx.dryRun) print("dry run: only reads; every command that would write is printed, not run")
   for (const name of selected) {
     const step = STEPS.find((s) => s.name === name)!
-    console.log(`\n── ${names.indexOf(name) + 1}/${names.length} ${name}: ${step.title}`)
+    print(`\n── ${names.indexOf(name) + 1}/${names.length} ${name}: ${step.title}`)
     try {
       await step.run(ctx)
     } catch (error) {

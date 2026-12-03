@@ -8,6 +8,7 @@
  *
  *  node scripts/new-app.ts <name> [--description "…"] [--title "…"] */
 
+import { print } from "./print.ts"
 import { execFileSync } from "node:child_process"
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
@@ -276,7 +277,7 @@ function main(): void {
   writeFileSync(join(ROOT, "README.md"), withReadmeRow(readFileSync(join(ROOT, "README.md"), "utf8"), name, description))
   // The design system's skills, as every app has them (`npm run skills:check` in CI).
   execFileSync("npm", ["run", "skills", "--silent"], { cwd: app, stdio: "inherit" })
-  console.log(`apps/${name}: made, with .github/workflows/${name}.yml and a row in README.md.
+  print(`apps/${name}: made, with .github/workflows/${name}.yml and a row in README.md.
 
 Next: npm install (at the root), then in apps/${name}: npm test, npm run typecheck, npm run build, npm run preview.
 The first deploy is the workflow's, on a push to main; ${ZONE}/${name} is the Worker's from then on.`)

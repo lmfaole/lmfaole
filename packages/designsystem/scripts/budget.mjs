@@ -87,12 +87,12 @@ for (const page of pages.toSorted()) {
 }
 
 const width = Math.max(...rows.map((row) => row.page.length), 4)
-console.log(`${"Page".padEnd(width)}  ${"KB".padStart(7)}  ${"g CO2e".padStart(7)}  Rating  Pictures from other hosts`)
+console.info(`${"Page".padEnd(width)}  ${"KB".padStart(7)}  ${"g CO2e".padStart(7)}  Rating  Pictures from other hosts`)
 for (const row of rows)
-  console.log(
+  console.info(
     `${row.page.padEnd(width)}  ${row.kb.padStart(7)}  ${row.grams.padStart(7)}  ${row.rating.padEnd(6)}  ${row.external}${row.over.length > 0 ? `  OVER: ${row.over.join("; ")}` : ""}`,
   )
-console.log(
+console.info(
   `\n${pages.length} pages. Budget: ${Object.entries(budget)
     .map(([kind, kb]) => `${kind} ${kb} KB`)
     .join(", ")}. Emissions: Sustainable Web Design Model v4, first visit, global grid.`,

@@ -50,4 +50,4 @@ export const ICON_GROUPS = ${JSON.stringify(groups, null, 2)} as const
 export const MIRRORED_ICONS: readonly string[] = ${JSON.stringify(MIRRORED)}
 `
 writeFileSync(join(import.meta.dirname, "..", "src", "lib", "icon-nodes.ts"), output)
-console.log(`${Object.keys(nodes).length} icons in ${groups.length} groups written to src/lib/icon-nodes.ts`)
+console.info(`${Object.keys(nodes).length} icons in ${groups.length} groups written to src/lib/icon-nodes.ts`)

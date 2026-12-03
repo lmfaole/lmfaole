@@ -31,7 +31,7 @@ const svgPath = option("svg", "public/favicon.svg")
 const write = (path, content) => {
   mkdirSync(dirname(resolve(path)), { recursive: true })
   writeFileSync(resolve(path), content)
-  console.log(path)
+  console.info(path)
 }
 write(svgPath, appIconSvg({ hue, glyph, purpose: "favicon" }))
 
@@ -60,14 +60,14 @@ if (!process.argv.includes("--svg-only")) {
       `<style>html,body{margin:0;background:transparent}svg{display:block;width:${size}px;height:${size}px}</style>${appIconSvg({ hue, glyph, purpose })}`,
     )
     await page.locator("svg").screenshot({ path: resolve(path), omitBackground: true })
-    console.log(path)
+    console.info(path)
   }
   await browser.close()
 }
 
 const page = pageColours()
 const { brand } = brandColours(hue)
-console.log(`
+console.info(`
 Manifest: "background_color": "${page.dark}", "theme_color": "${page.dark}" (the page; the brand is in the icon, ${brand.light}).
 <meta name="theme-color">: ${page.light} (light) and ${page.dark} (dark).
 <link rel="icon" href="/${svgPath.replace(/^(public|app)\//, "")}" type="image/svg+xml">, with the PNG as the fallback.`)

@@ -10,6 +10,7 @@
  *
  *  node scripts/cf-audit.ts [--json] */
 
+import { print } from "./print.ts"
 import { execFileSync } from "node:child_process"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join, relative, resolve } from "node:path"
@@ -875,12 +876,10 @@ if (import.meta.main) {
   const allow = readAllow()
   const { token: auth, source } = token()
   const rows = audit(configs, await fetchActual(auth, source), allow)
-  if (values.json) console.log(JSON.stringify({ account: ACCOUNT, token: source, configs: configs.map((c) => c.file), failing: failing(rows), rows }, null, 2))
+  if (values.json) print(JSON.stringify({ account: ACCOUNT, token: source, configs: configs.map((c) => c.file), failing: failing(rows), rows }, null, 2))
   else {
-    console.log(
-      `Cloudflare account ${ACCOUNT} (token: ${source === "env" ? "CLOUDFLARE_API_TOKEN" : "wrangler login"}), ${configs.length} wrangler.jsonc files`,
-    )
-    console.log(render(rows))
+    print(`Cloudflare account ${ACCOUNT} (token: ${source === "env" ? "CLOUDFLARE_API_TOKEN" : "wrangler login"}), ${configs.length} wrangler.jsonc files`)
+    print(render(rows))
   }
   process.exitCode = failing(rows) ? 1 : 0
 }

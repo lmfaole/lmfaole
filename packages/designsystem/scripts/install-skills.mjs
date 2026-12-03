@@ -19,7 +19,7 @@ if (!existsSync(source)) {
   process.exit(1)
 }
 if (source === target) {
-  console.log("These are the design system's own skills; nothing to install here.")
+  console.info("These are the design system's own skills; nothing to install here.")
   process.exit(0)
 }
 
@@ -34,7 +34,7 @@ if (check) {
     console.error(`Out of date: ${stale.join(", ")}. Run: npx designsystem-skills`)
     process.exit(1)
   }
-  console.log(`${names.length} design system skills are up to date.`)
+  console.info(`${names.length} design system skills are up to date.`)
   process.exit(0)
 }
 
@@ -43,4 +43,4 @@ for (const name of names) {
   rmSync(join(target, name), { recursive: true, force: true })
   cpSync(join(source, name), join(target, name), { recursive: true })
 }
-console.log(`Installed ${names.length} design system skills into ${target}: ${names.join(", ")}`)
+console.info(`Installed ${names.length} design system skills into ${target}: ${names.join(", ")}`)
