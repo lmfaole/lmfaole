@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 
 /** The value of a custom property on `:root`, re-read when the colour scheme changes. */
-export function useToken(name: string): string {
+function useToken(name: string): string {
   const [value, setValue] = useState("")
   useEffect(() => {
     const read = () => setValue(getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim())

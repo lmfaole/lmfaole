@@ -71,6 +71,8 @@ export function InstallPrompt({
     }
     window.addEventListener("beforeinstallprompt", onPrompt)
     window.addEventListener("appinstalled", onInstalled)
+    // iOS Safari has no install event to wait for: the offer of its own steps is known only here, after hydration, so the server and the first render agree.
+    // oxlint-disable-next-line react/set-state-in-effect -- a browser-only check that must not run during render
     if (iosSafari()) setMode("ios")
     return () => {
       window.removeEventListener("beforeinstallprompt", onPrompt)

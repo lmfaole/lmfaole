@@ -1,8 +1,17 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useSyncExternalStore } from "react"
 
 import { Notice } from "../internal/notice"
+
+function onConnectionChange(changed: () => void): () => void {
+  window.addEventListener("offline", changed)
+  window.addEventListener("online", changed)
+  return () => {
+    window.removeEventListener("offline", changed)
+    window.removeEventListener("online", changed)
+  }
+}
 
 /**
  * Says so when the device is offline. The live region is always on the page, so a change is announced once and politely; what it says is a
@@ -11,18 +20,12 @@ import { Notice } from "../internal/notice"
  * that was fetched. Only one of these on a page, and it goes at the top.
  */
 export function ConnectionBanner() {
-  const [offline, setOffline] = useState(false)
-  useEffect(() => {
-    setOffline(!navigator.onLine)
-    const off = () => setOffline(true)
-    const on = () => setOffline(false)
-    window.addEventListener("offline", off)
-    window.addEventListener("online", on)
-    return () => {
-      window.removeEventListener("offline", off)
-      window.removeEventListener("online", on)
-    }
-  }, [])
+  // Online on the server and in the first render, so the two agree; the browser's own word after that.
+  const offline = useSyncExternalStore(
+    onConnectionChange,
+    () => !navigator.onLine,
+    () => false,
+  )
   return (
     <div role="status">
       {offline ? (

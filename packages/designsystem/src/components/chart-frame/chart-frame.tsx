@@ -1,29 +1,11 @@
 "use client"
 
-import type { ChartTooltipOptions } from "@tanstack/charts"
 import { Chart, type ChartDefinition } from "@tanstack/charts/react"
-import { tooltip } from "@tanstack/charts/tooltip"
 import { useEffect, useRef, useState } from "react"
 import "../../lib/css-variables"
-import { formatChartValue } from "../../lib/chart-format"
 import { cn } from "cn"
-import type { ChartDatum } from "../../lib/vocabulary"
 
 export type { ChartDatum } from "../../lib/vocabulary"
-
-/**
- * The tooltip every chart here shares: the category as its title and one row
- * naming the value, e.g. "1990s" over "Plays 12". Without it the rows are the
- * channel names, `x` and `y`.
- */
-export function datumTooltip(valueLabel: string, formatLabel: (label: string) => string = (label) => label) {
-  const content: ChartTooltipOptions<ChartDatum>["content"] = (points) => {
-    const datum = points[0]?.datum
-    if (datum === undefined) return { rows: [] }
-    return { title: formatLabel(datum.label), rows: [{ label: valueLabel, value: formatChartValue(datum.value) }] }
-  }
-  return { use: tooltip, content }
-}
 
 interface ChartFrameProps<TDatum> {
   /** The TanStack chart to draw: its data, marks and axes; the theme's colour and tooltip are added here. */

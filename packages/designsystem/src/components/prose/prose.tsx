@@ -27,6 +27,7 @@ const ABOVE = { h2: "mt-6 first:mt-0", h3: "mt-2 first:mt-0" } as const
 
 type Words = { children?: ReactNode }
 
+// oxlint-disable-next-line react/only-export-components -- PROSE is the map of MDX elements to components an app hands to `<Content components>`; it belongs beside them
 export const PROSE = {
   h2: ({ children, id }: Words & { id?: string }) => (
     <div className={ABOVE.h2}>
