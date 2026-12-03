@@ -282,7 +282,7 @@ export const NEWS_WORDS: Readonly<Record<NewsKind, { label: string; icon: IconNa
 }
 
 /** A Steam news item's kind from its `tags` (`patchnotes`) and `feed_type`; `null` for plain news. */
-export function newsKind(tags: readonly string[] | undefined): NewsKind | null {
+export function newsKind(tags?: readonly string[]): NewsKind | null {
   if (tags === undefined) return null
   if (tags.includes("patchnotes")) return "patch-notes"
   if (tags.some((tag) => tag === "event" || tag.startsWith("event_"))) return "event"

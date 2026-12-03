@@ -53,7 +53,7 @@ export function transformedSrcSet(src: string, transform: ImageTransform): strin
 export const WEB_ANALYTICS_CSP = { script: "https://static.cloudflareinsights.com", connect: "https://cloudflareinsights.com" } as const
 
 /** The beacon's `data-cf-beacon`: the site's token, counting page changes in a single-page app too. `null` without a token. */
-export function webAnalyticsBeacon(token: string | undefined): string | null {
+export function webAnalyticsBeacon(token?: string): string | null {
   const clean = token?.trim() ?? ""
   if (!/^[a-f0-9]{32}$/iu.test(clean)) return null
   return JSON.stringify({ token: clean, spa: true })

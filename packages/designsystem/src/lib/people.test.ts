@@ -7,7 +7,7 @@ test("a feed's role is one of ours: any case, none is a host, one we do not know
   assert.equal(personRole("Guest"), "guest")
   assert.equal(personRole("co-host"), "co-host")
   assert.equal(personRole("Cover Art Designer"), "artwork")
-  assert.equal(personRole(undefined), "host")
+  assert.equal(personRole(), "host")
   assert.equal(personRole(""), "host")
   assert.equal(personRole("Booking Coordinator"), "other")
 })

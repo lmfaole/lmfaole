@@ -36,7 +36,8 @@ export function describeTime(value: string, now: Date, format: TimeFormat = "aut
   if (Number.isNaN(at.getTime())) return null
   const seconds = (at.getTime() - now.getTime()) / 1000
   const recent = Math.abs(seconds) < RELATIVE_DAYS * 86_400
-  const shown = format === "auto" ? (recent ? "relative" : "date") : format
-  const text = shown === "relative" ? relativeText(seconds) : shown === "date" ? date.format(at) : dateTime.format(at)
+  const auto = recent ? "relative" : "date"
+  const shown = format === "auto" ? auto : format
+  const text = shown === "relative" ? relativeText(seconds) : (shown === "date" ? date : dateTime).format(at)
   return { text, exact: dateTime.format(at), iso: at.toISOString() }
 }

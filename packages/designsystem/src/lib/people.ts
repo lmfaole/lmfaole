@@ -55,7 +55,7 @@ const FEED_ROLES: Readonly<Record<string, PersonRole>> = {
 }
 
 /** A feed's role as one of ours: `podcast:person role="Guest"` is `guest`; none is `host` (the taxonomy's default); one we do not know is `other`. */
-export function personRole(feed: string | null | undefined): PersonRole {
+export function personRole(feed?: string | null): PersonRole {
   if (feed === null || feed === undefined || feed.trim() === "") return "host"
   return FEED_ROLES[feed.trim().toLowerCase()] ?? "other"
 }

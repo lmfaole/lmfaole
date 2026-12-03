@@ -51,11 +51,16 @@ const preview = readFileSync(join(root, "..", ".storybook", "preview.tsx"), "utf
 const isOrder = (value: unknown): value is Order => Array.isArray(value) && value.every((item) => typeof item === "string" || isOrder(item))
 // The array literal after `storySort: { order:`, to its matching bracket, so it may be formatted over many lines (and end its lines
 // with a comma, which JSON does not allow).
+const BRACKETS: ReadonlyMap<string, number> = new Map([
+  ["[", 1],
+  ["]", -1],
+])
+
 const orderLiteral = (source: string): string => {
   const start = source.indexOf("[", /storySort:\s*\{\s*order:/u.exec(source)?.index ?? source.length)
   let depth = 0
   for (let at = start; at !== -1 && at < source.length; at++) {
-    depth += source[at] === "[" ? 1 : source[at] === "]" ? -1 : 0
+    depth += BRACKETS.get(source[at] ?? "") ?? 0
     if (depth === 0) return source.slice(start, at + 1).replaceAll(/,(\s*\])/gu, "$1")
   }
   return "[]"

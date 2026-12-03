@@ -16,5 +16,5 @@ test("only a trailer and a bonus episode have a word", () => {
   assert.equal(episodeTypeWord("trailer"), "Trailer")
   assert.equal(episodeTypeWord("bonus"), "Bonus")
   assert.equal(episodeTypeWord("full"), null)
-  assert.equal(episodeTypeWord(undefined), null)
+  assert.equal(episodeTypeWord(), null)
 })

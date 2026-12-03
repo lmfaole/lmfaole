@@ -20,7 +20,8 @@ const skills = readdirSync(skillsDir, { withFileTypes: true })
 const files = (directory: string): string[] =>
   readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = join(directory, entry.name)
-    return entry.isDirectory() ? files(path) : /\.tsx?$/u.test(entry.name) ? [path] : []
+    if (entry.isDirectory()) return files(path)
+    return /\.tsx?$/u.test(entry.name) ? [path] : []
   })
 
 /** Everything the components and the libraries export, by name. */

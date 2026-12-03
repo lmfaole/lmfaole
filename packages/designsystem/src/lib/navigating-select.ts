@@ -33,13 +33,19 @@ export function decide(state: SelectState, event: SelectEvent): { go: boolean; s
  * Makes every `select[data-navigates]` go to the `data-href` of the option chosen (`decide` says when). Listeners on the
  * document, so they cover selects of a page that is plain HTML with no island to hydrate. Returns what removes them.
  */
+/** What happened to a select, as `decide` reads it: a key, a change, or focus leaving it. */
+function selectEventOf(event: Event): SelectEvent {
+  if (event instanceof KeyboardEvent) return { type: "keydown", key: event.key }
+  if (event.type === "change") return { type: "change" }
+  return { type: "focusout" }
+}
+
 export function enableNavigatingSelects(doc: Document = document): () => void {
   const states = new WeakMap<HTMLSelectElement, SelectState>()
   const on = (event: Event) => {
     const select = event.target
     if (!(select instanceof HTMLSelectElement) || !select.matches(NAVIGATING_SELECT)) return
-    const seen: SelectEvent =
-      event instanceof KeyboardEvent ? { type: "keydown", key: event.key } : event.type === "change" ? { type: "change" } : { type: "focusout" }
+    const seen = selectEventOf(event)
     const { go, state } = decide(states.get(select) ?? { keyed: false, pending: false }, seen)
     states.set(select, state)
     const href = select.selectedOptions[0]?.dataset.href

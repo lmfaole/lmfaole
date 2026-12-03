@@ -125,7 +125,7 @@ test("a news item is patch notes or an event by its tags", () => {
   assert.equal(newsKind(["patchnotes"]), "patch-notes")
   assert.equal(newsKind(["event_major"]), "event")
   assert.equal(newsKind([]), null)
-  assert.equal(newsKind(undefined), null)
+  assert.equal(newsKind(), null)
 })
 
 test("a release date is a day in words, and nothing where the store has no date", () => {

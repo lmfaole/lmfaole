@@ -36,7 +36,7 @@ test("transformedSrcSet gives 1x and 2x", () => {
 
 test("webAnalyticsBeacon takes only a real token", () => {
   assert.equal(webAnalyticsBeacon(" 0123456789abcdef0123456789ABCDEF "), '{"token":"0123456789abcdef0123456789ABCDEF","spa":true}')
-  assert.equal(webAnalyticsBeacon(undefined), null)
+  assert.equal(webAnalyticsBeacon(), null)
   assert.equal(webAnalyticsBeacon(""), null)
   assert.equal(webAnalyticsBeacon('x","spa":false,"y'), null)
 })

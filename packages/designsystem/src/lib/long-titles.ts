@@ -17,7 +17,9 @@ export const LONG_TITLE = [60, 120] as const
 /** How many steps smaller a head's title is set: 0, 1 or 2, from its length. */
 export function titleStep(title: string): 0 | 1 | 2 {
   const length = [...title].length
-  return length > LONG_TITLE[1] ? 2 : length > LONG_TITLE[0] ? 1 : 0
+  if (length > LONG_TITLE[1]) return 2
+  if (length > LONG_TITLE[0]) return 1
+  return 0
 }
 
 /** A head's title: wrapped in balanced lines, hyphenated, a long word broken; never cut. */

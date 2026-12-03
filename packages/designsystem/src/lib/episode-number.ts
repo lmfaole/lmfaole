@@ -26,6 +26,8 @@ export function episodeNumberWords({ season, number }: EpisodeNumber): { short: 
 }
 
 /** The word for an episode that is not an ordinary one: «Trailer», «Bonus»; `null` for an ordinary one. */
-export function episodeTypeWord(type: EpisodeNumber["type"]): "Trailer" | "Bonus" | null {
-  return type === "trailer" ? "Trailer" : type === "bonus" ? "Bonus" : null
+export function episodeTypeWord(type?: EpisodeNumber["type"]): "Trailer" | "Bonus" | null {
+  if (type === "trailer") return "Trailer"
+  if (type === "bonus") return "Bonus"
+  return null
 }

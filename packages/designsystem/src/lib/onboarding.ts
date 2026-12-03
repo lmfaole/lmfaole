@@ -27,7 +27,7 @@ const decode = (value: string): string => {
 const validVersion = (version: number): boolean => Number.isInteger(version) && version >= 1
 
 /** The seen ids in the cookie's value (raw or URL-encoded); a missing value is nothing seen. */
-export function parseSeen(value: string | undefined | null): Seen {
+export function parseSeen(value?: string | null): Seen {
   const seen = new Map<string, number>()
   if (value === undefined || value === null) return seen
   for (const part of decode(value).split(",")) {

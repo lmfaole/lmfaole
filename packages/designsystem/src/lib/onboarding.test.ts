@@ -13,7 +13,7 @@ test("the cookie is read as ids and versions, and garbled parts are ignored", ()
       ["install", 1],
     ],
   )
-  assert.equal(parseSeen(undefined).size, 0)
+  assert.equal(parseSeen().size, 0)
   assert.equal(parseSeen(null).size, 0)
   assert.equal(parseSeen("").size, 0)
 })

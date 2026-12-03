@@ -14,5 +14,9 @@ export function changeWords(change: RankChange): string {
 /** The width of each row's bar as a whole percent of the largest amount; `null` for a row with no amount, and 0 for every row when the largest is nothing. */
 export function barPercents(amounts: readonly (number | undefined)[]): (number | null)[] {
   const largest = Math.max(0, ...amounts.map((amount) => amount ?? 0))
-  return amounts.map((amount) => (amount === undefined ? null : largest <= 0 ? 0 : Math.round((Math.min(Math.max(amount, 0), largest) / largest) * 100)))
+  return amounts.map((amount) => {
+    if (amount === undefined) return null
+    if (largest <= 0) return 0
+    return Math.round((Math.min(Math.max(amount, 0), largest) / largest) * 100)
+  })
 }
