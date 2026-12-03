@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 
+import { describedBy } from "../../lib/described-by"
 import type { IconName } from "../../lib/icons"
 import { FieldError } from "../field-error/field-error"
 import { Icon } from "../icon/icon"
@@ -19,12 +20,6 @@ export type ChoiceOption = {
 function columns(count: number): string {
   if (count === 3) return "@lg:grid-cols-3"
   return count > 1 ? "@md:grid-cols-2" : ""
-}
-
-/** The ids of what describes the fieldset that are there, or nothing. */
-function describedBy(ids: readonly (string | null)[]): string | undefined {
-  const joined = ids.filter((id) => id !== null).join(" ")
-  return joined === "" ? undefined : joined
 }
 
 /**

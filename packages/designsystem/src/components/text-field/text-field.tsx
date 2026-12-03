@@ -1,5 +1,16 @@
+import { describedBy } from "../../lib/described-by"
 import { FieldError } from "../field-error/field-error"
 import { Text } from "../text/text"
+
+/** The label above the field, with «(valgfritt)» after it where the field is optional. */
+function FieldLabel({ name, label, optional }: { name: string; label: string; optional: boolean }) {
+  return (
+    <label htmlFor={name} className="text-sm font-medium">
+      {label}
+      {optional ? <span className="text-muted-foreground font-normal"> (valgfritt)</span> : null}
+    </label>
+  )
+}
 
 /**
  * One native text input with everything the reader needs beside it: the label above (always visible, never a placeholder), a hint
@@ -41,13 +52,10 @@ export function TextField({
 }) {
   const hintId = `${name}-hint`
   const errorId = `${name}-error`
-  const described = [hint === undefined ? null : hintId, error === undefined ? null : errorId].filter((id) => id !== null).join(" ")
+  const described = describedBy([hint === undefined ? null : hintId, error === undefined ? null : errorId])
   return (
     <div className="grid gap-1" data-field="">
-      <label htmlFor={name} className="text-sm font-medium">
-        {label}
-        {optional ? <span className="text-muted-foreground font-normal"> (valgfritt)</span> : null}
-      </label>
+      <FieldLabel name={name} label={label} optional={optional} />
       {hint === undefined ? null : (
         <Text role="quiet" id={hintId}>
           {hint}
@@ -63,7 +71,7 @@ export function TextField({
         placeholder={placeholder}
         {...(verbatim ? { autoCapitalize: "none", autoCorrect: "off", spellCheck: false } : {})}
         aria-invalid={error === undefined ? undefined : true}
-        aria-describedby={described === "" ? undefined : described}
+        aria-describedby={described}
         className={`border-muted-foreground bg-background focus-visible:ring-ring h-9 w-full rounded-md border px-3 text-base focus-visible:ring-2 focus-visible:outline-none ${error === undefined ? "" : "border-destructive"}`}
       />
     </div>
