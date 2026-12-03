@@ -13,7 +13,7 @@ export const CORNERS: Record<PictureCorners, string> = { sharp: "rounded-sm", no
 
 /**
  * `row` stands in front of a row of a list; `hero` heads the page of the thing itself; `feature` is the hero larger, as wide as its cell, where the picture is the page's face (an artist's
- * portrait in `DetailHeader size="large"`); `fill` is a tile of a gallery, as wide as its cell.
+ * portrait); `fill` is a tile of a gallery, as wide as its cell.
  */
 export type Size = "row" | "hero" | "feature" | "fill"
 

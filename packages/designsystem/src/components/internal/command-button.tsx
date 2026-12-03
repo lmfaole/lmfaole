@@ -25,7 +25,7 @@ const LOOKS = {
 } as const
 
 /**
- * INTERNAL (`Overlay`, `ImageLightbox`): a button that opens or closes the dialog or popover with the id `commandFor`, with the browser's own invoker
+ * INTERNAL (`Overlay`, `MediaGallery`): a button that opens or closes the dialog or popover with the id `commandFor`, with the browser's own invoker
  * commands, so there is no state to keep and it works before the page's scripts have loaded. A browser without them
  * (Safari before 26.2, Firefox before 144) gets the same from a click handler. `look` is `close` for the overlay's own
  * close button (styled in `overlay.css`), `zoom` for a picture that opens larger and `menu` for the button that opens `SideNav`'s tree; `label` names it for a screen reader.

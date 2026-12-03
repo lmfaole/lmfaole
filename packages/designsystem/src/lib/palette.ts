@@ -1,5 +1,5 @@
 /**
- * The four colours of a picture, one for each quarter of it, made ready for a backdrop: what `DetailHeader` paints behind a picture from the picture's own colours (never the picture itself). Pure, so a
+ * The four colours of a picture, one for each quarter of it, made ready for a backdrop: what a backdrop paints behind a picture from the picture's own colours (never the picture itself). Pure, so a
  * test pins it; the pixels come from a small canvas the picture was drawn on.
  */
 
@@ -77,7 +77,7 @@ export function isLightArt(pixels: ArrayLike<number>, size: number): boolean {
   return coverTraits(pixels, size).lightness >= LIGHT_ART.lightness
 }
 
-/** The same for a backdrop behind a whole page (`WeatherStage page`): muted text (4.6:1 on a plain page, a little more in the light theme) is on it too, so it is laid on much more weakly. A test measures it. */
+/** The same for a backdrop behind a whole page: muted text (4.6:1 on a plain page, a little more in the light theme) is on it too, so it is laid on much more weakly. A test measures it. */
 export const PAGE_BACKDROP_OPACITY = { light: 0.15, dark: 0.18 } as const
 
 /** How much the light adds at the brightest spot of the backdrop, in the shader (`lib/ambient-shader.ts`), as a share of white. */

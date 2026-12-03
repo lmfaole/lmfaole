@@ -13,7 +13,7 @@ export function PageHeader({
 }: {
   /** The page's name, its `<h1>`. */
   title: string
-  /** One line on what is on the page, as text or with inline parts (a `Person` in a byline). */
+  /** One line on what is on the page, as text or with inline parts (a name that links in a byline). */
   description?: ReactNode
   /** Buttons or menus shown alongside the title. */
   actions?: ReactNode

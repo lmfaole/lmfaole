@@ -45,7 +45,7 @@ A noun that says what is in it («Krever deg», «Issues til deg»).
 
 ### Related
 
-\`StreamedSection\`, \`List\`, \`SummaryBar\`, \`SubPages\` (several subpages, a settings overview)`,
+\`List\`, \`SummaryBar\`, \`SubPages\` (several subpages, a settings overview)`,
       },
     },
   },

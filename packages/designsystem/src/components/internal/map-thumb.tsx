@@ -2,7 +2,7 @@ import { STRETCHED_LINK } from "../../lib/link-style"
 import { coveringTiles, offsetInView, osmLink, OSM_COPYRIGHT, OSM_TILES, TILE_SIZE, type LatLon, type TileSource } from "../../lib/map-tiles"
 
 /*
- * INTERNAL since 10.0.0: a map is data an app gives (a `List` row's `map`, `DetailLayout map`, `DepartureBoard at`), and the component that has it draws it and its credit.
+ * INTERNAL since 10.0.0: a map is data an app gives (a `List` row's `map`, `DetailLayout map`), and the component that has it draws it and its credit.
  */
 
 export interface MapThumbProps {
@@ -40,7 +40,7 @@ const TILES = "pointer-events-none absolute top-1/2 left-1/2 select-none dark:br
 /**
  * A small still map of a place: OpenStreetMap's tiles centred on `at`, with a pin on the place and, when it is near enough to be in the
  * picture, a dot where the reader is (`from`). Only the tiles the map covers are asked for, lazily; it is plain HTML with no script, the
- * same on the server and in the browser. `square` stands in front of a row, `banner` across the top of a card (`DepartureBoard` takes `at`).
+ * same on the server and in the browser. `square` stands in front of a row, `banner` across the top of a card.
  * The whole map is a link that opens the place on openstreetmap.org (`href` for another).
  * The tiles' terms ask for the credit where the map is seen: a banner carries it in its corner, a list of squares has `MapCredit` once.
  * With `stretched`, the map is the link of the whole row it stands in (`List`): a tap anywhere on the row opens it.

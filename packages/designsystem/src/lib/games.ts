@@ -2,8 +2,8 @@ import type { IconName } from "./icons"
 
 /**
  * The words of a game's store page, the same in every app: what its reviews add up to, its price and its sale, whether it runs on a
- * Steam Deck, what kind of play it has, its player's presence and level, and its stats. Pure: the components (`gameFacts`, `List` `price`
- * and `news`, `DetailHeader presence`) draw them, and an app that needs the words alone (a row's meta) calls them here.
+ * Steam Deck, what kind of play it has, its player's presence and level, and its stats. Pure: the components (`List` `price`
+ * and `news`) draw them, and an app that needs the words alone (a row's meta) calls them here.
  */
 
 const NBSP = "\u00a0"
@@ -217,7 +217,7 @@ export function presenceWords(presence: Presence): { words: string; live: boolea
   }
 }
 
-/** A Steam level as `Progress` props: the XP of this level so far against the XP the level takes, in words. */
+/** A Steam level as a value against a goal: the XP of this level so far against the XP the level takes, in words. */
 export function levelProgress({
   level,
   xp,

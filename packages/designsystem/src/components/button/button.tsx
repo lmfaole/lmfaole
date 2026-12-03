@@ -3,8 +3,8 @@ import { ActionButton } from "../internal/action"
 
 /**
  * A button for a secondary action that does something on this page: reset, re-run the intro, cancel a download, use my position. It is
- * always the outline look and has one size: an app says what it does, never how it looks. The submit of a form is a `PendingButton` (the
- * only filled button), and an action that goes somewhere is a `LinkButton`.
+ * always the outline look and has one size: an app says what it does, never how it looks. The submit of a form is the same button with
+ * `type="submit"`, and an action that goes somewhere is a `LinkButton`.
  *
  * `onClick` is for a client component (an island); in a form, give `type="submit"` with `name` and `value`. `ariaLabel` names it in
  * full where its words lean on the row they stand in («Slett» → «Slett nedlastingen av …»).

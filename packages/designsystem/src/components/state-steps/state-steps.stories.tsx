@@ -41,7 +41,7 @@ a thing goes through known steps and the reader wants to see where it is and how
 
 ### Do not use it when
 
-the steps are not known in advance (a \`Timeline\`), it is a value against a goal (\`Progress\`), or the state is one word beside a name (\`Badge\`).
+the steps are not known in advance (a \`Timeline\`), or the state is one word beside a name (\`Badge\`).
 
 ### Accessibility
 
@@ -63,7 +63,7 @@ Labels are one or two words, a state reached: «Åpnet», «Review», «Godkjent
 
 ### Related
 
-\`Timeline\`, \`DurationBars\`, \`StatusLine\`, \`Progress\``,
+\`Timeline\`, \`StatusLine\`, \`Badge\``,
       },
     },
   },

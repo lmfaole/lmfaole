@@ -120,7 +120,7 @@ function Foot({ continues }: { continues: Continuation }) {
 
 /**
  * The link at the foot of a card to the page it is an excerpt of («Se alle avganger fra Carl Berners plass»): the card's width, the label
- * underlined and the count and a chevron at the end. `PageSection continues` and `DepartureBoard continues` put it under their rows; `edge`
+ * underlined and the count and a chevron at the end. `PageSection continues` puts it under their rows; `edge`
  * rounds it to its card and draws the line above it.
  */
 export function ContinuationLink({

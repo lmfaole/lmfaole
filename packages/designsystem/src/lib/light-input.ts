@@ -2,10 +2,10 @@ import { approach, lightFromPointer, lightFromTilt, lightStore, restFrom, settle
 import { browserStorage, resolveTiltPreference, writeTiltPreference } from "./light-preference.ts"
 
 /**
- * What moves the page's light, once for the whole page however many parts ask (`LightSource`, `TiltButton`, every lit `Picture`): the pointer, and the tilt of a phone. The light is smoothed in a
+ * What moves the page's light, once for the whole page however many parts ask (`LightSource`, every lit `Picture`): the pointer, and the tilt of a phone. The light is smoothed in a
  * loop that runs only while it is still moving, and written as `--light-x` and `--light-y` on the root. Under `prefers-reduced-motion` nothing moves it. On a phone that asks first (iOS) a tilt
  * the reader has already allowed is listened to without asking again; if nothing arrives (iOS forgets), the next tap anywhere asks, since that is what the browser wants a permission asked in.
- * The visitor's choice on `<html>` (`data-tilt="on|off"`, `lib/preferences`) comes before what the browser has kept: with `off` the tilt is not listened to at all, not even where no one is asked
+ * The visitor's choice on `<html>` (`data-tilt="on|off"`) comes before what the browser has kept: with `off` the tilt is not listened to at all, not even where no one is asked
  * (Android).
  */
 

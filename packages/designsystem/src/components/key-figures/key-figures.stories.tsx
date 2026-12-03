@@ -23,7 +23,7 @@ a section has two to four numbers that say most about it, and the reader should 
 
 ### Do not use it when
 
-the numbers are facts to look up, many or of different kinds (\`FactList\`), counts that each lead to a list (\`SummaryBar\`), or the head of a page of a thing (\`DetailHeader\`'s \`figures\`, the same figures). One number in a sentence is \`Text role="figure"\`.
+the numbers are facts to look up, many or of different kinds (\`FactList\`), or counts that each lead to a list (\`SummaryBar\`). One number in a sentence is \`Text role="figure"\`.
 
 ### Accessibility
 
@@ -43,7 +43,7 @@ The number formatted as it is read («47 øre», «7 t 5 min»), the label lower
 
 ### Related
 
-\`DetailHeader\` (the same figures in a page's head), \`FactList\`, \`SummaryBar\`, \`ColumnChart\`.
+\`FactList\`, \`SummaryBar\`, \`ColumnChart\`.
 `,
       },
     },

@@ -38,7 +38,7 @@ const FIRST_HEIGHT = 200
 /**
  * Where TanStack Charts meets the design system's theme: the series colour and the tooltip come from the `theme.css` tokens, so a chart
  * follows light and dark mode with the rest of the page and no colour is written down here. The colour is `--chart-accent` where a page
- * part sets one (`WeatherStage`: the weather's), the theme's primary otherwise. The height is the token `--chart-height`, the same for every
+ * part sets one, the theme's primary otherwise. The height is the token `--chart-height`, the same for every
  * chart: the box has it from the first paint, in CSS, so the page does not jump; the chart is drawn at the height the box measures. A chart
  * is not a control, so it does not take keyboard focus (`keyboard: false`); the pointer's tooltip stays.
  */

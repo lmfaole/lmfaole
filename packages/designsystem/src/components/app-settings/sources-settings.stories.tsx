@@ -49,7 +49,7 @@ for a credit a source's terms ask to be shown beside its data (a map's attributi
 
 ### Related
 
-\`SubPages\`, \`IntroSettings\`, \`BrandIcon\``,
+\`SubPages\`, \`BrandIcon\``,
       },
     },
   },

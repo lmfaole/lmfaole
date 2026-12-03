@@ -5,7 +5,7 @@
  * - A row, a tile, the compact player: the title is clamped to two lines (`ROW_TITLE`), the line under it to one with an ellipsis
  *   (`ROW_META`). The full text stays in the page, and a row's link is named by it, so nothing is lost to a screen reader; there is no
  *   `title=` tooltip.
- * - A head (`PageHeader`, `DetailHeader`, the Now Playing dialog): the title is never cut. It wraps in balanced lines, hyphenates (the page's
+ * - A head (`PageHeader`): the title is never cut. It wraps in balanced lines, hyphenates (the page's
  *   `lang` is `nb`), breaks a word that has no place to break, and is set a step smaller when it is long (`titleStep`).
  * - Everywhere: what holds text in a flex or grid row has `min-w-0`, so it shrinks instead of widening the page; what sits beside a title
  *   (a badge, a value, an action) has `shrink-0` and keeps its size.

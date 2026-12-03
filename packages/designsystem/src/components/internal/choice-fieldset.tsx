@@ -19,9 +19,9 @@ export type ChoiceOption = {
 const columns = (count: number): string => (count === 3 ? "@lg:grid-cols-3" : count > 1 ? "@md:grid-cols-2" : "")
 
 /**
- * INTERNAL: the radios on cards behind `ChoiceCards` and the appearance choices (`ThemeChoice`, `EffectsChoice`, `TiltChoice`). As
+ * INTERNAL: the radios on cards behind `ChoiceCards`. As
  * rows, or, when every option has a `preview`, as pictures: the picture large on top, the radio, label and description under it, side
- * by side where the column has room. `legendHidden` keeps the legend for a screen reader only, where a `SettingsSection` heading
+ * by side where the column has room. `legendHidden` keeps the legend for a screen reader only, where a section's heading
  * above already says it.
  */
 export function ChoiceFieldset({

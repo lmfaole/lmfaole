@@ -4,7 +4,7 @@ import { Icon } from "../icon/icon"
 
 /**
  * The error of one field, in words with a symbol and a hidden «Feil:» first for a screen reader: what `TextField`, `ChoiceCards`,
- * `CheckboxList` and `ListField` show under their label, tied to the field by `id` (`<name>-error`) in its `aria-describedby`.
+ * `CheckboxList` shows under their label, tied to the field by `id` (`<name>-error`) in its `aria-describedby`.
  */
 export function FieldError({
   id,

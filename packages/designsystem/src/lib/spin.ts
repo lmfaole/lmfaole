@@ -1,5 +1,5 @@
 /**
- * Turning a thing in 3D by hand (`AlbumSleeve`'s case, a playing `Disc`): dragged sideways it turns round all the way (yaw), dragged up and down it tips a little (pitch). Let go, it coasts on and slows as a
+ * Turning a thing in 3D by hand (a playing `Disc`): dragged sideways it turns round all the way (yaw), dragged up and down it tips a little (pitch). Let go, it coasts on and slows as a
  * weight does, then settles on the nearest whole turn with a soft spring, so its face is toward the page again; the tip springs back at once. Pure motion here (`stepSpin`), and the pointer's in `attachSpin`.
  */
 

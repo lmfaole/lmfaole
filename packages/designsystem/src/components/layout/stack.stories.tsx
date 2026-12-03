@@ -18,7 +18,7 @@ things stand under each other inside a section or a card. This is the layout of 
 
 ### Do not use it when
 
-the things are looked at side by side (\`Tiles\`, \`Grid\`).
+the things are looked at side by side (\`Grid\`).
 
 ### Accessibility
 

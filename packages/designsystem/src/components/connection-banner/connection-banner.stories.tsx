@@ -38,7 +38,7 @@ a source fails (that part shows its own \`ErrorMessage\`), or to disable anythin
 
 ### Related
 
-\`Banner\`, \`Freshness\`, guide «Fresh data and offline»`,
+\`Banner\`, \`Time\`, guide «Fresh data and offline»`,
       },
     },
   },

@@ -61,7 +61,7 @@ For games (Steam):
 
 ### Do not use it when
 
-- The picture IS the content and is looked at, not read (a cast, an artist's albums): \`Tiles\`.
+- The picture IS the content and is looked at, not read (a cast, an artist's albums): a \`Grid columns="tiles"\`.
 - Terms and their values about one thing: \`FactList\`.
 - Values compared across columns: \`Table\`.
 - What happened to one thing over time: \`Timeline\`.
@@ -93,7 +93,7 @@ The name first, a short line under it, one value at the end.
 
 ### Related
 
-\`Tiles\`, \`FactList\`, \`StatusLine\`, \`DetailLayout\`, \`Picture\``,
+\`Grid\`, \`FactList\`, \`StatusLine\`, \`DetailLayout\`, \`Picture\``,
       },
     },
   },

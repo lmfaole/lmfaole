@@ -37,7 +37,7 @@ the content is text to be read (a grid is read across and then down: \`Stack\`).
 
 ### Related
 
-\`Stack\`, \`Tiles\``,
+\`Stack\`, \`List\``,
       },
     },
   },

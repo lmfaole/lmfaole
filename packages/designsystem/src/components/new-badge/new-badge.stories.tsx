@@ -12,7 +12,7 @@ const meta = {
       description: {
         component: `### Use it when
 
-a page or a section has just come, for a few weeks: beside its name in the navigation (the \`badge\` of a \`NavBar\` item) or in a list. Put a \`MarkSeen\` on the new page, and leave the badge out once \`isSeen\` says it was visited.
+a page or a section has just come, for a few weeks: beside its name in the navigation (the \`badge\` of a \`NavBar\` item) or in a list. Record the visit on the new page (\`markSeen\`, \`lib/onboarding-client\`), and leave the badge out once \`isSeen\` says it was visited.
 
 ### Do not use it when
 

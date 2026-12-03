@@ -37,7 +37,7 @@ Plain words, active voice, «du» to the reader.
 
 ### Related
 
-\`Heading\`, \`Lines\`, \`Markdown\``,
+\`Heading\`, \`Stack\`, \`Markdown\``,
       },
     },
   },

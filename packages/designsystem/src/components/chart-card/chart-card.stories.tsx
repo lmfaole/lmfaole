@@ -19,11 +19,11 @@ const meta = {
       description: {
         component: `### Use it when
 
-a chart is shown: every \`ColumnChart\`, \`AreaChart\`, \`DumbbellChart\`, \`CalendarHeatmap\` and \`AuroraChart\` stands in one (a test checks it). The card gives it a title, a line about how to read it and an empty state; the chart's height (\`--chart-height\`), colour (\`--chart-accent\`) and «Vis tallene» table are the same everywhere.
+a chart is shown: every \`ColumnChart\` and \`AreaChart\` stands in one (a test checks it). The card gives it a title, a line about how to read it and an empty state; the chart's height (\`--chart-height\`), colour (\`--chart-accent\`) and «Vis tallene» table are the same everywhere.
 
 ### Do not use it when
 
-the thing is not a chart: a single number (\`KeyFigures\`), a number's shape in a row (\`Sparkline\`), the weather hour by hour (\`Meteogram\`) or how long each state lasted (\`DurationBars\`).
+the thing is not a chart: a single number (\`KeyFigures\`), or a number's shape in a row (\`Sparkline\`).
 
 ### Accessibility
 

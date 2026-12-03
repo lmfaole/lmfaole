@@ -6,7 +6,7 @@ export type { PictureContext, PictureKind } from "./picture-kinds"
  * The words the components share, so the same thing is said the same way everywhere and an app learns it once:
  * a link to somewhere is always `{ href, label, icon? }`, a colour of meaning always a `Tone`, a line or two under a
  * title always `description`, a list's items always `rows` and a chart's always `data`. What is a picture takes it as `src`
- * (`Picture`, `AlbumSleeve`); what has a picture among other things takes it as `picture` (a row, `DetailHeader`, `NowPlayingCard`). A component narrows these (a `Tone` without `destructive`), it does not invent its own.
+ * (`Picture`); what has a picture among other things takes it as `picture` (a row, a `TimelineEvent`). A component narrows these (a `Tone` without `destructive`), it does not invent its own.
  */
 
 /** The colour of meaning: `muted` for what is said quietly, `destructive` for what went wrong. */

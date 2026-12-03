@@ -22,13 +22,13 @@ const meta = {
       description: {
         component: `### Use it when
 
-the app says its own name: at the top of the \`NavBar\` rail (\`glyph\` and \`family\` on \`NavBar\` draw it), in the first-run introduction (\`FirstRun\` \`glyph\`), on a page about the app. It is the app's glyph on a rounded tile in the app's brand colour (\`AppMark\`), then its name in the reading font, then, quieter, the family that vouches for it: «Medier · lmfaole». The tile is the same drawing as the app's icon on a home screen and in a tab (\`npx designsystem-app-icons\`), so the app is known by one mark everywhere.
+the app says its own name: at the top of the \`NavBar\` rail (\`glyph\` and \`family\` on \`NavBar\` draw it), on a page about the app. It is the app's glyph on a rounded tile in the app's brand colour (\`AppMark\`), then its name in the reading font, then, quieter, the family that vouches for it: «Medier · lmfaole». The tile is the same drawing as the app's icon on a home screen and in a tab (\`npx designsystem-app-icons\`), so the app is known by one mark everywhere.
 
 The colour comes from \`data-brand\` on the page's \`<html>\` (guide «Brand»); without one the tile is the ink, and the mark still works. In a signature moment, \`AppMark reveal\` plays the mark's gesture once on the brand's motion tokens: Medier's play mark beats twice, Start's sun rises. \`AppMark loading\` beats after a second's wait, then rests (guide «Motion», «Brand motion»).
 
 ### Do not use it when
 
-it is another maker's mark (\`Logo\`, \`BrandIcon\`), a heading of a page (\`PageHeader\`), a link home on its own (the \`NavBar\`'s first place is that), or as decoration repeated in the content: the mark is said once, in the chrome.
+it is another maker's mark (\`BrandIcon\`), a heading of a page (\`PageHeader\`), a link home on its own (the \`NavBar\`'s first place is that), or as decoration repeated in the content: the mark is said once, in the chrome.
 
 ### Accessibility
 
@@ -50,7 +50,7 @@ The app's name, one or two words, and the family's name in lower case as it is w
 
 ### Related
 
-\`AppMark\`, \`NavBar\` (\`glyph\`, \`family\`), \`FirstRun\` (\`glyph\`), \`Logo\`, guide «Brand»`,
+\`AppMark\`, \`NavBar\` (\`glyph\`, \`family\`), \`BrandIcon\`, guide «Brand»`,
       },
     },
   },
@@ -64,7 +64,7 @@ export const Default: Story = { decorators: [brand("violet")] }
 /** Start's mark: the sunrise, in teal. */
 export const Start: Story = { args: { name: "Startside", glyph: "sunrise" }, decorators: [brand("teal")] }
 
-/** The three sizes: `sm` in the `NavBar` and `FirstRun`, `md` in a page, `lg` on a page about the app. */
+/** The three sizes: `sm` in the `NavBar`, `md` in a page, `lg` on a page about the app. */
 export const Sizes: Story = {
   decorators: [brand("violet")],
   render: (args) => (
@@ -115,7 +115,7 @@ export const Reveal: Story = {
 
 /**
  * `loading`: a wait of more than a second for the app itself (the first sync, a sign-in): after a second the glyph beats as the brand beats, then
- * rests. Never a loop: the words beside it say what is waited for, and a list or a section waits with a `Skeleton`.
+ * rests. Never a loop: the words beside it say what is waited for, and a list or a section keeps its final height while it waits.
  */
 export const Loading: Story = {
   render: () => (

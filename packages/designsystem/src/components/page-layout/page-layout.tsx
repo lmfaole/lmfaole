@@ -36,7 +36,7 @@ export function PageLayout({
 }: {
   /** The app's menu, its `NavBar` or its `SideNav`: the page leaves room for it (the bar's at the foot on a phone and at the left from tablet width up, the tree's at the left from 64rem up). */
   nav?: ReactNode
-  /** The app's `PodcastPlayer`, where the layout that draws `PageLayout` is the one that stays between pages: docked above the bar on a phone and beside the rail from tablet width. The page leaves room under it for the player wherever the player is drawn (`--player-room`). */
+  /** A player of the app's own that stays docked, where the layout that draws `PageLayout` is the one that stays between pages: docked above the bar on a phone and beside the rail from tablet width. The page leaves room under it for the player wherever the player is drawn (`--player-room`). */
   player?: ReactNode
   /** `reading` (the default): one column at a readable width, centred. `pane`: the reading column and a pane beside it on a wide screen (a detail page with a cover and facts). `wide`: the whole page area, for pages that are mostly pictures or charts. */
   width?: "reading" | "pane" | "wide"

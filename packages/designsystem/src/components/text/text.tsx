@@ -104,7 +104,7 @@ export function CardHeading({
 /**
  * A link in or beside running text, with the look every name that has a page shares (`ENTITY_LINK`), the same in every app. `external`
  * is a link out to another site: marked as one (the external symbol, and «(eksternt nettsted)» for a screen reader) and opened without
- * handing the new page a `window.opener`. It replaces `ExternalLink`. A link that covers a whole row is the list's own (`List`, `Tiles`),
+ * handing the new page a `window.opener`. It replaces `ExternalLink`. A link that covers a whole row is the list's own (`List`),
  * never a `TextLink`; an action that goes somewhere is a `LinkButton`.
  */
 export function TextLink({

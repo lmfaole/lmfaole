@@ -67,7 +67,7 @@ starts, in one sentence. Never «Noe gikk galt», never «Kunne ikke»: that is 
 
 ### Related
 
-\`ErrorMessage\`, \`Banner\`, \`PageSection\`, \`Skeleton\``,
+\`ErrorMessage\`, \`Banner\`, \`PageSection\``,
       },
     },
   },

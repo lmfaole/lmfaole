@@ -16,9 +16,9 @@ const meta = {
       description: {
         component: `### Use it when
 
-a page has something lit: a record playing now (\`NowPlayingCard\`), a shadow of \`elevation-1\` to \`-3\`. It moves the page's one light (\`--light-x\`, \`--light-y\`, \`lib/light.ts\`) with the pointer and, on a phone, with how it is held, so every reflection and every shadow on the page moves together.
+a page has something lit: a record playing now (\`Disc\`), a shadow of \`elevation-1\` to \`-3\`. It moves the page's one light (\`--light-x\`, \`--light-y\`, \`lib/light.ts\`) with the pointer and, on a phone, with how it is held, so every reflection and every shadow on the page moves together.
 
-It draws nothing, except on a phone that asks first (iOS wants a tap before it tells how it is held): then one small button, «La lyset følge telefonen». \`NowPlayingCard\` carries its own.
+It draws nothing, except on a phone that asks first (iOS wants a tap before it tells how it is held): then one small button, «La lyset følge telefonen».
 
 ### Do not use it when
 
@@ -30,7 +30,7 @@ nothing on the page is lit: it listens for the pointer and the tilt for as long 
 
 - Under \`prefers-reduced-motion\` nothing moves the light: it stays at the upper left ([2.3.3 Animation from Interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions)).
 - The light only moves reflections and shadows, which are depth and never information; text and its contrast do not depend on it.
-- It draws nothing: there is no button here to reach, only in \`TiltButton\`.
+- It draws nothing: there is no button here to reach.
 
 **You check**
 
@@ -42,7 +42,7 @@ None: it draws nothing.
 
 ### Related
 
-\`NowPlayingCard\`, \`Picture\`, «Foundations / Light and shadow»`,
+\`Disc\`, \`Picture\`, «Foundations / Light and shadow»`,
       },
     },
   },

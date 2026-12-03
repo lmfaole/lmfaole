@@ -85,9 +85,7 @@ const PULL_REQUEST: TimelineEvent[] = [
     icon: "pull-request",
     actor: OLA,
     summary: "åpnet pull requesten",
-    body: (
-      <Markdown size="sm" source={"Legger til `Timeline`, `StateSteps` og `DurationBars`.\n\nSe historien til en pull request, og hvor lenge den ventet."} />
-    ),
+    body: <Markdown size="sm" source={"Legger til `Timeline` og `StateSteps`.\n\nSe historien til en pull request, og hvor lenge den ventet."} />,
   },
 ]
 
@@ -243,7 +241,7 @@ the history of one thing is shown on its page: what happened to a pull request, 
 
 ### Do not use it when
 
-it is a list of things that each have a page (\`List\`), a log to search (a \`Table\`), the state it is in now (\`StateSteps\` at the top, \`StatusLine\` under a title), or how long each state lasted (\`DurationBars\`).
+it is a list of things that each have a page (\`List\`), a log to search (a \`Table\`), or the state it is in now (\`StateSteps\` at the top, \`StatusLine\` under a title).
 
 ### Accessibility
 
@@ -270,7 +268,7 @@ The actor first, then a short verb in the past tense and the object: «Kari godk
 
 ### Related
 
-\`StateSteps\`, \`DurationBars\`, \`Time\`, \`Person\`, \`Disclosure\`, \`Markdown\`, \`StatusLine\``,
+\`StateSteps\`, \`Time\`, \`Disclosure\`, \`Markdown\`, \`StatusLine\``,
       },
     },
   },

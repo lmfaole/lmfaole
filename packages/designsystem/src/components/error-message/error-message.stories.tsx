@@ -34,7 +34,7 @@ a \`LinkTo\` goes to its address). A section whose source failed passes \`what\`
 
 ### Do not use it when
 
-there is simply nothing (\`EmptyState\`), the page itself does not exist (\`NotFoundPage\`), the whole page crashed (\`ServerErrorPage\`), or
+there is simply nothing (\`EmptyState\`), the page itself does not exist (\`NotFoundPage\`), the whole page crashed (\`ErrorPage\`), or
 the device is offline (\`ConnectionBanner\`).
 
 ### Accessibility

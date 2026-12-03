@@ -45,7 +45,7 @@ The legend asks the question; each label is the thing in a word or two, and a de
 
 ### Related
 
-\`ChoiceCards\`, \`SettingsSection\`, \`FirstRun\``,
+\`ChoiceCards\`, \`FieldError\``,
       },
     },
   },

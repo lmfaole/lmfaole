@@ -10,7 +10,7 @@ export type { PictureContext, PictureKind } from "../../lib/picture-kinds"
  * the rows of a list stay level when there is no picture or it fails to load. Decorative: the name beside it says what it is. `src` is the
  * address as the browser asks for it; resolving it (a base path, a CDN) is the project's.
  *
- * Most pictures are drawn by the component that holds them (`List`, `Tiles`, `DetailHeader`), which take the same `kind`.
+ * Most pictures are drawn by the component that holds them (`List`, `Disc`), which take the same `kind`.
  */
 export function Picture({
   src,

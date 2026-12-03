@@ -18,7 +18,7 @@ a secondary action that does something on this page: reset, re-run the intro, ca
 
 ### Do not use it when
 
-going to another page (\`LinkButton\`, \`TextLink\`), or sending a form to the server (\`PendingButton\`, the one filled button).
+going to another page (\`LinkButton\`, \`TextLink\`).
 
 ### Accessibility
 
@@ -43,7 +43,7 @@ A verb: «Lagre», «Opprett», with the thing when it is not clear.
 
 ### Related
 
-\`LinkButton\`, \`PendingButton\`, \`ButtonGroup\``,
+\`LinkButton\`, \`TextLink\`, \`Inline\``,
       },
     },
   },

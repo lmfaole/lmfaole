@@ -36,7 +36,7 @@ on any page but the front page, in a dialog, or again after «Ikke nå». The st
 
 ### Related
 
-\`IntroCallout\``,
+\`NewBadge\``,
       },
     },
   },

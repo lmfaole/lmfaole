@@ -30,7 +30,7 @@ The thumbnails are 16:9, two across in a narrow column and three from 40rem of r
 
 ### Do not use it when
 
-one picture to see larger (\`ImageLightbox\`); pictures that are the content of the page, each its own thing with a name and a link (\`Tiles\`); a picture of the thing itself (\`Picture\`, \`DetailHeader\`).
+pictures that are the content of the page, each its own thing with a name and a link (\`List\` with \`kind\`); a picture of the thing itself (\`Picture\`).
 
 ### Accessibility
 
@@ -55,7 +55,7 @@ Trailers first, then the screenshots, in the store's order. No caption under the
 
 ### Related
 
-\`ImageLightbox\`, \`Tiles\`, \`Overlay\`, \`PageSection\`, «Patterns / Pages and navigation»`,
+\`Picture\`, \`Overlay\`, \`PageSection\`, «Patterns / Pages and navigation»`,
       },
     },
   },

@@ -52,7 +52,7 @@ Several values are several lines, never a comma-separated string. Terms are noun
 
 ### Related
 
-\`DetailLayout\`, \`List\`, \`StatusLine\`, \`Person\``,
+\`DetailLayout\`, \`List\`, \`StatusLine\``,
       },
     },
   },

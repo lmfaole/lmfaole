@@ -31,7 +31,7 @@ export interface DetailLayoutProps {
   status?: readonly Status[]
   /** The steps it goes through and where it is, under the status (`StateSteps`). */
   steps?: StateStepsProps
-  /** The page's one row of actions on the thing (subscribe; download and play): `PendingButton`, `Button`, a form. */
+  /** The page's one row of actions on the thing (subscribe; download and play): `Button`, a form. */
   actions?: ReactNode
   /** What it is, term by term (`FactList`), never under a title of its own. */
   facts?: readonly DetailFact[]
@@ -46,7 +46,7 @@ export interface DetailLayoutProps {
 }
 
 /**
- * The body of the page of one thing, under its head (`DetailHeader`, or the page's `PageHeader`): its sections, and a RAIL of what is
+ * The body of the page of one thing, under its head (the page's `PageHeader`): its sections, and a RAIL of what is
  * looked up about it, always in the same order: a map of its place, its status and steps, the one row of actions, its facts, its links out
  * and when it last changed. Every detail page has the same skeleton, so «open elsewhere» is always in the same place. The rail is a card;
  * a slot without data is left out, and with nothing in the rail the sections stand alone.

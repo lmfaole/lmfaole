@@ -14,7 +14,7 @@ type PictureFrame = { ratio?: Exclude<Ratio, "wide">; size?: Size } | { ratio: "
 
 /**
  * INTERNAL: the frame a picture is drawn in, by ratio, size and corners. Apps draw a picture with `Picture` (`kind` and `context`) or through
- * the component that holds it (`List`, `Tiles`, `DetailHeader`); the components of this package that need a size or a shape `Picture` does
+ * the component that holds it (`List`, `Disc`); the components of this package that need a size or a shape `Picture` does
  * not give (a sleeve's `fill`, a disc, the large `feature`) draw this.
  *
  * The picture of one thing in a frame of its own. The frame is always there, so the rows of a list stay level when there is

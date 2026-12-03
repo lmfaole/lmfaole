@@ -15,7 +15,7 @@ const meta = {
       description: {
         component: `### Use it when
 
-a dialog or popover that the design system opens with an invoker command (the internal \`CommandButton\`, as in \`ImageLightbox\`): a picture opened large, a message the reader must answer.
+a dialog or popover that the design system opens with an invoker command (the internal \`CommandButton\`, as in \`MediaGallery\`): a picture opened large, a message the reader must answer.
 
 ### Do not use it when
 
@@ -43,7 +43,7 @@ A title that says what it is.
 
 ### Related
 
-\`ImageLightbox\`, \`Disclosure\``,
+\`MediaGallery\`, \`SideNav\`, \`Disclosure\``,
       },
     },
   },

@@ -23,11 +23,9 @@ const meta = {
 
 a setting has two to five values, each worth a word and a sentence: where to start, what to see first. The whole card is the label, so the target is large.
 
-Choices about how the app looks (theme, effects, the light) are not made here: they are \`ThemeChoice\`, \`EffectsChoice\` and \`TiltChoice\`, and on a settings page \`AppearanceSettings\`, with the pictures drawn in.
-
 ### Do not use it when
 
-there are many values (use \`NativeSelect\`), or more than one may be chosen (use \`CheckboxList\`), or the choice acts at once without a form (use \`FilterChips\`), or it is the theme, the effects or the light (use \`AppearanceSettings\`, or \`ThemeChoice\`, \`EffectsChoice\`, \`TiltChoice\` in a first run).
+there are many values (use \`NativeSelect\`), or more than one may be chosen (use \`CheckboxList\`), or the choice acts at once without a form (use \`FilterChips\`).
 
 ### Accessibility
 
@@ -47,7 +45,7 @@ The label is the value in a word or two («Lys», «Mørk»); the description sa
 
 ### Related
 
-\`CheckboxList\`, \`NativeSelect\`, \`AppearanceSettings\`, \`SettingsSection\`, \`FirstRun\``,
+\`CheckboxList\`, \`NativeSelect\`, \`FilterChips\``,
       },
     },
   },

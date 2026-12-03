@@ -14,7 +14,7 @@ const meta = {
       description: {
         component: `### Use it when
 
-one thing's picture in a frame of its own, in front of a row (\`context="row"\`, the default), at the head of its page (\`hero\`) or as a tile of a gallery (\`tile\`). Most pictures are drawn by the component that holds them (\`List\`, \`Tiles\`, \`DetailHeader\`), which take the same \`kind\`.
+one thing's picture in a frame of its own, in front of a row (\`context="row"\`, the default), at the head of its page (\`hero\`) or as a tile of a gallery (\`tile\`). Most pictures are drawn by the component that holds them (\`List\`, \`Disc\`), which take the same \`kind\`.
 
 **The app says what the thing is (\`kind\`); the shape follows** (\`lib/picture-kinds\`), the same in every app: a circle for an \`artist\` or a \`person\`, a sharp square for an \`album\`, soft corners for a \`track\`, a tall frame for a \`film\` or a \`show\`, Steam's wide header for a \`game\` in a list (its box on its own page), and a square with the ordinary corners for a \`podcast\`, an \`episode\` or a \`place\`. There is no ratio or corners to choose.
 
@@ -35,7 +35,7 @@ decoration, or a picture that carries information (give that its own text).
 
 ### Related
 
-\`Tiles\`, \`DetailHeader\`, \`Person\`, \`ImageLightbox\``,
+\`List\`, \`Disc\`, \`MediaGallery\``,
       },
     },
   },
@@ -103,7 +103,7 @@ export const Priority: Story = { args: { context: "hero", priority: true } }
 const cover = (stops: [string, string, string], dark: string): string =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${stops[0]}"/><stop offset=".55" stop-color="${stops[1]}"/><stop offset="1" stop-color="${stops[2]}"/></linearGradient></defs><rect width="200" height="200" fill="url(#g)"/><circle cx="130" cy="70" r="38" fill="${dark}"/></svg>`)}`
 
-/** A record playing now (drawn by \`NowPlayingCard\` and the list's live row, not by an app): round with a hole in the middle. The same light on four covers: the cover shapes the reflections (its hue where the spectrum starts and how much of its colour is in it, how vivid it is how tight the bands are, how light it is how much it shines), so no two discs shine alike. */
+/** A record playing now (drawn by the list's live row, not by an app): round with a hole in the middle. The same light on four covers: the cover shapes the reflections (its hue where the spectrum starts and how much of its colour is in it, how vivid it is how tight the bands are, how light it is how much it shines), so no two discs shine alike. */
 export const DiscCovers: Story = {
   render: () => (
     <div className="flex flex-wrap gap-4">

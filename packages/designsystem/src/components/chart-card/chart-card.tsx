@@ -19,7 +19,7 @@ interface ChartCardProps {
 }
 
 /**
- * The card every chart stands in (`ColumnChart`, `AreaChart`, `DumbbellChart`, `CalendarHeatmap`, `AuroraChart`): a title (an `<h3>`, under
+ * The card every chart stands in (`ColumnChart`, `AreaChart`): a title (an `<h3>`, under
  * a page's section), a line under it and the chart, or a sentence when there is nothing to chart. The chart's height, colour and table are
  * the chart's; the page gives only the words.
  */
