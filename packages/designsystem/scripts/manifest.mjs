@@ -27,7 +27,6 @@
 
 import { readdirSync, readFileSync } from "node:fs"
 import { join, posix } from "node:path"
-import { fileURLToPath } from "node:url"
 
 import { builtinImporters, builtinResolvers, parse } from "react-docgen"
 import ts from "typescript"
@@ -320,7 +319,7 @@ export function manifest(root = join(import.meta.dirname, "..")) {
 }
 
 // Run, not imported: the test imports the pure parts above, so the reading and the printing wait for `npm run manifest`.
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (process.argv[1] === import.meta.filename) {
   const data = manifest()
   const props = data.components.reduce((count, one) => count + one.props.length, 0)
   if (process.argv.includes("--count")) console.log(`${data.components.length} components, ${props} props, version ${data.version}`)

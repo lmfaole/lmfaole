@@ -5,7 +5,7 @@
 
 /** Text of ours inside a tag or an attribute: never read as markup. */
 export const escapeHtml = (text: string): string =>
-  text.replace(/[&<>"']/gu, (mark) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[mark] ?? mark)
+  text.replaceAll(/[&<>"']/gu, (mark) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[mark] ?? mark)
 
 /**
  * One file: the head `document.astro` has, with the stylesheet inline instead of linked and nothing of the link preview (the file has no

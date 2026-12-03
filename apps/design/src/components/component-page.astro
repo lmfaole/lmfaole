@@ -67,7 +67,7 @@ const typeText = (type: (typeof types)[number]): string =>
 
 const sections = [
   { id: 'usage', label: 'Usage' },
-  ...(page.pattern !== undefined ? [{ id: 'pattern', label: 'A pattern' }] : controls.length > 0 ? [{ id: 'playground', label: 'Playground' }] : []),
+  ...(page.pattern !== undefined ? [{ id: 'pattern', label: 'A pattern' }] : (controls.length > 0 ? [{ id: 'playground', label: 'Playground' }] : [])),
   { id: 'props', label: 'Props' },
   ...(types.length > 0 ? [{ id: 'types', label: 'Types' }] : []),
   ...stories.map((story) => ({ id: story.id, label: story.title })),

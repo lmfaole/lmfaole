@@ -23,7 +23,7 @@ export function Breadcrumbs({
   items: readonly Crumb[]
 }) {
   if (items.length < 2) return null
-  const parent = items[items.length - 2]
+  const parent = items.at(-2)
   return (
     <nav aria-label="Brødsmuler" className="mb-3 text-sm">
       {parent === undefined ? null : (

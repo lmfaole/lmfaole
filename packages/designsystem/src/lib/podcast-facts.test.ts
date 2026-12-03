@@ -49,7 +49,7 @@ test("a podcast's facts come in a fixed order, and what is not known is left out
       ["Kategorier", ["Nyheter", "Dagsnytt"]],
       ["Språk", "Norsk bokmål"],
       ["Nye episoder", "Hver uke"],
-      ["Episoder", "1\u00a0240"],
+      ["Episoder", "1\u00A0240"],
       ["Startet", "2023"],
     ],
   )

@@ -72,6 +72,12 @@
     "unicorn/no-array-callback-reference": "off",
     // Off: `Number.parseInt` reads the leading digits of a query value (`?limit=10abc` is 10), which `Math.trunc(Number(…))` does not.
     "unicorn/prefer-number-coercion": "off",
+    // Off: a stylesheet (`import "./tokens.css"`) is imported for what it does, not for a name.
+    "import/no-unassigned-import": "off",
+    // Off: `getAttribute("data-…")` works on every Element (SVG's, and the tests' stand-ins), `dataset` only on an HTMLElement; and
+    // `getElementById(id)` gives an HTMLElement and needs no CSS escaping of an id that `useId` or a prop made.
+    "unicorn/prefer-dom-node-dataset": "off",
+    "unicorn/prefer-query-selector": "off",
     // Every file is kebab-case; `scripts/structure.ts` says the same for folders and for what oxlint does not read.
     "unicorn/filename-case": ["error", { "case": "kebabCase" }],
 

@@ -17,7 +17,7 @@ import {
   statFacts,
 } from "./games.ts"
 
-const plain = (text: string): string => text.replace(/[\u00a0\u202f]/gu, " ")
+const plain = (text: string): string => text.replaceAll(/[\u00A0\u202F]/gu, " ")
 
 test("reviews are summed up in Steam's steps, by the share and by how many", () => {
   const label = (positive: number, total: number) => reviewSummary(positive, total)?.label

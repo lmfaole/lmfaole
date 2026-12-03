@@ -32,7 +32,17 @@ test('without a database, a missing table or a failure, the fallback; only a fai
   assert.equal(await readOr(sqliteD1(sqlite()), 'site: x', async (db) => (await readAll(db, ['SELECT COUNT(*) AS n FROM t']))[0]?.[0]?.['n'], 0), 2)
   assert.equal(await readOr(sqliteD1(sqlite()), 'site: x', (db) => readAll(db, ['SELECT * FROM missing']).then(() => 1), 0), 0)
   assert.equal(logged.mock.callCount(), 0)
-  assert.equal(await readOr(sqliteD1(sqlite()), 'site: x', async () => Promise.reject(new Error('D1 down')), 0), 0)
+  assert.equal(
+    await readOr(
+      sqliteD1(sqlite()),
+      'site: x',
+      async () => {
+        throw new Error('D1 down')
+      },
+      0,
+    ),
+    0,
+  )
   assert.equal(logged.mock.callCount(), 1)
   assert.equal(logged.mock.calls[0]?.arguments[0], 'site: x could not be read from D1')
 })

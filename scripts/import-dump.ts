@@ -13,7 +13,6 @@
 import { execFileSync } from "node:child_process"
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
-import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
 import { gzipSync } from "node:zlib"
 
@@ -46,7 +45,7 @@ export interface Spec {
   guard?: string
 }
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+const ROOT = resolve(import.meta.dirname, "..")
 const WORK = join(ROOT, "scripts/.import-dump")
 const ACCOUNT = "5d49b98b68b70cbd1c81be0f18501262"
 export const CLIENT = "monorepo-dump"
@@ -100,13 +99,13 @@ const text = (v: unknown): string | null => (v === null || v === undefined || v 
 const num = (v: unknown): number | null => (v === null || v === undefined || v === "" ? null : Number(v))
 const epoch = (iso: unknown): number | null => (typeof iso === "string" && iso ? Math.floor(Date.parse(iso) / 1000) : null)
 /** SQLite's NOCASE: only A–Z are folded. */
-export const fold = (s: unknown): string => String(s ?? "").replace(/[A-Z]/g, (c) => c.toLowerCase())
+export const fold = (s: unknown): string => String(s ?? "").replaceAll(/[A-Z]/g, (c) => c.toLowerCase())
 /** A title compared loosely: lower case, accents and everything but letters and digits gone. */
 export const norm = (s: unknown): string =>
   String(s ?? "")
     .toLowerCase()
     .normalize("NFKD")
-    .replace(/[^a-z0-9]/g, "")
+    .replaceAll(/[^a-z0-9]/g, "")
 export const utcDay = (at: number): string => new Date(at * 1000).toISOString().slice(0, 10)
 export const osloDay = (at: number): string => new Date(at * 1000).toLocaleDateString("sv-SE", { timeZone: "Europe/Oslo" })
 
@@ -448,7 +447,7 @@ export const SPECS: Spec[] = [
     prepare: (ctx) =>
       ctx
         .read("music/spotify_saved")
-        .map((r) => [text(r.spotify_id), num(r.added_at), String(r.artist_name).replaceAll("\u001f", ", "), text(r.track_name), text(r.album_name)]),
+        .map((r) => [text(r.spotify_id), num(r.added_at), String(r.artist_name).replaceAll("\u001F", ", "), text(r.track_name), text(r.album_name)]),
   },
   {
     db: "music",
@@ -457,7 +456,7 @@ export const SPECS: Spec[] = [
     prepare: (ctx) =>
       ctx
         .read("music/spotify_album_saved")
-        .map((r) => [text(r.spotify_id), num(r.added_at), String(r.artist_name).replaceAll("\u001f", ", "), text(r.album_name)]),
+        .map((r) => [text(r.spotify_id), num(r.added_at), String(r.artist_name).replaceAll("\u001F", ", "), text(r.album_name)]),
   },
   copy("music", "spotify_followed", "music/spotify_followed_artist", ["spotify_id", ["artist", "artist_name"]]),
   {
@@ -596,7 +595,7 @@ export function listenRows(listens: Rec[], estimates: Rec[], inD1: Map<string, n
 export function literal(v: Value): string {
   if (v === null) return "NULL"
   if (typeof v === "number") {
-    if (!Number.isFinite(v)) throw new Error(`not a number: ${v}`)
+    if (!Number.isFinite(v)) throw new TypeError(`not a number: ${v}`)
     return String(v)
   }
   if (v.includes("\u0000")) return `CAST(X'${Buffer.from(v, "utf8").toString("hex")}' AS TEXT)`

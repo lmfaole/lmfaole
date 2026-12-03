@@ -22,7 +22,7 @@ export const PERSON_ROLES: readonly { role: PersonRole; one: string; many: strin
 
 /** The words for a role: «Vert», or «Verter» for several. */
 export function roleWords(role: PersonRole, count = 1): string {
-  const words = PERSON_ROLES.find((entry) => entry.role === role) ?? PERSON_ROLES[PERSON_ROLES.length - 1]
+  const words = PERSON_ROLES.find((entry) => entry.role === role) ?? PERSON_ROLES.at(-1)
   return count === 1 ? (words?.one ?? "") : (words?.many ?? "")
 }
 

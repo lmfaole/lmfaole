@@ -29,7 +29,7 @@ test("every duration token lands at once under reduced motion", () => {
 })
 
 const ms = (value: string): number => (value.endsWith("ms") ? Number.parseFloat(value) : Number.parseFloat(value) * 1000)
-const block = (selector: string): string => motion.match(new RegExp(`${selector.replace(/[[\]]/gu, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? ""
+const block = (selector: string): string => motion.match(new RegExp(`${selector.replaceAll(/[[\]]/gu, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? ""
 const token = (css: string, name: string): string => css.match(new RegExp(`${name}: ([^;]+);`))?.[1]?.trim() ?? ""
 
 test("brand motion: each app's hue gives its accent, Medier's two beats on the light spring and Start's one rise with no overshoot", () => {

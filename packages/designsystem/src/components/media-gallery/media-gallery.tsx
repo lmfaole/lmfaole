@@ -61,7 +61,7 @@ export function MediaGallery({
   /** What the set is, the dialog's title for a screen reader: «Bilder og videoer» by default. */
   label?: string
 }) {
-  const id = `media-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`
+  const id = `media-${useId().replaceAll(/[^a-zA-Z0-9_-]/g, "")}`
   const [at, setAt] = useState(0)
   const [all, setAll] = useState(false)
   const stage = useRef<HTMLDivElement>(null)

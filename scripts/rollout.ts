@@ -16,16 +16,15 @@
 
 import { execFileSync, spawn } from "node:child_process"
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
-import { dirname, join, relative, resolve } from "node:path"
+import { join, relative, resolve } from "node:path"
 import { createInterface } from "node:readline/promises"
-import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
 import { parseEnvFile } from "@lmfaole/worker/env"
 
 import { parseJsonc, readConfig, type Binding } from "./cf-audit.ts"
 import { rowsWrittenToday } from "./import-dump.ts"
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+const ROOT = resolve(import.meta.dirname, "..")
 const ACCOUNT = "5d49b98b68b70cbd1c81be0f18501262"
 export const DAILY_LIMIT = 100_000
 /** import-dump.ts's own default `--max-day`: it stops there by itself. */
@@ -56,7 +55,7 @@ export const placeholders = (text: string): string[] => [...new Set([...text.mat
 export function fillIds(text: string, ids: Record<string, string>): { text: string; filled: string[]; left: string[] } {
   const filled = new Set<string>()
   const left = new Set<string>()
-  const out = text.replace(PLACEHOLDER, (whole, name: string) => {
+  const out = text.replaceAll(PLACEHOLDER, (whole, name: string) => {
     const id = ids[name]
     if (!id) {
       left.add(name)
@@ -237,7 +236,7 @@ function hiddenInput(question: string): Promise<string> {
       for (const ch of chunk) {
         if (ch === "\r" || ch === "\n") return (finish(), done(value.trim()))
         if (ch === "\u0003") return (finish(), process.exit(130))
-        if (ch === "\u007f" || ch === "\b") value = value.slice(0, -1)
+        if (ch === "\u007F" || ch === "\b") value = value.slice(0, -1)
         else value += ch
       }
     }
@@ -381,7 +380,7 @@ export const STEPS: Step[] = [
       if (ctx.dryRun) return console.log("  (dry run: not written)")
       for (const f of files) {
         const { text, filled, left } = fillIds(readFileSync(f, "utf8"), ids)
-        if (left.length) throw new Error(`${rel(f)}: no database ${left.join(", ")} (run create-dbs first)`)
+        if (left.length > 0) throw new Error(`${rel(f)}: no database ${left.join(", ")} (run create-dbs first)`)
         writeFileSync(f, text)
         console.log(`  wrote ${rel(f)} (${filled.join(", ")})`)
       }
@@ -398,9 +397,9 @@ export const STEPS: Step[] = [
       ]
       const apply: Cmd[] = []
       for (const t of targets) {
-        const file = t.config.length ? join(ROOT, t.config[1]!) : join(t.cwd, "wrangler.jsonc")
+        const file = t.config.length > 0 ? join(ROOT, t.config[1]!) : join(t.cwd, "wrangler.jsonc")
         let pending: string
-        if (!have.has(t.db) || placeholders(readFileSync(file, "utf8")).length) {
+        if (!have.has(t.db) || placeholders(readFileSync(file, "utf8")).length > 0) {
           if (!ctx.dryRun) throw new Error(`${t.db}: not created, or its id not in ${rel(file)} (run create-dbs and fill-ids first)`)
           pending = "all (after create-dbs and fill-ids)"
         } else {
@@ -504,7 +503,7 @@ export const STEPS: Step[] = [
     title: "deploy the catalog Worker (its migrations, then the Worker)",
     async run(ctx) {
       const { text, config } = configOf(CATALOG)
-      if (placeholders(text).length) {
+      if (placeholders(text).length > 0) {
         if (!ctx.dryRun) throw new Error("workers/catalog/wrangler.jsonc still has placeholder ids (run fill-ids first)")
         console.log("  (its ids come with fill-ids)")
       }
@@ -564,7 +563,7 @@ export const STEPS: Step[] = [
       const services = config.bindings.filter((b) => b.type === "service").map((b) => b.target!)
       const absent: string[] = []
       for (const s of services) if (!(await workerSettings(ctx, s))) absent.push(s)
-      if (absent.length) {
+      if (absent.length > 0) {
         if (!ctx.dryRun) {
           ctx.blocked.push(`deploy-scheduler: ${absent.join(", ")} not deployed yet`)
           return console.log(`  ✗ ${absent.join(", ")} not deployed (deploy-catalog first): skipped`)
@@ -658,7 +657,7 @@ export const STEPS: Step[] = [
           `\n${n(ctx.estimate.later)} dump listens wait for the worker's cursor: after backfill has moved it, run \`npm run rollout -- --only import-dry,import\` (another day if today is full).`,
         )
       for (const note of ctx.notes) console.log(`\nnote: ${note}`)
-      if (ctx.blocked.length) {
+      if (ctx.blocked.length > 0) {
         console.log("\nNot done today (run again after 00:00 UTC, `npm run rollout` skips what is done):")
         for (const b of ctx.blocked) console.log(`  - ${b}`)
       }

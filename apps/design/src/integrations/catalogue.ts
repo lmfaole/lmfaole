@@ -129,7 +129,7 @@ export function catalogue(): AstroIntegration {
                 configEnvironment: (name: string) => (name === 'client' ? undefined : { optimizeDeps: { include: serverDependencies() } }),
                 resolveId: (id: string) => (id === DATA || id === STORIES || id === COMPONENTS ? `\0${id}` : undefined),
                 load: (id: string) => {
-                  if (!id.startsWith('\0virtual:catalogue')) return undefined
+                  if (!id.startsWith('\0virtual:catalogue')) return
                   sources ??= modules(readCatalogue())
                   return sources[id.slice(1)]
                 },

@@ -11,13 +11,12 @@
 import { execFileSync } from "node:child_process"
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
-import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
 
 import { COMPATIBILITY_DATE, parseJsonc, ZONE } from "@lmfaole/worker/conventions"
 import { headersFile } from "@lmfaole/web/headers"
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+const ROOT = resolve(import.meta.dirname, "..")
 const WEB = join(ROOT, "packages/web")
 
 export const NAME = /^[a-z][a-z0-9-]*$/
@@ -283,4 +282,4 @@ Next: npm install (at the root), then in apps/${name}: npm test, npm run typeche
 The first deploy is the workflow's, on a push to main; ${ZONE}/${name} is the Worker's from then on.`)
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) main()
+if (process.argv[1] === import.meta.filename) main()

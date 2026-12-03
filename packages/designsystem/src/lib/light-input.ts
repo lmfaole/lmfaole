@@ -117,7 +117,7 @@ export async function requestTilt(): Promise<boolean> {
 }
 
 function start(): () => void {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => undefined
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {}
   window.addEventListener("pointermove", onPointer, { passive: true })
   let timer = 0
   const regrant = () => {

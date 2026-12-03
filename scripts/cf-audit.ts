@@ -12,13 +12,12 @@
 
 import { execFileSync } from "node:child_process"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
-import { dirname, join, relative, resolve } from "node:path"
-import { fileURLToPath } from "node:url"
+import { join, relative, resolve } from "node:path"
 import { parseArgs } from "node:util"
 
 import { CRON_WORKER, parseJsonc } from "@lmfaole/worker/conventions"
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+const ROOT = resolve(import.meta.dirname, "..")
 const ACCOUNT = process.env.CLOUDFLARE_ACCOUNT_ID || "5d49b98b68b70cbd1c81be0f18501262"
 // The only Worker that may have Cron Triggers, and JSON with comments as wrangler reads it: the conventions every Worker is checked against.
 export { CRON_WORKER, parseJsonc }
@@ -86,7 +85,7 @@ export function readConfig(file: string, c: Raw, deploys = false): Config {
     file,
     name,
     pages,
-    worker: !pages && Boolean(c.main || c.assets || routes.length || deploys),
+    worker: !pages && Boolean(c.main || c.assets || routes.length > 0 || deploys),
     // wrangler's default: a workers.dev address only when the Worker has no routes.
     workersDev: c.workers_dev ?? routes.length === 0,
     previewUrls: c.preview_urls,
@@ -216,7 +215,7 @@ export interface Row {
 
 const UUID = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i
 const isId = (x: string | undefined): x is string => Boolean(x && UUID.test(x))
-const glob = (pattern: string): RegExp => new RegExp(`^${pattern.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*")}$`, "i")
+const glob = (pattern: string): RegExp => new RegExp(`^${pattern.replaceAll(/[.+?^${}()|[\]\\]/g, "\\$&").replaceAll("*", ".*")}$`, "i")
 const bare = (s: string): string => s.replace(/^https?:\/\//, "")
 const hostOf = (pattern: string): string => bare(pattern).split("/")[0]!
 /** Whether a route pattern reaches a host or host/path (an Access application's domain). */
@@ -276,7 +275,7 @@ export function audit(configs: Config[], actual: Actual, allow: AllowEntry[] = [
     for (const w of actual.workers) {
       const owners = workers.filter((c) => c.name === w.name)
       if (owners.length > 1) add({ kind: "worker", status: "drift", resource: w.name, owner: files(owners), detail: "more than one config deploys it" })
-      else if (owners.length) add({ kind: "worker", status: "owned", resource: w.name, owner: owners[0]!.file })
+      else if (owners.length > 0) add({ kind: "worker", status: "owned", resource: w.name, owner: owners[0]!.file })
       else orphan("worker", w.name, "no wrangler.jsonc deploys it", allowed("worker", w.name))
     }
     for (const c of workers) if (!deployed.has(c.name)) add({ kind: "worker", status: "missing", resource: c.name, owner: c.file, detail: "not deployed" })
@@ -327,7 +326,7 @@ export function audit(configs: Config[], actual: Actual, allow: AllowEntry[] = [
           w.previews !== c.previewUrls &&
           `preview URLs are ${onOff(w.previews)}, the config says ${onOff(c.previewUrls)}`,
       ].filter(Boolean)
-      if (problems.length) add({ kind: "workers_dev", status: "drift", resource: c.name, owner: c.file, detail: problems.join("; ") })
+      if (problems.length > 0) add({ kind: "workers_dev", status: "drift", resource: c.name, owner: c.file, detail: problems.join("; ") })
       else
         add({
           kind: "workers_dev",
@@ -376,7 +375,7 @@ export function audit(configs: Config[], actual: Actual, allow: AllowEntry[] = [
       const mine = declared.filter((d) => !d.r.customDomain && d.r.pattern === route.pattern && (!d.zone || d.zone === route.zone))
       const owner = mine.find((d) => d.c.name === route.script)
       if (owner) add({ kind: "route", status: "owned", resource, owner: owner.c.file })
-      else if (mine.length)
+      else if (mine.length > 0)
         add({
           kind: "route",
           status: "drift",
@@ -419,7 +418,7 @@ export function audit(configs: Config[], actual: Actual, allow: AllowEntry[] = [
       const mine = declared.filter((d) => d.r.customDomain && hostOf(d.r.pattern) === domain.hostname)
       const owner = mine.find((d) => d.c.name === domain.service)
       if (owner) add({ kind: "custom_domain", status: "owned", resource, owner: owner.c.file })
-      else if (mine.length)
+      else if (mine.length > 0)
         add({
           kind: "custom_domain",
           status: "drift",
@@ -464,8 +463,8 @@ export function audit(configs: Config[], actual: Actual, allow: AllowEntry[] = [
     for (const db of actual.d1) {
       const byId = decl.filter((d) => d.target === db.id)
       const byName = decl.filter((d) => d.b.name === db.name)
-      if (byId.length) add({ kind: "d1", status: "owned", resource: db.name, owner: files(byId.map((d) => d.c)) })
-      else if (byName.length)
+      if (byId.length > 0) add({ kind: "d1", status: "owned", resource: db.name, owner: files(byId.map((d) => d.c)) })
+      else if (byName.length > 0)
         add({
           kind: "d1",
           status: "drift",
@@ -488,7 +487,8 @@ export function audit(configs: Config[], actual: Actual, allow: AllowEntry[] = [
     const decl = bound("kv")
     for (const ns of actual.kv) {
       const mine = decl.filter((d) => d.target === ns.id)
-      if (mine.length) add({ kind: "kv", status: "owned", resource: ns.title, owner: [...new Set(mine.map((d) => `${d.c.file} (${d.b.binding})`))].join(", ") })
+      if (mine.length > 0)
+        add({ kind: "kv", status: "owned", resource: ns.title, owner: [...new Set(mine.map((d) => `${d.c.file} (${d.b.binding})`))].join(", ") })
       else orphan("kv", ns.title, `id ${ns.id}`, allowed("kv", ns.title, ns.id))
     }
     for (const d of decl) {
@@ -508,7 +508,7 @@ export function audit(configs: Config[], actual: Actual, allow: AllowEntry[] = [
     kind: Kind,
     names: string[] | undefined,
     type: Binding["type"] | null,
-    owners: (name: string) => string | undefined = () => undefined,
+    owners: (name: string) => string | undefined = () => {},
     extra: { name: string; owner: string }[] = [],
   ): void => {
     if (skip(kind) || !names) return
@@ -771,7 +771,7 @@ export function dnsRecord(zone: string, r: Raw): NonNullable<Actual["dns"]>[numb
     zone,
     name: String(r.name),
     type: String(r.type),
-    content: r.type === "TXT" ? content.replace(/^"|"$/g, "").replace(/"\s+"/g, "") : content,
+    content: r.type === "TXT" ? content.replaceAll(/^"|"$/g, "").replaceAll(/"\s+"/g, "") : content,
     proxied: r.proxiable === false || typeof r.proxied !== "boolean" ? undefined : r.proxied,
   }
 }
@@ -845,7 +845,7 @@ export function render(rows: Row[]): string {
   for (const kind of KINDS) {
     const these = rows.filter((r) => r.kind === kind)
     out.push(`\n${TITLE[kind]}`)
-    if (!these.length) out.push("  (none)")
+    if (these.length === 0) out.push("  (none)")
     const width = Math.min(44, Math.max(0, ...these.map((r) => r.resource.length)))
     for (const r of these)
       out.push(

@@ -28,9 +28,9 @@ test("every component's docs page has the sections of the template, as headings 
 const idOf = (title: string) =>
   title
     .toLowerCase()
-    .replace(/[ ’–—―′¿'`~!@#$%^&*()_|+\-=?;:",.<>{}[\]\\/]/gu, "-")
-    .replace(/-+/gu, "-")
-    .replace(/^-|-$/gu, "")
+    .replaceAll(/[ ’–—―′¿'`~!@#$%^&*()_|+\-=?;:",.<>{}[\]\\/]/gu, "-")
+    .replaceAll(/-+/gu, "-")
+    .replaceAll(/^-|-$/gu, "")
 
 type Order = readonly (string | Order)[]
 const placed = (order: Order, prefix = ""): string[] => {

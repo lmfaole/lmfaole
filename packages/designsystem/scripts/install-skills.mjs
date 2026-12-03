@@ -8,10 +8,9 @@
 // Only `designsystem-*` folders are written, so the project's own skills are never touched. Commit the result.
 
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs"
-import { dirname, join, resolve } from "node:path"
-import { fileURLToPath } from "node:url"
+import { join, resolve } from "node:path"
 
-const source = resolve(dirname(fileURLToPath(import.meta.url)), "..", ".claude", "skills")
+const source = resolve(import.meta.dirname, "..", ".claude", "skills")
 const target = resolve(process.cwd(), ".claude", "skills")
 const check = process.argv.includes("--check")
 

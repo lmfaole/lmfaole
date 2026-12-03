@@ -131,7 +131,7 @@ export const ManyOnAPhone: Story = {
   play: async ({ canvasElement }) => {
     const list = canvasElement.querySelector("nav ul")
     const current = canvasElement.querySelector("nav [aria-current=page]")
-    if (!(list instanceof HTMLElement) || !(current instanceof HTMLElement)) throw new Error("No bar")
+    if (!(list instanceof HTMLElement) || !(current instanceof HTMLElement)) throw new TypeError("No bar")
     // Only where the bar is narrower than its places: the test's browser may be wider than a phone.
     if (list.scrollWidth <= list.clientWidth) return
     await waitFor(() => {
@@ -140,8 +140,8 @@ export const ManyOnAPhone: Story = {
       expect(place.left).toBeGreaterThanOrEqual(box.left - 1)
       expect(place.right).toBeLessThanOrEqual(box.right + 1)
     })
-    await waitFor(() => expect(list.hasAttribute("data-more-start")).toBe(true))
-    await expect(list.hasAttribute("data-more-end")).toBe(false)
+    await waitFor(() => expect(Object.hasOwn(list.dataset, "moreStart")).toBe(true))
+    await expect(Object.hasOwn(list.dataset, "moreEnd")).toBe(false)
   },
 }
 

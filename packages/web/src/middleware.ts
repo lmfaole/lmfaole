@@ -64,7 +64,7 @@ export function pageCache(options: PageCacheOptions): Answer {
   return async (context, next) => {
     const kept = cacheable(context.request.method, context.url.pathname) ? (options.edge ?? edge)(context) : null
     const key = new Request(byQuery ? context.url.toString() : new URL(context.url.pathname, context.url.origin).toString())
-    const hit = kept === null ? undefined : await kept.cache.match(key).catch(() => undefined)
+    const hit = kept === null ? undefined : await kept.cache.match(key).catch(() => {})
     if (hit !== undefined) {
       return withHeaders(new Response(hit.body, hit), (headers) => {
         headers.set('Cache-Control', page)
@@ -77,7 +77,7 @@ export function pageCache(options: PageCacheOptions): Answer {
       if (kept === null) return drawn
       const copy = new Response(drawn.clone().body, drawn)
       copy.headers.set('Cache-Control', keptCacheControl(ttl))
-      kept.waitUntil(kept.cache.put(key, copy).catch(() => undefined))
+      kept.waitUntil(kept.cache.put(key, copy).catch(() => {}))
       return marker === undefined ? drawn : withHeaders(drawn, (headers) => headers.set(marker, 'miss'))
     }
     if (uncached === undefined) return response

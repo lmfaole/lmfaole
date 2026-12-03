@@ -29,6 +29,6 @@ afterEach(async () => {
   }
   // A mark's gesture (brand motion: `AppMark reveal`, `loading`, the drawn check) is pictured where it ends: it plays once, within two seconds.
   const gestures = document.getAnimations().filter((animation) => animation instanceof CSSAnimation && animation.animationName.startsWith("brand-"))
-  await Promise.race([Promise.all(gestures.map((animation) => animation.finished.catch(() => undefined))), new Promise((resolve) => setTimeout(resolve, 3000))])
+  await Promise.race([Promise.all(gestures.map((animation) => animation.finished.catch(() => {}))), new Promise((resolve) => setTimeout(resolve, 3000))])
   await expect(page.elementLocator(root)).toMatchScreenshot()
 })

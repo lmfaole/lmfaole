@@ -201,14 +201,14 @@ export function withArgs(code: string, param: string, args: Readonly<Record<stri
   return (
     code
       // The element is nothing but the args: the whole element, children between its tags.
-      .replace(
+      .replaceAll(
         new RegExp(`^([ \\t]*)(.*?)<([A-Z][\\w.]*) \\{\\.\\.\\.${param}\\} />`, "gm"),
         (_, indent: string, before: string, tag: string) => `${indent}${before}${jsxOf(tag, args).replaceAll("\n", `\n${indent}`)}`,
       )
-      .replace(new RegExp(` ?\\{\\.\\.\\.${param}\\}`, "g"), () =>
+      .replaceAll(new RegExp(` ?\\{\\.\\.\\.${param}\\}`, "g"), () =>
         given.length === 0 ? "" : ` ${given.map(([key, value]) => attribute(key, value)).join(" ")}`,
       )
-      .replace(new RegExp(` ([\\w-]+)=\\{${param}\\.(\\w+)(?: \\?\\? ([^{}]+?))?\\}`, "g"), (_, name: string, key: string, fallback: string | undefined) => {
+      .replaceAll(new RegExp(` ([\\w-]+)=\\{${param}\\.(\\w+)(?: \\?\\? ([^{}]+?))?\\}`, "g"), (_, name: string, key: string, fallback: string | undefined) => {
         if (args[key] !== undefined) return ` ${attribute(name, args[key])}`
         if (fallback === undefined) return ""
         return /^"[^"\n{}]*"$/u.test(fallback) ? ` ${name}=${fallback}` : ` ${name}={${fallback}}`

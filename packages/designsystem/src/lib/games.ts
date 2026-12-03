@@ -6,7 +6,7 @@ import type { IconName } from "./icons"
  * and `news`) draw them, and an app that needs the words alone (a row's meta) calls them here.
  */
 
-const NBSP = "\u00a0"
+const NBSP = "\u00A0"
 
 /** A number as it is read in Norwegian, grouped in threes («12 345»). */
 export const countWords = (value: number): string => value.toLocaleString("nb-NO")

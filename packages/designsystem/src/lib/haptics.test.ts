@@ -129,7 +129,7 @@ test("the preference is kept in storage, and missing or refusing storage breaks 
     setItem: () => {
       throw new Error("denied")
     },
-    removeItem: () => undefined,
+    removeItem: () => {},
   }
   assert.equal(readHapticsPreference(broken), null)
   writeHapticsPreference(broken, "on")

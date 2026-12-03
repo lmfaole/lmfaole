@@ -7,7 +7,7 @@ import { join } from "node:path"
 import { ICON_SET, MIRRORED } from "./icon-set.mjs"
 
 const lucide = join(import.meta.dirname, "..", "node_modules", "lucide-react", "dist", "esm", "icons")
-const camel = (name) => name.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())
+const camel = (name) => name.replaceAll(/-([a-z])/g, (_, letter) => letter.toUpperCase())
 
 /** The `node` list of one Lucide icon file: `[["path", { d: "…", key: "…" }], …]`. */
 function shapesOf(file) {

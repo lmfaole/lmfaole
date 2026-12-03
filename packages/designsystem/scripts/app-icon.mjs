@@ -2,10 +2,9 @@
 // `[data-brand="…"]`), the same as the `AppMark` in the page. Pure functions, used by `npx designsystem-app-icons` and its test.
 
 import { readFileSync } from "node:fs"
-import { dirname, resolve } from "node:path"
-import { fileURLToPath } from "node:url"
+import { resolve } from "node:path"
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+const root = resolve(import.meta.dirname, "..")
 export const THEME_CSS = readFileSync(resolve(root, "src", "theme.css"), "utf8")
 export const GLYPHS = JSON.parse(readFileSync(resolve(root, "src", "lib", "app-glyphs.json"), "utf8"))
 

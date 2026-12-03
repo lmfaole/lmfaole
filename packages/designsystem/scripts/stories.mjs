@@ -17,7 +17,7 @@ function commentText(raw) {
     .split("\n")
     .map((line) => line.replace(/^\s*\* ?/, ""))
     .join(" ")
-    .replace(/\s+/g, " ")
+    .replaceAll(/\s+/g, " ")
     .trim()
 }
 
@@ -54,13 +54,13 @@ function property(object, name) {
 /** The code of a `render`: the JSX it returns where it returns one at once, otherwise the body of the function. */
 function renderOf(node, file) {
   const fn = unwrap(node)
-  if (fn === undefined) return undefined
+  if (fn === undefined) return
   if (ts.isArrowFunction(fn) || ts.isFunctionExpression(fn)) {
     const args = fn.parameters[0]?.name.getText(file)
     // A body of statements is the text from its first to its last, so the lines between keep their layout.
     const first = ts.isBlock(fn.body) ? fn.body.statements[0] : unwrap(fn.body)
     const last = ts.isBlock(fn.body) ? fn.body.statements.at(-1) : first
-    if (first === undefined || last === undefined) return undefined
+    if (first === undefined || last === undefined) return
     const start = first.getStart(file)
     const code = dedent(" ".repeat(file.getLineAndCharacterOfPosition(start).character) + file.text.slice(start, last.getEnd()))
     return { code, ...(args === undefined ? {} : { args }) }
