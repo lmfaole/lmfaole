@@ -32,7 +32,7 @@ import { fileURLToPath } from "node:url"
 import { builtinImporters, builtinResolvers, parse } from "react-docgen"
 import ts from "typescript"
 
-// Every exported component of a module, not only the first: wordmark.tsx is `AppMark` and `Wordmark`, first-run.tsx `FirstRun` and `FirstRunFinish`.
+// Every exported component of a module, not only the first: wordmark.tsx is `AppMark` and `Wordmark`.
 const RESOLVER = new builtinResolvers.FindExportedDefinitionsResolver()
 
 /**

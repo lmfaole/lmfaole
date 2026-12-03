@@ -38,7 +38,7 @@ Say what happened and give a way back; never blame the reader.
 
 ### Related
 
-\`NotFoundPage\`, \`ServerErrorPage\`, \`ErrorMessage\``,
+\`NotFoundPage\`, \`ErrorMessage\``,
       },
     },
   },

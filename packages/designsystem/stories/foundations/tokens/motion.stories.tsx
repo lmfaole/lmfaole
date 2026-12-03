@@ -10,11 +10,11 @@ const meta = {
       description: {
         component: `Durations, easings and distances of \`motion.css\`, named by purpose: instant 100 ms, fast 150, enter 250, exit 200, reveal 300, slow 400, data 700 and live 2400; the easings enter, exit, standard, spring and linear; a distance of 0.75 rem and a stagger of 40 ms. The old names (\`base\`, \`ease-out\`, \`ease-in\`) stay as aliases. All durations are 0.01 ms under \`prefers-reduced-motion\`.
 
-**Use them** through \`Reveal\` and the staggered entrances; a page never writes a duration of its own.
+**Use them** through the shared movements of \`motion.css\`; a page never writes a duration of its own.
 
 ### Related
 
-guide «Motion», \`Reveal\``,
+guide «Motion», \`LiveDot\`, \`Disc\``,
       },
     },
   },

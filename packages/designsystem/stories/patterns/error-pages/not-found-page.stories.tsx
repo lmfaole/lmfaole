@@ -38,7 +38,7 @@ Say what was not found and give a way back.
 
 ### Related
 
-\`ErrorPage\`, \`ServerErrorPage\``,
+\`ErrorPage\`, \`ErrorMessage\``,
       },
     },
   },

@@ -14,6 +14,7 @@
   --motion-duration-fast: 150ms; /* a colour, a small part, the dimming of a refetch */
   --motion-duration-enter: 250ms; /* an overlay or a block opening */
   --motion-duration-exit: 200ms; /* the same, leaving: shorter, the eye no longer needs it */
+  --motion-duration-reveal: 300ms; /* a short rise into place (`motion-rise`) */
   --motion-duration-slow: 400ms; /* a large movement, across a good part of the screen */
   --motion-duration-data: 700ms; /* a bar growing, a number counting up */
   --motion-duration-celebrate: 600ms; /* the one moment something is finished (the check drawn in an empty state): once, the whole of it under a second */
@@ -104,6 +105,7 @@
     --motion-duration-fast: 0.01ms;
     --motion-duration-enter: 0.01ms;
     --motion-duration-exit: 0.01ms;
+    --motion-duration-reveal: 0.01ms;
     --motion-duration-slow: 0.01ms;
     --motion-duration-data: 0.01ms;
     --motion-duration-celebrate: 0.01ms;
