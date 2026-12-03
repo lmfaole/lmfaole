@@ -141,11 +141,11 @@
   --series-4: oklch(0.66 0.2 299);
   --series-5: oklch(0.49 0.15 40);
   --series-6: oklch(0.36 0.2 287);
-  /* The weather's marks (Meteogram): the temperature above and below zero, and what falls. */
+  /* The weather's marks: the temperature above and below zero, and what falls. No component uses them since 11.0.0. */
   --temperature-warm: oklch(0.55 0.19 35);
   --temperature-cold: oklch(0.5 0.15 255);
   --precipitation: oklch(0.56 0.11 228);
-  /* Public transport (LineBadge, DepartureBoard): a line's colour by its kind, as Ruter paints them, with the text that stands on it; and the text of a late departure. */
+  /* Public transport (no component uses them since 11.0.0): a line's colour by its kind, as Ruter paints them, with the text that stands on it; and the text of a late departure. */
   --transit-bus: oklch(0.53 0.2 28);
   --transit-bus-foreground: oklch(1 0 0);
   --transit-tram: oklch(0.5 0.15 252);
@@ -159,7 +159,7 @@
   --transit-other: oklch(0.48 0.03 270);
   --transit-other-foreground: oklch(1 0 0);
   --transit-late: oklch(0.52 0.11 62);
-  /* What happened in a history (Timeline, StateSteps, DurationBars): the node or bar of an event that went well, that was merged or
+  /* What happened in a history (Timeline, StateSteps): the node of an event that went well, that was merged or
        otherwise marked, that warns, or that failed, with the icon that stands on it. Always beside its icon and words. */
   --event-accent: oklch(0.5 0.19 300);
   --event-accent-foreground: oklch(1 0 0);
@@ -169,7 +169,7 @@
   --event-warning-foreground: oklch(0.145 0 0);
   --event-danger: oklch(0.53 0.2 27);
   --event-danger-foreground: oklch(1 0 0);
-  /* The official awareness levels of a warning (HazardList): MET's and NVE's yellow, orange and red, never the brand. Always with the level in words. */
+  /* The official awareness levels of a warning (no component uses them since 11.0.0): MET's and NVE's yellow, orange and red, never the brand. Always with the level in words. */
   --hazard-yellow: oklch(0.88 0.16 95);
   --hazard-yellow-foreground: oklch(0.145 0 0);
   --hazard-orange: oklch(0.76 0.15 60);
@@ -341,7 +341,7 @@
 /*
  * Charts (guide «Data visualisation»): one height for every chart in a `ChartCard`, the same in every app, so a page never chooses one. It
  * follows the card's width (a fifth of it, `cqi`) between 12.5rem and 20rem. `--chart-accent` is the colour of a chart's marks: unset, the
- * chart takes `--primary`; a part of a page that has a colour of its own sets it for the charts on it (`WeatherStage`: the weather's).
+ * chart takes `--primary`; a part of a page that has a colour of its own sets it for the charts on it.
  */
 :root {
   --chart-height: clamp(12.5rem, 22cqi, 20rem);

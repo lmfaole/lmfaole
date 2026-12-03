@@ -14,10 +14,9 @@
   --motion-duration-fast: 150ms; /* a colour, a small part, the dimming of a refetch */
   --motion-duration-enter: 250ms; /* an overlay or a block opening */
   --motion-duration-exit: 200ms; /* the same, leaving: shorter, the eye no longer needs it */
-  --motion-duration-reveal: 300ms; /* a short rise into place */
   --motion-duration-slow: 400ms; /* a large movement, across a good part of the screen */
   --motion-duration-data: 700ms; /* a bar growing, a number counting up */
-  --motion-duration-celebrate: 600ms; /* the one moment something is finished (the check drawn as the first run ends): once, the whole of it under a second */
+  --motion-duration-celebrate: 600ms; /* the one moment something is finished (the check drawn in an empty state): once, the whole of it under a second */
   --motion-duration-live: 2400ms; /* one beat of a live pulse; it beats twice */
   --motion-duration-disc: 12000ms; /* one slow turn of a record playing now; it turns for as long as it plays */
   --motion-duration-base: var(--motion-duration-enter); /* the old name, kept for the apps */
@@ -69,8 +68,8 @@
   --motion-stagger: 40ms;
 
   /*
-   * Brand motion (guide «Motion», «Brand motion»): the accent of an app's few signature moments (its mark revealed in the first run, the
-   * first run finished, an empty page, a wait for the mark), set by its hue below, one hue to an app. Everything else moves on the tokens
+   * Brand motion (guide «Motion», «Brand motion»): the accent of an app's few signature moments (its mark revealed, an empty
+   * page, a wait for the mark), set by its hue below, one hue to an app. Everything else moves on the tokens
    * above, the same in every app: an app never changes the scale, only these. Without a brand: the system's own entrance, once.
    */
   --motion-brand-duration: var(--motion-duration-slow); /* one beat of the gesture */
@@ -78,7 +77,7 @@
   --motion-brand-distance: var(--motion-distance); /* how far a mark rises into place, upward only */
   --motion-brand-beats: 1; /* how many beats the gesture has: one or two */
   --motion-brand-beat: 0ms; /* the rest between two beats */
-  --motion-mark-delay: 0s; /* when a mark's gesture starts: after the check, as the first run ends */
+  --motion-mark-delay: 0s; /* when a mark's gesture starts */
 }
 
 /* Rhythmic (Medier, the play mark): two short beats on the light spring, 120 ms apart, the second smaller: the mark lands on the downbeat. */
@@ -105,7 +104,6 @@
     --motion-duration-fast: 0.01ms;
     --motion-duration-enter: 0.01ms;
     --motion-duration-exit: 0.01ms;
-    --motion-duration-reveal: 0.01ms;
     --motion-duration-slow: 0.01ms;
     --motion-duration-data: 0.01ms;
     --motion-duration-celebrate: 0.01ms;
@@ -193,32 +191,6 @@
 }
 
 @layer components {
-  /* One element rising into place on arrival. */
-  .motion-reveal {
-    animation: motion-rise var(--motion-duration-reveal) var(--motion-ease-enter) both;
-  }
-
-  /* The children of a list or grid rising in one after the other, five steps at most. */
-  .motion-stagger > * {
-    animation: motion-rise var(--motion-duration-reveal) var(--motion-ease-enter) both;
-  }
-
-  .motion-stagger > :nth-child(2) {
-    animation-delay: calc(var(--motion-stagger) * 1);
-  }
-  .motion-stagger > :nth-child(3) {
-    animation-delay: calc(var(--motion-stagger) * 2);
-  }
-  .motion-stagger > :nth-child(4) {
-    animation-delay: calc(var(--motion-stagger) * 3);
-  }
-  .motion-stagger > :nth-child(5) {
-    animation-delay: calc(var(--motion-stagger) * 4);
-  }
-  .motion-stagger > :nth-child(n + 6) {
-    animation-delay: calc(var(--motion-stagger) * 5);
-  }
-
   /*
    * The picture of an empty state or a failure (`EmptyState`, `ErrorMessage`) arriving: the whole settles into place, then its one
    * detail (`[data-float-detail]`: the magnifier, the check, the warning sign) a beat after it. Once, on the page's first paint, never again.
@@ -281,7 +253,7 @@
     animation: brand-sunrise var(--motion-brand-duration) var(--motion-brand-ease) var(--motion-mark-delay) both;
   }
 
-  /* A stroke drawn from its start (`pathLength="1"`, `stroke-dasharray: 1`): the check when the first run is finished. */
+  /* A stroke drawn from its start (`pathLength="1"`, `stroke-dasharray: 1`): the check in the picture of an empty state (`EmptyState reason="all-done"`). */
   .motion-draw {
     stroke-dasharray: 1;
     animation: brand-draw var(--motion-duration-celebrate) var(--motion-ease-expressive) both;
@@ -384,8 +356,6 @@
  * `data-motion="essential"` keeps it turning.
  */
 @media (prefers-reduced-motion: reduce) {
-  .motion-reveal,
-  .motion-stagger > *,
   .motion-grow,
   .motion-live,
   .motion-disc,
