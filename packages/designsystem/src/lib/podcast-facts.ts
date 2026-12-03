@@ -71,20 +71,27 @@ export function releaseFrequency(dates: readonly string[], now?: string): string
     .slice(1)
     .map((time, index) => (time - (times[index] ?? time)) / DAY)
     .toSorted((a, b) => a - b)
-  const middle = gaps.length >> 1
-  const median = gaps.length % 2 === 1 ? (gaps[middle] ?? 0) : ((gaps[middle - 1] ?? 0) + (gaps[middle] ?? 0)) / 2
+  const median = medianOf(gaps)
   const latest = times.at(-1) ?? 0
-  if (now !== undefined) {
-    const since = (Date.parse(now) - latest) / DAY
-    if (since > Math.max(3 * median, 60))
-      return `Ingen nye siden ${new Intl.DateTimeFormat("nb", { month: "long", year: "numeric", timeZone: "Europe/Oslo" }).format(latest)}`
-  }
-  if (median <= 1.5) return "Hver dag"
-  if (median <= 5) return "Flere ganger i uken"
-  if (median <= 10) return "Hver uke"
-  if (median <= 20) return "Annenhver uke"
-  if (median <= 45) return "Hver måned"
-  return "Sjeldnere enn hver måned"
+  if (now !== undefined && (Date.parse(now) - latest) / DAY > Math.max(3 * median, 60))
+    return `Ingen nye siden ${new Intl.DateTimeFormat("nb", { month: "long", year: "numeric", timeZone: "Europe/Oslo" }).format(latest)}`
+  return FREQUENCIES.find(([days]) => median <= days)?.[1] ?? "Sjeldnere enn hver måned"
+}
+
+/** The words for a median gap of up to so many days, the shortest first; a longer gap is «Sjeldnere enn hver måned». */
+const FREQUENCIES: readonly (readonly [number, string])[] = [
+  [1.5, "Hver dag"],
+  [5, "Flere ganger i uken"],
+  [10, "Hver uke"],
+  [20, "Annenhver uke"],
+  [45, "Hver måned"],
+]
+
+/** The median of numbers sorted from the smallest: the middle one, or the mean of the middle two. */
+function medianOf(sorted: readonly number[]): number {
+  const middle = sorted.length >> 1
+  if (sorted.length % 2 === 1) return sorted[middle] ?? 0
+  return ((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2
 }
 
 /** What is known of a podcast; leave out what is not. */
@@ -103,6 +110,12 @@ export interface PodcastFactsInput {
   now?: string
 }
 
+/** The year of the first of the dates (ISO) that can be read; `null` for none. */
+function startYear(dates: readonly string[]): string | null {
+  const times = dates.map((date) => Date.parse(date)).filter((time) => Number.isFinite(time))
+  return times.length === 0 ? null : String(new Date(Math.min(...times)).getUTCFullYear())
+}
+
 /**
  * The facts of a podcast, for `DetailLayout facts`, in a fixed order: «Utgiver», «Kategori» / «Kategorier» (each on its own line), «Språk»,
  * «Nye episoder», «Episoder», «Startet». A fact that is not known is left out.
@@ -117,14 +130,13 @@ export function podcastFacts({
 }: PodcastFactsInput): (readonly [string, string | readonly string[]])[] {
   const kinds = [...new Set(categories.map(categoryWords).filter((name) => name !== ""))]
   const count = episodes ?? (episodeDates.length > 0 ? episodeDates.length : undefined)
-  const first = episodeDates.map((date) => Date.parse(date)).filter((time) => Number.isFinite(time))
   const facts: (readonly [string, string | readonly string[] | null | undefined])[] = [
     ["Utgiver", publisher?.trim()],
     [kinds.length === 1 ? "Kategori" : "Kategorier", kinds],
     ["Språk", language === null || language === undefined ? null : languageWords(language)],
     ["Nye episoder", releaseFrequency(episodeDates, now)],
     ["Episoder", count === undefined ? null : new Intl.NumberFormat("nb").format(count)],
-    ["Startet", first.length === 0 ? null : String(new Date(Math.min(...first)).getUTCFullYear())],
+    ["Startet", startYear(episodeDates)],
   ]
   return facts.filter(
     (fact): fact is readonly [string, string | readonly string[]] =>

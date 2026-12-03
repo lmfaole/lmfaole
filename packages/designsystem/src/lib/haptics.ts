@@ -135,21 +135,31 @@ export function createHaptics(environment: (options: HapticOptions) => HapticsEn
   return function play(kind: HapticKind, options: HapticOptions = {}): boolean {
     const env = environment(options)
     if (!hapticsAllowed(env)) return false
-    // Without a choice of their own, a reader who asks for less motion feels the outcomes only, and the signature as a plain success.
-    const hinted = env.reducedMotion && env.preference !== "on"
-    if (hinted && RANK[kind] < 2) return false
-    const played = hinted && kind === "signature" ? "success" : kind
+    const played = feltKind(env, kind)
+    if (played === null) return false
     const rank = RANK[played]
     if (last !== null && env.now < last.until + HAPTIC_GAP_MS && rank <= last.rank) return false
     const pattern = hapticPattern(played, env.brand)
-    let asked = false
-    try {
-      asked = env.vibrate([...pattern])
-    } catch {
-      return false
-    }
+    const asked = tryVibrate(env, pattern)
     if (asked) last = { until: env.now + total(pattern), rank }
     return asked
+  }
+}
+
+/** The kind a reader feels: without a choice of their own, one who asks for less motion feels the outcomes only, and the signature as a plain success. */
+function feltKind(env: Allowed, kind: HapticKind): HapticKind | null {
+  const hinted = env.reducedMotion && env.preference !== "on"
+  if (!hinted) return kind
+  if (RANK[kind] < 2) return null
+  return kind === "signature" ? "success" : kind
+}
+
+/** Asks the device to vibrate; false where it says no or throws. */
+function tryVibrate(env: Allowed, pattern: readonly number[]): boolean {
+  try {
+    return env.vibrate([...pattern])
+  } catch {
+    return false
   }
 }
 

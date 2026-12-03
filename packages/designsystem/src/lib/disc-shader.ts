@@ -1,4 +1,4 @@
-import { discMesh } from "./disc-geometry.ts"
+import { discMesh, type DiscMesh } from "./disc-geometry.ts"
 import type { Light } from "./light.ts"
 import { type Mat4, multiply, perspective, rotationPart, rotationX, rotationY, translation } from "./mat4.ts"
 import type { CoverTraits } from "./palette.ts"
@@ -95,10 +95,8 @@ function compile(gl: WebGLRenderingContext, kind: number, source: string): WebGL
 const VIEW = { above: 0.15, towardX: 0.17, towardY: 0.13 }
 const DISTANCE = 6.6
 
-/** A renderer for the canvas with the cover as its texture (and what the cover is like, `coverTraits`, which shapes its reflections), or `null` where WebGL is not there, the shader does not compile, or the picture may not be read (no CORS). */
-export function createDiscRenderer(canvas: HTMLCanvasElement, cover: TexImageSource, traits: CoverTraits): DiscRenderer | null {
-  const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: true, powerPreference: "low-power" })
-  if (gl === null) return null
+/** The shaders compiled and linked into the program in use, or `null` where one does not compile or they do not link. */
+function linkProgram(gl: WebGLRenderingContext): WebGLProgram | null {
   const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX)
   const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT)
   const program = gl.createProgram()
@@ -108,7 +106,11 @@ export function createDiscRenderer(canvas: HTMLCanvasElement, cover: TexImageSou
   gl.linkProgram(program)
   if (gl.getProgramParameter(program, gl.LINK_STATUS) !== true) return null
   gl.useProgram(program)
-  const { vertices, indices } = discMesh()
+  return program
+}
+
+/** The record's mesh in a vertex and an index buffer, its position, normal, texture place and kind bound to the program's attributes. */
+function uploadMesh(gl: WebGLRenderingContext, program: WebGLProgram, { vertices, indices }: DiscMesh): { vertexBuffer: WebGLBuffer | null; indexBuffer: WebGLBuffer | null } {
   const vertexBuffer = gl.createBuffer()
   gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer)
   gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW)
@@ -126,6 +128,11 @@ export function createDiscRenderer(canvas: HTMLCanvasElement, cover: TexImageSou
     gl.enableVertexAttribArray(location)
     gl.vertexAttribPointer(location, size, gl.FLOAT, false, stride, offset * 4)
   }
+  return { vertexBuffer, indexBuffer }
+}
+
+/** The cover as the texture, or `null` where the picture may not be read (no CORS). */
+function uploadCover(gl: WebGLRenderingContext, cover: TexImageSource): { texture: WebGLTexture | null } | null {
   const texture = gl.createTexture()
   gl.bindTexture(gl.TEXTURE_2D, texture)
   try {
@@ -136,31 +143,58 @@ export function createDiscRenderer(canvas: HTMLCanvasElement, cover: TexImageSou
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+  return { texture }
+}
+
+/** Where the program's uniforms are. */
+function uniformsOf(gl: WebGLRenderingContext, program: WebGLProgram) {
   const at = (name: string) => gl.getUniformLocation(program, name)
-  const [mvpAt, modelAt, rotAt, turnAt, lightAt, traitAt, camAt, coverAt] = ["mvp", "model", "rot", "turn", "light", "trait", "cam", "cover"].map(at)
-  gl.uniform3f(traitAt ?? null, traits.hue, traits.saturation, traits.lightness)
-  gl.uniform3f(camAt ?? null, 0, 0, DISTANCE)
-  gl.uniform1i(coverAt ?? null, 0)
-  const camera = multiply(perspective({ fovy: (17 * Math.PI) / 180, aspect: 1, near: 1, far: 20 }), translation(0, 0, -DISTANCE))
+  return { mvp: at("mvp"), model: at("model"), rot: at("rot"), turn: at("turn"), light: at("light"), trait: at("trait"), cam: at("cam"), cover: at("cover") }
+}
+
+/** What stays the same from frame to frame: the cover's traits, where the camera is, the texture's unit, depth and a clear ground. */
+function setScene(gl: WebGLRenderingContext, uniform: ReturnType<typeof uniformsOf>, traits: CoverTraits): void {
+  gl.uniform3f(uniform.trait, traits.hue, traits.saturation, traits.lightness)
+  gl.uniform3f(uniform.cam, 0, 0, DISTANCE)
+  gl.uniform1i(uniform.cover, 0)
   gl.enable(gl.DEPTH_TEST)
   gl.clearColor(0, 0, 0, 0)
+}
+
+/** A hand's turn when there is none. */
+const UNTURNED = { yaw: 0, pitch: 0 }
+
+/** A renderer for the canvas with the cover as its texture (and what the cover is like, `coverTraits`, which shapes its reflections), or `null` where WebGL is not there, the shader does not compile, or the picture may not be read (no CORS). */
+export function createDiscRenderer(canvas: HTMLCanvasElement, cover: TexImageSource, traits: CoverTraits): DiscRenderer | null {
+  const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: true, powerPreference: "low-power" })
+  if (gl === null) return null
+  const program = linkProgram(gl)
+  if (program === null) return null
+  const mesh = discMesh()
+  const { vertexBuffer, indexBuffer } = uploadMesh(gl, program, mesh)
+  const uploaded = uploadCover(gl, cover)
+  if (uploaded === null) return null
+  const { texture } = uploaded
+  const uniform = uniformsOf(gl, program)
+  setScene(gl, uniform, traits)
+  const camera = multiply(perspective({ fovy: (17 * Math.PI) / 180, aspect: 1, near: 1, far: 20 }), translation(0, 0, -DISTANCE))
   return {
-    draw(turn, light, spin = { yaw: 0, pitch: 0 }) {
+    draw(turn, light, spin = UNTURNED) {
       gl.viewport(0, 0, canvas.width, canvas.height)
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
       // The record is seen a little from above and tilts toward the light: the light's y runs down the screen, the scene's up. A hand turns it further, round and over.
       const model = multiply(rotationY(light.x * VIEW.towardX + spin.yaw), rotationX(VIEW.above - light.y * VIEW.towardY + spin.pitch))
-      const toLight = [light.x, -light.y, 1.2]
-      const length = Math.hypot(toLight[0] ?? 0, toLight[1] ?? 0, toLight[2] ?? 0)
+      const [lx, ly, lz] = [light.x, -light.y, 1.2]
+      const length = Math.hypot(lx, ly, lz)
       // Turned, its near side comes toward the camera: it is drawn further off then, so it stays inside the drawing.
       const back = 1.15 * Math.max(Math.abs(Math.sin(spin.yaw)), Math.abs(Math.sin(spin.pitch)))
-      gl.uniform3f(camAt ?? null, 0, 0, DISTANCE + back)
-      gl.uniformMatrix4fv(mvpAt ?? null, false, multiply(multiply(camera, translation(0, 0, -back)), model) satisfies Mat4)
-      gl.uniformMatrix4fv(modelAt ?? null, false, model)
-      gl.uniformMatrix3fv(rotAt ?? null, false, rotationPart(model))
-      gl.uniform1f(turnAt ?? null, turn)
-      gl.uniform3f(lightAt ?? null, (toLight[0] ?? 0) / length, (toLight[1] ?? 0) / length, (toLight[2] ?? 0) / length)
-      gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0)
+      gl.uniform3f(uniform.cam, 0, 0, DISTANCE + back)
+      gl.uniformMatrix4fv(uniform.mvp, false, multiply(multiply(camera, translation(0, 0, -back)), model) satisfies Mat4)
+      gl.uniformMatrix4fv(uniform.model, false, model)
+      gl.uniformMatrix3fv(uniform.rot, false, rotationPart(model))
+      gl.uniform1f(uniform.turn, turn)
+      gl.uniform3f(uniform.light, lx / length, ly / length, lz / length)
+      gl.drawElements(gl.TRIANGLES, mesh.indices.length, gl.UNSIGNED_SHORT, 0)
     },
     resize(pixels) {
       if (canvas.width !== pixels || canvas.height !== pixels) {

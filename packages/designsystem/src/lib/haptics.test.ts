@@ -136,10 +136,11 @@ test("the preference is kept in storage, and missing or refusing storage breaks 
   assert.equal(readHapticsPreference(null), null)
 })
 
-test("in a browser: `haptic` reads the mocked navigator, `<html>` and storage", () => {
-  const played: number[][] = []
-  const attributes: Record<string, string> = { "data-brand": "teal" }
-  const store = new Map<string, string>()
+/** Runs `run` with a mocked browser: a navigator that records what it plays, `<html>` with `attributes`, and storage in `store`. */
+function inBrowser(
+  { played, attributes, store }: { played: number[][]; attributes: Record<string, string>; store: Map<string, string> },
+  run: () => void,
+): void {
   const saved = Object.getOwnPropertyDescriptor(globalThis, "navigator")
   const globals: Record<string, unknown> = globalThis
   Object.defineProperty(globalThis, "navigator", {
@@ -149,6 +150,20 @@ test("in a browser: `haptic` reads the mocked navigator, `<html>` and storage", 
   globals["window"] = { localStorage: { getItem: (key: string) => store.get(key) ?? null }, matchMedia: () => ({ matches: false }) }
   globals["document"] = { documentElement: { getAttribute: (name: string) => attributes[name] ?? null } }
   try {
+    run()
+  } finally {
+    if (saved === undefined) delete globals["navigator"]
+    else Object.defineProperty(globalThis, "navigator", saved)
+    delete globals["window"]
+    delete globals["document"]
+  }
+}
+
+test("in a browser: `haptic` reads the mocked navigator, `<html>` and storage", () => {
+  const played: number[][] = []
+  const attributes: Record<string, string> = { "data-brand": "teal" }
+  const store = new Map<string, string>()
+  inBrowser({ played, attributes, store }, () => {
     assert.equal(haptic("signature"), true)
     assert.deepEqual(played, [[...(BRAND_SIGNATURES.teal ?? [])]])
     store.set(HAPTICS_KEY, "off")
@@ -157,10 +172,5 @@ test("in a browser: `haptic` reads the mocked navigator, `<html>` and storage", 
     attributes["data-haptics"] = "off"
     assert.equal(haptic("error"), false)
     assert.equal(played.length, 1)
-  } finally {
-    if (saved === undefined) delete globals["navigator"]
-    else Object.defineProperty(globalThis, "navigator", saved)
-    delete globals["window"]
-    delete globals["document"]
-  }
+  })
 })

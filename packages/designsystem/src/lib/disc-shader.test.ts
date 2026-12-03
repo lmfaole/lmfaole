@@ -11,9 +11,9 @@ const declared = new Set([...source.matchAll(/uniform\s+\w+\s+(\w+)\s*;/gu)].map
 const attributes = new Set([...source.matchAll(/attribute\s+\w+\s+(\w+)\s*;/gu)].map((match) => match[1]))
 
 test("every uniform the renderer sets is declared in a shader", () => {
-  const list = /const \[[^\]]+\] = \[([^\]]+)\]\.map\(at\)/u.exec(source)?.[1]
-  assert.ok(list !== undefined, "the uniforms are looked up in one list")
-  const asked = [...list.matchAll(/"(\w+)"/gu)].map((match) => match[1])
+  const list = /function uniformsOf[^]*?return \{([^}]+)\}/u.exec(source)?.[1]
+  assert.ok(list !== undefined, "the uniforms are looked up in one place")
+  const asked = [...list.matchAll(/at\("(\w+)"\)/gu)].map((match) => match[1])
   assert.deepEqual(asked, ["mvp", "model", "rot", "turn", "light", "trait", "cam", "cover"])
   for (const name of asked) assert.ok(declared.has(name), `${name} is set but not declared`)
 })
@@ -26,9 +26,12 @@ test("every attribute bound is declared in the vertex shader, and the four fill 
   )
   for (const { name } of bound) assert.ok(attributes.has(name), `${name} is bound but not declared`)
   // Each starts where the one before ends, and the last ends at the stride of `discMesh`'s vertices.
-  for (const [index, { offset }] of bound.entries()) assert.equal(offset, index === 0 ? 0 : (bound[index - 1]?.offset ?? 0) + (bound[index - 1]?.size ?? 0))
-  const last = bound.at(-1)
-  assert.equal((last?.offset ?? 0) + (last?.size ?? 0), 9)
+  const ends = bound.map(({ offset, size }) => offset + size)
+  assert.deepEqual(
+    bound.map(({ offset }) => offset),
+    [0, ...ends.slice(0, -1)],
+  )
+  assert.equal(ends.at(-1), 9)
   assert.match(source, /const stride = 9 \* 4/u)
 })
 

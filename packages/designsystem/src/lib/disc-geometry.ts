@@ -13,12 +13,21 @@ export const FACE = 0
 export const EDGE = 1
 export const HOLE = 2
 
+/** One ring of vertices round the record's axis: its radius and height, the normal at each angle, its kind, and `mirror` -1 to print it reversed. */
+interface Ring {
+  radius: number
+  z: number
+  normal: (cos: number, sin: number) => [number, number, number]
+  kind: number
+  mirror?: number
+}
+
 /** The record's radius is 1; `inner` is the hole's radius and `thickness` the whole depth (a real record is a hundredth of its width: this one is drawn thicker, so the edge can be seen at the size of a row). */
 export function discMesh(segments = 96, inner = 0.22, thickness = 0.1): DiscMesh {
   const half = thickness / 2
   const vertices: number[] = []
   const indices: number[] = []
-  const ring = (radius: number, z: number, normal: (cos: number, sin: number) => [number, number, number], kind: number, mirror = 1) => {
+  const ring = ({ radius, z, normal, kind, mirror = 1 }: Ring) => {
     const first = vertices.length / 9
     for (let i = 0; i <= segments; i += 1) {
       const angle = (i / segments) * Math.PI * 2
@@ -27,18 +36,17 @@ export function discMesh(segments = 96, inner = 0.22, thickness = 0.1): DiscMesh
     }
     return first
   }
-  const strip = (a: number, b: number) => {
+  // Two rings and the strip of triangles between them.
+  const band = (from: Ring, to: Ring) => {
+    const a = ring(from)
+    const b = ring(to)
     for (let i = 0; i < segments; i += 1) indices.push(a + i, b + i, a + i + 1, a + i + 1, b + i, b + i + 1)
   }
   const up = (): [number, number, number] => [0, 0, 1]
-  const faceInner = ring(inner, half, up, FACE)
-  const faceOuter = ring(1, half, up, FACE)
-  strip(faceInner, faceOuter)
+  band({ radius: inner, z: half, normal: up, kind: FACE }, { radius: 1, z: half, normal: up, kind: FACE })
   // The back, printed so that it reads the right way round from behind.
   const down = (): [number, number, number] => [0, 0, -1]
-  const backInner = ring(inner, -half, down, FACE, -1)
-  const backOuter = ring(1, -half, down, FACE, -1)
-  strip(backInner, backOuter)
+  band({ radius: inner, z: -half, normal: down, kind: FACE, mirror: -1 }, { radius: 1, z: -half, normal: down, kind: FACE, mirror: -1 })
   // The edge is rounded: its normals lean toward each face, so the light rolls over it instead of stopping at a corner.
   const rounded =
     (lean: number) =>
@@ -46,11 +54,8 @@ export function discMesh(segments = 96, inner = 0.22, thickness = 0.1): DiscMesh
       const length = Math.hypot(1, lean)
       return [cos / length, sin / length, lean / length]
     }
-  const edgeTop = ring(1, half, rounded(0.6), EDGE)
-  const edgeBottom = ring(1, -half, rounded(-0.6), EDGE)
-  strip(edgeTop, edgeBottom)
-  const holeBottom = ring(inner, -half, (cos, sin) => [-cos, -sin, 0], HOLE)
-  const holeTop = ring(inner, half, (cos, sin) => [-cos, -sin, 0], HOLE)
-  strip(holeBottom, holeTop)
+  band({ radius: 1, z: half, normal: rounded(0.6), kind: EDGE }, { radius: 1, z: -half, normal: rounded(-0.6), kind: EDGE })
+  const inward = (cos: number, sin: number): [number, number, number] => [-cos, -sin, 0]
+  band({ radius: inner, z: -half, normal: inward, kind: HOLE }, { radius: inner, z: half, normal: inward, kind: HOLE })
   return { vertices: new Float32Array(vertices), indices: new Uint16Array(indices) }
 }
