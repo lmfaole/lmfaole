@@ -110,7 +110,11 @@ function linkProgram(gl: WebGLRenderingContext): WebGLProgram | null {
 }
 
 /** The record's mesh in a vertex and an index buffer, its position, normal, texture place and kind bound to the program's attributes. */
-function uploadMesh(gl: WebGLRenderingContext, program: WebGLProgram, { vertices, indices }: DiscMesh): { vertexBuffer: WebGLBuffer | null; indexBuffer: WebGLBuffer | null } {
+function uploadMesh(
+  gl: WebGLRenderingContext,
+  program: WebGLProgram,
+  { vertices, indices }: DiscMesh,
+): { vertexBuffer: WebGLBuffer | null; indexBuffer: WebGLBuffer | null } {
   const vertexBuffer = gl.createBuffer()
   gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer)
   gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW)

@@ -29,9 +29,7 @@ export function StatusLine({
     <ul className="flex min-w-0 flex-wrap gap-x-3 gap-y-1 text-xs">
       {items.map((item) => (
         <li key={item.text} className={`inline-flex min-w-0 items-center gap-1 [overflow-wrap:anywhere] ${TONES[item.tone ?? "default"]}`}>
-          {item.icon === undefined ? null : (
-            <Icon name={item.icon} size="sm" tone={item.tone ?? "default"} />
-          )}
+          {item.icon === undefined ? null : <Icon name={item.icon} size="sm" tone={item.tone ?? "default"} />}
           {item.text}
         </li>
       ))}

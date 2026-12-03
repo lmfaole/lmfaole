@@ -80,11 +80,7 @@ export const Kinds: Story = {
   render: () => (
     <div className="flex flex-wrap gap-4">
       {(["album", "track", "artist", "person", "film", "show", "game", "podcast", "episode", "place"] as const).map((kind, index) => (
-        <Picture
-          key={kind}
-          kind={kind}
-          src={sampleOf(kind, index * 30)}
-        />
+        <Picture key={kind} kind={kind} src={sampleOf(kind, index * 30)} />
       ))}
     </div>
   ),
