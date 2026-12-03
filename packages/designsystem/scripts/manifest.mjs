@@ -214,50 +214,59 @@ const isObject = (type, checker) =>
  * declared outside `src` (`ReactNode`, `Omit`) is the platform's and is not opened. The fields' own named types are followed one level more,
  * which is as deep as any of them goes.
  */
-export function namedTypes(checker, sourceFile, written, inSource) {
+export function namedTypes({ checker, sourceFile, written, inSource }) {
   const opened = new Map()
   const open = (names, at, depth) => {
     const scope = checker.getSymbolsInScope(at, ts.SymbolFlags.Type | ts.SymbolFlags.Alias)
     for (const name of names) {
-      if (opened.has(name)) continue
-      let symbol = scope.find((one) => one.name === name)
-      if (symbol === undefined) continue
-      // An exported declaration is in the file's scope as its local stand-in, whose declared type is the error type: the export is the real one.
-      symbol = checker.getExportSymbolOfSymbol(symbol)
-      if ((symbol.flags & ts.SymbolFlags.Alias) !== 0) symbol = checker.getAliasedSymbol(symbol)
-      const declaration = symbol.declarations?.[0]
+      const symbol = opened.has(name) ? undefined : symbolNamed(checker, scope, name)
+      const declaration = symbol?.declarations?.[0]
       if (declaration === undefined || !inSource(declaration.getSourceFile().fileName)) continue
-      const type = checker.getDeclaredTypeOfSymbol(symbol)
-      const description = commentOf(checker, symbol)
-      const about = description === "" ? {} : { description }
-      if (isObject(type, checker) || (type.flags & ts.TypeFlags.Intersection) !== 0) {
-        const fields = fieldsOf(checker, type)
-        opened.set(name, { name, ...about, fields })
-        if (depth > 0)
-          open(
-            fields.flatMap((field) => typeNames(field.type)),
-            declaration.getSourceFile(),
-            depth - 1,
-          )
-      } else if (type.isUnion() && type.types.every((member) => isObject(member, checker))) {
-        const shapes = type.types.map((member) => fieldsOf(checker, member))
-        opened.set(name, { name, ...about, shapes })
-        if (depth > 0)
-          open(
-            shapes.flat().flatMap((field) => typeNames(field.type)),
-            declaration.getSourceFile(),
-            depth - 1,
-          )
-      } else if (type.isUnion() && type.types.length > LONGEST_UNION) {
-        // `IconName` is 180 names: a list that long is the guide's to show (Icons), and here only how many there are.
-        opened.set(name, { name, ...about, values: type.types.length })
-      } else {
-        opened.set(name, { name, ...about, type: checker.typeToString(type, undefined, ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.InTypeAlias) })
-      }
+      const { entry, fields } = openedType(checker, name, symbol)
+      opened.set(name, entry)
+      if (depth > 0 && fields !== null)
+        open(
+          fields.flatMap((field) => typeNames(field.type)),
+          declaration.getSourceFile(),
+          depth - 1,
+        )
     }
   }
   open(written.flatMap(typeNames), sourceFile, 1)
   return [...opened.values()].toSorted((a, b) => a.name.localeCompare(b.name))
+}
+
+/** The type `name` stands for in `scope`, through its export and its alias, or none. */
+function symbolNamed(checker, scope, name) {
+  const local = scope.find((one) => one.name === name)
+  if (local === undefined) return
+  // An exported declaration is in the file's scope as its local stand-in, whose declared type is the error type: the export is the real one.
+  const symbol = checker.getExportSymbolOfSymbol(local)
+  return (symbol.flags & ts.SymbolFlags.Alias) === 0 ? symbol : checker.getAliasedSymbol(symbol)
+}
+
+/**
+ * A named type opened (`entry`): its fields, its shapes, how many values it has, or what it stands for. `fields` is every field it has (of
+ * every shape), whose own named types are followed, or null where it has none to follow.
+ */
+function openedType(checker, name, symbol) {
+  const type = checker.getDeclaredTypeOfSymbol(symbol)
+  const description = commentOf(checker, symbol)
+  const about = description === "" ? {} : { description }
+  if (isObject(type, checker) || (type.flags & ts.TypeFlags.Intersection) !== 0) {
+    const fields = fieldsOf(checker, type)
+    return { entry: { name, ...about, fields }, fields }
+  }
+  if (type.isUnion() && type.types.every((member) => isObject(member, checker))) {
+    const shapes = type.types.map((member) => fieldsOf(checker, member))
+    return { entry: { name, ...about, shapes }, fields: shapes.flat() }
+  }
+  // `IconName` is 180 names: a list that long is the guide's to show (Icons), and here only how many there are.
+  if (type.isUnion() && type.types.length > LONGEST_UNION) return { entry: { name, ...about, values: type.types.length }, fields: null }
+  return {
+    entry: { name, ...about, type: checker.typeToString(type, undefined, ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.InTypeAlias) },
+    fields: null,
+  }
 }
 
 /**
@@ -277,15 +286,13 @@ function parameterType(sourceFile, name) {
 
 /** Every `.tsx` under `directory` but a story and its pictures, deepest last, as paths relative to it with `/` on every platform. */
 function sources(directory, prefix = "") {
-  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
-    entry.isDirectory()
-      ? entry.name === "__screenshots__"
-        ? []
-        : sources(join(directory, entry.name), posix.join(prefix, entry.name))
-      : entry.name.endsWith(".tsx") && !entry.name.endsWith(".stories.tsx")
-        ? [posix.join(prefix, entry.name)]
-        : [],
-  )
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => sourcesAt(entry, { directory, prefix }))
+}
+
+/** The sources an entry of a directory is: the ones under a folder (not the stories' pictures), a component's file, or none. */
+function sourcesAt(entry, { directory, prefix }) {
+  if (entry.isDirectory()) return entry.name === "__screenshots__" ? [] : sources(join(directory, entry.name), posix.join(prefix, entry.name))
+  return entry.name.endsWith(".tsx") && !entry.name.endsWith(".stories.tsx") ? [posix.join(prefix, entry.name)] : []
 }
 
 /**
@@ -311,7 +318,7 @@ export function manifest(root = join(import.meta.dirname, "..")) {
     return componentsOf(source, file).map((component) => {
       const written = component.props.map((prop) => prop.type)
       if (component.props.length === 0 && sourceFile !== undefined) written.push(parameterType(sourceFile, component.name) ?? "")
-      const types = sourceFile === undefined ? [] : namedTypes(checker, sourceFile, written, inSource)
+      const types = sourceFile === undefined ? [] : namedTypes({ checker, sourceFile, written, inSource })
       return { ...component, types, specifier: `${pkg.name}${specifier.slice(1)}`, file: file.slice(2) }
     })
   })

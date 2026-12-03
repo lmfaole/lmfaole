@@ -106,7 +106,12 @@ test("a named type of the system's own is opened where a component's file can se
       export function Crumbs({ items }: { items: readonly Crumb[] }) { return null }
     `,
   })
-  const types = namedTypes(checker, at("/src/crumbs.tsx"), ["readonly Crumb[]", "Shape", "ReactNode"], (file) => file.startsWith("/src/"))
+  const types = namedTypes({
+    checker,
+    sourceFile: at("/src/crumbs.tsx"),
+    written: ["readonly Crumb[]", "Shape", "ReactNode"],
+    inSource: (file) => file.startsWith("/src/"),
+  })
   assert.deepEqual(
     types.map(({ name }) => name),
     ["Crumb", "Shape"],
@@ -121,7 +126,7 @@ test("a named type of the system's own is opened where a component's file can se
     [["reason", "what"], ["reason"]],
     "a field written `?: never` is not a field",
   )
-  const deeper = namedTypes(checker, at("/src/crumbs.tsx"), ["LinkTo"], (file) => file.startsWith("/src/"))
+  const deeper = namedTypes({ checker, sourceFile: at("/src/crumbs.tsx"), written: ["LinkTo"], inSource: (file) => file.startsWith("/src/") })
   assert.deepEqual(
     deeper.map(({ name }) => name),
     ["LinkTo", "Tone"],
