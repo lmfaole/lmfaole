@@ -1,9 +1,16 @@
 import { strict as assert } from 'node:assert'
 import { test } from 'node:test'
 
-import { monthAt, monthText, monthTitle, nextMonth, parseMonth, previousMonth } from './months.ts'
+import { type Month, monthAt, monthText, monthTitle, nextMonth, parseMonth, previousMonth } from './months.ts'
 
 const at = (iso: string): number => Date.parse(iso)
+
+/** The month of an id that is one. */
+function monthOf(id: string): Month {
+  const found = parseMonth(id)
+  assert.ok(found !== null, id)
+  return found
+}
 
 test('a month is a calendar month: an id is read back to the same month, and an id that is no month is nothing', () => {
   const month = parseMonth('2026-11')
@@ -15,11 +22,11 @@ test('a month is a calendar month: an id is read back to the same month, and an 
 })
 
 test('a month begins and ends at midnight in Oslo, so no moment is in two months or none, and the 1st just after midnight is in the new month', () => {
-  const month = parseMonth('2026-11')
-  assert.equal(month?.start, at('2026-10-31T23:00:00Z') / 1000)
-  assert.equal(month?.end, at('2026-11-30T23:00:00Z') / 1000)
-  assert.equal(previousMonth(month as NonNullable<typeof month>).end, month?.start)
-  assert.equal(nextMonth(month as NonNullable<typeof month>).start, month?.end)
+  const november = monthOf('2026-11')
+  assert.equal(november.start, at('2026-10-31T23:00:00Z') / 1000)
+  assert.equal(november.end, at('2026-11-30T23:00:00Z') / 1000)
+  assert.equal(previousMonth(november).end, november.start)
+  assert.equal(nextMonth(november).start, november.end)
   assert.equal(monthAt(at('2026-12-01T00:30:00+01:00')).id, '2026-12')
   assert.equal(monthAt(at('2026-11-30T23:59:59+01:00')).id, '2026-11')
 })
@@ -36,12 +43,12 @@ test('the month summer time begins is a day short of an hour and the one it ends
 })
 
 test('December is followed by January of the next year, and January by December of the year before', () => {
-  assert.equal(nextMonth(parseMonth('2026-12') as NonNullable<ReturnType<typeof parseMonth>>).id, '2027-01')
-  assert.equal(previousMonth(parseMonth('2027-01') as NonNullable<ReturnType<typeof parseMonth>>).id, '2026-12')
+  assert.equal(nextMonth(monthOf('2026-12')).id, '2027-01')
+  assert.equal(previousMonth(monthOf('2027-01')).id, '2026-12')
 })
 
 test('a month is written as it is said, and its days as far as they go', () => {
-  const month = parseMonth('2026-11') as NonNullable<ReturnType<typeof parseMonth>>
-  assert.equal(monthText(month), 'november 2026')
-  assert.equal(monthTitle(month), 'November 2026')
+  const november = monthOf('2026-11')
+  assert.equal(monthText(november), 'november 2026')
+  assert.equal(monthTitle(november), 'November 2026')
 })

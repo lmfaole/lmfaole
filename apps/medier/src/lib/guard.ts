@@ -13,8 +13,9 @@ export interface RateLimit {
 /** The binding (`wrangler.jsonc`): the pages. */
 export type LimiterName = 'LIMITER'
 
-export const asRateLimit = (value: unknown): RateLimit | null =>
-  typeof value === 'object' && value !== null && typeof (value as { limit?: unknown }).limit === 'function' ? (value as RateLimit) : null
+const isRateLimit = (value: unknown): value is RateLimit => typeof value === 'object' && value !== null && 'limit' in value && typeof value.limit === 'function'
+
+export const asRateLimit = (value: unknown): RateLimit | null => (isRateLimit(value) ? value : null)
 
 /** The limits a request counts against: none for a built file, the pages' for the rest; the paths under the site's `base`. */
 export function limitersFor(pathname: string, base = '/'): LimiterName[] {

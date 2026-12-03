@@ -3,19 +3,23 @@ import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import { test } from 'node:test'
 
+import { field, hasShape, listOf } from '@lmfaole/web/json'
+
 const PUBLIC = new URL('../public/', import.meta.url)
 /** The site's base (`astro.config.ts`): it shares its origin with other apps, so the app is only what is under it. */
 const BASE = '/medier/'
-const manifest = JSON.parse(readFileSync(new URL('manifest.webmanifest', PUBLIC), 'utf8')) as {
-  id: string
-  scope: string
-  start_url: string
-  short_name: string
-  display: string
-  background_color: string
-  theme_color: string
-  icons: { src: string; sizes: string; purpose: string }[]
-}
+const parsed: unknown = JSON.parse(readFileSync(new URL('manifest.webmanifest', PUBLIC), 'utf8'))
+const MANIFEST = {
+  id: 'string',
+  scope: 'string',
+  start_url: 'string',
+  short_name: 'string',
+  display: 'string',
+  background_color: 'string',
+  theme_color: 'string',
+} as const
+if (!hasShape(parsed, MANIFEST)) throw new Error('manifest.webmanifest lacks a field a manifest has')
+const manifest = { ...parsed, icons: listOf(field(parsed, 'icons'), { src: 'string', sizes: 'string', purpose: 'string' }) }
 
 /** The width and height a PNG says it has, from its header. */
 function pngSize(path: string): string {
@@ -149,16 +153,19 @@ const nav = (path: string) => ({ method: 'GET', url: `${ORIGIN}${BASE}${path.rep
 /** The address of a page of the site. */
 const at = (path: string) => `${ORIGIN}${BASE}${path.replace(/^\//, '')}`
 
-/** A visit to a page, to the end: the answer is given, and what the worker did after giving it (keeping the copy) is done. */
-async function visit(app: ReturnType<typeof worker>, path: string): Promise<FakeResponse> {
-  const shown = (await app.dispatch('fetch', nav(path)).answer) as FakeResponse
+/** The body of the answer the worker gave, where it gave one. */
+const bodyOf = async (answer: Promise<unknown> | undefined): Promise<unknown> => field(await answer, 'body')
+
+/** A visit to a page, to the end: the answer is given, and what the worker did after giving it (keeping the copy) is done; the body of the page shown. */
+async function visit(app: ReturnType<typeof worker>, path: string): Promise<unknown> {
+  const shown = await bodyOf(app.dispatch('fetch', nav(path)).answer)
   await app.settle()
   return shown
 }
 
 test("a page is fetched from the network and its copy kept by its address with the query; it is the network's answer that is shown", async () => {
   const app = worker((url) => response(`page ${url}`))
-  assert.equal((await visit(app, '/?for=2026-10&type=musikk')).body, `page ${at('/?for=2026-10&type=musikk')}`)
+  assert.equal(await visit(app, '/?for=2026-10&type=musikk'), `page ${at('/?for=2026-10&type=musikk')}`)
   assert.ok(app.stores.get('medier-pages-v8')?.has(at('/?for=2026-10&type=musikk')))
   assert.ok(!app.stores.get('medier-pages-v8')?.has(at('/')))
 })
@@ -171,7 +178,7 @@ test('with no network the last copy of the page is shown, else the front page, e
   const offline = worker(() => 'down')
   for (const [key, value] of pages ?? []) offline.stores.set('medier-pages-v8', (offline.stores.get('medier-pages-v8') ?? new Map()).set(key, value))
   offline.stores.get('medier-pages-v8')?.set(at('/offline/'), response('offline page'))
-  const shown = async (path: string) => ((await offline.dispatch('fetch', nav(path)).answer) as FakeResponse).body
+  const shown = async (path: string) => bodyOf(offline.dispatch('fetch', nav(path)).answer)
   assert.equal(await shown('/?type=musikk'), `page ${at('/?type=musikk')}`)
   assert.equal(await shown('/?type=film'), `page ${at('/')}`)
   offline.stores.get('medier-pages-v8')?.delete(at('/'))
@@ -229,7 +236,7 @@ test('a new version deletes the caches of the old one and takes over; installing
   app.dispatch('activate')
   await app.settle()
   // Another app's cache on the same origin is left alone.
-  assert.deepEqual([...app.stores.keys()].sort(), ['medier-pages-v8', 'other-app-pages'])
+  assert.deepEqual([...app.stores.keys()].toSorted(), ['medier-pages-v8', 'other-app-pages'])
   assert.ok(app.claimed())
   assert.ok(!readFileSync(new URL('sw.js', PUBLIC), 'utf8').includes('skipWaiting()'))
 })
