@@ -46,7 +46,11 @@ function prepare(input: string | URL | Request, init: RequestInit | undefined, u
 }
 
 /** One try: the answer to return, or what it said of when to try again (nothing, where it failed on the network). The last try's failure is thrown. */
-async function once(send: () => Promise<Response>, last: boolean, own: AbortSignal | null | undefined): Promise<{ response: Response } | { retryAfter: string | null }> {
+async function once(
+  send: () => Promise<Response>,
+  last: boolean,
+  own: AbortSignal | null | undefined,
+): Promise<{ response: Response } | { retryAfter: string | null }> {
   try {
     const response = await send()
     if (last || !RETRY_STATUS(response.status)) return { response }

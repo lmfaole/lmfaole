@@ -129,7 +129,10 @@ async function syncRepos({ db, github, options }: Run): Promise<string> {
   return `repos ${repos.length}${whole ? "" : " (not all)"}, ${await write(db, statements)} rows`
 }
 
-async function search(github: Client, { qualifier, user, pages }: { qualifier: string; user: string; pages: number }): Promise<{ items: Item[]; whole: boolean }> {
+async function search(
+  github: Client,
+  { qualifier, user, pages }: { qualifier: string; user: string; pages: number },
+): Promise<{ items: Item[]; whole: boolean }> {
   const items: Item[] = []
   for (let page = 1; page <= pages; page++) {
     const q = encodeURIComponent(searchQuery(user, qualifier))
@@ -173,9 +176,12 @@ async function syncCalendar({ db, github, options }: Run, years: readonly number
       await github.graphql(CALENDAR_QUERY, { login: options.user, from: `${year}-01-01T00:00:00Z`, to: `${year}-12-31T23:59:59Z` }),
     )
     count += days.length
-    statements.push(...days.map((d) => db.prepare(DAY_UPSERT).bind(d.day, d.contributions)), db
+    statements.push(
+      ...days.map((d) => db.prepare(DAY_UPSERT).bind(d.day, d.contributions)),
+      db
         .prepare("DELETE FROM github_days WHERE day >= ? AND day <= ? AND day NOT IN (SELECT value FROM json_each(?))")
-        .bind(`${year}-01-01`, `${year}-12-31`, JSON.stringify(days.map((d) => d.day))))
+        .bind(`${year}-01-01`, `${year}-12-31`, JSON.stringify(days.map((d) => d.day))),
+    )
   }
   return `days ${count} in ${years.join(", ")}, ${await write(db, statements)} rows`
 }
@@ -219,8 +225,7 @@ async function syncProjectCommits({ db, github, options }: Run): Promise<string>
     .map((r) => (text(r.repo) ?? "").trim())
     .filter(isRepoName)
     .slice(0, options.maxProjects ?? 10)
-  const { found, failed } =
-    repos.length > 0 && options.token ? await graphqlCommits(github, options, repos) : await restCommits(github, options, repos)
+  const { found, failed } = repos.length > 0 && options.token ? await graphqlCommits(github, options, repos) : await restCommits(github, options, repos)
   const commits = [...found.values()].filter((c): c is ProjectCommit => c !== null)
   const keep = [...commits.map((c) => c.repo), ...failed]
   const statements = commits.map((c) => db.prepare(COMMIT_UPSERT).bind(c.repo, c.sha, c.message, c.committedAt))
@@ -239,10 +244,7 @@ export async function syncGithub(db: Database, options: GithubOptions): Promise<
     ["items", () => syncItems(run, year)],
     [
       "calendar",
-      () =>
-        options.token
-          ? syncCalendar(run, year === current ? [current] : [current, year])
-          : Promise.resolve("calendar skipped: no GITHUB_TOKEN"),
+      () => (options.token ? syncCalendar(run, year === current ? [current] : [current, year]) : Promise.resolve("calendar skipped: no GITHUB_TOKEN")),
     ],
     ["project commits", () => syncProjectCommits(run)],
   ]
