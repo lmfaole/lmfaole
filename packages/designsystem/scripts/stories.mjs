@@ -82,31 +82,61 @@ export function storyFile(source, fileName = "story.tsx") {
   let meta
   const stories = []
   for (const statement of file.statements) {
-    if (ts.isVariableStatement(statement)) {
-      const exported = statement.modifiers?.some((one) => one.kind === ts.SyntaxKind.ExportKeyword) ?? false
-      for (const declaration of statement.declarationList.declarations) {
-        const value = unwrap(declaration.initializer)
-        if (!ts.isIdentifier(declaration.name) || value === undefined) continue
-        constants.set(declaration.name.text, value)
-        if (!exported || !ts.isObjectLiteralExpression(value)) continue
-        const render = property(value, "render")
-        const spread = value.properties.find((one) => ts.isSpreadAssignment(one) && ts.isIdentifier(one.expression))
-        const description = docOf(statement, source)
-        stories.push({
-          name: declaration.name.text,
-          ...(description === undefined ? {} : { description }),
-          ...(render === undefined ? {} : { render: renderOf(render, file) }),
-          ...(render === undefined && spread !== undefined ? { spread: spread.expression.getText(file) } : {}),
-        })
-      }
-    }
-    if (ts.isExportAssignment(statement)) {
-      const value = unwrap(statement.expression)
-      meta = value !== undefined && ts.isIdentifier(value) ? constants.get(value.text) : value
-    }
+    if (ts.isVariableStatement(statement)) stories.push(...storiesOf(statement, { file, source, constants }))
+    if (ts.isExportAssignment(statement)) meta = metaOf(statement, constants)
   }
+  return { ...metaFields(meta, file), stories: withSpreadRenders(stories) }
+}
+
+/** The stories a `const` statement exports (an object literal each); every value it names is kept in `constants`, for the meta. */
+function storiesOf(statement, { file, source, constants }) {
+  const exported = statement.modifiers?.some((one) => one.kind === ts.SyntaxKind.ExportKeyword) ?? false
+  const found = []
+  for (const declaration of statement.declarationList.declarations) {
+    const value = unwrap(declaration.initializer)
+    if (!ts.isIdentifier(declaration.name) || value === undefined) continue
+    constants.set(declaration.name.text, value)
+    if (exported && ts.isObjectLiteralExpression(value))
+      found.push(storyOf({ name: declaration.name.text, value, description: docOf(statement, source) }, file))
+  }
+  return found
+}
+
+/** One story: its name, its JSDoc, its render, or the story it is spread from where it has no render of its own. */
+function storyOf({ name, value, description }, file) {
+  const render = property(value, "render")
+  const spread = value.properties.find((one) => ts.isSpreadAssignment(one) && ts.isIdentifier(one.expression))
+  return {
+    name,
+    ...(description === undefined ? {} : { description }),
+    ...(render === undefined ? {} : { render: renderOf(render, file) }),
+    ...(render === undefined && spread !== undefined ? { spread: spread.expression.getText(file) } : {}),
+  }
+}
+
+/** The object `export default` names: the value itself, or the constant it names. */
+function metaOf(statement, constants) {
+  const value = unwrap(statement.expression)
+  return value !== undefined && ts.isIdentifier(value) ? constants.get(value.text) : value
+}
+
+/** The meta's `title`, `component` and `render`, those it has. */
+function metaFields(meta, file) {
+  if (meta === undefined || !ts.isObjectLiteralExpression(meta)) return {}
+  const title = property(meta, "title")
+  const component = property(meta, "component")
+  const render = property(meta, "render")
+  return {
+    ...(title !== undefined && ts.isStringLiteralLike(title) ? { title: title.text } : {}),
+    ...(component !== undefined && ts.isIdentifier(component) ? { component: component.text } : {}),
+    ...(render === undefined ? {} : { render: renderOf(render, file) }),
+  }
+}
+
+/** Each story with the render of the story it is spread from (through a chain of spreads, each story once), and no `spread`. */
+function withSpreadRenders(stories) {
   const byName = new Map(stories.map((story) => [story.name, story]))
-  const resolved = stories.map(({ spread, ...story }) => {
+  return stories.map(({ spread, ...story }) => {
     let from = spread === undefined ? undefined : byName.get(spread)
     const seen = new Set([story.name])
     while (from !== undefined && from.render === undefined && from.spread !== undefined && !seen.has(from.name)) {
@@ -115,21 +145,18 @@ export function storyFile(source, fileName = "story.tsx") {
     }
     return from?.render === undefined ? story : { ...story, render: from.render }
   })
-  const object = meta !== undefined && ts.isObjectLiteralExpression(meta) ? meta : undefined
-  const title = object === undefined ? undefined : property(object, "title")
-  const component = object === undefined ? undefined : property(object, "component")
-  const render = object === undefined ? undefined : property(object, "render")
-  return {
-    ...(title !== undefined && ts.isStringLiteralLike(title) ? { title: title.text } : {}),
-    ...(component !== undefined && ts.isIdentifier(component) ? { component: component.text } : {}),
-    ...(render === undefined ? {} : { render: renderOf(render, file) }),
-    stories: resolved,
-  }
 }
 
 /** An array literal of strings and arrays as the value it is, the rest left out. */
 function orderOf(node) {
-  return node.elements.flatMap((element) => (ts.isStringLiteralLike(element) ? [element.text] : ts.isArrayLiteralExpression(element) ? [orderOf(element)] : []))
+  return node.elements.flatMap((element) => orderItem(element))
+}
+
+/** One element of an `order`: a name, a level's own order, or nothing. */
+function orderItem(element) {
+  if (ts.isStringLiteralLike(element)) return [element.text]
+  if (ts.isArrayLiteralExpression(element)) return [orderOf(element)]
+  return []
 }
 
 /**
