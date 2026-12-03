@@ -50,8 +50,11 @@ What every workspace shares lives in one place, and `scripts/conventions.test.ts
 - **TypeScript:** one strictness, `packages/worker/tsconfig.base.json` (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, …;
   `tsconfig.base.json` here is the same). A Worker extends `@lmfaole/worker/tsconfig.worker.json`, an Astro app `@lmfaole/web/tsconfig.app.json`;
   both extend it. A workspace may be stricter, never looser.
-- **Lint:** oxlint, `oxlintrc.json` here, for every workspace (the design system's extends it with its house rules). `apps/medier` is
-  left out until its errors are fixed (TODO in the config).
+- **Lint:** oxlint, `oxlintrc.json` here, for every workspace (the design system's extends it with its house rules): `correctness`,
+  `suspicious` and `pedantic` whole, the house rules (no `as`, no `!`, no `console.log`: a script prints with `print`), and limits on
+  how hard a function is to read. The `pedantic` rules that are style this repository does not keep (`sort-vars`, `require-unicode-regexp`,
+  `require-await`, line counts, inline comments, negated conditions, `dataset` and `querySelector` over `getAttribute` and
+  `getElementById`, …) are off there, each with its reason. A Worker's CI lints it before it deploys.
 - **Format:** oxfmt, `.oxfmtrc.json` here: the code as it is mostly written (no semicolons, double quotes, single in `packages/web` and the
   Astro apps, width 160). Not run over the repository yet; `npm run format` is one commit of its own. `.editorconfig` says the same to an editor.
 - **Packages:** `@lmfaole/designsystem` (what a page is made of), `@lmfaole/web` (an Astro app's setup), `@lmfaole/worker` (a Worker's: the
