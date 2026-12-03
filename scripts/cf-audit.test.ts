@@ -3,6 +3,12 @@ import { describe, it } from "node:test"
 import { audit, deployedBindings, failing, fetchActual, parseJsonc, readAllow, readConfig, type Actual, type Get, type Row } from "./cf-audit.ts"
 
 const ZONE = { id: "z1", name: "lmfaole.party" }
+
+/** What is there: the test fails where it is not. */
+function present<T>(value: T | undefined): T {
+  assert.ok(value !== undefined)
+  return value
+}
 const site = readConfig("apps/site/wrangler.jsonc", {
   name: "site",
   workers_dev: false,
@@ -72,13 +78,13 @@ describe("the audit", () => {
 
   it("flags what has no owner, and lets the allow-list keep it with a reason", () => {
     const actual = clean()
-    actual.zones!.push({ id: "z2", name: "other.games" })
-    actual.workers!.push({ name: "other-api", workersDev: false, crons: ["0 * * * *"] }, { name: "stray", workersDev: true, crons: [] })
-    actual.routes!.push(
+    present(actual.zones).push({ id: "z2", name: "other.games" })
+    present(actual.workers).push({ name: "other-api", workersDev: false, crons: ["0 * * * *"] }, { name: "stray", workersDev: true, crons: [] })
+    present(actual.routes).push(
       { zone: "other.games", pattern: "other.games/*", script: "other-api" },
       { zone: "lmfaole.party", pattern: "lmfaole.party/old*", script: null },
     )
-    actual.kv!.push({ id: "kv-2", title: "leftover" })
+    present(actual.kv).push({ id: "kv-2", title: "leftover" })
     const allow = [
       { kind: "zone" as const, name: "other.games", reason: "elsewhere" },
       { kind: "worker" as const, name: "other-api", reason: "elsewhere" },
@@ -101,7 +107,7 @@ describe("the audit", () => {
 
   it("flags crons outside the scheduler, workers.dev left on, and routes and bindings on one side only", () => {
     const actual = clean()
-    actual.workers![0] = {
+    present(actual.workers)[0] = {
       name: "site",
       workersDev: true,
       crons: ["0 3 * * *"],
@@ -110,7 +116,7 @@ describe("the audit", () => {
         { type: "r2", binding: "OLD", target: "bucket" },
       ],
     }
-    actual.workers![1]!.crons = ["*/5 * * * *"]
+    present(present(actual.workers)[1]).crons = ["*/5 * * * *"]
     actual.routes = [{ zone: "lmfaole.party", pattern: "lmfaole.party/*", script: "scheduler" }]
     assert.deepEqual(problems(audit(configs, actual)), [
       "route drift lmfaole.party/* → scheduler",
@@ -124,7 +130,7 @@ describe("the audit", () => {
   })
 
   it("tells a resource not created yet from one whose id the config lacks", () => {
-    const notDeployed = audit(configs, { ...clean(), workers: [clean().workers![1]!], routes: [], kv: [] })
+    const notDeployed = audit(configs, { ...clean(), workers: [present(present(clean().workers)[1])], routes: [], kv: [] })
     assert.deepEqual(problems(notDeployed), [
       "worker missing site",
       "route missing lmfaole.party/* → site",
@@ -138,7 +144,10 @@ describe("the audit", () => {
 
   it("owns an Access application by its audience or by the most specific route reaching its domain", () => {
     const actual = clean()
-    actual.access!.push({ name: "Files", aud: "aud-2", domains: ["lmfaole.party/_next"] }, { name: "Old", aud: "aud-3", domains: ["www.lmfaole.party"] })
+    present(actual.access).push(
+      { name: "Files", aud: "aud-2", domains: ["lmfaole.party/_next"] },
+      { name: "Old", aud: "aud-3", domains: ["www.lmfaole.party"] },
+    )
     assert.deepEqual(problems(audit(configs, actual)), ["d1 missing library", "access unowned Old"])
     const start = readConfig("apps/start/wrangler.jsonc", {
       name: "start",
@@ -161,14 +170,18 @@ describe("the audit", () => {
 })
 
 describe("DNS records", () => {
-  const record = (name: string, type: string, content: string, proxied?: boolean) => ({ zone: "lmfaole.party", name, type, content, proxied })
+  /** A record from `name type content`, as the report shows it. */
+  const record = (line: string, proxied?: boolean) => {
+    const [name = "", type = "", ...content] = line.split(" ")
+    return { zone: "lmfaole.party", name, type, content: content.join(" "), proxied }
+  }
   const dns = [
-    record("lmfaole.party", "CNAME", "lmfaole.example", true),
-    record("lmfaole.party", "MX", "mail.protonmail.ch"),
-    record("lmfaole.party", "TXT", "v=spf1 include:_spf.protonmail.ch ~all"),
-    record("lmfaole.party", "TXT", "google-site-verification=abc"),
-    record("www.lmfaole.party", "CNAME", "party.example", true),
-    record("old.lmfaole.party", "A", "192.0.2.1", false),
+    record("lmfaole.party CNAME lmfaole.example", true),
+    record("lmfaole.party MX mail.protonmail.ch"),
+    record("lmfaole.party TXT v=spf1 include:_spf.protonmail.ch ~all"),
+    record("lmfaole.party TXT google-site-verification=abc"),
+    record("www.lmfaole.party CNAME party.example", true),
+    record("old.lmfaole.party A 192.0.2.1", false),
   ]
   const allow = [
     { kind: "dns" as const, name: "lmfaole.party MX", reason: "mail" },
@@ -191,11 +204,11 @@ describe("DNS records", () => {
         "owned lmfaole.party CNAME lmfaole.example",
       ],
     )
-    assert.equal(rows[0]!.detail, "no Worker needs a TXT record")
+    assert.equal(rows[0]?.detail, "no Worker needs a TXT record")
   })
 
   it("flags a record a route needs that is not proxied", () => {
-    const rows = audit(configs, { ...clean(), dns: [record("lmfaole.party", "A", "192.0.2.1", false)] })
+    const rows = audit(configs, { ...clean(), dns: [record("lmfaole.party A 192.0.2.1", false)] })
     assert.deepEqual(problems(rows), ["d1 missing library", "dns drift lmfaole.party A 192.0.2.1"])
   })
 })
@@ -288,17 +301,17 @@ describe("reading Cloudflare", () => {
   ]
 
   it("reads DNS, Access and AI Gateway with an API token, and the account passes", async () => {
-    const actual = await fetchActual("token", "env", "acc", cloudflare(answers()).get)
+    const actual = await fetchActual("token", "env", { account: "acc", get: cloudflare(answers()).get })
     assert.deepEqual(actual.notChecked, {})
     assert.deepEqual(actual.aiGateways, ["default"])
-    assert.deepEqual(actual.dns![2], {
+    assert.deepEqual(actual.dns?.[2], {
       zone: "lmfaole.party",
       name: "lmfaole.party",
       type: "TXT",
       content: "v=spf1 include:_spf.protonmail.ch ~all",
       proxied: undefined,
     })
-    assert.deepEqual(actual.access![0], { name: "Site", aud: "aud-1", domains: ["lmfaole.party/start"] })
+    assert.deepEqual(actual.access?.[0], { name: "Site", aud: "aud-1", domains: ["lmfaole.party/start"] })
     const rows = audit(configs, actual, allow)
     assert.deepEqual(problems(rows), ["d1 missing library"])
     assert.deepEqual(
@@ -317,7 +330,7 @@ describe("reading Cloudflare", () => {
 
   it("reports what the token may not read as not checked, and does not ask wrangler's login for Access", async () => {
     const refused = { ...answers(), [`/zones/${Z}/dns_records`]: 403, [`${A}/ai-gateway/gateways`]: 403 }
-    const env = await fetchActual("token", "env", "acc", cloudflare(refused).get)
+    const env = await fetchActual("token", "env", { account: "acc", get: cloudflare(refused).get })
     assert.equal(env.notChecked.dns, "no permission (10000 Authentication error)")
     assert.equal(env.notChecked.ai_gateway, "no permission (10000 Authentication error)")
     const rows = audit(configs, env, allow)
@@ -328,8 +341,8 @@ describe("reading Cloudflare", () => {
     )
 
     const { get, asked } = cloudflare(refused)
-    const wrangler = await fetchActual("token", "wrangler", "acc", get)
-    assert.match(wrangler.notChecked.access!, /^no permission/)
+    const wrangler = await fetchActual("token", "wrangler", { account: "acc", get })
+    assert.match(wrangler.notChecked.access ?? "", /^no permission/)
     assert.equal(asked.includes(`${A}/access/apps`), false)
   })
 
@@ -357,7 +370,7 @@ describe("reading Cloudflare", () => {
         result_info: { page, per_page: perPage, count: result.length, total_count: records.length, total_pages: Math.ceil(records.length / perPage) },
       })
     }
-    assert.equal((await fetchActual("token", "env", "acc", get)).dns!.length, 150)
+    assert.equal((await fetchActual("token", "env", { account: "acc", get })).dns?.length, 150)
   })
 })
 
