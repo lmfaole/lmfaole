@@ -222,16 +222,27 @@ En push til \`main\` som rører appen, bygges og publiseres av \`.github/workflo
 
 /** The app's workflow: when it runs, and the steps of `astro-app.yml`. */
 export const workflow = (name: string, title: string): string => {
-  const paths = `[apps/${name}/**, packages/designsystem/**, packages/web/**, packages/worker/**, package-lock.json, .github/workflows/${name}.yml, .github/workflows/astro-app.yml]`
+  // A list of its own lines, as oxfmt would write it: the one-line form is longer than the repository's lines.
+  const paths = [
+    `apps/${name}/**`,
+    "packages/designsystem/**",
+    "packages/web/**",
+    "packages/worker/**",
+    "package-lock.json",
+    `.github/workflows/${name}.yml`,
+    ".github/workflows/astro-app.yml",
+  ]
+    .map((path) => `\n      - ${path}`)
+    .join("")
   return `name: ${name}
 
 # Every push that touches the app is tested, type-checked and built; a push to the default branch, or a manual run, is also deployed to
 # Cloudflare Workers (the Worker \`${name}\`, ${ZONE}/${name} and ${ZONE}/${name}/*: ${title}). The steps are \`astro-app.yml\`'s.
 on:
   push:
-    paths: ${paths}
+    paths:${paths}
   pull_request:
-    paths: ${paths}
+    paths:${paths}
   workflow_dispatch:
 
 concurrency:
@@ -262,6 +273,16 @@ export function withReadmeRow(readme: string, name: string, description: string)
   return lines.join("\n")
 }
 
+/** The formatting with the app among the ones that write single quotes, as its template does; the list stays in order. */
+export function withSingleQuotes(config: string, name: string): string {
+  const found = /"files": \[("packages\/web\/\*\*"[^\]]*)\]/u.exec(config)
+  const written = found?.[1]
+  if (found === null || written === undefined) throw new Error(".oxfmtrc.json has no single-quote override with packages/web/** to put the app in")
+  const files = [...new Set([...written.split(", "), `"apps/${name}/**"`])]
+  const [web, ...apps] = files
+  return config.replace(found[0], `"files": [${[web, ...apps.toSorted()].join(", ")}]`)
+}
+
 /** The app's files, its favicon, its workflow, its row in the README and the design system's skills, written. */
 function make(app: { readonly name: string; readonly title: string; readonly description: string }): void {
   const { name, title, description } = app
@@ -273,6 +294,7 @@ function make(app: { readonly name: string; readonly title: string; readonly des
   copyFileSync(join(WEB, "assets/favicon.ico"), join(dir, "public/favicon.ico"))
   writeFileSync(join(ROOT, ".github/workflows", `${name}.yml`), workflow(name, title))
   writeFileSync(join(ROOT, "README.md"), withReadmeRow(readFileSync(join(ROOT, "README.md"), "utf8"), name, description))
+  writeFileSync(join(ROOT, ".oxfmtrc.json"), withSingleQuotes(readFileSync(join(ROOT, ".oxfmtrc.json"), "utf8"), name))
   // The design system's skills, as every app has them (`npm run skills:check` in CI).
   execFileSync("npm", ["run", "skills", "--silent"], { cwd: dir, stdio: "inherit" })
 }
@@ -292,7 +314,7 @@ function main(): void {
   const title = values.title ?? titleOf(name)
   const description = values.description ?? `${title} på ${ZONE}/${name}/`
   make({ name, title, description })
-  print(`apps/${name}: made, with .github/workflows/${name}.yml and a row in README.md.
+  print(`apps/${name}: made, with .github/workflows/${name}.yml, a row in README.md and its place in .oxfmtrc.json.
 
 Next: npm install (at the root), then in apps/${name}: npm test, npm run typecheck, npm run build, npm run preview.
 The first deploy is the workflow's, on a push to main; ${ZONE}/${name} is the Worker's from then on.`)

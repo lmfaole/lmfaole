@@ -5,7 +5,7 @@ import { parseJsonc, wranglerProblems } from "@lmfaole/worker/conventions"
 import { isFields } from "@lmfaole/worker/json"
 import { headersFileRules, SECURITY_HEADERS } from "@lmfaole/web/headers"
 
-import { appFiles, refusal, withReadmeRow } from "./new-app.ts"
+import { appFiles, refusal, withReadmeRow, withSingleQuotes, workflow } from "./new-app.ts"
 
 test("a name that is not one, or is taken by an app, a Worker, a page of the front page or another Worker's route, is refused", () => {
   for (const name of ["Notater", "1notater", "-notater", "no_tater", ""]) assert.match(refusal(name) ?? "", /is not a name/, name)
@@ -34,4 +34,17 @@ test("the README row goes among the apps, in order", () => {
     "| `workers/y` | y |",
   ])
   assert.equal(withReadmeRow(readme, "aaa", "A").split("\n")[3], "| `apps/aaa` | A (Astro on Workers) | lmfaole.party/aaa |")
+})
+
+test("the app writes single quotes like the others, in order, once", () => {
+  const config = `{ "overrides": [{ "files": ["packages/web/**", "apps/cv/**", "apps/medier/**"], "options": { "singleQuote": true } }] }`
+  const once = withSingleQuotes(config, "jobb")
+  assert.match(once, /"files": \["packages\/web\/\*\*", "apps\/cv\/\*\*", "apps\/jobb\/\*\*", "apps\/medier\/\*\*"\]/u)
+  assert.equal(withSingleQuotes(once, "jobb"), once)
+})
+
+test("the workflow's paths are a list oxfmt leaves as it is", () => {
+  const written = workflow("demo", "Demo")
+  assert.match(written, /paths:\n {6}- apps\/demo\/\*\*\n/u)
+  assert.ok(written.split("\n").every((line) => line.length <= 160))
 })
