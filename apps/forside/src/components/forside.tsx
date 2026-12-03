@@ -57,16 +57,28 @@ export function Forside({ page, now }: { page: FrontPage; now: Date }) {
       <Inline
         label="Lenker"
         items={[
-          <TextLink href={PROFILE.cv}>CV</TextLink>,
-          <TextLink href={PROFILE.presentations}>Presentasjoner</TextLink>,
-          <TextLink href={PROFILE.github} external>
+          <TextLink key="cv" href={PROFILE.cv}>
+            CV
+          </TextLink>,
+          <TextLink key="presentations" href={PROFILE.presentations}>
+            Presentasjoner
+          </TextLink>,
+          <TextLink key="github" href={PROFILE.github} external>
             GitHub
           </TextLink>,
-          <TextLink href={PROFILE.linkedin} external>
+          <TextLink key="linkedin" href={PROFILE.linkedin} external>
             LinkedIn
           </TextLink>,
-          <TextLink href={`mailto:${PROFILE.email}`}>E-post</TextLink>,
-          ...(page.glossary ? [<TextLink href={PROFILE.glossary}>Ordliste</TextLink>] : []),
+          <TextLink key="email" href={`mailto:${PROFILE.email}`}>
+            E-post
+          </TextLink>,
+          ...(page.glossary
+            ? [
+                <TextLink key="glossary" href={PROFILE.glossary}>
+                  Ordliste
+                </TextLink>,
+              ]
+            : []),
         ]}
       />
     </>

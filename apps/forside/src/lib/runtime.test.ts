@@ -8,14 +8,13 @@ import { test } from 'node:test'
 
 import { parseJsonc } from '@lmfaole/web/conventions'
 import { readOr } from '@lmfaole/web/d1'
+import { field, listOf } from '@lmfaole/web/json'
 import { migratedSqlite, sqliteD1 as d1 } from '@lmfaole/web/testing'
 
 import { type FrontPage, type GlossaryTerm, OWN_FRONT_PAGE, storedFrontPage, storedGlossary } from './stored.ts'
 
 const MIGRATIONS = new URL('../../../../packages/db/site/migrations/', import.meta.url)
-const WRANGLER = parseJsonc(readFileSync(new URL('../../wrangler.jsonc', import.meta.url), 'utf8')) as {
-  d1_databases?: { binding: string; database_name: string }[]
-}
+const WRANGLER = parseJsonc(readFileSync(new URL('../../wrangler.jsonc', import.meta.url), 'utf8'))
 const NOW = new Date('2026-11-25T12:00:00Z')
 
 const sqlite = (migrated = true): DatabaseSync => migratedSqlite(MIGRATIONS, migrated)
@@ -27,7 +26,9 @@ const currentGlossary = (binding: unknown): Promise<GlossaryTerm[]> => readOr({ 
 
 test('the binding runtime.ts reads (`SITE`) is the Worker’s D1 database `site`', () => {
   assert.deepEqual(
-    WRANGLER.d1_databases?.filter((database) => database.binding === 'SITE').map((database) => database.database_name),
+    listOf(field(WRANGLER, 'd1_databases'), { binding: 'string', database_name: 'string' })
+      .filter((database) => database.binding === 'SITE')
+      .map((database) => database.database_name),
     ['site'],
   )
 })

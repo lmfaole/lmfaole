@@ -34,10 +34,15 @@ export function nextRun(schedule: Schedule, now: Date): Date {
   throw new Error('a schedule has no run in the next nine days')
 }
 
+/** «i dag», «i morgen» or the weekday of `next`, in Norwegian time. */
+function dayOf(next: Date, now: Date): string {
+  const day = DAY.format(next)
+  if (day === DAY.format(now)) return 'i dag'
+  if (day === DAY.format(new Date(now.getTime() + 86_400_000))) return 'i morgen'
+  return WEEKDAY.format(next)
+}
+
 /** «i dag 04:15», «i morgen 04:15» or «mandag 06:00», in Norwegian time. */
 export function describeNext(next: Date, now: Date): string {
-  const tomorrow = new Date(now.getTime() + 86_400_000)
-  const day = DAY.format(next)
-  const when = day === DAY.format(now) ? 'i dag' : day === DAY.format(tomorrow) ? 'i morgen' : WEEKDAY.format(next)
-  return `${when} ${CLOCK.format(next)}`
+  return `${dayOf(next, now)} ${CLOCK.format(next)}`
 }
