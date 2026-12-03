@@ -188,7 +188,64 @@ function Bar({ percent, tone }: { percent: number; tone: "score" | "progress" })
   )
 }
 
-type Lead = "picture" | "map" | "icon" | null
+type LeadKind = "picture" | "map" | "icon"
+
+/** What leads every row: pictures where the list has a `kind`, else a map where a row has one, else an icon where a row has one. */
+function leadOf(rows: readonly ListRow[], kind: PictureKind | undefined): LeadKind | null {
+  if (kind !== undefined) return "picture"
+  if (rows.some((row) => row.map !== undefined)) return "map"
+  if (rows.some((row) => row.icon !== undefined)) return "icon"
+  return null
+}
+
+const LEAD_HEADS: Readonly<Record<LeadKind, string>> = { picture: "Bilde", map: "Kart", icon: "Type" }
+
+const hasValue = (row: ListRow): boolean => row.live === true || row.price !== undefined || (row.value !== undefined && row.value !== null && row.value !== "")
+
+/** The rows' grid: a column per area there is, the title over the detail in the middle. */
+function gridOf(areas: readonly string[], lead: LeadKind | null): CSSProperties {
+  const sizes: Record<string, string> = { rank: "1.75rem", lead: lead === "icon" ? "1rem" : "auto", main: "minmax(0,1fr)", value: "auto", action: "auto" }
+  return {
+    gridTemplateColumns: areas.map((area) => sizes[area]).join(" "),
+    gridTemplateAreas: `"${areas.map((area) => (area === "main" ? "title" : area)).join(" ")}" "${areas.map((area) => (area === "main" ? "detail" : area)).join(" ")}"`,
+  }
+}
+
+/** The areas of a row there are, in order. */
+function areasOf({ ranked, lead, withValue, withAction }: Pick<RowLayout, "ranked" | "lead" | "withValue" | "withAction">): string[] {
+  return [ranked ? "rank" : null, lead === null ? null : "lead", "main", withValue ? "value" : null, withAction ? "action" : null].filter(
+    (area) => area !== null,
+  )
+}
+
+/** The columns' names for a screen reader, one per cell of a row. */
+function headsOf({ ranked, lead, withValue, withAction }: RowLayout, columns: ListColumns | undefined): string[] {
+  const names = columnNames(columns)
+  return [
+    ranked ? "Plass" : null,
+    lead === null ? null : LEAD_HEADS[lead],
+    names.name,
+    "Detaljer",
+    withValue ? names.value : null,
+    withAction ? names.action : null,
+  ].filter((head) => head !== null)
+}
+
+const columnNames = (columns: ListColumns | undefined): Required<ListColumns> => ({
+  name: columns?.name ?? "Navn",
+  value: columns?.value ?? "Antall",
+  action: columns?.action ?? "Handling",
+})
+
+/** What every row of a list is drawn with. */
+interface RowLayout {
+  ranked: boolean
+  lead: LeadKind | null
+  kind: PictureKind | undefined
+  grid: CSSProperties
+  withValue: boolean
+  withAction: boolean
+}
 
 /**
  * Every list of things that link somewhere, in one row shape: what leads the row (a picture in the shape of `kind`, a map, an icon), the
@@ -224,130 +281,40 @@ export function List({
   columns?: ListColumns
 }) {
   if (rows.length === 0) return null
-  const lead: Lead =
-    kind !== undefined ? "picture" : rows.some((row) => row.map !== undefined) ? "map" : rows.some((row) => row.icon !== undefined) ? "icon" : null
-  const withValue = rows.some((row) => row.live === true || row.price !== undefined || (row.value !== undefined && row.value !== null && row.value !== ""))
+  const lead = leadOf(rows, kind)
+  const withValue = rows.some(hasValue)
   const withAction = rows.some((row) => row.action !== undefined && row.action !== null)
   const bars = ranked ? barPercents(rows.map((row) => row.amount)) : rows.map(() => null)
-  const areas = [ranked ? "rank" : null, lead === null ? null : "lead", "main", withValue ? "value" : null, withAction ? "action" : null].filter(
-    (area) => area !== null,
+  const layout: RowLayout = { ranked, lead, kind, grid: gridOf(areasOf({ ranked, lead, withValue, withAction }), lead), withValue, withAction }
+  const heads = headsOf(layout, columns)
+  const drawRow = (row: ListRow, index: number) => <Row key={row.key} row={row} index={index} bar={bars[index] ?? null} layout={layout} />
+  const table = <Tables rows={rows} label={label} head={<SrTableHead columns={heads} />} drawRow={drawRow} />
+  // The tiles' terms ask for the credit where the map is seen: once, under the list.
+  if (lead !== "map") return table
+  return (
+    <div className="grid gap-2">
+      {table}
+      <MapCredit />
+    </div>
   )
-  const sizes: Record<string, string> = { rank: "1.75rem", lead: lead === "icon" ? "1rem" : "auto", main: "minmax(0,1fr)", value: "auto", action: "auto" }
-  const grid: CSSProperties = {
-    gridTemplateColumns: areas.map((area) => sizes[area]).join(" "),
-    gridTemplateAreas: `"${areas.map((area) => (area === "main" ? "title" : area)).join(" ")}" "${areas.map((area) => (area === "main" ? "detail" : area)).join(" ")}"`,
-  }
-  const heads = [
-    ranked ? "Plass" : null,
-    lead === "picture" ? "Bilde" : lead === "map" ? "Kart" : lead === "icon" ? "Type" : null,
-    columns?.name ?? "Navn",
-    "Detaljer",
-    withValue ? (columns?.value ?? "Antall") : null,
-    withAction ? (columns?.action ?? "Handling") : null,
-  ].filter((head) => head !== null)
-  const drawRow = (row: ListRow, index: number) => {
-    const bar = bars[index] ?? null
-    const progress = row.progress === undefined ? null : Math.round(Math.min(Math.max(row.progress, 0), 1) * 100)
-    const numbered = row.episode !== undefined && episodeNumberWords(row.episode) !== null ? [<EpisodeMark key="episode" episode={row.episode} />] : []
-    const meta = [
-      ...(ranked && row.change !== undefined && row.change !== null ? [<ChangeNote key="change" change={row.change} />] : []),
-      ...numbered,
-      ...(row.meta ?? []),
-    ]
-    const typeWord = row.episode === undefined ? null : episodeTypeWord(row.episode.type)
-    const badge: ListBadge | undefined =
-      row.badge ??
-      (typeWord !== null
-        ? { label: typeWord }
-        : row.news !== undefined
-          ? NEWS_WORDS[row.news]
-          : row.price?.newSale === true
-            ? { label: "Nytt tilbud", icon: "new" as const }
-            : undefined)
-    const reason = row.reason === undefined ? null : reasonWords(row.reason)
-    return (
-      <tr role="row" key={row.key} style={grid} className={`grid items-center gap-x-3 ${LINKED_ROW}`}>
-        {ranked ? (
-          <td role="cell" className={`text-lg font-semibold tabular-nums [grid-area:rank] ${index === 0 ? "" : "text-muted-foreground"}`}>
-            {index + 1}
-          </td>
-        ) : null}
-        {lead === null ? null : (
-          <td role="cell" className={`[grid-area:lead] ${lead === "icon" ? "self-start pt-0.5" : ""}`}>
-            <Lead row={row} lead={lead} kind={row.kind ?? kind} />
-          </td>
-        )}
-        {/* The badge goes under the title where both do not fit on a line, so a narrow screen does not cut the title to a word. */}
-        <td role="rowheader" className="flex min-w-0 flex-wrap items-start gap-x-2 gap-y-1 self-end font-medium [grid-area:title]">
-          <span className={ROW_TITLE}>
-            {row.href === undefined ? (
-              row.title
-            ) : (
-              <a
-                href={row.href}
-                className={cn(ENTITY_LINK, "inline", STRETCHED_LINK)}
-                data-stretched=""
-                {...(row.external === true ? { rel: "noopener noreferrer" } : {})}
-              >
-                {row.title}
-                {row.external === true ? <OutMark /> : null}
-              </a>
-            )}
-          </span>
-          {badge === undefined ? null : (
-            <span className="shrink-0">
-              <Badge {...(badge.icon === undefined ? {} : { icon: badge.icon })} {...(badge.tone === undefined ? {} : { tone: badge.tone })}>
-                {badge.label}
-              </Badge>
-            </span>
-          )}
-          {row.isNew === undefined ? null : (
-            <span className="shrink-0">
-              <NewBadge until={row.isNew.until} now={row.isNew.now} />
-            </span>
-          )}
-        </td>
-        <td role="cell" className="grid min-w-0 gap-1 self-start text-sm text-muted-foreground [grid-area:detail] [overflow-wrap:anywhere]">
-          {meta.length === 0 ? null : (
-            <span className={ROW_META}>
-              <Meta parts={meta} />
-            </span>
-          )}
-          {reason === null ? null : <span className={ROW_META}>{reason}</span>}
-          {row.status === undefined || row.status.length === 0 ? null : <StatusLine items={row.status} />}
-          {bar !== null ? <Bar percent={bar} tone="score" /> : progress !== null ? <Bar percent={progress} tone="progress" /> : null}
-        </td>
-        {withValue ? (
-          <td
-            role="cell"
-            className={`shrink-0 text-right text-sm whitespace-nowrap tabular-nums [grid-area:value] ${row.live === true || ranked ? "font-medium text-foreground" : "text-muted-foreground"}`}
-          >
-            {row.live === true ? (
-              <span className="inline-flex items-center gap-1.5">
-                <LiveDot />
-                Spilles nå
-              </span>
-            ) : row.price !== undefined ? (
-              <PriceValue price={row.price} />
-            ) : (
-              row.value
-            )}
-          </td>
-        ) : null}
-        {withAction ? (
-          <td role="cell" className="[grid-area:action]">
-            {row.action}
-          </td>
-        ) : null}
-      </tr>
-    )
-  }
-  const head = <SrTableHead columns={heads} />
+}
+
+/** One table of the rows, or, for people with a role, a table per role in the fixed order of the roles, each named by its role («Verter», «Gjester»). */
+function Tables({
+  rows,
+  label,
+  head,
+  drawRow,
+}: {
+  rows: readonly ListRow[]
+  label: string | undefined
+  head: ReactElement
+  drawRow: (row: ListRow, index: number) => ReactElement
+}) {
   const body = "grid gap-y-3"
-  // People with a role: a table per role, in the fixed order of the roles, each named by its role («Verter», «Gjester»).
   const groups = rows.some((row) => row.role !== undefined) ? groupByRole(rows) : null
-  const table =
-    groups === null ? (
+  if (groups === null) {
+    return (
       <table role="table" className="block">
         {label === undefined ? null : <caption className="sr-only">{label}</caption>}
         {head}
@@ -355,27 +322,147 @@ export function List({
           {rows.map(drawRow)}
         </tbody>
       </table>
-    ) : (
-      <div className="grid gap-5" {...(label === undefined ? {} : { role: "group", "aria-label": label })}>
-        {groups.map((group) => (
-          <table role="table" key={group.role} className="block">
-            <caption className="text-muted-foreground mb-2 block text-left text-sm font-medium">{group.label}</caption>
-            {head}
-            <tbody role="rowgroup" className={body}>
-              {group.items.map((row) => drawRow(row, rows.indexOf(row)))}
-            </tbody>
-          </table>
-        ))}
-      </div>
     )
-  // The tiles' terms ask for the credit where the map is seen: once, under the list.
-  return lead === "map" ? (
-    <div className="grid gap-2">
-      {table}
-      <MapCredit />
+  }
+  return (
+    <div className="grid gap-5" {...(label === undefined ? {} : { role: "group", "aria-label": label })}>
+      {groups.map((group) => (
+        <table role="table" key={group.role} className="block">
+          <caption className="text-muted-foreground mb-2 block text-left text-sm font-medium">{group.label}</caption>
+          {head}
+          <tbody role="rowgroup" className={body}>
+            {group.items.map((row) => drawRow(row, rows.indexOf(row)))}
+          </tbody>
+        </table>
+      ))}
     </div>
-  ) : (
-    table
+  )
+}
+
+/** The word beside the title: the row's own badge, else an episode's type («Trailer»), a news item's kind, or «Nytt tilbud». */
+function badgeOf(row: ListRow): ListBadge | undefined {
+  if (row.badge !== undefined) return row.badge
+  const typeWord = row.episode === undefined ? null : episodeTypeWord(row.episode.type)
+  if (typeWord !== null) return { label: typeWord }
+  if (row.news !== undefined) return NEWS_WORDS[row.news]
+  if (row.price?.newSale === true) return { label: "Nytt tilbud", icon: "new" }
+  return undefined
+}
+
+/** The line under the title: in a ranked list the change first, then an episode's number, then the row's own parts. */
+function metaOf(row: ListRow, ranked: boolean): ListMeta[] {
+  const change = ranked && row.change !== undefined && row.change !== null ? [<ChangeNote key="change" change={row.change} />] : []
+  const numbered = row.episode !== undefined && episodeNumberWords(row.episode) !== null ? [<EpisodeMark key="episode" episode={row.episode} />] : []
+  return [...change, ...numbered, ...(row.meta ?? [])]
+}
+
+function Row({ row, index, bar, layout }: { row: ListRow; index: number; bar: number | null; layout: RowLayout }) {
+  const { ranked, lead, kind, grid, withValue, withAction } = layout
+  return (
+    <tr role="row" style={grid} className={`grid items-center gap-x-3 ${LINKED_ROW}`}>
+      {ranked ? (
+        <td role="cell" className={`text-lg font-semibold tabular-nums [grid-area:rank] ${index === 0 ? "" : "text-muted-foreground"}`}>
+          {index + 1}
+        </td>
+      ) : null}
+      {lead === null ? null : (
+        <td role="cell" className={`[grid-area:lead] ${lead === "icon" ? "self-start pt-0.5" : ""}`}>
+          <Lead row={row} lead={lead} kind={row.kind ?? kind} />
+        </td>
+      )}
+      <TitleCell row={row} />
+      <DetailCell row={row} meta={metaOf(row, ranked)} bar={bar} />
+      {withValue ? <ValueCell row={row} ranked={ranked} /> : null}
+      {withAction ? (
+        <td role="cell" className="[grid-area:action]">
+          {row.action}
+        </td>
+      ) : null}
+    </tr>
+  )
+}
+
+function TitleCell({ row }: { row: ListRow }) {
+  const badge = badgeOf(row)
+  return (
+    // The badge goes under the title where both do not fit on a line, so a narrow screen does not cut the title to a word.
+    <td role="rowheader" className="flex min-w-0 flex-wrap items-start gap-x-2 gap-y-1 self-end font-medium [grid-area:title]">
+      <span className={ROW_TITLE}>
+        {row.href === undefined ? (
+          row.title
+        ) : (
+          <a
+            href={row.href}
+            className={cn(ENTITY_LINK, "inline", STRETCHED_LINK)}
+            data-stretched=""
+            {...(row.external === true ? { rel: "noopener noreferrer" } : {})}
+          >
+            {row.title}
+            {row.external === true ? <OutMark /> : null}
+          </a>
+        )}
+      </span>
+      {badge === undefined ? null : (
+        <span className="shrink-0">
+          <Badge {...(badge.icon === undefined ? {} : { icon: badge.icon })} {...(badge.tone === undefined ? {} : { tone: badge.tone })}>
+            {badge.label}
+          </Badge>
+        </span>
+      )}
+      {row.isNew === undefined ? null : (
+        <span className="shrink-0">
+          <NewBadge until={row.isNew.until} now={row.isNew.now} />
+        </span>
+      )}
+    </td>
+  )
+}
+
+/** A ranked row's score bar, else how much of it is done. */
+function RowBar({ bar, progress }: { bar: number | null; progress: number | undefined }) {
+  if (bar !== null) return <Bar percent={bar} tone="score" />
+  if (progress === undefined) return null
+  return <Bar percent={Math.round(Math.min(Math.max(progress, 0), 1) * 100)} tone="progress" />
+}
+
+function DetailCell({ row, meta, bar }: { row: ListRow; meta: readonly ListMeta[]; bar: number | null }) {
+  const reason = row.reason === undefined ? null : reasonWords(row.reason)
+  return (
+    <td role="cell" className="grid min-w-0 gap-1 self-start text-sm text-muted-foreground [grid-area:detail] [overflow-wrap:anywhere]">
+      {meta.length === 0 ? null : (
+        <span className={ROW_META}>
+          <Meta parts={meta} />
+        </span>
+      )}
+      {reason === null ? null : <span className={ROW_META}>{reason}</span>}
+      {row.status === undefined || row.status.length === 0 ? null : <StatusLine items={row.status} />}
+      <RowBar bar={bar} progress={row.progress} />
+    </td>
+  )
+}
+
+/** What the row has at the end: «Spilles nå» with a dot, a price, or the row's value. */
+function RowValue({ row }: { row: ListRow }) {
+  if (row.live === true) {
+    return (
+      <span className="inline-flex items-center gap-1.5">
+        <LiveDot />
+        Spilles nå
+      </span>
+    )
+  }
+  if (row.price !== undefined) return <PriceValue price={row.price} />
+  return row.value
+}
+
+function ValueCell({ row, ranked }: { row: ListRow; ranked: boolean }) {
+  return (
+    <td
+      role="cell"
+      className={`shrink-0 text-right text-sm whitespace-nowrap tabular-nums [grid-area:value] ${row.live === true || ranked ? "font-medium text-foreground" : "text-muted-foreground"}`}
+    >
+      <RowValue row={row} />
+    </td>
   )
 }
 
@@ -397,31 +484,32 @@ function PriceValue({ price }: { price: GamePrice }) {
   )
 }
 
-function Lead({ row, lead, kind }: { row: ListRow; lead: Exclude<Lead, null>; kind: PictureKind | undefined }) {
-  if (lead === "picture" && kind !== undefined) {
-    const { ratio, corners } = shapeOf(kind, "row")
-    const src = row.picture?.src ?? null
-    const sources = row.picture?.sources
-    const common = { src, corners, ...(sources === undefined ? {} : { sources }) }
-    return ratio === "wide" ? (
-      <PictureFrame {...common} ratio="wide" size="row" />
-    ) : (
-      <PictureFrame {...common} ratio={ratio} size="row" disc={row.live === true} />
-    )
-  }
-  if (lead === "map") {
-    if (row.map === undefined) return null
-    return (
-      <MapThumb
-        shape="square"
-        at={row.map.at}
-        {...(row.map.from === undefined ? {} : { from: row.map.from })}
-        label={row.map.label}
-        {...(row.map.tiles === undefined ? {} : { tiles: row.map.tiles })}
-        stretched={row.href === undefined}
-      />
-    )
-  }
+function Lead({ row, lead, kind }: { row: ListRow; lead: LeadKind; kind: PictureKind | undefined }) {
+  if (lead === "picture" && kind !== undefined) return <PictureLead row={row} kind={kind} />
+  if (lead === "map") return <MapLead row={row} />
   if (row.icon === undefined) return null
   return <Icon name={row.icon} tone={row.iconTone ?? "muted"} {...(row.iconLabel === undefined ? {} : { label: row.iconLabel })} />
+}
+
+function PictureLead({ row, kind }: { row: ListRow; kind: PictureKind }) {
+  const { ratio, corners } = shapeOf(kind, "row")
+  const src = row.picture?.src ?? null
+  const sources = row.picture?.sources
+  const common = { src, corners, ...(sources === undefined ? {} : { sources }) }
+  if (ratio === "wide") return <PictureFrame {...common} ratio="wide" size="row" />
+  return <PictureFrame {...common} ratio={ratio} size="row" disc={row.live === true} />
+}
+
+function MapLead({ row }: { row: ListRow }) {
+  if (row.map === undefined) return null
+  return (
+    <MapThumb
+      shape="square"
+      at={row.map.at}
+      {...(row.map.from === undefined ? {} : { from: row.map.from })}
+      label={row.map.label}
+      {...(row.map.tiles === undefined ? {} : { tiles: row.map.tiles })}
+      stretched={row.href === undefined}
+    />
+  )
 }

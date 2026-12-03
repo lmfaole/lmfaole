@@ -34,28 +34,31 @@ export function reviewSummary(positive: number, total: number): ReviewSummary | 
   if (!(total > 0) || positive < 0) return null
   const share = Math.min(positive, total) / total
   const percent = Math.round(share * 100)
-  const of = `${percent}${NBSP}% av ${countWords(total)}`
-  if (total < 10) return { label: "For få anmeldelser", percent, total, sentiment: "few", words: `${total === 1 ? "1 anmeldelse" : `${total} anmeldelser`}` }
-  const label =
-    share >= 0.95 && total >= 500
-      ? "Overveldende positive"
-      : share >= 0.8 && total >= 50
-        ? "Svært positive"
-        : share >= 0.8
-          ? "Positive"
-          : share >= 0.7
-            ? "Stort sett positive"
-            : share >= 0.4
-              ? "Blandede"
-              : share >= 0.2
-                ? "Stort sett negative"
-                : total >= 500
-                  ? "Overveldende negative"
-                  : total >= 50
-                    ? "Svært negative"
-                    : "Negative"
-  const sentiment: ReviewSentiment = share >= 0.7 ? "positive" : share >= 0.4 ? "mixed" : "negative"
-  return { label, percent, total, sentiment, words: `${label} · ${of}` }
+  if (total < 10) return { label: "For få anmeldelser", percent, total, sentiment: "few", words: total === 1 ? "1 anmeldelse" : `${total} anmeldelser` }
+  const label = reviewLabel(share, total)
+  return { label, percent, total, sentiment: reviewSentiment(share), words: `${label} · ${percent}${NBSP}% av ${countWords(total)}` }
+}
+
+/** Steam's words for a share of recommending reviews, most positive first: the first whose share and count are met, else «Negative». */
+const REVIEW_LABELS: readonly { label: string; share: number; total: number }[] = [
+  { label: "Overveldende positive", share: 0.95, total: 500 },
+  { label: "Svært positive", share: 0.8, total: 50 },
+  { label: "Positive", share: 0.8, total: 0 },
+  { label: "Stort sett positive", share: 0.7, total: 0 },
+  { label: "Blandede", share: 0.4, total: 0 },
+  { label: "Stort sett negative", share: 0.2, total: 0 },
+  { label: "Overveldende negative", share: 0, total: 500 },
+  { label: "Svært negative", share: 0, total: 50 },
+]
+
+function reviewLabel(share: number, total: number): string {
+  return REVIEW_LABELS.find((step) => share >= step.share && total >= step.total)?.label ?? "Negative"
+}
+
+function reviewSentiment(share: number): ReviewSentiment {
+  if (share >= 0.7) return "positive"
+  if (share >= 0.4) return "mixed"
+  return "negative"
 }
 
 /** The icon of a sentiment: a thumb up or down, scales for mixed, and nothing for too few. */
@@ -130,8 +133,12 @@ export function newSales<Key extends string | number>(onSaleNow: readonly Key[],
 export type DeckCompatibility = "verified" | "playable" | "unsupported" | "unknown"
 
 /** Valve's `resolved_category` (3 verified, 2 playable, 1 unsupported, else unknown) as a `DeckCompatibility`. */
-export const deckCompatibility = (category: number | null | undefined): DeckCompatibility =>
-  category === 3 ? "verified" : category === 2 ? "playable" : category === 1 ? "unsupported" : "unknown"
+const DECK_CATEGORY: ReadonlyMap<number, DeckCompatibility> = new Map([
+  [3, "verified"],
+  [2, "playable"],
+  [1, "unsupported"],
+])
+export const deckCompatibility = (category: number | null | undefined): DeckCompatibility => DECK_CATEGORY.get(category ?? 0) ?? "unknown"
 
 const DECK: Readonly<Record<DeckCompatibility, { word: string; icon: IconName; tone: "default" | "muted" }>> = {
   verified: { word: "Verifisert", icon: "success", tone: "default" },
@@ -176,7 +183,13 @@ export interface GameFeatures {
 export function gameFeatures(categories: readonly number[]): GameFeatures {
   const has = new Set(categories.includes(24) ? [...categories, 37] : categories)
   const players = PLAY.filter(([id]) => has.has(id) && !(COVERED[id] ?? []).some((exact) => has.has(exact))).map(([, word]) => word)
-  return { players, controller: has.has(28) ? "Full støtte" : has.has(18) ? "Delvis støtte" : null }
+  return { players, controller: controllerWords(has) }
+}
+
+function controllerWords(has: ReadonlySet<number>): string | null {
+  if (has.has(28)) return "Full støtte"
+  if (has.has(18)) return "Delvis støtte"
+  return null
 }
 
 /** Where a player is: in a game, or on Steam in some state. */
@@ -190,13 +203,21 @@ export type Presence =
       }
     }
 
+/** Steam's `personastate` other than online (1, 5, 6 and any other number). */
+const PERSONA_STATES: ReadonlyMap<number, "busy" | "away" | "snooze" | "offline"> = new Map([
+  [2, "busy"],
+  [3, "away"],
+  [4, "snooze"],
+  [0, "offline"],
+])
+
 /** Steam's `personastate` (0 offline, 1 online, 2 busy, 3 away, 4 snooze, 5 and 6 online), `gameextrainfo` and `lastlogoff` (seconds) as a `Presence`; `now` (ISO) for the time since. */
+// oxlint-disable-next-line eslint/max-params -- Steam's four fields in their order, as the README documents it; an options object is a major release.
 export function presenceOf(personaState: number, game?: string | null, lastLogoff?: number | null, now?: string): Presence {
   if (game !== undefined && game !== null && game !== "") return { state: "in-game", game }
-  const state = personaState === 2 ? "busy" : personaState === 3 ? "away" : personaState === 4 ? "snooze" : personaState === 0 ? "offline" : "online"
-  return state === "offline" && lastLogoff !== undefined && lastLogoff !== null && lastLogoff > 0 && now !== undefined
-    ? { state, lastOnline: { at: new Date(lastLogoff * 1000).toISOString(), now } }
-    : { state }
+  const state = PERSONA_STATES.get(personaState) ?? "online"
+  if (state !== "offline" || lastLogoff === undefined || lastLogoff === null || !(lastLogoff > 0) || now === undefined) return { state }
+  return { state, lastOnline: { at: new Date(lastLogoff * 1000).toISOString(), now } }
 }
 
 /** A presence in words («Spiller Hades II», «På nett», «Borte», «Frakoblet»), and whether it is live (in a game or online: the dot). */
