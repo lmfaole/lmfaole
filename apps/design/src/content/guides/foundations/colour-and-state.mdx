@@ -21,9 +21,9 @@ The interface is monochrome. There is **one** colour in it, `destructive`, for w
 | `brand`, `brand-foreground`, `brand-subtle` | The app's hue, from `data-brand` (guide «Brand»): its mark, the current place, the ring, the one primary button; never a state, a chart or text in the content |
 | `chart-1` to `chart-5` | A grey ramp for chart marks (see Data visualisation and Tokens / Overview) |
 | `series-1` to `series-6` | Six hues for a chart given colours of its own; never a state |
-| `temperature-warm`, `temperature-cold`, `precipitation` | The weather's marks in a `Meteogram`: the temperature above and below 0°, and what falls; never a state |
-| `event-accent`, `event-success`, `event-warning`, `event-danger` | The node of an event in a `Timeline`, a step in `StateSteps` and a bar in `DurationBars` (merged or marked, went well, warns, failed), always with its icon and words |
-| `transit-*` (bus, tram, metro, rail, ferry, other), `transit-late` | A public transport line's kind (`LineBadge`, always with its symbol), and a late departure's delay; never a state of anything else |
+| `temperature-warm`, `temperature-cold`, `precipitation` | The weather's marks: the temperature above and below 0°, and what falls; never a state. No component uses them since 11.0 |
+| `event-accent`, `event-success`, `event-warning`, `event-danger` | The node of an event in a `Timeline`, and a step in `StateSteps` (merged or marked, went well, warns, failed), always with its icon and words |
+| `transit-*` (bus, tram, metro, rail, ferry, other), `transit-late` | A public transport line's kind (always with its symbol), and a late departure's delay; never a state of anything else. No component uses them since 11.0 |
 
 A page uses the tokens and never a colour of its own. Light and dark are the same tokens with other values.
 

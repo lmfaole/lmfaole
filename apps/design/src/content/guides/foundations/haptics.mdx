@@ -19,7 +19,7 @@ progressive (they do nothing where they cannot work), and the reader can turn th
 4. **Rare.** Apple: «Avoid overusing haptics». If the reader feels it often, take it away. Not every button buzzes.
 5. **Never alone.** The visible state, a `Banner`, the error under a field or a live region says it too (Apple: haptics complement, they do
    not replace).
-6. **The reader decides.** «Make haptics optional» (Apple). «Vibrasjon» in `AppearanceSettings` is the off switch. Without a choice, `prefers-reduced-motion`
+6. **The reader decides.** «Make haptics optional» (Apple). An app that buzzes gives a «Vibrasjon» switch of its own (`writeHapticsPreference`) as the off switch. Without a choice, `prefers-reduced-motion`
    is a hint: only the outcomes are felt.
 
 ## 2. Vocabulary
@@ -34,7 +34,7 @@ progressive (they do nothing where they cannot work), and the reader can turn th
 | `success` | `15 · 60 · 25` | iOS notification success, Android `CONFIRM` | It worked: two taps, the second firmer |
 | `warning` | `25 · 90 · 25` | iOS notification warning | A destructive confirm, or done with a caveat |
 | `error` | `30 · 50 · 30 · 50 · 30` | iOS notification error, Android `REJECT` | It did not work: three firm taps |
-| `signature` | by `data-brand` | Apple Pay's «two simple taps» | The moment an app is set up (the end of `FirstRun`), and nothing else |
+| `signature` | by `data-brand` | Apple Pay's «two simple taps» | The one moment an app is set up, and nothing else; no component plays it since 11.0 |
 
 ### The brand's signature
 
@@ -44,31 +44,24 @@ progressive (they do nothing where they cannot work), and the reader can turn th
 | `teal` | Start | `6 · 40 · 10 · 40 · 16 · 40 · 24` | a sunrise: four taps that grow |
 | any other, or none | | as `success` | |
 
-A signature works through restraint: one moment, always with the moment that is seen (the completion of the first run). If it were used
+A signature works through restraint: one moment, always with the moment that is seen (an app set up). If it were used
 everywhere, it would be noise. Under reduced motion it is played as a plain `success`.
 
 ## 3. Where the design system buzzes
 
 | Component | Kind | When |
 | --- | --- | --- |
-| `FirstRun` | `selection` · `error` · `signature` | A step forward, a step that fails its checks, and «Ferdig» once it is sent |
-| `ReorderList` | `selection` | A row moved with its arrows, or dragged past another |
-| `CheckboxList`, `ToggleMatrix`, `ChoiceCards` | `selection` (`data-haptic`) | A box ticked or a card chosen, once the app has `Haptics` |
-| «Vibrasjon» (`AppearanceSettings`) | `selection` | Turning vibration on, so the reader feels what they chose |
-
-`TiltButton` has none on purpose: it is only shown on iOS, where the tilt permission is asked for, and iOS has no `vibrate`.
+| `CheckboxList`, `ChoiceCards` | `selection` (`data-haptic`) | A box ticked or a card chosen, once the app listens (`listenForHaptics`) |
 
 ## 4. In an app
 
-1. **Once, in the layout:** `<Haptics />` (Next.js) or, in Astro, `<script>import { listenForHaptics } from "@lmfaole/designsystem/lib/haptics";
+1. **Once, in the layout:** `<script>import { listenForHaptics } from "@lmfaole/designsystem/lib/haptics";
    listenForHaptics()</script>`. This plays the controls that are marked `data-haptic="<kind>"`, also in server-drawn markup.
-2. **On the settings page:** «Vibrasjon» comes with `AppearanceSettings`, in its «Effekter» section after the effects themselves. It applies at once and is kept in this browser.
+2. **On the settings page:** a «Vibrasjon» switch of the app's own, a native `switch` that calls `writeHapticsPreference` (`lib/haptics`). It applies at once and is kept in this browser.
 3. **Mark sparingly:** `data-haptic="warning"` on the button that confirms something destructive. In a script, call `haptic("success")`
    after a save that is confirmed on screen.
 
 ```tsx
-import { Haptics } from "@lmfaole/designsystem/components/haptics"
-import { AppearanceSettings } from "@lmfaole/designsystem/components/appearance-settings"
 import { haptic } from "@lmfaole/designsystem/lib/haptics"
 
 <Button type="submit" variant="outline" data-haptic="warning">Slett listen</Button>
@@ -76,7 +69,7 @@ import { haptic } from "@lmfaole/designsystem/lib/haptics"
 
 ### Off, and who decides
 
-- **The reader:** `localStorage` `ds-haptics` = `on` or `off`, written by «Vibrasjon» in `AppearanceSettings`. It is kept per device, not per account, because
+- **The reader:** `localStorage` `ds-haptics` = `on` or `off`, written by the app's «Vibrasjon» switch (`writeHapticsPreference`). It is kept per device, not per account, because
   it is the phone that vibrates.
 - **The page:** `data-haptics="off"` on `<html>`, or on any element above a control. The nearest one wins, and it beats the reader's choice.
   Use it for a preview or a kiosk.
@@ -128,9 +121,9 @@ still an idea. When it ships, `haptic()` can use it underneath, and nothing in a
 | Use a kind for its meaning | Write your own milliseconds, or make a long pattern |
 | `selection` for a value changing | Give every button a buzz, or buzz on navigation |
 | `error` with the error under the field | Let a rhythm be the only way to tell success from error |
-| The signature at the end of the first run | The signature for routine actions |
+| The signature as an app is set up | The signature for routine actions |
 | A native `switch` for an on/off setting | Fake iOS haptics with hidden or overlaid controls |
-| «Vibrasjon» (`AppearanceSettings`) on the settings page | Turn it on again for a reader who turned it off |
+| A «Vibrasjon» switch on the settings page | Turn it on again for a reader who turned it off |
 
 ## Sources
 

@@ -9,7 +9,7 @@ render the same wherever it runs. The rules are from the React, Next.js, Astro a
 
 ## 1. The first render is the same
 
-- **No clock and no random number in render.** `Date.now()`, `Math.random()` and `new Date()` make the server and the browser disagree. A component that shows a time takes `now` as a prop (`Time`, `Freshness`), and a test fails if a component reads the clock in render.
+- **No clock and no random number in render.** `Date.now()`, `Math.random()` and `new Date()` make the server and the browser disagree. A component that shows a time takes `now` as a prop (`Time`), and a test fails if a component reads the clock in render.
 - **A fixed zone and language.** Times and numbers are formatted with `Europe/Oslo` and `nb-NO`, never the runtime's default: a Worker runs in UTC.
 - **Theme and size from CSS** (`prefers-color-scheme`, media and container queries), not from `window` in render.
 - **A value only the browser has** (the position, storage, the online state) is read in an effect after the first render, held in state, and its place is reserved so nothing jumps (React: two-pass render). For an external store, `useSyncExternalStore` needs a server snapshot that matches.
@@ -24,20 +24,20 @@ render the same wherever it runs. The rules are from the React, Next.js, Astro a
 | Browser only | Needs the browser to draw at all | `"use client"` and a skeleton for its place |
 
 `src/server-safe.test.ts` fails when a component uses a hook or a handler without `"use client"`, and when one reads the clock in render. A client file brings everything it imports to the browser
-(Next.js): keep client components small and pass server components to them as `children`. The client components are `ChartFrame`, `FormErrorSummary`, `Freshness`, `ConnectionBanner` and `Overlay`.
+(Next.js): keep client components small and pass server components to them as `children`. The client components are `ChartFrame`, `FormErrorSummary`, `ConnectionBanner` and `Overlay`.
 
 ## 3. Streaming
 
 The server sends the frame and a fallback first, and each part replaces its fallback as it arrives (React: Suspense). So:
 
-- **One `StreamedSection` for each slow source**, so the slowest does not hold the page back. Its fallback is a `SectionSkeleton` at the section's final height and is never `null`, because an empty place makes the page jump.
+- **One part (Suspense boundary) for each slow source**, so the slowest does not hold the page back. Its fallback has the part's final height and is never `null`, because an empty place makes the page jump.
 - **A source that can fail returns the failure as a value** and shows its own `ErrorMessage`; it does not throw (Next.js: expected errors are values). One failing source never takes the page down.
 - **A part that is on screen stays** while it is renewed: update inside `startTransition`, or the fallback replaces the content (React).
 - A streamed page has status 200 from the first byte, and some browsers buffer under 1 KB (Next.js).
 
 ## 4. Staying fresh
 
-A page that stays open renews itself (a refresh on an interval) and says when it was made: `Freshness`. See **Fresh data and offline**. Shared reads can use `stale-while-revalidate`
+A page that stays open renews itself (a refresh on an interval) and says when it was made: `Time`. See **Fresh data and offline**. Shared reads can use `stale-while-revalidate`
 (web.dev); a page that reads cookies is rendered for each request (Next.js), and is never cached for others.
 
 ## 5. Without script (our rule: graceful, not required)

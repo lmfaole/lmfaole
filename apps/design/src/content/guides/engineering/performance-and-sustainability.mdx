@@ -32,7 +32,7 @@ Good is **LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1** at the 75th percentile of
   `fetchpriority="high"`). Every other picture is lazy. Only one picture on a page is `priority`; a lazy LCP picture is the most common
   mistake on the web (one mobile page in six).
 - **CLS (layout shift):** every box that waits has its size from the first paint: a `Picture` frame, a chart's reserved height (`ChartFrame`),
-  `SectionSkeleton` at the height of what comes. Fonts swap in a family with metrics close to the fallback.
+  a part that comes later at its final height. Fonts swap in a family with metrics close to the fallback.
 - **INP (response):** no component hydrates unless it reacts (`"use client"` only on leaves: `server-safe.test.ts`); charts are islands that
   load when visible (`client:visible`, `next/dynamic`). A handler that does much yields to the browser between steps.
 
@@ -91,7 +91,7 @@ It is an estimate that errs high on purpose, from bytes alone: good for «is thi
 
 - **«Dark mode saves energy»**: only on OLED screens at high brightness (about 40 % of the display's power at 100 %, 3–9 % at the usual
   30–50 %), and nothing on LCD. The theme follows the device for comfort and choice; it is not a carbon measure and is never forced on a
-  visitor: an app sets another only when the visitor chooses one (`lib/preferences`). A visitor can also turn the WebGL effects off
+  visitor: an app sets another only when the visitor chooses one. A visitor can also turn the WebGL effects off
   (`data-effects="off"`), and then no page makes a GL context.
 - **«Green hosting makes the site green»**: the device is the larger part.
 - **`prefers-reduced-data`** is in no browser yet, and `Save-Data` only in Chromium: an app may use them as an extra, never rely on them.

@@ -11,7 +11,7 @@ import { SearchField } from "@lmfaole/designsystem/components/search-field"
 | It is | Use |
 | --- | --- |
 | Things the reader opens, each with a name and a line under it | `List` (one column, name strongest; `kind` gives the picture in front) |
-| Pictures that are the content, looked at (a cast, an artist's albums) | `Tiles` |
+| Pictures that are the content, looked at (a cast, an artist's albums) | `List` with `kind`, or a `Grid columns="tiles"` |
 | Things with several figures to compare down a column | `Table` |
 | Hundreds of rows | the first ones, and «Se alle» to a page with the rest |
 
@@ -36,7 +36,7 @@ page holds them all. Nothing is announced when content arrives within 750 ms (Pr
 
 ## 5. States
 
-- **Loading:** a `Skeleton` that matches the column widths and the height of a row, so nothing jumps.
+- **Loading:** none; the Astro apps render whole pages, so the rows arrive with the page.
 - **Empty:** an `EmptyState` with its `reason` (`no-results` after a search or a filter); no table headers over no rows.
 - **Error:** an `ErrorMessage` in the part that failed (a `PageSection` with `what` and `error`).
 

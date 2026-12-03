@@ -27,10 +27,10 @@ Never collapse a reserved place when there is nothing to show (web.dev: reserve 
 
 | State | Do |
 | --- | --- |
-| Loading | `StreamedSection` with a `SectionSkeleton` at the chart's height |
+| Loading | Nothing: the Astro apps render whole pages, and `ChartFrame` keeps the chart's height from the first paint |
 | Empty | `ChartCard empty="avspillinger"` says so at the chart's height: «Ingen avspillinger å vise.» |
 | Error | `ErrorMessage` in the part that failed; never an empty chart |
-| Stale | A `Freshness` line under the title; the chart stays |
+| Stale | When the page was made (`Time`) under the title; the chart stays |
 | One point, zeros | A dot is drawn for one point; all zeros give a flat chart, and the `summary` says so; a donut with only zero or negative values is empty |
 
 ## 5. Phones

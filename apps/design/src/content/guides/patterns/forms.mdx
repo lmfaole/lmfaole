@@ -62,25 +62,20 @@ A switch takes effect at once and the label names the setting, not the state. A 
 The button names the verb («Lagre», «Opprett»). After saving, say it in the page («Lagret», a `Banner` or a line next to the form),
 never in a toast, and take the reader to what they made.
 
-While the server answers, show that it works: the save button is a `PendingButton` with `pendingLabel` in the same verb («Lagrer …», «Sjekker brukernavnet …»), and the layout runs `listenForPendingForms` (`PendingForms` in React) once. It swaps the label and adds a spinner at once, says it in a live region, and keeps a second press from sending the form twice. Never disable the button before it is pressed, and never leave it busy: the next page, or the error beside the field, ends the wait.
+While the server answers, show that it works: the save button is a `Button type="submit"`, and the next page, or the error beside the field, ends the wait. Never disable the button before it is pressed.
 
 ## 6. Settings
 
-A settings page («Innstillinger») is the same in every app, and most of it is the design system's:
+A settings page («Innstillinger») is the app's own, with one part from the design system:
 
 | Part | Component | The app passes |
 | --- | --- | --- |
-| The overview: one row per subpage, with what is chosen there now | `SubPages` with `appearancePage(href, prefs)` and `appPage(href, appName)` (`lib/settings-pages`) first, then the app's own rows | the rows' `href`, the app's own pages |
-| «Utseende»: theme, effects (with «Vibrasjon») and the light, as pictures, and «Lagre» | `AppearanceSettings` | `prefs`, `action`, `back` |
-| «App»: installing the app | `InstallSettings` | `appName`, `cookiePath` |
-| «Introen»: «Vis introen igjen» | `IntroSettings` | `action`, `back` |
+| The overview: one row per subpage, with what is chosen there now | `SubPages`, in the order given | the rows' `href` and words |
 | «Kilder»: where the data comes from | `SourcesSettings` | `sources` |
-| A setting of the app's own | `SettingsSection` with the app's fields, in a form with `back` and a `PendingButton` «Lagre» | everything |
+| A setting of the app's own | The app's fields, in a form with `back` and a `Button type="submit"` «Lagre» | everything |
 
-The words, the order and the section ids (`tema`, `effekter`, `lys`, `installer`, `intro`, `kilder`) are fixed, so a link to
-`/innstillinger/utseende#lys` works in every app. The server action, the `prefs` and `seen` cookies and the field names (`theme`,
-`effects`, `tilt`, `back`, `rerun`) stay the app's. A first run asks the same as «Utseende», one step at a time: `ThemeChoice`,
-`EffectsChoice`, `TiltChoice`.
+The section id `kilder` is fixed, so a link to `/innstillinger#kilder` works in every app. A «Vibrasjon» switch of the app's own uses
+`writeHapticsPreference` (`lib/haptics`); installing is `InstallPrompt`.
 
 After a save the endpoint sends the reader back to `back` with `?lagret=1`, and the subpage shows `Banner tone="success"` («Lagret»)
 under its title.

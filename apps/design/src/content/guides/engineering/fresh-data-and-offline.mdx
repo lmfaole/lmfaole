@@ -12,9 +12,9 @@ design systems of GOV.UK, Carbon, Atlassian or Primer, so the thresholds here ar
 
 ## 1. Say how fresh it is
 
-The page's lead says when the data was made: `Freshness` («Oppdatert 19:27»). A page that renews itself gets a new time each time; if renewal stops, the time stays and the line turns into a warning
-(«Oppdatert 19:27 · dataene kan være gamle»), so a failed renewal shows without anything having to detect it. **Our own threshold:** set `staleAfterSeconds` to about three renewals for a page, and to about twice a source's own
-cadence for a single source. Check them against the real cadence of each source.
+The page's lead says when the data was made, with `Time` («Oppdatert 19:27»). A page that renews itself gets a new time each time; if renewal stops, the time stays, so a failed renewal shows without anything having to detect it.
+Where old data misleads, say so next to the time («dataene kan være gamle»). **Our own threshold:** call a page stale after about three renewals, and a single source after about twice its own
+cadence. Check them against the real cadence of each source.
 
 ## 2. Renewing a page that shows content
 

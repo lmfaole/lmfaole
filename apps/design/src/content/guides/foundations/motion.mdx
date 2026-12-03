@@ -17,10 +17,9 @@ words, a symbol or a position, never motion alone.
 | `--motion-duration-fast` | 150 ms | a colour, a small part, the dimming of a refetch, a lift |
 | `--motion-duration-enter` | 250 ms | an overlay or a block opening |
 | `--motion-duration-exit` | 200 ms | the same, closing: shorter, the eye no longer needs it |
-| `--motion-duration-reveal` | 300 ms | a short rise into place (`Reveal`, `Stagger`) |
 | `--motion-duration-slow` | 400 ms | a large movement across the screen; rare |
 | `--motion-duration-data` | 700 ms | a bar growing |
-| `--motion-duration-celebrate` | 600 ms | the one moment something is finished (the check as the first run ends); the whole of it under a second |
+| `--motion-duration-celebrate` | 600 ms | the one moment something is finished (the check drawn in an `EmptyState`); the whole of it under a second |
 | `--motion-duration-press` | = `instant` | the answer to a press, named by its purpose |
 | `--motion-duration-live` | 2400 ms | one beat of a live pulse; it beats twice |
 | `--motion-duration-disc` | 12000 ms | one slow turn of a record playing now (`Picture disc`); it turns for as long as it plays |
@@ -44,7 +43,7 @@ Tailwind's own `transition-*` and `animate-pulse` follow the tokens too (`theme.
 - **Exits are shorter than entrances** and use the exit curve: the reader asked for it to go (NN/g; Carbon and Material have separate
   entrance and exit curves). The overlays open on `enter` and close on `exit`.
 - Motion tells where something came from or that something changed. Nothing moves for its own sake.
-- `Reveal`, `Stagger`, `motion-grow`, `motion-disc`, `motion-press`, `motion-lift`, `motion-pending` and `motion-collapse` are the shared
+- `motion-grow`, `motion-disc`, `motion-press`, `motion-lift`, `motion-pending` and `motion-collapse` are the shared
   movements; use them rather than a keyframe of your own.
 
 ## 3. The states every control keeps
@@ -69,7 +68,7 @@ and a whole row that lights up would promise a bigger target than there is.
 
 - **0.1 s**: the control answers (its pressed state) — within `instant` (NN/g).
 - **1 s**: the reader's flow holds. A page or a section that can take longer says it is on its way: `FilterChips` as a select dims the page
-  (`main[aria-busy]`) until the next one arrives; a section streams in behind a `SectionSkeleton`, whose bars start to pulse only after a second,
+  (`main[aria-busy]`) until the next one arrives; a part that comes later holds its final height, and a pulse starts only after a second,
   so a quick load never flickers.
 - **10 s**: say how long it will take, or that it is still working.
 - Optimistic UI is not used: the apps read. Where a home app writes, the result shows when the owner's API has confirmed it.
@@ -125,8 +124,8 @@ pictures («Light and shadow»).
    Opacity never carries meaning on its own.
 3. **One voice at a time.** At most one expressive motion is on screen. Brand motion goes only where the brand hue is: the mark, the check, the
    current place.
-4. **Rare is loud, frequent is quiet.** How much something celebrates grows with how rare it is: a press, then a tick, then a choreography. The
-   first run ends once in an app's life, so it gets the one celebration.
+4. **Rare is loud, frequent is quiet.** How much something celebrates grows with how rare it is: a press, then a tick, then a choreography. An
+   app's first empty page comes once in its life, so it gets the one celebration.
 5. **Stillness is a feature.** A loop stops within 5 s. Under reduced motion the product is complete and still.
 
 ### Tokens
@@ -155,14 +154,9 @@ spring, that every brand token lands at once under reduced motion, and that noth
 
 | Moment | Part | What moves |
 | --- | --- | --- |
-| The first run's first step | `FirstRun glyph` draws `AppMark reveal`, large | the mark's gesture, once; coming back to the step, it stands still |
-| The first run is finished | `FirstRunFinish`, shown by `FirstRunEnhancer` as «Ferdig» sends the form | a check drawn in the brand (`motion-draw`, `celebrate`, `expressive`), then the mark's gesture; under a second, while the next page loads, never holding it back |
 | An app's first, empty start | `EmptyState reason="first-run"` | its picture settles in once (`motion-float`), the «+» in the app's hue a beat later |
 | A wait of over a second for the app itself (a first sync, a sign-in) | `AppMark loading`, with words beside it | after a second the glyph beats as the brand beats, then rests; never a loop |
 | A change of page | `transitionAttributes()` on `<html>`, `NavBar`, `PageLayout` | productive: the current place's indicator slides to the new place, and `<main>` rises in a little |
-
-The step transitions of `FirstRun` are productive (`enter`, four times `--motion-distance`, from the side the step comes from), and the same in
-every app.
 
 ### The current place, between pages
 
@@ -189,7 +183,7 @@ navigation as a transition. It starts a view transition when a React `<ViewTrans
 import { ViewTransition } from "react"
 import { transitionAttributes } from "@lmfaole/designsystem/lib/motion"
 
-<html lang="nb-NO" {...htmlAttributes(prefs)} {...brandAttributes("teal")} {...transitionAttributes()}>
+<html lang="nb-NO" {...brandAttributes("teal")} {...transitionAttributes()}>
   <body>
     <ViewTransition>{children}</ViewTransition>
   </body>
@@ -223,8 +217,7 @@ a page, or the transition is dropped.
   Interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)).
 - No gesture repeats or runs past a second, far under the 5 s of [2.2.2 Pause, Stop,
   Hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html). Nothing flashes ([2.3.1](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)).
-- The mark is decoration, hidden from a screen reader. What happened is said in words. `FirstRunFinish` moves focus to its sentence, so it is
-  read as the wizard ends.
+- The mark is decoration, hidden from a screen reader. What happened is said in words.
 
 ## Sources
 

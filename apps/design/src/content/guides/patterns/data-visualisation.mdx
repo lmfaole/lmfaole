@@ -7,7 +7,7 @@ icon: "chart"
 import { Sparkline } from "@lmfaole/designsystem/components/sparkline"
 import { Inline } from "@lmfaole/designsystem/components/layout"
 
-Our charts are `ColumnChart`, `AreaChart`, `DumbbellChart`, `CalendarHeatmap` and `AuroraChart`, each in a `ChartCard`; a `Sparkline` for a shape beside a number; and the `Meteogram` and `DurationBars` for the weather and for how long each state lasted. A page gives a chart **its data and its words, never its look**: since 10.0 no chart takes a height, a colour, a label step or a table switch.
+Our charts are `ColumnChart` and `AreaChart`, each in a `ChartCard`, and a `Sparkline` for a shape beside a number. A page gives a chart **its data and its words, never its look**: since 10.0 no chart takes a height, a colour, a label step or a table switch.
 The rules are from GOV.UK (Analysis Function), Carbon, Primer, NN/G and Datawrapper; what is our own decision is marked.
 
 ## 1. Ask the question first
@@ -19,28 +19,22 @@ The rules are from GOV.UK (Analysis Function), Carbon, Primer, NN/G and Datawrap
 | A trend over time | `AreaChart` (a line over a light fill) |
 | Compare a few categories, or counts per period | `ColumnChart`; `highlight` marks one column (today, now) |
 | A ranking | A `List` that is `ranked` (our decision: a list with pictures reads better than bars) |
-| Rhythm over days, weeks and months | `CalendarHeatmap` (Monday first, four quantile steps, the months as a table) |
-| How several things changed between two moments | `DumbbellChart`: a ring at the start, a filled dot at the end, biggest change first |
-| The weather hour by hour | `Meteogram`: the sky, the temperature (warm above 0°, cold below, the zero line drawn) and the precipitation in bands on one time axis, each band with its own scale, and the dark hours shaded |
-| The chance of the northern lights | `AuroraChart`: the Kp index every three hours as columns, the Kp the place needs as a dashed line, the dark shaded |
-| How long each state lasted | `DurationBars` |
 | Exact values | Every chart's table, «Vis tallene» |
 
-**Not drawn** (GOV.UK, NN/G, Datawrapper): 3D charts, radial gauges (a linear `Progress` is the bullet), pies and donuts, two value axes in one chart (a `Meteogram` stacks its measures in bands of their own instead), a truncated bar axis, colour as the measure of size, and a chart of fewer than three points (the number says it better).
-Several series are one `AreaChart` each, each in its `ChartCard`, which fits the one-column rule better than one crowded chart. In 10.0 the line, ranked bar, stacked column, donut, scatter, box plot, histogram and heatmap charts were removed: no page used them.
+**Not drawn** (GOV.UK, NN/G, Datawrapper): 3D charts, radial gauges, pies and donuts, two value axes in one chart (one chart each instead), a truncated bar axis, colour as the measure of size, and a chart of fewer than three points (the number says it better).
+Several series are one `AreaChart` each, each in its `ChartCard`, which fits the one-column rule better than one crowded chart. In 10.0 the line, ranked bar, stacked column, donut, scatter, box plot, histogram and heatmap charts were removed, and in 11.0 the calendar heatmap, dumbbell, aurora, meteogram and duration bars: no page used them.
 
 **Why these, and how they are drawn** (Cleveland and McGill's ranking of what a person reads accurately: position on a common scale first, then length, then angle and area, then colour).
-The value is a **position** or a **length** (a column, a dot, a ring), and colour is help only: the heat steps are four greys that keep 3:1 and every day is also in a title and a table, so colour is never the only carrier.
-Heat steps come from **quantiles of the values above zero**, not equal ranges: one very busy day would otherwise turn all the others pale. A day with no data is empty, and a zero is a zero.
-A dumbbell has one shared axis, so its rows must share a unit and a size; for things of very different size use percent change or one column chart each.
+The value is a **position** or a **length** (a column, a point on a line), and colour is help only: every value is also in the table, so colour is never the only carrier.
+Charts side by side must share a unit and a size to be compared; for things of very different size use percent change or one column chart each.
 
 ## 2. One look, the chart's (our decision)
 
 - **One height.** Every chart in a `ChartCard`, and its empty state, is `--chart-height` tall: `clamp(12.5rem, 22cqi, 20rem)`, a little taller in a wider card. It is in CSS from the first paint, so nothing moves when the chart has measured itself.
-- **One colour.** The marks are `--chart-accent`. It is not set at the root, so a chart is in the theme's `primary`; a `WeatherStage` sets it to the weather's colour, and the charts on it follow.
+- **One colour.** The marks are `--chart-accent`. It is not set at the root, so a chart is in the theme's `primary`; a part of a page that sets it, colours the charts in it.
 - **The labels thin themselves.** A column chart labels every column up to eight, then every second, third and so on (`labelStep`), so the labels never crowd; every column is still in the table.
 - **The table is always there.** Under every chart, «Vis tallene» opens its numbers, for a sighted reader as for a screen reader.
-- **In a card.** `ColumnChart`, `AreaChart`, `DumbbellChart`, `CalendarHeatmap` and `AuroraChart` stand in a `ChartCard`, which gives the title, the line under it and the empty state (a test checks every story and component).
+- **In a card.** `ColumnChart` and `AreaChart` stand in a `ChartCard`, which gives the title, the line under it and the empty state (a test checks every story and component).
 
 ## 3. Anatomy
 
@@ -68,7 +62,7 @@ Every chart has its numbers as a table (`ChartTable`, «Vis tallene», always th
 ## 7. States
 
 - **Empty:** `ChartCard empty` with what there is none of, a plural noun: `empty="avspillinger"` gives «Ingen avspillinger å vise.» at the chart's height, no axes drawn. A chart given no data at all says «Ingen data å vise.».
-- **Loading:** a `SectionSkeleton` at the chart's final height inside a `StreamedSection`. **Error:** an `ErrorMessage` in the part. **Stale:** a `Freshness` line. See **Charts on the server**.
+- **Loading:** none; the Astro apps render whole pages, so a chart arrives with its page. **Error:** an `ErrorMessage` in the part. **Stale:** say when the page was made with `Time`. See **Charts on the server**.
 - **One value or all equal:** say it in words (`summariseSeries`: «Alle er 5»); a single point is still drawn as a dot, but the number is the better chart.
 
 ## Sources

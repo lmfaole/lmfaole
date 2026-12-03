@@ -40,7 +40,7 @@ Atlassian separates the brand's expressive palette from the product's functional
 **Content can carry the colour.** Material You derives the palette from the person's wallpaper
 ([Making Material You](https://design.google/library/making-material-you), [Android dynamic colour](https://developer.android.com/develop/ui/views/theming/dynamic-colors));
 Collins' 2015 identity for Spotify let duotone and the artists' own pictures be the brand ([Collins, Spotify](https://www.wearecollins.com/work/spotify)).
-Here the `AmbientBackdrop` and the light take their colour from a cover, so the app's hue stays out of the way.
+Here a cover or a poster carries its own colour, and the app's hue stays out of the way.
 
 **Brand strategy comes before the visuals.** A brand platform (purpose, values, personality) and a position decide the verbal and visual
 identity, not the other way round. Mailchimp keeps one **voice** and varies the **tone** with the moment
@@ -88,7 +88,7 @@ carries meaning needs 3:1 ([WCAG 1.4.11](https://www.w3.org/TR/WCAG22/#non-text-
 | Strategy | The brand platform: purpose, personality, voice, distinctive assets (section 5) | This page; the app's README |
 | Brand tokens | `--brand`, `--brand-foreground`, `--brand-subtle`, one set per hue, `light-dark()` | `theme.css`, `[data-brand="…"]` |
 | Role tokens | `background`, `foreground`, `primary`, `ring`, `destructive`, `series-*`… unchanged; `ring` and the primary `Button` take the brand when one is set | `theme.css` |
-| Components | `AppMark`, `Wordmark`, `NavBar` (`glyph`, `family`), `FirstRun` (`glyph`) | `src/components` |
+| Components | `AppMark`, `Wordmark`, `NavBar` (`glyph`, `family`) | `src/components` |
 | Assets | The icons and favicon from the same drawing as `AppMark` | `npx designsystem-app-icons` |
 
 The hues are named for their colour (`rose`, `amber`, `teal`, `blue`, `violet`), not for an app: the design system knows nothing about the
@@ -102,7 +102,7 @@ apps (README). There is no green: green reads as success.
 | The current place in the `NavBar`: its icon in the hue on a tint of it | Charts (`series-*`, `chart-*` and the grey defaults stay as they are) |
 | The focus ring (`ring`; the brand has 4.5:1, a ring needs 3:1) | A state: `destructive`, a `Badge`, `StateSteps`, events, `transit-*` |
 | The one primary `Button` on a page, a ticked checkbox or radio | Backgrounds of cards, sections, the page, a `PageHeader` |
-| The first run's header (`FirstRun` `glyph`) | Over a cover or a poster; the `AmbientBackdrop`, which is the content's colour |
+| An app's first empty page (`EmptyState reason="first-run"`, its «+») | Over a cover or a poster, which is the content's colour |
 | The app's icons and favicon | `theme-color` and the manifest's colours, for now (an open question) |
 
 ## 5. The brand platform
@@ -142,9 +142,9 @@ A brand platform is a page of words that decides the rest. Fill it in for each a
 - **Hue and glyph:** `amber` (warm, the glow of a record player and a cinema; away from `destructive` red and Last.fm's red; the draft proposed `violet`, the approved platform chose amber), `play`.
 - **Voice examples:** welcome «Her er det du har hørt og sett.»; empty «Ingenting spilt ennå i dag.»; error «Fikk ikke kontakt med Last.fm.
   Prøver igjen om litt.»; success «Koblet til Trakt.»
-- **Signature moments:** the first run; the album page's sleeve in the light; a look back at the week or the year (a «Wrapped» of your own,
+- **Signature moments:** the first run; a cover in the light; a look back at the week or the year (a «Wrapped» of your own,
   later).
-- **Do:** let the cover's colour lead (`AmbientBackdrop`); keep the mark in the rail. **Don't:** tint covers, charts or a source's logo
+- **Do:** let the cover's colour lead; keep the mark in the rail. **Don't:** tint covers, charts or a source's logo
   amber.
 
 **Startside**
@@ -155,7 +155,7 @@ A brand platform is a page of words that decides the rest. Fill it in for each a
 - **Hue and glyph:** `teal` (morning and clear; `amber` is the late departure and the warning event, `blue` the tram and the cold), `sunrise`.
 - **Voice examples:** welcome «God morgen. Her er dagen din.»; empty «Ingen pull requests venter på deg.»; error «Fikk ikke hentet
   avgangene. Viser de siste vi hadde.»; success «Lagret.»
-- **Signature moments:** the first run; the greeting and the weather stage at the top of the morning.
+- **Signature moments:** the first run; the greeting and the weather at the top of the morning.
 - **Do:** keep transit, weather and GitHub states in their own colours. **Don't:** use teal for a line, a temperature or a check.
 
 ## 6. Distinctive assets, and keeping them
@@ -167,9 +167,9 @@ A brand platform is a page of words that decides the rest. Fill it in for each a
 - **Motion:** the light that follows the pointer is still the family's one moving signature, and every app moves on the same productive
   tokens. On top of that, each app has an **accent** for its signature moments only, set by its hue («Motion», section 9). Medier (`amber`)
   is rhythmic: the play mark beats twice on the light spring. Start (`teal`) is calm and rising: the sun clears its horizon, with no
-  overshoot. The accent plays in the first run (`AppMark reveal`), as it ends (`FirstRunFinish`), on an app's first empty page
+  overshoot. The accent plays when the mark first shows (`AppMark reveal`), on an app's first empty page
   (`EmptyState reason="first-run"`, its «+» in the hue) and in a long wait (`AppMark loading`). Each plays once, within a second, and not at all under reduced motion.
-- **Words:** the name, said the same way in the `<title>`, the manifest, the `Wordmark` and the first run.
+- **Words:** the name, said the same way in the `<title>`, the manifest, and the `Wordmark`.
 - **Consistency over time:** change a hue or a glyph only with a new entry on this page and in the README; never per page or per season.
 
 ## 7. Using it
@@ -177,12 +177,12 @@ A brand platform is a page of words that decides the rest. Fill it in for each a
 Set the hue once, on the root of the app, and give the `NavBar` the app's glyph and family:
 
 ```tsx
-<html lang="nb" {...htmlAttributes(prefs)} data-brand="amber">
+<html lang="nb" data-brand="amber">
   …
   <NavBar label="Hovedmeny" title="Medier" glyph="play" family="lmfaole" items={items} />
 ```
 
-`brandAttributes("amber")` from `lib/brand` gives the attribute with its type. The first run takes the same glyph: `<FirstRun glyph="play" … />`.
+`brandAttributes("amber")` from `lib/brand` gives the attribute with its type.
 The hue brings the app's motion accent with it («Motion», section 9). For the current place to slide between pages, add
 `transitionAttributes()` from `lib/motion` beside it.
 
