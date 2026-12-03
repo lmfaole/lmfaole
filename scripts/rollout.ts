@@ -21,6 +21,7 @@ import { join, relative, resolve } from "node:path"
 import { createInterface } from "node:readline/promises"
 import { parseArgs } from "node:util"
 import { parseEnvFile } from "@lmfaole/worker/env"
+import { at as atPath, field, isFields, list, listOf, text as stringOf } from "@lmfaole/worker/json"
 
 import { parseJsonc, readConfig, type Binding } from "./cf-audit.ts"
 import { rowsWrittenToday } from "./import-dump.ts"
@@ -43,14 +44,15 @@ const CATALOG = join(ROOT, "workers/catalog")
 const SCHEDULER = join(ROOT, "workers/scheduler")
 const R2_DIR = join(ROOT, "scripts/.import-dump/r2")
 const BUCKET = "listens-archive"
-const CATALOG_SECRETS = ["GITHUB_TOKEN"]
+/** The catalog Worker's secrets, each with what it is. */
+const CATALOG_SECRETS: Record<string, string> = { GITHUB_TOKEN: "fine-grained, public repositories read-only" }
 
 // ---------------------------------------------------------------------------------------------------------------- pure helpers
 
 /** A config's placeholder ids, `"<name>-not-created-yet"`, by name. */
 const PLACEHOLDER = /"([A-Za-z0-9_-]+)-not-created-yet"/g
 
-export const placeholders = (text: string): string[] => [...new Set([...text.matchAll(PLACEHOLDER)].map((m) => m[1]!))]
+export const placeholders = (text: string): string[] => [...new Set([...text.matchAll(PLACEHOLDER)].flatMap((m) => m[1] ?? []))]
 
 /** `text` with every placeholder whose name has an id replaced by that id; `left` are those without one. */
 export function fillIds(text: string, ids: Record<string, string>): { text: string; filled: string[]; left: string[] } {
@@ -78,7 +80,15 @@ export interface Quota {
   backfillMax: number
 }
 
-export function quota(used: number, limit = DAILY_LIMIT, maxDay = MAX_DAY, margin = MARGIN, cap = BACKFILL_CAP): Quota {
+/** The limits `quota` measures against: the account's day, import-dump's `--max-day`, backfill's margin and cap. */
+export interface Limits {
+  readonly limit?: number
+  readonly maxDay?: number
+  readonly margin?: number
+  readonly cap?: number
+}
+
+export function quota(used: number, { limit = DAILY_LIMIT, maxDay = MAX_DAY, margin = MARGIN, cap = BACKFILL_CAP }: Limits = {}): Quota {
   const remaining = Math.max(0, limit - used)
   return { used, remaining, importRoom: Math.max(0, maxDay - used), backfillMax: Math.max(0, Math.min(cap, remaining - margin)) }
 }
@@ -106,7 +116,7 @@ export function selectSteps(names: readonly string[], o: { from?: string | undef
 }
 
 /** The names in `wrangler d1 migrations list`'s table of migrations still to apply. */
-export const pendingMigrations = (output: string): string[] => [...output.matchAll(/│\s*(\S+\.sql)\s*│/g)].map((m) => m[1]!)
+export const pendingMigrations = (output: string): string[] => [...output.matchAll(/│\s*(\S+\.sql)\s*│/g)].flatMap((m) => m[1] ?? [])
 
 export interface Estimate {
   /** Rows billed, all databases. */
@@ -120,19 +130,19 @@ const count = (s: string): number => Number(s.replaceAll(",", ""))
 
 /** The numbers in `import-dump.ts --dry-run`'s output. */
 export function importEstimate(output: string): Estimate {
-  const all = output.match(/^\s*all\s+([\d,]+) rows billed/m)
-  if (!all) throw new Error("no estimate in import-dump's output")
+  const all = output.match(/^\s*all\s+([\d,]+) rows billed/m)?.[1]
+  if (all === undefined) throw new Error("no estimate in import-dump's output")
   const byDb: Record<string, number> = {}
-  for (const m of output.matchAll(/^ {2}(\w+)\s+[\d,]+ rows,\s+([\d,]+) rows billed/gm)) byDb[m[1]!] = count(m[2]!)
+  for (const [, db = "", billed = "0"] of output.matchAll(/^ {2}(\w+)\s+[\d,]+ rows,\s+([\d,]+) rows billed/gm)) byDb[db] = count(billed)
   let later = 0
-  for (const m of output.matchAll(/^\w+\/\w+\s+[\d,]+\s+[\d,]+\s+[\d,]+\s+[\d,]+\s+([\d,]+)\s+[\d,]+\s+[\d,]+\s*$/gm)) later += count(m[1]!)
-  return { all: count(all[1]!), byDb, later }
+  for (const [, waiting = "0"] of output.matchAll(/^\w+\/\w+\s+[\d,]+\s+[\d,]+\s+[\d,]+\s+[\d,]+\s+([\d,]+)\s+[\d,]+\s+[\d,]+\s*$/gm)) later += count(waiting)
+  return { all: count(all), byDb, later }
 }
 
 /** The account's rows written today as import-dump last reported them (`…, N today`). */
 export const reportedToday = (output: string): number | undefined => {
-  const last = [...output.matchAll(/([\d,]+) today/g)].at(-1)
-  return last ? count(last[1]!) : undefined
+  const last = [...output.matchAll(/([\d,]+) today/g)].at(-1)?.[1]
+  return last === undefined ? undefined : count(last)
 }
 
 /** KEY=value lines (`export`, quotes and comments allowed), as every script reads them (`@lmfaole/worker/env`). */
@@ -150,7 +160,7 @@ export const toUpload = (local: Obj[], remote: Obj[]): Obj[] => {
 }
 
 /** The config's D1 and service bindings the deployed Worker lacks or points elsewhere (the settings API's `bindings`). */
-export function missingBindings(want: Binding[], deployed: { type: string; name: string; id?: string; service?: string }[]): string[] {
+export function missingBindings(want: Binding[], deployed: { type: string; name: string; id?: string | null; service?: string | null }[]): string[] {
   return want
     .filter((b) => b.type === "d1" || b.type === "service")
     .filter((b) => {
@@ -184,23 +194,28 @@ function capture(c: Cmd): string {
   try {
     return execFileSync(BIN[c.bin], c.args, { cwd: c.cwd ?? ROOT, encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "pipe"] })
   } catch (error) {
-    const e = error as { stdout?: string; stderr?: string }
-    throw new Error(`${show(c)} failed:\n${`${e.stdout ?? ""}\n${e.stderr ?? ""}`.trim().split("\n").slice(-15).join("\n")}`, { cause: error })
+    const said = (stream: string): string => stringOf(field(error, stream)) ?? ""
+    throw new Error(`${show(c)} failed:\n${`${said("stdout")}\n${said("stderr")}`.trim().split("\n").slice(-15).join("\n")}`, { cause: error })
   }
+}
+
+/** A command's stdin: a pipe for a secret, nothing with --yes, else the terminal to answer wrangler's own questions. */
+function stdinOf(c: Cmd, yes: boolean): "pipe" | "ignore" | "inherit" {
+  if (c.input !== undefined) return "pipe"
+  return yes ? "ignore" : "inherit"
 }
 
 /** Runs a command where it can be seen (and answered, unless --yes); with `tee` its stdout is also returned. Rejects on a non-zero exit
  *  unless `allowFail`. */
 function run(c: Cmd, o: { yes: boolean; tee?: boolean; allowFail?: boolean }): Promise<{ code: number; out: string }> {
   return new Promise((done, fail) => {
-    const stdin = c.input !== undefined ? "pipe" : o.yes ? "ignore" : "inherit"
-    const child = spawn(BIN[c.bin], c.args, { cwd: c.cwd ?? ROOT, stdio: [stdin, o.tee ? "pipe" : "inherit", "inherit"] })
+    const child = spawn(BIN[c.bin], c.args, { cwd: c.cwd ?? ROOT, stdio: [stdinOf(c, o.yes), o.tee ? "pipe" : "inherit", "inherit"] })
     let out = ""
     child.stdout?.on("data", (chunk: Buffer) => {
       process.stdout.write(chunk)
       out += chunk.toString("utf8")
     })
-    if (c.input !== undefined) child.stdin!.end(c.input)
+    if (c.input !== undefined) child.stdin?.end(c.input)
     child.on("error", fail)
     child.on("close", (code) => {
       if (code === 0 || o.allowFail) done({ code: code ?? 1, out })
@@ -266,13 +281,15 @@ interface Ctx {
 const n = (x: number): string => x.toLocaleString("en-US")
 const utcDay = (): string => new Date().toISOString().slice(0, 10)
 
-async function api(ctx: Ctx, path: string): Promise<{ status: number; result: any; info?: any }> {
-  ctx.token ??= (JSON.parse(capture({ bin: "wrangler", args: ["auth", "token", "--json"] })) as { token: string }).token
+async function api(ctx: Ctx, path: string): Promise<{ status: number; result: unknown; info: unknown }> {
+  ctx.token ??= String(field(JSON.parse(capture({ bin: "wrangler", args: ["auth", "token", "--json"] })), "token"))
   const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}${path}`, { headers: { authorization: `Bearer ${ctx.token}` } })
-  const json = (await response.json().catch(() => ({}))) as { result?: unknown; result_info?: unknown; errors?: { code: number; message: string }[] }
-  if (!response.ok && response.status !== 404)
-    throw new Error(`${path}: ${response.status} ${(json.errors ?? []).map((e) => `${e.code} ${e.message}`).join("; ")}`)
-  return { status: response.status, result: json.result, info: json.result_info }
+  const json: unknown = await response.json().catch(() => ({}))
+  if (!response.ok && response.status !== 404) {
+    const errors = list(field(json, "errors")).map((e) => `${String(field(e, "code"))} ${String(field(e, "message"))}`)
+    throw new Error(`${path}: ${response.status} ${errors.join("; ")}`)
+  }
+  return { status: response.status, result: field(json, "result"), info: field(json, "result_info") }
 }
 
 async function usedToday(ctx: Ctx): Promise<number> {
@@ -282,17 +299,20 @@ async function usedToday(ctx: Ctx): Promise<number> {
 }
 
 const d1List = (): Map<string, string> =>
-  new Map((JSON.parse(capture({ bin: "wrangler", args: ["d1", "list", "--json"] })) as { uuid: string; name: string }[]).map((d) => [d.name, d.uuid]))
+  new Map(listOf(JSON.parse(capture({ bin: "wrangler", args: ["d1", "list", "--json"] })), { uuid: "string", name: "string" }).map((d) => [d.name, d.uuid]))
 
-const workerSettings = async (ctx: Ctx, name: string): Promise<{ bindings: { type: string; name: string; id?: string; service?: string }[] } | undefined> => {
+/** A deployed Worker's bindings, from the settings API; none when there is no such Worker. */
+const workerSettings = async (ctx: Ctx, name: string) => {
   const r = await api(ctx, `/workers/scripts/${name}/settings`)
-  return r.status === 404 ? undefined : r.result
+  return r.status === 404 ? undefined : { bindings: listOf(field(r.result, "bindings"), { type: "string", name: "string", id: "string?", service: "string?" }) }
 }
 
 const configOf = (dir: string) => {
   const file = join(dir, "wrangler.jsonc")
   const text = readFileSync(file, "utf8")
-  return { text, config: readConfig(rel(file), parseJsonc(text) as Record<string, unknown>, true) }
+  const raw = parseJsonc(text)
+  if (!isFields(raw)) throw new Error(`${rel(file)}: not an object`)
+  return { text, config: readConfig(rel(file), raw, true) }
 }
 
 /** Every wrangler config in the repository, outside node_modules, hidden directories and build output. */
@@ -303,6 +323,142 @@ function wranglerFiles(dir = ROOT): string[] {
     return /^wrangler\.(jsonc|json|toml)$/.test(e.name) ? [join(dir, e.name)] : []
   })
 }
+
+/** The exports for R2 under `dir`, at any depth; none where `dir` is not there. */
+function exportFiles(dir: string): string[] {
+  if (!existsSync(dir)) return []
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    if (e.isDirectory()) return exportFiles(join(dir, e.name))
+    return e.name.endsWith(".ndjson.gz") ? [join(dir, e.name)] : []
+  })
+}
+
+/** The objects under `raw/` in the R2 bucket, page by page. */
+async function r2Objects(ctx: Ctx): Promise<Obj[]> {
+  const remote: Obj[] = []
+  let cursor: string | undefined
+  do {
+    const after = cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""
+    const r = await api(ctx, `/r2/buckets/${BUCKET}/objects?prefix=raw/&per_page=1000${after}`)
+    if (r.status === 404) throw new Error(`no R2 bucket ${BUCKET}`)
+    remote.push(...listOf(r.result, { key: "string", size: "number" }).map((o) => ({ key: o.key, size: o.size })))
+    cursor = field(r.info, "is_truncated") ? stringOf(field(r.info, "cursor")) : undefined
+  } while (cursor)
+  return remote
+}
+
+/** The wrangler configs' places for the D1 migrations: each database, where its migrations are applied from, and its config. */
+interface MigrationTarget {
+  db: string
+  cwd: string
+  /** wrangler's `-c` where the config is not the one in `cwd`. */
+  config: string[]
+  file: string
+}
+
+const MIGRATION_TARGETS: MigrationTarget[] = [
+  ...SHARED_DBS.map((db) => ({ db, cwd: ROOT, config: ["-c", "packages/db/wrangler.jsonc"], file: join(ROOT, "packages/db/wrangler.jsonc") })),
+  ...ACTIVITY_DBS.map((db) => ({ db, cwd: ACTIVITY, config: [], file: join(ACTIVITY, "wrangler.jsonc") })),
+]
+
+/** The migrations a database has still to apply, as shown; none when it is up to date. */
+function pendingIn(ctx: Ctx, have: ReadonlyMap<string, string>, t: MigrationTarget): string | undefined {
+  if (!have.has(t.db) || placeholders(readFileSync(t.file, "utf8")).length > 0) {
+    if (!ctx.dryRun) throw new Error(`${t.db}: not created, or its id not in ${rel(t.file)} (run create-dbs and fill-ids first)`)
+    return "all (after create-dbs and fill-ids)"
+  }
+  const pending = pendingMigrations(capture({ bin: "wrangler", args: ["d1", "migrations", "list", t.db, "--remote", ...t.config], cwd: t.cwd }))
+  return pending.length === 0 ? undefined : pending.join(", ")
+}
+
+/** When the import is done: today, or in about how many days. */
+function importWhen(all: number, q: Quota): string {
+  if (all <= q.importRoom) return "fits today"
+  return `about ${importDays(all, q.used)} day(s), ${q.importRoom > 0 ? "today included" : "from tomorrow"}`
+}
+
+/** Whether the import of the shared databases has rows left, which deploy-catalog waits for (a dry run only says so). */
+function sharedImportLeft(ctx: Ctx): boolean {
+  const left = ctx.estimate ?? estimateNow()
+  const first = SHARED_DBS.reduce((sum, db) => sum + (left.byDb[db] ?? 0), 0)
+  if (first <= 0) return false
+  if (ctx.dryRun) {
+    print(`  (after import: ${n(first)} rows of ${SHARED_DBS.join(" and ")} to import first)`)
+    return false
+  }
+  ctx.blocked.push(`deploy-catalog: the import of ${SHARED_DBS.join(" and ")} is not finished (${n(first)} rows)`)
+  print(`  ✗ ${n(first)} rows of ${SHARED_DBS.join(" and ")} still to import: skipped`)
+  return true
+}
+
+const putSecret = (name: string): Cmd => ({ bin: "wrangler", args: ["secret", "put", name], cwd: CATALOG, input: "" })
+
+/** A secret's value, from the environment or a hidden prompt; empty skips it. */
+async function secretValue(name: string): Promise<string> {
+  return process.env[name] || (await hiddenInput(`  ${name} (${CATALOG_SECRETS[name] ?? ""}; not shown, empty skips): `))
+}
+
+async function putSecrets(ctx: Ctx, names: readonly string[]): Promise<void> {
+  for (const name of names) {
+    const value = await secretValue(name)
+    if (value) {
+      await run({ ...putSecret(name), input: value }, ctx)
+      continue
+    }
+    print(`  ${name}: no value, skipped`)
+    ctx.blocked.push(`catalog-secrets: ${name} not put`)
+  }
+}
+
+const git = (...args: string[]): string => execFileSync("git", args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
+/** The file of a `git grep -n` line, `file:line:text`. */
+const fileOf = (line: string): string => line.split(":")[0] ?? ""
+
+/** The lines of wrangler configs with placeholder ids on branch `b`, in the files the branch itself changed: the others take this branch's
+ *  ids when it is merged. */
+function placeholderLines(b: string): string[] {
+  let hits: string
+  try {
+    hits = git("grep", "-n", "-E", PLACEHOLDER.source, b, "--", ":(glob)**/wrangler.json*", ":(glob)**/wrangler.toml")
+  } catch {
+    return [] // no match
+  }
+  const own = new Set(git("diff", "--name-only", git("merge-base", "HEAD", b).trim(), b).split("\n"))
+  return hits
+    .trim()
+    .split("\n")
+    .map((l) => l.slice(b.length + 1))
+    .filter((l) => own.has(fileOf(l)))
+}
+
+/** How to fill in branch `b`'s own placeholder ids by hand, from the branch `here` is on. */
+function printBranchIds(b: string, lines: readonly string[], here: { branch: string; ids: ReadonlyMap<string, string> }): void {
+  const { branch, ids } = here
+  const files = [...new Set(lines.map(fileOf))]
+  const names = [...new Set(lines.flatMap((l) => placeholders(l)))]
+  print(`\nBranch ${b} has placeholder ids of its own (not switched to; do this by hand):`)
+  for (const l of lines) print(`  ${l.replace(/^(\S+?:\d+):\s*/, "$1  ")}`)
+  print(`  the ids:`)
+  for (const name of names) print(`    ${name}-not-created-yet → ${ids.get(name) ?? `<id of ${name}: not created yet>`}`)
+  print(`  e.g., once the ids filled in here are committed on ${branch}:\n    git switch ${b}`)
+  for (const name of names) if (ids.has(name)) print(`    sed -i '' 's/${name}-not-created-yet/${ids.get(name)}/' ${files.join(" ")}`)
+  print(`    git commit -am "D1-id-er" && git switch ${branch} && git merge ${b} && git push   # CI deploys what changed on a push to main`)
+}
+
+/** What the run leaves: listens waiting for the cursor, notes, and the steps that had no room today. */
+function printLeft(ctx: Ctx): void {
+  if (ctx.estimate?.later)
+    print(
+      `\n${n(ctx.estimate.later)} dump listens wait for the worker's cursor: after backfill has moved it, run \`npm run rollout -- --only import-dry,import\` (another day if today is full).`,
+    )
+  for (const note of ctx.notes) print(`\nnote: ${note}`)
+  if (ctx.blocked.length > 0) {
+    print("\nNot done today (run again after 00:00 UTC, `npm run rollout` skips what is done):")
+    for (const b of ctx.blocked) print(`  - ${b}`)
+  }
+}
+
+const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error))
 
 const importDump = (...args: string[]): Cmd => ({ bin: "node", args: ["scripts/import-dump.ts", ...args] })
 
@@ -390,26 +546,11 @@ export const STEPS: Step[] = [
     title: "apply pending D1 migrations",
     async run(ctx) {
       const have = d1List()
-      const targets = [
-        ...SHARED_DBS.map((db) => ({ db, cwd: ROOT, config: ["-c", "packages/db/wrangler.jsonc"] })),
-        ...ACTIVITY_DBS.map((db) => ({ db, cwd: ACTIVITY, config: [] as string[] })),
-      ]
       const apply: Cmd[] = []
-      for (const t of targets) {
-        const file = t.config.length > 0 ? join(ROOT, t.config[1]!) : join(t.cwd, "wrangler.jsonc")
-        let pending: string
-        if (!have.has(t.db) || placeholders(readFileSync(file, "utf8")).length > 0) {
-          if (!ctx.dryRun) throw new Error(`${t.db}: not created, or its id not in ${rel(file)} (run create-dbs and fill-ids first)`)
-          pending = "all (after create-dbs and fill-ids)"
-        } else {
-          const list = pendingMigrations(capture({ bin: "wrangler", args: ["d1", "migrations", "list", t.db, "--remote", ...t.config], cwd: t.cwd }))
-          if (list.length === 0) {
-            print(`  ${t.db}: up to date`)
-            continue
-          }
-          pending = list.join(", ")
-        }
-        print(`  ${t.db}: ${pending}`)
+      for (const t of MIGRATION_TARGETS) {
+        const pending = pendingIn(ctx, have, t)
+        print(`  ${t.db}: ${pending ?? "up to date"}`)
+        if (pending === undefined) continue
         apply.push({ bin: "wrangler", args: ["d1", "migrations", "apply", t.db, "--remote", ...t.config], cwd: t.cwd })
       }
       if (apply.length === 0) return done("no migrations to apply")
@@ -430,9 +571,7 @@ export const STEPS: Step[] = [
       const { out } = await run(cmd, { yes: true, tee: true })
       ctx.estimate = importEstimate(out)
       const q = quota(await usedToday(ctx))
-      const days = importDays(ctx.estimate.all, q.used)
-      const when = ctx.estimate.all <= q.importRoom ? "fits today" : `about ${days} day(s), ${q.importRoom > 0 ? "today included" : "from tomorrow"}`
-      print(`\n  needs ${n(ctx.estimate.all)} rows billed; today has room for ${n(q.importRoom)} under --max-day: ${when}`)
+      print(`\n  needs ${n(ctx.estimate.all)} rows billed; today has room for ${n(q.importRoom)} under --max-day: ${importWhen(ctx.estimate.all, q)}`)
     },
   },
   {
@@ -462,28 +601,14 @@ export const STEPS: Step[] = [
     name: "r2",
     title: `upload the raw Apple Music and Spotify exports to R2 ${BUCKET}`,
     async run(ctx) {
-      const walk = (dir: string): string[] =>
-        existsSync(dir)
-          ? readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-              e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith(".ndjson.gz") ? [join(dir, e.name)] : [],
-            )
-          : []
-      let files = walk(join(R2_DIR, "raw"))
+      let files = exportFiles(join(R2_DIR, "raw"))
       if (files.length === 0) {
         print("  no exports yet; they are made from the dump (locally):")
         if (!(await act(ctx, [importDump("--export-r2")], "Make them?"))) return
-        files = walk(join(R2_DIR, "raw"))
+        files = exportFiles(join(R2_DIR, "raw"))
       }
       const local = files.map((f) => ({ key: relative(R2_DIR, f).split("\\").join("/"), size: statSync(f).size, file: f }))
-      const remote: Obj[] = []
-      for (let cursor: string | undefined, more = true; more;) {
-        const r = await api(ctx, `/r2/buckets/${BUCKET}/objects?prefix=raw/&per_page=1000${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`)
-        if (r.status === 404) throw new Error(`no R2 bucket ${BUCKET}`)
-        remote.push(...(r.result as Obj[]).map((o) => ({ key: o.key, size: o.size })))
-        cursor = r.info?.cursor
-        more = Boolean(r.info?.is_truncated && cursor)
-      }
-      const todo = new Set(toUpload(local, remote).map((o) => o.key))
+      const todo = new Set(toUpload(local, await r2Objects(ctx)).map((o) => o.key))
       for (const o of local) print(`  ${o.key} (${n(o.size)} bytes): ${todo.has(o.key) ? "to upload" : "in R2, same size"}`)
       if (todo.size === 0 && !ctx.force) return done("every export is in R2")
       await act(
@@ -507,15 +632,7 @@ export const STEPS: Step[] = [
         print("  (its ids come with fill-ids)")
       }
       // The dump's GitHub rows go in first, so the first sync only writes what changed since.
-      const left = ctx.estimate ?? estimateNow()
-      const first = SHARED_DBS.reduce((sum, db) => sum + (left.byDb[db] ?? 0), 0)
-      if (first > 0) {
-        if (!ctx.dryRun) {
-          ctx.blocked.push(`deploy-catalog: the import of ${SHARED_DBS.join(" and ")} is not finished (${n(first)} rows)`)
-          return print(`  ✗ ${n(first)} rows of ${SHARED_DBS.join(" and ")} still to import: skipped`)
-        }
-        print(`  (after import: ${n(first)} rows of ${SHARED_DBS.join(" and ")} to import first)`)
-      }
+      if (sharedImportLeft(ctx)) return
       const deployed = await workerSettings(ctx, "catalog")
       const missing = deployed ? missingBindings(config.bindings, deployed.bindings) : ["(not deployed)"]
       if (missing.length === 0 && !ctx.force) return done("catalog is deployed with the config's databases")
@@ -525,33 +642,21 @@ export const STEPS: Step[] = [
   },
   {
     name: "catalog-secrets",
-    title: `put ${CATALOG_SECRETS.join(" and ")} on the catalog Worker`,
+    title: `put ${Object.keys(CATALOG_SECRETS).join(" and ")} on the catalog Worker`,
     async run(ctx) {
       const r = await api(ctx, "/workers/scripts/catalog/secrets")
       if (r.status === 404 && !ctx.dryRun) {
         ctx.blocked.push("catalog-secrets: catalog is not deployed yet")
         return print("  ✗ catalog is not deployed (deploy-catalog first): skipped")
       }
-      const have = new Set(((r.result ?? []) as { name: string }[]).map((s) => s.name))
-      const missing = CATALOG_SECRETS.filter((s) => ctx.force || !have.has(s))
-      if (missing.length === 0) return done(`catalog has ${CATALOG_SECRETS.join(" and ")}`)
+      const have = new Set(listOf(r.result, { name: "string" }).map((s) => s.name))
+      const names = Object.keys(CATALOG_SECRETS)
+      const missing = names.filter((s) => ctx.force || !have.has(s))
+      if (missing.length === 0) return done(`catalog has ${names.join(" and ")}`)
       if (r.status === 404) print("  (catalog is put up by deploy-catalog first)")
-      const values: Record<string, () => Promise<string>> = {
-        GITHUB_TOKEN: async () =>
-          process.env.GITHUB_TOKEN || (await hiddenInput("  GITHUB_TOKEN (fine-grained, public repositories read-only; not shown, empty skips): ")),
-      }
-      print(`  GITHUB_TOKEN from ${process.env.GITHUB_TOKEN ? "$GITHUB_TOKEN" : "a hidden prompt"}`)
-      const put = (name: string): Cmd => ({ bin: "wrangler", args: ["secret", "put", name], cwd: CATALOG, input: "" })
-      if (!(await approve(ctx, missing.map(put)))) return
-      for (const name of missing) {
-        const value = await values[name]!()
-        if (!value) {
-          print(`  ${name}: no value, skipped`)
-          ctx.blocked.push(`catalog-secrets: ${name} not put`)
-          continue
-        }
-        await run({ ...put(name), input: value }, ctx)
-      }
+      for (const name of missing) print(`  ${name} from ${process.env[name] ? `$${name}` : "a hidden prompt"}`)
+      if (!(await approve(ctx, missing.map(putSecret)))) return
+      await putSecrets(ctx, missing)
     },
   },
   {
@@ -559,7 +664,7 @@ export const STEPS: Step[] = [
     title: "deploy the scheduler Worker (its service binding needs catalog)",
     async run(ctx) {
       const { config } = configOf(SCHEDULER)
-      const services = config.bindings.filter((b) => b.type === "service").map((b) => b.target!)
+      const services = config.bindings.filter((b) => b.type === "service").flatMap((b) => b.target ?? [])
       const absent: string[] = []
       for (const s of services) if (!(await workerSettings(ctx, s))) absent.push(s)
       if (absent.length > 0) {
@@ -580,21 +685,19 @@ export const STEPS: Step[] = [
     name: "backfill",
     title: "fill music.listens from ListenBrainz up to now, with what is left of today's quota",
     async run(ctx) {
-      const out = JSON.parse(
+      const out: unknown = JSON.parse(
         capture({
           bin: "wrangler",
           args: ["d1", "execute", "music", "--remote", "-y", "--json", "--command", "SELECT value FROM state WHERE key = 'cursor'"],
           cwd: ACTIVITY,
         }),
-      ) as {
-        results?: { value: string }[]
-      }[]
-      const cursor = Number(out[0]?.results?.[0]?.value ?? 0)
+      )
+      const cursor = Number(atPath(out, 0, "results", 0, "value") ?? 0)
       const response = await fetch(`https://api.listenbrainz.org/1/user/lmfaole/listens?min_ts=${cursor}&count=1`, {
         headers: { "User-Agent": "listens (lmfaole.party)" },
       })
       if (!response.ok) throw new Error(`ListenBrainz ${response.status}`)
-      const newer = ((await response.json()) as { payload: { listens: unknown[] } }).payload.listens.length
+      const newer = list(atPath(await response.json(), "payload", "listens")).length
       print(`  the worker's cursor: ${new Date(cursor * 1000).toISOString()}`)
       if (newer === 0 && !ctx.force) return done("ListenBrainz has nothing after the cursor")
       const q = quota(await usedToday(ctx))
@@ -621,45 +724,15 @@ export const STEPS: Step[] = [
     title: "what is left to do by hand",
     async run(ctx) {
       const ids = d1List()
-      const git = (...args: string[]): string => execFileSync("git", args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
       const branch = git("rev-parse", "--abbrev-ref", "HEAD").trim()
       const branches = git("for-each-ref", "--format=%(refname:short)", "refs/heads")
         .split("\n")
         .filter((b) => b && b !== branch)
       for (const b of branches) {
-        let hits: string
-        try {
-          hits = git("grep", "-n", "-E", PLACEHOLDER.source, b, "--", ":(glob)**/wrangler.json*", ":(glob)**/wrangler.toml")
-        } catch {
-          continue // no match
-        }
-        // Only the files the branch itself changed: the others take this branch's ids when it is merged.
-        const own = new Set(git("diff", "--name-only", git("merge-base", "HEAD", b).trim(), b).split("\n"))
-        const lines = hits
-          .trim()
-          .split("\n")
-          .map((l) => l.slice(b.length + 1))
-          .filter((l) => own.has(l.split(":")[0]!))
-        if (lines.length === 0) continue
-        const files = [...new Set(lines.map((l) => l.split(":")[0]!))]
-        const names = [...new Set(lines.flatMap((l) => placeholders(l)))]
-        print(`\nBranch ${b} has placeholder ids of its own (not switched to; do this by hand):`)
-        for (const l of lines) print(`  ${l.replace(/^(\S+?:\d+):\s*/, "$1  ")}`)
-        print(`  the ids:`)
-        for (const name of names) print(`    ${name}-not-created-yet → ${ids.get(name) ?? `<id of ${name}: not created yet>`}`)
-        print(`  e.g., once the ids filled in here are committed on ${branch}:\n    git switch ${b}`)
-        for (const name of names) if (ids.has(name)) print(`    sed -i '' 's/${name}-not-created-yet/${ids.get(name)}/' ${files.join(" ")}`)
-        print(`    git commit -am "D1-id-er" && git switch ${branch} && git merge ${b} && git push   # CI deploys what changed on a push to main`)
+        const lines = placeholderLines(b)
+        if (lines.length > 0) printBranchIds(b, lines, { branch, ids })
       }
-      if (ctx.estimate?.later)
-        print(
-          `\n${n(ctx.estimate.later)} dump listens wait for the worker's cursor: after backfill has moved it, run \`npm run rollout -- --only import-dry,import\` (another day if today is full).`,
-        )
-      for (const note of ctx.notes) print(`\nnote: ${note}`)
-      if (ctx.blocked.length > 0) {
-        print("\nNot done today (run again after 00:00 UTC, `npm run rollout` skips what is done):")
-        for (const b of ctx.blocked) print(`  - ${b}`)
-      }
+      printLeft(ctx)
     },
   },
 ]
@@ -686,18 +759,18 @@ if (import.meta.main) {
   try {
     selected = selectSteps(names, { from: values.from, only: values.only })
   } catch (error) {
-    console.error((error as Error).message)
+    console.error(messageOf(error))
     process.exit(2)
   }
   const ctx: Ctx = { dryRun: values["dry-run"], yes: values.yes, force: values.force, blocked: [], notes: [] }
   if (ctx.dryRun) print("dry run: only reads; every command that would write is printed, not run")
-  for (const name of selected) {
-    const step = STEPS.find((s) => s.name === name)!
+  for (const step of STEPS.filter((s) => selected.includes(s.name))) {
+    const { name } = step
     print(`\n── ${names.indexOf(name) + 1}/${names.length} ${name}: ${step.title}`)
     try {
       await step.run(ctx)
     } catch (error) {
-      console.error(`\n✗ ${name}: ${(error as Error).message}`)
+      console.error(`\n✗ ${name}: ${messageOf(error)}`)
       console.error(`carry on with: npm run rollout -- --from ${name}`)
       process.exit(1)
     }
