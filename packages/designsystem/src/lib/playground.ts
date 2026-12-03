@@ -69,18 +69,28 @@ export type Control =
       description?: string
     }
 
+/** How a bracket changes how deep in a type a character is. */
+const DEPTH: ReadonlyMap<string, number> = new Map([
+  ["(", 1],
+  ["{", 1],
+  ["[", 1],
+  ["<", 1],
+  [")", -1],
+  ["}", -1],
+  ["]", -1],
+  [">", -1],
+])
+
 /** The parts of a union at its top level, so `() => "a" | "b"` stays one part. */
 function parts(type: string): string[] {
   const found: string[] = []
   let depth = 0
   let quoted = false
   let start = 0
-  for (let at = 0; at < type.length; at++) {
-    const char = type[at]
+  for (const [at, char] of type.split("").entries()) {
     if (char === '"') quoted = !quoted
     if (quoted) continue
-    if (char === "(" || char === "{" || char === "[" || char === "<") depth++
-    if (char === ")" || char === "}" || char === "]" || char === ">") depth--
+    depth += DEPTH.get(char) ?? 0
     if (char === "|" && depth === 0) {
       found.push(type.slice(start, at).trim())
       start = at + 1
@@ -104,16 +114,26 @@ export function controlsOf(props: readonly CataloguedProp[], types: readonly Cat
     const all = parts(prop.type).flatMap((part) => (named.has(part) ? parts(named.get(part) ?? "") : [part]))
     const empty = all.some((part) => part === "undefined" || part === "null")
     const kinds = all.filter((part) => part !== "undefined" && part !== "null")
-    if (kinds.length === 1 && kinds[0] === "boolean") return [{ kind: "boolean", prop: prop.name, ...about }]
-    if (kinds.length === 1 && kinds[0] === "string") return [{ kind: "text", prop: prop.name, ...about }]
-    if (kinds.length === 1 && kinds[0] === "number") return [{ kind: "number", prop: prop.name, ...about }]
-    if (kinds.length > 1 && kinds.every((part) => part === "true" || part === "false")) return [{ kind: "boolean", prop: prop.name, ...about }]
+    const scalar = scalarOf(kinds)
+    if (scalar !== null) return [{ kind: scalar, prop: prop.name, ...about }]
     if (kinds.length > 0 && kinds.every((part) => LITERAL.test(part))) {
       const options = kinds.map((part) => LITERAL.exec(part)?.[1] ?? "")
       return [{ kind: "choice", prop: prop.name, ...about, options, optional: empty || !prop.required }]
     }
     return []
   })
+}
+
+/** The control of a type that is one word (`boolean`, `string`, `number`) or `true | false`; `null` for any other. */
+const SCALARS: ReadonlyMap<string, "boolean" | "text" | "number"> = new Map([
+  ["boolean", "boolean"],
+  ["string", "text"],
+  ["number", "number"],
+])
+function scalarOf(kinds: readonly string[]): "boolean" | "text" | "number" | null {
+  if (kinds.length === 1) return SCALARS.get(kinds[0] ?? "") ?? null
+  if (kinds.length > 1 && kinds.every((part) => part === "true" || part === "false")) return "boolean"
+  return null
 }
 
 /** The values a form of controls holds, as props: a checkbox on is `true`, off is `false`; an empty field is a prop not passed. */
@@ -139,25 +159,28 @@ function isElement(value: unknown): boolean {
 /** The longest a value is written out in full; past it a list is its first item and how many more. */
 const LONGEST = 72
 
-/** A value as it is written in JSX, between `{` and `}`. */
+/** A value as it is written in JSX, between `{` and `}`: `null`, `undefined`, a number or a boolean as it prints. */
 function literal(value: unknown, room = LONGEST): string {
-  if (value === null) return "null"
-  if (value === undefined) return "undefined"
   if (typeof value === "string") return JSON.stringify(value)
-  if (typeof value === "number" || typeof value === "boolean") return String(value)
   if (typeof value === "function") return "() => {}"
   if (isElement(value)) return "<…>"
-  if (Array.isArray(value)) {
-    const whole = `[${value.map((item) => literal(item, room)).join(", ")}]`
-    if (whole.length <= room || value.length < 2) return whole
-    return `[${literal(value[0], room)}, /* … ${value.length - 1} more */]`
-  }
-  if (typeof value === "object") {
-    const fields = Object.entries(value).filter(([, field]) => field !== undefined)
-    const whole = `{ ${fields.map(([key, field]) => `${/^[A-Za-z_$][\w$]*$/u.test(key) ? key : JSON.stringify(key)}: ${literal(field, room)}`).join(", ")} }`
-    return fields.length === 0 ? "{}" : whole
-  }
+  if (Array.isArray(value)) return arrayLiteral(value, room)
+  if (typeof value === "object" && value !== null) return objectLiteral(value, room)
   return String(value)
+}
+
+/** A list as it is written: whole where it fits in `room`, else its first item and how many more. */
+function arrayLiteral(value: readonly unknown[], room: number): string {
+  const whole = `[${value.map((item) => literal(item, room)).join(", ")}]`
+  if (whole.length <= room || value.length < 2) return whole
+  return `[${literal(value[0], room)}, /* … ${value.length - 1} more */]`
+}
+
+/** An object as it is written, its fields that are not `undefined`, a key that is no name quoted. */
+function objectLiteral(value: object, room: number): string {
+  const fields = Object.entries(value).filter(([, field]) => field !== undefined)
+  if (fields.length === 0) return "{}"
+  return `{ ${fields.map(([key, field]) => `${/^[A-Za-z_$][\w$]*$/u.test(key) ? key : JSON.stringify(key)}: ${literal(field, room)}`).join(", ")} }`
 }
 
 /** One prop as an attribute: `look="quiet"`, `disabled`, `count={3}`. A string with a quote or a line break goes between braces. */
@@ -165,6 +188,14 @@ function attribute(name: string, value: unknown): string {
   if (value === true) return name
   if (typeof value === "string" && !/["\n{}]/u.test(value)) return `${name}="${value}"`
   return `${name}={${literal(value)}}`
+}
+
+/** `children` as it is written between the tags: words as they are, an element or a list as «…», anything else between braces. */
+function childrenCode(children: unknown): string {
+  if (children === undefined || children === null || children === false) return ""
+  if (typeof children === "string" && !/[<>{}]/u.test(children)) return children
+  if (isElement(children) || Array.isArray(children)) return "…"
+  return `{${literal(children)}}`
 }
 
 /**
@@ -176,14 +207,7 @@ export function jsxOf(name: string, args: Readonly<Record<string, unknown>>): st
   const attributes = Object.entries(rest)
     .filter(([, value]) => value !== undefined)
     .map(([key, value]) => attribute(key, value))
-  const inside =
-    children === undefined || children === null || children === false
-      ? ""
-      : typeof children === "string" && !/[<>{}]/u.test(children)
-        ? children
-        : isElement(children) || Array.isArray(children)
-          ? "…"
-          : `{${literal(children)}}`
+  const inside = childrenCode(children)
   const open = attributes.length === 0 ? `<${name}` : `<${name} ${attributes.join(" ")}`
   if (open.length + inside.length <= LONGEST + 8) return inside === "" ? `${open} />` : `${open}>${inside}</${name}>`
   const lines = [`<${name}`, ...attributes.map((one) => `  ${one}`)]
@@ -203,15 +227,18 @@ export function withArgs(code: string, param: string, args: Readonly<Record<stri
       // The element is nothing but the args: the whole element, children between its tags.
       .replaceAll(
         new RegExp(`^([ \\t]*)(.*?)<([A-Z][\\w.]*) \\{\\.\\.\\.${param}\\} />`, "gm"),
-        (_, indent: string, before: string, tag: string) => `${indent}${before}${jsxOf(tag, args).replaceAll("\n", `\n${indent}`)}`,
+        (...[, indent = "", before = "", tag = ""]: string[]) => `${indent}${before}${jsxOf(tag, args).replaceAll("\n", `\n${indent}`)}`,
       )
       .replaceAll(new RegExp(` ?\\{\\.\\.\\.${param}\\}`, "g"), () =>
         given.length === 0 ? "" : ` ${given.map(([key, value]) => attribute(key, value)).join(" ")}`,
       )
-      .replaceAll(new RegExp(` ([\\w-]+)=\\{${param}\\.(\\w+)(?: \\?\\? ([^{}]+?))?\\}`, "g"), (_, name: string, key: string, fallback: string | undefined) => {
-        if (args[key] !== undefined) return ` ${attribute(name, args[key])}`
-        if (fallback === undefined) return ""
-        return /^"[^"\n{}]*"$/u.test(fallback) ? ` ${name}=${fallback}` : ` ${name}={${fallback}}`
-      })
+      .replaceAll(
+        new RegExp(` ([\\w-]+)=\\{${param}\\.(\\w+)(?: \\?\\? ([^{}]+?))?\\}`, "g"),
+        (...[, name = "", key = "", fallback]: (string | undefined)[]) => {
+          if (args[key] !== undefined) return ` ${attribute(name, args[key])}`
+          if (fallback === undefined) return ""
+          return /^"[^"\n{}]*"$/u.test(fallback) ? ` ${name}=${fallback}` : ` ${name}={${fallback}}`
+        },
+      )
   )
 }

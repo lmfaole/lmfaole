@@ -179,6 +179,9 @@ function Lead({ picture }: { picture: TimelinePicture }) {
 
 type Primary = "target" | "time" | "none"
 
+/** The time's link in a line: the line's target when the line stretches it, lifted above the stretched link of a line that stretches another. */
+const WHEN_ROLE: Readonly<Record<Primary, LinkRole>> = { time: "stretched", target: "lifted", none: "plain" }
+
 /** The link a condensed line is the target of whole: the thing it names, else the event where it lives; never the item's own anchor. */
 function primaryOf(event: TimelineEvent): Primary {
   if (event.kind !== "event") return "none"
@@ -220,7 +223,7 @@ function Line({ event, now, avatar = false, stretch = "none" }: { event: Timelin
         </>
       )}
       <span aria-hidden="true"> · </span>
-      <When event={event} now={now} role={stretch === "time" ? "stretched" : lift ? "lifted" : "plain"} />
+      <When event={event} now={now} role={WHEN_ROLE[stretch]} />
     </>
   )
 }
@@ -268,7 +271,7 @@ type LinkRole = "plain" | "stretched" | "lifted"
 function Link({ href, quiet = false, role = "plain", children }: { href: string; quiet?: boolean; role?: LinkRole; children: ReactNode }) {
   const external = /^https?:\/\//.test(href)
   const look = quiet ? `underline-offset-4 hover:underline ${role === "stretched" ? "" : FOCUS}` : ENTITY_LINK.replace("inline-block ", "")
-  const place = role === "stretched" ? STRETCHED_LINK : role === "lifted" ? ABOVE_STRETCH : ""
+  const place = { plain: "", stretched: STRETCHED_LINK, lifted: ABOVE_STRETCH }[role]
   return (
     <a
       href={href}

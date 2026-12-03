@@ -157,7 +157,7 @@ const DISCUSSION: TimelineEvent[] = [
   },
 ]
 
-const play = (id: string, minutes: number, track: string, album: string, extra: Partial<TimelineEvent> = {}): TimelineEvent => ({
+const play = (id: string, minutes: number, { track, album, ...extra }: { track: string; album: string } & Partial<TimelineEvent>): TimelineEvent => ({
   id,
   at: ago(minutes),
   kind: "event",
@@ -170,26 +170,26 @@ const play = (id: string, minutes: number, track: string, album: string, extra: 
 })
 
 const LISTENING: TimelineEvent[] = [
-  play("p1", 0, "Hyperballad", "post", { ongoing: true, icon: "listen", tone: "accent", summary: "spiller nå" }),
-  play("p2", 5, "Isobel", "post"),
-  play("p3", 10, "Enjoy", "post"),
-  play("p4", 14, "Possibly Maybe", "post"),
-  play("p5", 19, "Cover Me", "post"),
-  play("p6", 22, "The Modern Things", "post"),
-  play("p7", 26, "Army of Me", "post"),
+  play("p1", 0, { track: "Hyperballad", album: "post", ongoing: true, icon: "listen", tone: "accent", summary: "spiller nå" }),
+  play("p2", 5, { track: "Isobel", album: "post" }),
+  play("p3", 10, { track: "Enjoy", album: "post" }),
+  play("p4", 14, { track: "Possibly Maybe", album: "post" }),
+  play("p5", 19, { track: "Cover Me", album: "post" }),
+  play("p6", 22, { track: "The Modern Things", album: "post" }),
+  play("p7", 26, { track: "Army of Me", album: "post" }),
   { id: "w1", at: ago(2 * H), kind: "event", icon: "tv", summary: "så", target: { label: "Twin Peaks · S1E3" } },
-  play("p8", 3 * H, "Teardrop", "mezzanine"),
-  play("p9", 3 * H + 6, "Angel", "mezzanine"),
-  play("p10", D + 30, "Glory Box", "dummy"),
-  play("p11", D + 35, "Sour Times", "dummy"),
-  play("p12", D + 40, "Mysterons", "dummy"),
-  play("p13", D + 44, "Strangers", "dummy"),
+  play("p8", 3 * H, { track: "Teardrop", album: "mezzanine" }),
+  play("p9", 3 * H + 6, { track: "Angel", album: "mezzanine" }),
+  play("p10", D + 30, { track: "Glory Box", album: "dummy" }),
+  play("p11", D + 35, { track: "Sour Times", album: "dummy" }),
+  play("p12", D + 40, { track: "Mysterons", album: "dummy" }),
+  play("p13", D + 44, { track: "Strangers", album: "dummy" }),
   { id: "f1", at: ago(D + 4 * H), kind: "event", icon: "film", summary: "så", target: { label: "Perfect Days" }, badge: "Sett før" },
 ]
 
 /** A play with its album's cover, linked out to the source. */
 const cover = (event: { id: string; minutes: number; track: string; album: string; hue: number }): TimelineEvent => ({
-  ...play(event.id, event.minutes, event.track, event.album),
+  ...play(event.id, event.minutes, { track: event.track, album: event.album }),
   target: { label: event.track, href: `https://www.last.fm/music/${event.album}` },
   picture: { kind: "album", src: square(event.hue, event.album.charAt(0).toUpperCase()) },
 })

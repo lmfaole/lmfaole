@@ -195,8 +195,7 @@ export function collapseRuns<T extends Pick<TimelineEvent, "group" | "groupNoun"
   while (index < events.length) {
     const first = events[index]
     if (first === undefined) break
-    let end = index + 1
-    if (first.group !== undefined) while (end < events.length && events[end]?.group === first.group) end++
+    const end = runEnd(events, index)
     const run = events.slice(index, end)
     if (first.group !== undefined && run.length > Math.max(1, collapseAfter))
       items.push({ kind: "run", group: first.group, noun: groupNounOf(first, nouns), shown: run.slice(0, 1), hidden: run.slice(1) })
@@ -204,6 +203,14 @@ export function collapseRuns<T extends Pick<TimelineEvent, "group" | "groupNoun"
     index = end
   }
   return items
+}
+
+/** Where the run that starts at `index` ends: after the events that follow it with the same `group`, or after it alone with none. */
+function runEnd(events: readonly Pick<TimelineEvent, "group">[], index: number): number {
+  const group = events[index]?.group
+  let end = index + 1
+  if (group !== undefined) while (end < events.length && events[end]?.group === group) end++
+  return end
 }
 
 /** The events in the order they are shown: newest first (`desc`) or oldest first; a time that cannot be read goes last. */
@@ -215,7 +222,9 @@ export function sortEvents<T extends { at: string }>(events: readonly T[], order
   return events.toSorted((a, b) => {
     const x = time(a)
     const y = time(b)
-    if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1
+    // A time that cannot be read goes last; two of them keep their order.
+    if (x === null) return y === null ? 0 : 1
+    if (y === null) return -1
     return order === "desc" ? y - x : x - y
   })
 }
@@ -235,7 +244,7 @@ export function durationsBetween(steps: readonly Pick<StateStep, "at" | "state">
 }
 
 /** A span's times as words: «19. nov., 14:00–20. nov., 09:12», the clock alone for the end on the same day, «fra …» for one that goes on. */
-export function spanText(start: string, end: string | undefined): string {
+export function spanText(start: string, end?: string): string {
   const from = dateClock.format(Date.parse(start))
   if (end === undefined) return `fra ${from}`
   const to = dayKey(start) === dayKey(end) ? clock.format(Date.parse(end)) : dateClock.format(Date.parse(end))
@@ -293,7 +302,7 @@ export function axisTicks(from: number, to: number, most = 6): { at: number; lab
  * The spans on one time axis: from `start` (or the earliest span) to `end` (or the latest end, or now for one that goes on), a lane per
  * `row` (or per span with none), each bar placed as a share of the axis.
  */
-export function layoutDurations(spans: readonly DurationSpan[], now: string, start?: string, end?: string): DurationLayout {
+export function layoutDurations(spans: readonly DurationSpan[], now: string, { start, end }: { start?: string; end?: string } = {}): DurationLayout {
   const nowAt = Date.parse(now)
   const begin = (span: DurationSpan) => Date.parse(span.start)
   const finish = (span: DurationSpan) => (span.end === undefined ? nowAt : Date.parse(span.end))
@@ -301,24 +310,32 @@ export function layoutDurations(spans: readonly DurationSpan[], now: string, sta
   const from = start === undefined ? Math.min(...valid.map(begin)) : Date.parse(start)
   const to = end === undefined ? Math.max(...valid.map(finish)) : Date.parse(end)
   const length = Number.isFinite(to - from) ? to - from : 0
+  const barOf = (span: DurationSpan): DurationBar => {
+    const a = Math.min(Math.max(begin(span), from), to)
+    const b = Math.min(Math.max(finish(span), from), to)
+    return {
+      span,
+      left: length > 0 ? (a - from) / length : 0,
+      width: length > 0 ? Math.max(0, b - a) / length : 0,
+      ms: Math.max(0, finish(span) - begin(span)),
+      ongoing: span.end === undefined,
+    }
+  }
+  const ticks = length > 0 ? axisTicks(from, to).map((tick) => ({ ...tick, position: (tick.at - from) / length })) : []
+  return { from, to, lanes: lanesOf(valid, barOf), ticks, now: length > 0 && nowAt >= from && nowAt <= to ? (nowAt - from) / length : null }
+}
+
+/** A lane per `row`, or per span with none, in the order they first come, each with its spans' bars. */
+function lanesOf(spans: readonly DurationSpan[], barOf: (span: DurationSpan) => DurationBar): DurationLane[] {
   const lanes: DurationLane[] = []
-  for (const span of valid) {
+  for (const span of spans) {
     const key = span.row ?? `span:${span.key}`
     let lane = lanes.find((one) => one.key === key)
     if (lane === undefined) {
       lane = { key, label: span.row ?? span.label, named: span.row !== undefined, bars: [] }
       lanes.push(lane)
     }
-    const a = Math.min(Math.max(begin(span), from), to)
-    const b = Math.min(Math.max(finish(span), from), to)
-    lane.bars.push({
-      span,
-      left: length > 0 ? (a - from) / length : 0,
-      width: length > 0 ? Math.max(0, b - a) / length : 0,
-      ms: Math.max(0, finish(span) - begin(span)),
-      ongoing: span.end === undefined,
-    })
+    lane.bars.push(barOf(span))
   }
-  const ticks = length > 0 ? axisTicks(from, to).map((tick) => ({ ...tick, position: (tick.at - from) / length })) : []
-  return { from, to, lanes, ticks, now: length > 0 && nowAt >= from && nowAt <= to ? (nowAt - from) / length : null }
+  return lanes
 }

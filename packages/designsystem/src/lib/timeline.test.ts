@@ -99,7 +99,7 @@ test("the time in each step runs to the next reached step, or to now for the cur
 
 test("a span reads as its times, the clock alone at the end on the same day", () => {
   assert.equal(spanText("2026-11-19T13:00:00Z", "2026-11-19T15:30:00Z"), "19. nov., 14:00–16:30")
-  assert.equal(spanText("2026-11-19T13:00:00Z", undefined), "fra 19. nov., 14:00")
+  assert.equal(spanText("2026-11-19T13:00:00Z"), "fra 19. nov., 14:00")
 })
 
 test("spans are laid out on one axis to now, with a lane per row and the ongoing ones reaching now", () => {
@@ -119,10 +119,9 @@ test("spans are laid out on one axis to now, with a lane per row and the ongoing
     ],
   )
   const [first, second] = layout.lanes[0]?.bars ?? []
-  assert.equal(first?.left, 0)
-  assert.equal(first?.width, 0.5)
-  assert.equal(second?.ongoing, true)
-  assert.equal((second?.left ?? 0) + (second?.width ?? 0), 1)
+  assert.ok(first !== undefined && second !== undefined)
+  assert.deepEqual([first.left, first.width, second.ongoing], [0, 0.5, true])
+  assert.equal(second.left + second.width, 1)
   assert.equal(layout.now, 1)
   assert.ok(layout.ticks.length > 0 && layout.ticks.length <= 6)
 })

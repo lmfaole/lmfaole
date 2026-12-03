@@ -60,9 +60,9 @@ export function Playground({
   const read = (event: FormEvent<HTMLFormElement>) => {
     const form = new FormData(event.currentTarget)
     const on = new Set(form.getAll(field("flags")).map(String))
-    setValues(
-      valuesOf(controls, (prop) => (flags.some((flag) => flag.prop === prop) ? (on.has(prop) ? "on" : null) : (form.get(field(prop))?.toString() ?? null))),
-    )
+    const isFlag = (prop: string) => flags.some((flag) => flag.prop === prop)
+    const flagValue = (prop: string) => (on.has(prop) ? "on" : null)
+    setValues(valuesOf(controls, (prop) => (isFlag(prop) ? flagValue(prop) : (form.get(field(prop))?.toString() ?? null))))
   }
 
   return (
