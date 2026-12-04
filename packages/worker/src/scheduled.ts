@@ -10,7 +10,7 @@ export async function settle(jobs: Promise<unknown>[], message = "sync failed"):
   for (const result of failed) console.error(result.reason)
   if (failed.length > 0)
     throw new AggregateError(
-      failed.map((result) => result.reason),
+      failed.map((result): unknown => result.reason),
       message,
     )
 }

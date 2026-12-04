@@ -84,7 +84,7 @@ export function parseJsonl(text: string): Rec[] {
   return lines.map((line) => {
     const values = list(JSON.parse(line))
     const rec: Rec = {}
-    header.forEach((column, i) => (rec[column] = decode(values[i])))
+    for (const [i, column] of header.entries()) rec[column] = decode(values[i])
     return rec
   })
 }

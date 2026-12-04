@@ -33,7 +33,9 @@ export function Overlay({ id, variant, title, hideTitle = false, children, foote
       data-overlay={variant}
       closedby="any"
       aria-labelledby={titleId}
-      onClick={(event) => event.target === event.currentTarget && event.currentTarget.close()}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) event.currentTarget.close()
+      }}
     >
       <div data-overlay-body="">
         <h2 id={titleId} className={hideTitle ? "sr-only" : "font-medium"}>

@@ -90,7 +90,13 @@ test("the feed is the user's, asked with the Worker's name; a failed answer fail
   assert.equal(asked[0]?.url, "https://letterboxd.com/o%20le/rss/")
   assert.match(new Headers(asked[0]?.init?.headers).get("User-Agent") ?? "", /^activity\//)
   const logs: string[] = []
-  await syncLetterboxd(db, { user: "u", fetch: answer(new Response("<rss><channel></channel></rss>")), log: (m) => logs.push(m) })
+  await syncLetterboxd(db, {
+    user: "u",
+    fetch: answer(new Response("<rss><channel></channel></rss>")),
+    log: (m) => {
+      logs.push(m)
+    },
+  })
   assert.deepEqual(logs, ["letterboxd: no diary entries in the feed"])
   assert.equal(count(sqlite, "letterboxd"), 0)
 })

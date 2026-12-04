@@ -137,8 +137,8 @@ export const ManyOnAPhone: Story = {
     await waitFor(() => {
       const box = list.getBoundingClientRect()
       const place = current.getBoundingClientRect()
-      expect(place.left).toBeGreaterThanOrEqual(box.left - 1)
-      expect(place.right).toBeLessThanOrEqual(box.right + 1)
+      void expect(place.left).toBeGreaterThanOrEqual(box.left - 1)
+      void expect(place.right).toBeLessThanOrEqual(box.right + 1)
     })
     await waitFor(() => expect(Object.hasOwn(list.dataset, "moreStart")).toBe(true))
     await expect(Object.hasOwn(list.dataset, "moreEnd")).toBe(false)

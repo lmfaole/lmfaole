@@ -91,7 +91,7 @@ function headersOf(headers: HeadersInit | undefined): Record<string, string> {
 }
 
 /** A fetch whose answer is the first route whose test matches the call (a `Response`, or anything else as JSON); a call no route matches fails the test. */
-export function fakeFetch(routes: [(call: Call) => boolean, (call: Call) => Response | unknown][]): { fetch: Fetch; calls: Call[] } {
+export function fakeFetch(routes: [(call: Call) => boolean, (call: Call) => unknown][]): { fetch: Fetch; calls: Call[] } {
   const calls: Call[] = []
   const fetch: Fetch = async (input, init) => {
     const call: Call = {

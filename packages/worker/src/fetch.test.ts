@@ -61,7 +61,10 @@ test("a POST or a 4xx is not tried again", async () => {
 test("a timeout aborts a request that takes too long", async () => {
   const slow: typeof globalThis.fetch = (_input, init) =>
     new Promise<Response>((_resolve, reject) => {
-      init?.signal?.addEventListener("abort", () => reject(init.signal?.reason))
+      init?.signal?.addEventListener("abort", () => {
+        const reason: unknown = init.signal?.reason
+        reject(reason instanceof Error ? reason : new Error(String(reason)))
+      })
     })
   await assert.rejects(workerFetch({ fetch: slow, timeout: 10 })("https://example.com/a"), { name: "TimeoutError" })
 })

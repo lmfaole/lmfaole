@@ -60,7 +60,7 @@ function importSnapshot(db: DatabaseSync, cv: Cv): void {
       }
     }
   })
-  cv.education.forEach((education, i) => rows.push(['cv_education', { id: i + 10, ...education, kortbeskrivelse: null }]))
+  for (const [i, education] of cv.education.entries()) rows.push(['cv_education', { id: i + 10, ...education, kortbeskrivelse: null }])
   rows.push([
     'cv_education',
     {
@@ -74,7 +74,7 @@ function importSnapshot(db: DatabaseSync, cv: Cv): void {
       kortbeskrivelse: null,
     },
   ])
-  cv.links.forEach((link, i) => rows.push(['cv_link', { id: i + 1, ...link }]))
+  for (const [i, link] of cv.links.entries()) rows.push(['cv_link', { id: i + 1, ...link }])
   for (const [table, row] of rows.toReversed()) insert(db, table, row)
 }
 

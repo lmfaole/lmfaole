@@ -117,11 +117,14 @@ describe("films against Trakt and Letterboxd", () => {
         seen("trakt:3", ["2020-01-01"], ["Joker", 2019, 475557]),
       ],
     )
-    assert.deepEqual([...matches].toSorted(), [
-      [1, "trakt:0"],
-      [2, "trakt:1"],
-      [4, "trakt:2"],
-    ])
+    assert.deepEqual(
+      [...matches].toSorted(([a], [b]) => a - b),
+      [
+        [1, "trakt:0"],
+        [2, "trakt:1"],
+        [4, "trakt:2"],
+      ],
+    )
   })
 
   it("keeps a matched line only for what it adds", () => {
@@ -159,7 +162,10 @@ describe("episodes against Trakt", () => {
         { watched_at: at, show: "Skam", season: 1, episode: 3 },
       ],
     )
-    assert.deepEqual([...matched].toSorted(), [1, 3])
+    assert.deepEqual(
+      [...matched].toSorted((a, b) => a - b),
+      [1, 3],
+    )
   })
 
   it("drops TMDB's stand-in episode names", () => {

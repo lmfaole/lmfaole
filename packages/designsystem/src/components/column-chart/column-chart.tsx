@@ -68,7 +68,7 @@ export function ColumnChart({ data, ariaLabel, valueLabel, summary, highlight }:
     ],
     scales: {
       x: {
-        scale: () => scaleBand<string>().domain(labels).padding(padding),
+        scale: () => scaleBand().domain(labels).padding(padding),
         axis: {
           ticks: {
             size: 0,

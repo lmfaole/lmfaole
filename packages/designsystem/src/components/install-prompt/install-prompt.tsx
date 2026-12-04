@@ -24,7 +24,7 @@ const standalone = (): boolean => window.matchMedia("(display-mode: standalone)"
 const iosSafari = (): boolean => {
   const agent = navigator.userAgent
   const ios = /iPhone|iPad|iPod/.test(agent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
-  return ios && /Safari/.test(agent) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(agent)
+  return ios && agent.includes("Safari") && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(agent)
 }
 
 /**

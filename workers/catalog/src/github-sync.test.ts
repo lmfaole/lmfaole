@@ -99,7 +99,16 @@ test("a run copies GitHub into site, and a second run writes nothing", async () 
   assert.ok(calls.length <= 12, `${calls.length} calls`)
 
   const again: string[] = []
-  await syncGithub(db, { user: "lmfaole", firstYear: 2018, token: "t", fetch, scheduledTime, log: (m) => again.push(m) })
+  await syncGithub(db, {
+    user: "lmfaole",
+    firstYear: 2018,
+    token: "t",
+    fetch,
+    scheduledTime,
+    log: (m) => {
+      again.push(m)
+    },
+  })
   assert.ok(
     again.every((m) => m.endsWith(" 0 rows")),
     again.join("\n"),
@@ -116,10 +125,21 @@ test("without a token there is no calendar, commits come over REST, and a failed
     [() => true, (c) => answers(c.url, { headers: c.headers })],
   ])
   const logs: string[] = []
-  await assert.rejects(syncGithub(db, { user: "lmfaole", firstYear: 2018, fetch, scheduledTime, log: (m) => logs.push(m) }), (error: AggregateError) => {
-    assert.match(String(error.errors[0]), /no answer for navikt\/aksel/)
-    return true
-  })
+  await assert.rejects(
+    syncGithub(db, {
+      user: "lmfaole",
+      firstYear: 2018,
+      fetch,
+      scheduledTime,
+      log: (m) => {
+        logs.push(m)
+      },
+    }),
+    (error: AggregateError) => {
+      assert.match(String(error.errors[0]), /no answer for navikt\/aksel/)
+      return true
+    },
+  )
   assert.ok(logs.includes("github: calendar skipped: no GITHUB_TOKEN"))
   assert.ok(calls.every((c) => !c.url.endsWith("/graphql") && c.headers.authorization === undefined))
   assert.deepEqual(
@@ -157,7 +177,17 @@ test("a repository list that did not come whole deletes nothing, and the log say
     [() => true, (c) => answers(c.url, { headers: c.headers, ...(c.body === undefined ? {} : { method: "POST", body: JSON.stringify(c.body) }) })],
   ])
   const logs: string[] = []
-  await syncGithub(db, { user: "lmfaole", firstYear: 2018, token: "t", fetch, scheduledTime, log: (m) => logs.push(m), repoPages: 1 })
+  await syncGithub(db, {
+    user: "lmfaole",
+    firstYear: 2018,
+    token: "t",
+    fetch,
+    scheduledTime,
+    log: (m) => {
+      logs.push(m)
+    },
+    repoPages: 1,
+  })
   assert.ok(logs.includes("github: repos 100 (not all), 100 rows"), logs.join("\n"))
   assert.equal(sqlite.prepare("SELECT count(*) AS n FROM github_repos").get()?.n, 101)
   assert.equal(sqlite.prepare("SELECT count(*) AS n FROM github_repos WHERE full_name = 'lmfaole/slettet'").get()?.n, 1)

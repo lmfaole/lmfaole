@@ -55,7 +55,7 @@ test("a kind plays its pattern, and the signature is the brand's", () => {
 
 test("every pattern is short: under 200 ms from start to end", () => {
   const patterns = [...Object.values(HAPTIC_PATTERNS), ...Object.values(BRAND_SIGNATURES)]
-  for (const pattern of patterns) assert.ok(pattern.reduce((sum, ms) => sum + ms, 0) < 200, `${pattern.join(",")}`)
+  for (const pattern of patterns) assert.ok(pattern.reduce((sum, ms) => sum + ms, 0) < 200, pattern.join(","))
   assert.deepEqual(hapticPattern("signature"), HAPTIC_PATTERNS.success)
 })
 

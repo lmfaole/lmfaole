@@ -64,7 +64,7 @@ function client(options: GithubOptions) {
   if (options.token) headers.authorization = `Bearer ${options.token}`
   return {
     /** GET a REST address; `missing` statuses come back as none. */
-    async get(path: string, missing: number[] = []): Promise<unknown | null> {
+    async get(path: string, missing: number[] = []): Promise<unknown> {
       const response = await options.fetch(`${API}${path}`, { headers })
       if (missing.includes(response.status)) return null
       if (!response.ok) throw await failure(response, path)

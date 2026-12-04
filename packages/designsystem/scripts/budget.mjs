@@ -55,7 +55,7 @@ function addStylesheet(href, add) {
   if (css === null) return
   // Fontsource names its files <family>-<subset>-…: only `latin` (not latin-ext) is what a page in Norwegian loads.
   for (const font of readFileSync(css, "utf8").matchAll(/url\(["']?([^)"']+\.woff2)["']?\)/g)) {
-    if (/-latin-[^/]*normal[^/]*\.woff2$/.test(font[1]) && !/-latin-ext-/.test(font[1])) add("font", local(font[1]), (path) => statSync(path).size)
+    if (/-latin-[^/]*normal[^/]*\.woff2$/.test(font[1]) && !font[1].includes("-latin-ext-")) add("font", local(font[1]), (path) => statSync(path).size)
   }
 }
 

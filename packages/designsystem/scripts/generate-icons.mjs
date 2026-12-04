@@ -18,6 +18,7 @@ function shapesOf(file) {
   const start = source.indexOf("const __iconData = ")
   const end = source.indexOf("\n};", start)
   if (start === -1 || end === -1) throw new Error(`no shapes in lucide icon ${file}`)
+  // oxlint-disable-next-line typescript/no-implied-eval -- the icon file is lucide's from node_modules, and its data a JS literal JSON cannot parse
   const nodes = new Function(`return ${source.slice(start + "const __iconData = ".length, end + 2)}`)().node
   return nodes.map(([tag, attributes]) => [
     tag,

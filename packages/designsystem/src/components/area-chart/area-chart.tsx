@@ -36,7 +36,7 @@ export function AreaChart({ data, ariaLabel, valueLabel, summary }: AreaChartPro
     ],
     scales: {
       x: {
-        scale: () => scalePoint<string>().domain(labels),
+        scale: () => scalePoint().domain(labels),
         axis: { ticks: { size: 0 }, tickLabels: { thin: { minGap: 24 } } },
       },
       y: { scale: scaleLinear, nice: true, grid: true, axis: false },

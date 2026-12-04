@@ -186,10 +186,16 @@ export function parseGraphqlCommits(repos: string[], json: unknown): Map<string,
   const found = new Map<string, ProjectCommit | null>()
   repos.forEach((repo, i) => {
     const repository = data[`r${i}`]
-    if (field(repository, "isPrivate") !== false) return found.set(repo, null)
+    if (field(repository, "isPrivate") !== false) {
+      found.set(repo, null)
+      return
+    }
     const node = at(repository, "defaultBranchRef", "target", "history", "nodes", 0)
     const committedAt = epoch(field(node, "committedDate"))
-    if (!isFields(node) || committedAt === null) return found.set(repo, null)
+    if (!isFields(node) || committedAt === null) {
+      found.set(repo, null)
+      return
+    }
     found.set(repo, { repo, sha: text(node.oid, "oid"), message: text(node.messageHeadline, "messageHeadline").trim(), committedAt })
   })
   return found

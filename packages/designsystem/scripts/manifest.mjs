@@ -131,7 +131,7 @@ export function propsOf(doc, written = new Map()) {
 }
 
 /** No component in a module is not a failure: a module may export helpers only (`game-facts`, `haptics`, `pending-forms`). */
-const NO_COMPONENT = /No suitable component definition found/
+const NO_COMPONENT = "No suitable component definition found"
 
 /** Every component react-docgen finds in `source`, with its description and props; none, where the module has no component. */
 export function componentsOf(source, file) {
@@ -139,7 +139,7 @@ export function componentsOf(source, file) {
   try {
     docs = parse(source, { filename: file, resolver: RESOLVER, importer: builtinImporters.ignoreImporter })
   } catch (error) {
-    if (NO_COMPONENT.test(String(error))) return []
+    if (String(error).includes(NO_COMPONENT)) return []
     throw error
   }
   const written = writtenTypes(source, file)

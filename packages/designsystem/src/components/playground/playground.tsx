@@ -1,6 +1,6 @@
 "use client"
 
-import { Component, createElement, useId, useState, type ElementType, type FormEvent, type ReactNode } from "react"
+import { Component, createElement, useId, useState, type ElementType, type ReactNode, type SyntheticEvent } from "react"
 
 import { valuesOf, jsxOf, type Control } from "../../lib/playground"
 import { CheckboxList } from "../checkbox-list/checkbox-list"
@@ -57,7 +57,7 @@ export function Playground({
   const flags = controls.filter((control) => control.kind === "boolean")
   const field = (prop: string) => `${id}-${prop}`
 
-  const read = (event: FormEvent<HTMLFormElement>) => {
+  const read = (event: SyntheticEvent<HTMLFormElement>) => {
     const form = new FormData(event.currentTarget)
     const on = new Set(form.getAll(field("flags")).map(String))
     const isFlag = (prop: string) => flags.some((flag) => flag.prop === prop)

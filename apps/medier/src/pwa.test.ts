@@ -197,7 +197,7 @@ test('an error, a redirect (a login) or a page from somewhere else is shown but 
 
 test('only the last pages are kept: more than forty and the oldest go, and the offline page stays', async () => {
   const app = worker((url) => response(url))
-  const pages = await app.stores.set('medier-pages-v8', new Map([[at('/offline/'), response('offline')]])).get('medier-pages-v8')
+  const pages = app.stores.set('medier-pages-v8', new Map([[at('/offline/'), response('offline')]])).get('medier-pages-v8')
   assert.ok(pages !== undefined)
   for (let index = 0; index < 45; index += 1) {
     await visit(app, `/?for=${2020 + Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, '0')}`)
