@@ -100,82 +100,28 @@
         ]
       }
     ],
-    // What a function is given is not changed by it: a parameter's type is read-only all the way down (`readonly` fields, `readonly T[]`,
-    // `Readonly<…>`). Methods count as reading, and the platform's own objects (the DOM's elements and events, `Request`, `URL`, `Error`) are
-    // passed as they are: their fields are the platform's, not ours to mark. node:sqlite's `DatabaseSync` cannot be named here; a test's helper
-    // takes `Pick<DatabaseSync, …>` of the methods it calls.
-    "typescript/prefer-readonly-parameter-types": [
-      "error",
-      {
-        "treatMethodsAsReadonly": true,
-        "ignoreInferredTypes": true,
-        "allow": [
-          {
-            "from": "lib",
-            "name": [
-              "Error",
-              "RegExp",
-              "URL",
-              "Request",
-              "Uint8Array",
-              "AbortSignal",
-              "ReadableStream",
-              "Node",
-              "Element",
-              "HTMLElement",
-              "HTMLButtonElement",
-              "HTMLInputElement",
-              "HTMLDivElement",
-              "HTMLSelectElement",
-              "HTMLFormElement",
-              "HTMLCanvasElement",
-              "HTMLTextAreaElement",
-              "HTMLImageElement",
-              "HTMLLIElement",
-              "HTMLDialogElement",
-              "HTMLSpanElement",
-              "HTMLFieldSetElement",
-              "HTMLAudioElement",
-              "HTMLVideoElement",
-              "HTMLOListElement",
-              "HTMLMediaElement",
-              "SVGElement",
-              "SVGSVGElement",
-              "Document",
-              "ShadowRoot",
-              "Window",
-              "Event",
-              "CustomEvent",
-              "PointerEvent",
-              "KeyboardEvent",
-              "MouseEvent",
-              "FocusEvent",
-              "InputEvent",
-              "TouchEvent",
-              "WheelEvent",
-              "SubmitEvent",
-              "ToggleEvent",
-              "DeviceOrientationEvent",
-              "PageTransitionEvent",
-              "MediaQueryListEvent",
-              "StorageEvent",
-              "ErrorEvent",
-              "MessageEvent",
-              "PromiseRejectionEvent",
-              "ExtendableEvent",
-              "FetchEvent",
-              "WebGLRenderingContext",
-              "WebGL2RenderingContext",
-              "CanvasRenderingContext2D",
-              "AudioContext",
-              "IntersectionObserverEntry",
-              "ResizeObserverEntry",
-              "MutationRecord"
-            ]
-          }
-        ]
-      }
-    ]
+    // Off: the codebase does not change what a function is given, but saying so in the types means `readonly` on every field of every
+    // options object, row and binding (836 places when it was tried), and the platform's types (D1, Headers, Map, React's props) cannot be.
+    "typescript/prefer-readonly-parameter-types": "off",
+    // Off, as `eslint/require-await` above and for the same reason: a stub or handler is `async` to keep the signature it stands in for.
+    "typescript/require-await": "off",
+    // Off: `if (text)` and `value || null` treat an empty string and 0 as missing on purpose, and `strict` already catches the null it guards.
+    "typescript/strict-boolean-expressions": "off",
+    // Off: `return done(…)` ends a step and says how in one line, and `(headers) => secure(headers)` calls a `void` function as what it does.
+    "typescript/no-confusing-void-expression": "off",
+    // Off: what it fires on is a `useEffect` that returns its cleanup on one branch and a function whose `switch` covers every case, and the
+    // return types already say what a function gives.
+    "typescript/consistent-return": "off",
+    // Off: `String(value)` and `${value}` of a value read by shape (an `unknown` from JSON, a D1 cell) is how it is printed, and the rule cannot
+    // tell that from an object printed by mistake.
+    "typescript/no-base-to-string": "off",
+    "typescript/restrict-template-expressions": "off",
+    // Off: spreading a string into its code points is meant (`[...title].length` counts characters), and `unicorn/prefer-spread` asks for it.
+    "typescript/no-misused-spread": "off",
+    // `value || null` on a string or a number is meant: an empty string and 0 are missing too. `??` is asked for only where a value is an object.
+    "typescript/prefer-nullish-coalescing": ["error", { "ignorePrimitives": { "string": true, "number": true, "boolean": true, "bigint": true } }],
+    // Strings sort as they should without a compare; numbers do not.
+    "typescript/require-array-sort-compare": ["error", { "ignoreStringArrays": true }]
   },
   "overrides": [
     {
@@ -192,7 +138,42 @@
       "files": ["scripts/**", "*/*/scripts/**", "packages/worker/src/env.ts"],
       "rules": {
         "unicorn/no-process-exit": "off",
-        "typescript/no-explicit-any": "off"
+        "typescript/no-explicit-any": "off",
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off"
+      }
+    },
+    {
+      // A test's stand-ins are typed as what they stand in for without being checked: a fake Element made with `Object.setPrototypeOf`, a
+      // fixture or a request body parsed with `JSON.parse`. The design portal's catalogue reads the design system's untyped .mjs scripts, and
+      // its JSON page reads the virtual module that gives it, which oxlint-tsgolint does not resolve (`astro check` does).
+      "files": [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "packages/worker/src/testing.ts",
+        "apps/design/src/integrations/catalogue.ts",
+        "apps/design/src/pages/manifests/components.json.ts"
+      ],
+      "rules": {
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off"
+      }
+    },
+    {
+      // Plain JavaScript (the design system's .mjs scripts, the service worker) has no types to check: every value it reads is `any`.
+      "files": ["**/*.js", "**/*.mjs", "**/*.cjs"],
+      "rules": {
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off"
       }
     }
   ],

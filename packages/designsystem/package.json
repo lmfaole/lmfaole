@@ -6,7 +6,7 @@
   "description": "The design system: the theme (tokens, fonts, motion), the building blocks a page is put together from, and the components built on them. React and Tailwind, shipped as source.",
   "repository": "github:lmfaole/lmfaole",
   "scripts": {
-    "lint": "oxlint -c oxlintrc.json src",
+    "lint": "oxlint -c oxlintrc.json --type-aware src",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "node --test \"src/**/*.test.ts\" \"scripts/**/*.test.mjs\"",
     "icons": "node scripts/generate-icons.mjs",

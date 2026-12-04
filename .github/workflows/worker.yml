@@ -34,7 +34,7 @@ jobs:
         working-directory: .
       - run: npm test
       - run: npm run typecheck
-      - run: npx oxlint -c oxlintrc.json "$WORKER"
+      - run: npx oxlint -c oxlintrc.json --type-aware "$WORKER"
         working-directory: .
         env:
           WORKER: ${{ inputs.worker }}

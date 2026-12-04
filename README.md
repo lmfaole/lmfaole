@@ -30,7 +30,7 @@ the start page `startside` was deleted later, and `lmfaole.party/start` sends on
 npm install                          # every workspace, one lockfile
 npm run check                        # what CI checks, for every workspace: lint, typecheck, test, skills:check
 npm run typecheck && npm test        # every workspace that has them (and the root's scripts/)
-npm run lint                         # oxlint over everything, one config (oxlintrc.json)
+npm run lint                         # oxlint --type-aware over everything, one config (oxlintrc.json)
 npm run format:check                 # oxfmt, one config (.oxfmtrc.json); `npm run format` writes it
 npm run hooks                        # once per clone: the design system's visual test before a push
 npm run build -w apps/medier         # one workspace: -w <path>
@@ -54,7 +54,13 @@ What every workspace shares lives in one place, and `scripts/conventions.test.ts
   `suspicious` and `pedantic` whole, the house rules (no `as`, no `!`, no `console.log`: a script prints with `print`), and limits on
   how hard a function is to read. The `pedantic` rules that are style this repository does not keep (`sort-vars`, `require-unicode-regexp`,
   `require-await`, line counts, inline comments, negated conditions, `dataset` and `querySelector` over `getAttribute` and
-  `getElementById`, …) are off there, each with its reason. A Worker's CI lints it before it deploys.
+  `getElementById`, …) are off there, each with its reason. It runs `--type-aware` (oxlint-tsgolint reads each workspace's tsconfig), so
+  floating promises, `any` leaking out of `JSON.parse`, a `void` callback given a value and numbers sorted as strings are errors. The
+  type-aware rules that fight the code are off with their reasons: `prefer-readonly-parameter-types` (it wants `readonly` on every field of
+  every options object and binding), `strict-boolean-expressions` and `||` over `??` on a string or number (an empty string and 0 are missing on
+  purpose), `require-await` as above, `consistent-return`, `no-confusing-void-expression`, `no-base-to-string`, `restrict-template-expressions`
+  and `no-misused-spread`. The `no-unsafe-*` rules are off for plain JavaScript (.mjs, the service worker), the scripts (which may use `any`)
+  and the tests' stand-ins. A Worker's CI lints it, type-aware too, before it deploys.
 - **Format:** oxfmt, `.oxfmtrc.json` here: the code as it is mostly written (no semicolons, double quotes, single in `packages/web` and the
   Astro apps, width 160). Not run over the repository yet; `npm run format` is one commit of its own. `.editorconfig` says the same to an editor.
 - **Packages:** `@lmfaole/designsystem` (what a page is made of), `@lmfaole/web` (an Astro app's setup), `@lmfaole/worker` (a Worker's: the
