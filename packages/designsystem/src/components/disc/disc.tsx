@@ -86,7 +86,8 @@ class DiscLoop {
     this.meter = timed.meter
     if (timed.average !== null) this.quality = nextQuality(this.quality, timed.average)
     this.last = now
-    if (!this.run.paused.current) this.turn += (elapsed / TURN_MS) * Math.PI * 2
+    // `data-still` on the page (the visual test's): it stands face on, so its picture is the same every time.
+    if (!this.run.paused.current && document.documentElement.dataset.still === undefined) this.turn += (elapsed / TURN_MS) * Math.PI * 2
     this.frames += 1
   }
 

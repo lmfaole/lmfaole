@@ -225,6 +225,11 @@
     animation: motion-spin var(--motion-duration-disc) var(--motion-ease-linear) infinite;
   }
 
+  /* The visual test's page (`data-still`): the disc stands face on, so its picture is the same every time. */
+  :root[data-still] .motion-disc {
+    animation: none;
+  }
+
   /*
    * An app's mark (`AppMark`) in a signature moment, once, never looping. `reveal`: the play mark beats (twice in amber), the sun rises over
    * its horizon (clipped there by the mark), any other mark rises into place. `loading`: after a second of waiting the glyph beats as many

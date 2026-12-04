@@ -1,7 +1,7 @@
 import { afterEach, expect } from "vitest"
 import { page } from "vitest/browser"
 
-// What moves of itself (the particles of the weather) stands still, so the picture is the same every time.
+// What moves of itself (a playing record's disc) stands still, so the picture is the same every time.
 document.documentElement.dataset.still = ""
 
 /** A promise that settles after `ms` milliseconds. */
