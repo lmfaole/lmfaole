@@ -85,10 +85,6 @@ const MARKS: readonly (readonly [string, string])[] = [
     [`series-${n}`, "background"],
     [`series-${n}`, "card"],
   ]),
-  ...["temperature-warm", "temperature-cold", "precipitation"].flatMap((name): [string, string][] => [
-    [name, "background"],
-    [name, "card"],
-  ]),
 ]
 
 for (const [mode, tokens] of Object.entries(MODES)) {
@@ -138,29 +134,6 @@ for (const [mode, tokens] of Object.entries(MODES)) {
   })
 }
 
-const TRANSIT = ["bus", "tram", "metro", "rail", "ferry", "other"] as const
-
-for (const [mode, tokens] of Object.entries(MODES)) {
-  test(`${mode}: a line badge's text has 4.5:1 on its colour, the colour 3:1 on the page and the card (a time strip's dots), and a late time 4.5:1`, () => {
-    const low: string[] = []
-    for (const kind of TRANSIT) {
-      const text = ratio(tokens, `transit-${kind}-foreground`, `transit-${kind}`)
-      if (text < 4.5) low.push(`transit-${kind}-foreground on transit-${kind}: ${text.toFixed(2)}`)
-      for (const background of ["background", "card"]) {
-        const mark = ratio(tokens, `transit-${kind}`, background)
-        if (mark < 3) low.push(`transit-${kind} on ${background}: ${mark.toFixed(2)}`)
-      }
-      if (!inGamut(token(tokens, `transit-${kind}`))) low.push(`transit-${kind} is outside sRGB`)
-    }
-    for (const background of ["background", "card"]) {
-      const late = ratio(tokens, "transit-late", background)
-      if (late < 4.5) low.push(`transit-late on ${background}: ${late.toFixed(2)}`)
-    }
-    if (!inGamut(token(tokens, "transit-late"))) low.push("transit-late is outside sRGB")
-    assert.deepEqual(low, [], "darken or lighten the transit token in theme.css")
-  })
-}
-
 const EVENT_TONES = ["accent", "success", "warning", "danger"] as const
 
 for (const [mode, tokens] of Object.entries(MODES)) {
@@ -176,20 +149,6 @@ for (const [mode, tokens] of Object.entries(MODES)) {
       if (!inGamut(token(tokens, `event-${tone}`))) low.push(`event-${tone} is outside sRGB`)
     }
     assert.deepEqual(low, [], "darken or lighten the event token in theme.css")
-  })
-}
-
-const HAZARD_LEVELS = ["yellow", "orange", "red"] as const
-
-for (const [mode, tokens] of Object.entries(MODES)) {
-  test(`${mode}: a warning's level has its words at 4.5:1 on its colour, and the colour is in sRGB`, () => {
-    const low: string[] = []
-    for (const level of HAZARD_LEVELS) {
-      const text = ratio(tokens, `hazard-${level}-foreground`, `hazard-${level}`)
-      if (text < 4.5) low.push(`hazard-${level}-foreground on hazard-${level}: ${text.toFixed(2)}`)
-      if (!inGamut(token(tokens, `hazard-${level}`))) low.push(`hazard-${level} is outside sRGB`)
-    }
-    assert.deepEqual(low, [], "darken or lighten the hazard token in theme.css")
   })
 }
 

@@ -56,8 +56,7 @@ and the icons, never in front of content.
 
 - **Goes (through the components only):** the mark, the current place in the `NavBar`, the focus ring, the one primary `Button`, a ticked
   checkbox or radio, the first run's header, the icons.
-- **Never:** text, headings or links in the content; charts (`series-*`, `chart-*`); states (`destructive`, `Badge`, events, `transit-*`,
-  temperatures); the background of a page, card or header; over or around a cover, poster or a maker's logo (`BrandIcon` is theirs).
+- **Never:** text, headings or links in the content; charts (`series-*`, `chart-*`); states (`destructive`, `Badge`, events); the background of a page, card or header; over or around a cover, poster or a maker's logo (`BrandIcon` is theirs).
 - An app never writes `bg-brand`, `text-brand` or a colour of its own (rule 1). If the brand is needed somewhere new, it is a change to a
   component here.
 

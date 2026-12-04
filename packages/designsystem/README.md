@@ -470,6 +470,12 @@ where the brand goes and never goes, a brand platform template with a proposed d
 npx designsystem-app-icons --hue amber --glyph play    # favicon.svg, favicon.png, apple-touch-icon.png, icons/icon-192|512, maskable-192|512
 ```
 
+## 11.0.1
+
+**Fargene ingen komponent bruker, er borte.** `--temperature-warm`, `--temperature-cold`, `--precipitation`, `--transit-*` (med `-foreground` og `--transit-late`) og `--hazard-*` (med `-foreground`) er tatt ut av `theme.css`, lys og mørk, med kontrasttestene som holdt dem. Komponentene som brukte dem, gikk i 11.0.0; ingen app satte dem selv.
+
+- **For appene:** ingen kodeendring.
+
 ## 11.0.0
 
 **Bare det som brukes, står igjen.** Hver komponent er søkt etter i `apps/*` og `packages/*`; de ingen app eller dokumentasjonsportalens egne sider bruker, er tatt bort, med historiene, referansebildene, radene i «Which component» og koden i `src/lib` som bare de brukte. Hele lista, og hva du bruker i stedet, står i «Migrating to 11.0.0» nedenfor.
